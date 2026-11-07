@@ -104,12 +104,13 @@ function inputSink(binding, isFresh) {
 }
 
 async function run(input) {
-  const {job, key, port, origin, source, width, height, frames} = input;
+  const {job, key, port, origin, source, width, height, frames, experimental} = input;
   assert.match(job, /^[a-f0-9]{32}$/);
   assert.match(key, /^[a-f0-9]{64}$/);
   assert(Number.isSafeInteger(port) && port > 0 && port < 65536);
   const sid = token(), epoch = randomUUID();
-  const cap = 35;
+  const cap = experimental ? 5 : 35;
+  const speedMode = experimental ? 'visual_tempo_live_hud' : 'recorded_hud';
   const prefix = `http://127.0.0.1:${port}/jobs/${job}/navigation/`;
   const baseHeaders = {'Origin': origin, 'X-Sphere-Reconstruction': '1', 'X-Job-Key': key};
   async function request(action, body, headers = {'Content-Type': 'application/json'}) {
@@ -121,7 +122,7 @@ async function run(input) {
   const startBody = {id: sid, captureEpoch: epoch, width, height, sceneConfirmed: true, expectedSource: source,
     vehicleCameraAssumptionConfirmed: true, cameraFollowsBodyConfirmed: true, hudProfile: 'black_russia_scooter_v1',
     maxSpeedKmh: cap, cameraTracking: true, cameraControl: 'continuous_drag_v1', clientVersion: 'vehicle_live_v1',
-    startMode: 'recognized_route', speedMode: 'recorded_hud'};
+    startMode: 'recognized_route', speedMode, maxSeconds: 60};
   const wrong = {...source, geometry_sha256: source.geometry_sha256 === '0'.repeat(64) ? '1'.repeat(64) : '0'.repeat(64)};
   const rejected = await json('vehicle-start', {...startBody, expectedSource: wrong});
   assert.equal(rejected.value.error, 'route_start_source_changed');
@@ -130,11 +131,17 @@ async function run(input) {
   assert.equal(started.status, 200);
   const opened = started.value;
   assert.equal(opened.id, sid);
+  assert.equal(opened.job, job);
   assert.equal(opened.phase, 'observing');
+  assert.equal(opened.mode, 'vehicle_camera_trace_v1');
   assert.equal(opened.physicalActions, 0);
   assert.equal(opened.motionProtocol, 'applied_vehicle_v1');
-  assert.equal(opened.speedMode, 'recorded_hud');
+  assert.equal(opened.observationProtocol, 'jpeg_binary_v1');
+  assert.equal(opened.speedMode, speedMode);
   assert.equal(opened.maxSpeedKmh, cap);
+  assert.equal(opened.maxSeconds, startBody.maxSeconds);
+  for (const name of ['startMode', 'cameraTracking', 'cameraControl', 'cameraFollowsBodyConfirmed',
+    'hudProfile', 'clientVersion']) assert.equal(opened[name], startBody[name]);
 
   let sequence = 0, offset = 0, lastCapture = now(), lastSent = -Infinity;
   let previousFrame, sink;
@@ -145,13 +152,17 @@ async function run(input) {
     await sleep(0);
     assert(sink.controls.isReady);
     assert.equal(sink.held.size, 0);
-    async function observe(label, {repeat = false, delay = 0} = {}) {
+    async function observe(label, {repeat = false, delay = 0, scheduledAt, delayFollowing = false} = {}) {
       const wait = 100 - (now() - lastSent);
       if (wait > 0) await sleep(wait);
       const frame = repeat ? previousFrame : frames[offset++];
       assert(frame, `source window exhausted at ${label}`);
+      while (scheduledAt > now()) await sleep(Math.ceil(scheduledAt - now()));
+      const presentedAt = now();
+      if (scheduledAt !== undefined && presentedAt - scheduledAt > 34) return null;
       const bytes = readFileSync(frame.path);
-      const captureAt = lastCapture = now();
+      const captureAt = lastCapture = scheduledAt ?? presentedAt;
+      assert(freshNavigationFrame(captureAt, now()));
       const applied = sink.moving();
       const frameSequence = ++sequence;
       lastSent = now();
@@ -159,7 +170,8 @@ async function run(input) {
         'X-Route-Session': sid, 'X-Capture-Epoch': epoch, 'X-Frame-Sequence': String(frameSequence),
         'X-Walk-Motion': applied ? '1' : '0'});
       assert.equal(status, 200, value.error);
-      if (delay > 0) await sleep(Math.max(0, captureAt + delay - now()));
+      const deliveredAfter = delayFollowing && value.vehicle?.phase === 'following' ? 275 : delay;
+      if (deliveredAfter > 0) await sleep(Math.max(0, captureAt + deliveredAfter - now()));
       const answeredAt = now();
       const reply = navigationReply(value, sid, epoch, frameSequence, sha(bytes));
       const plan = readVehiclePlan(value.vehicle);
@@ -167,6 +179,7 @@ async function run(input) {
       assert.equal(plan.maxSpeedKmh, cap);
       assert.equal(plan.maxSeconds, opened.maxSeconds);
       assert.equal(value.vehicle.motionActive, applied);
+      if (experimental) assert.match(value.verificationPolicy, /:offline_measured_provider_v1$/);
       const speed = value.speedObservation;
       assert.equal(speed.sequence, frameSequence);
       assert.equal(speed.jpeg_sha256, reply.jpegSha256);
@@ -189,13 +202,15 @@ async function run(input) {
       const sample = {label, sequence: frameSequence, sourceIndex: frame.index, mediaSeconds: frame.seconds,
         jpegSha256: reply.jpegSha256, rgbSha256: reply.pose.source_rgb_sha256,
         ageMs: answeredAt - captureAt, phase: plan.phase, reason: plan.reason, pedal: plan.pedal,
+        progressFraction: plan.progressFraction, maxSpeedKmh: plan.maxSpeedKmh, targetSpeedKmh: plan.targetSpeedKmh,
+        presentationLagMs: presentedAt - captureAt,
         pose: reply.pose.state, speed: speed.status, permit: permit !== null,
         frontendHudDiagnosticAccepted: frontendHudSpeed !== null,
         feedbackApplied: applied, motionSeconds: value.vehicle.motionSeconds,
         acknowledgedMoving: sink.moving(), centered: sink.centered(),
         distinctVotes: value.vehicle.confirmationValidCount};
       observations.push(sample);
-      assert(!['stopped', 'arrived'].includes(sample.phase), sample.reason);
+      if (!experimental) assert(!['stopped', 'arrived'].includes(sample.phase), sample.reason);
       return sample;
     }
     async function untilMoving(label, predicate = () => true) {
@@ -205,31 +220,61 @@ async function run(input) {
       }
       assert.fail(`no acknowledged moving plan at ${label}`);
     }
-    const initial = await untilMoving('start', sample => sample.pedal === 'throttle' && sample.feedbackApplied);
-    checks.start = initial.sequence;
-    assert(initial.motionSeconds > 0);
-    const stale = await observe('delayed_delivery', {delay: 275});
-    assert.equal(stale.phase, 'following', 'delay must affect an otherwise authorized plan');
-    assert(stale.ageMs >= 250 && !stale.permit && !stale.acknowledgedMoving && stale.centered);
-    checks.staleReply = stale.sequence;
+    async function experimentalReplay() {
+      const startAt = now(), firstMedia = frames[0].seconds;
+      let firstMoving = null, stale = null, skippedLate = 0;
+      for (const frame of frames) {
+        const scheduledAt = startAt + (frame.seconds - firstMedia) * 1000;
+        const sample = await observe('measured_holdout', {scheduledAt, delayFollowing: !!firstMoving && !stale});
+        if (!sample) {
+          skippedLate++;
+          continue;
+        }
+        if (!firstMoving && sample.acknowledgedMoving) {
+          assert(sample.phase === 'following' && sample.pose === 'localized' && sample.frontendHudDiagnosticAccepted);
+          firstMoving = sample;
+        } else if (firstMoving && !stale && sample.phase === 'following') {
+          assert(sample.ageMs >= 250 && !sample.permit && sample.centered && !sample.acknowledgedMoving);
+          stale = sample;
+        }
+        if (['stopped', 'arrived'].includes(sample.phase)) break;
+      }
+      assert(firstMoving, 'no acknowledged moving plan from measured holdout');
+      assert(stale, 'no delayed authorized HTTP reply from measured holdout');
+      checks.start = firstMoving.sequence;
+      checks.staleReply = stale.sequence;
+      checks.skippedLate = skippedLate;
+      assert(observations.some(row => row.feedbackApplied), 'no acknowledgment fed back through HTTP');
+    }
+    async function stockFaults() {
+      const initial = await untilMoving('start', sample => sample.pedal === 'throttle' && sample.feedbackApplied);
+      checks.start = initial.sequence;
+      assert(initial.motionSeconds > 0);
+      const stale = await observe('delayed_delivery', {delay: 275});
+      assert.equal(stale.phase, 'following', 'delay must affect an otherwise authorized plan');
+      assert(stale.ageMs >= 250 && !stale.permit && !stale.acknowledgedMoving && stale.centered);
+      checks.staleReply = stale.sequence;
 
-    const afterStale = await untilMoving('after_delay');
-    const frozen = await observe('repeated_jpeg', {repeat: true});
-    assert.equal(frozen.jpegSha256, afterStale.jpegSha256);
-    assert.equal(frozen.rgbSha256, afterStale.rgbSha256);
-    assert(frozen.permit && frozen.phase === 'waiting' && !frozen.acknowledgedMoving && frozen.centered);
-    checks.repeatedJpeg = frozen.sequence;
-    const beforeGap = await untilMoving('after_repeat');
-    const beganGap = now();
-    await sleep(600);
-    const holeMs = now() - beganGap;
-    assert(sink.controls.isVideoPaused && sink.centered() && !sink.moving());
-    const gap = await observe('after_source_hole');
-    assert(gap.phase === 'waiting' && !gap.feedbackApplied && !gap.acknowledgedMoving && gap.centered);
-    const recovered = await untilMoving('reacquire');
-    assert(recovered.distinctVotes >= 3);
-    checks.sourceHole = {holeMs, lastMoving: beforeGap.sequence, firstAfterHole: gap.sequence,
-      resumed: recovered.sequence, distinctVotes: recovered.distinctVotes};
+      const afterStale = await untilMoving('after_delay');
+      const frozen = await observe('repeated_jpeg', {repeat: true});
+      assert.equal(frozen.jpegSha256, afterStale.jpegSha256);
+      assert.equal(frozen.rgbSha256, afterStale.rgbSha256);
+      assert(frozen.permit && frozen.phase === 'waiting' && !frozen.acknowledgedMoving && frozen.centered);
+      checks.repeatedJpeg = frozen.sequence;
+      const beforeGap = await untilMoving('after_repeat');
+      const beganGap = now();
+      await sleep(600);
+      const holeMs = now() - beganGap;
+      assert(sink.controls.isVideoPaused && sink.centered() && !sink.moving());
+      const gap = await observe('after_source_hole');
+      assert(gap.phase === 'waiting' && !gap.feedbackApplied && !gap.acknowledgedMoving && gap.centered);
+      const recovered = await untilMoving('reacquire');
+      assert(recovered.distinctVotes >= 3);
+      checks.sourceHole = {holeMs, lastMoving: beforeGap.sequence, firstAfterHole: gap.sequence,
+        resumed: recovered.sequence, distinctVotes: recovered.distinctVotes};
+    }
+    if (experimental) await experimentalReplay();
+    else await stockFaults();
   } finally {
     try {
       if (sink) assert(await sink.close());
@@ -245,7 +290,8 @@ async function run(input) {
   assert(acked.some(event => event.action === 0) && acked.some(event => event.action === 1));
   assert(sink.receipts.some(event => event.stage === 'closed' && event.outcome === 'closed'));
   return {checks, observations, acknowledgedPedalDown: acked.filter(event => event.action === 0).length,
-    acknowledgedPedalUp: acked.filter(event => event.action === 1).length, contactCloseConfirmed: true};
+    acknowledgedPedalUp: acked.filter(event => event.action === 1).length, contactCloseConfirmed: true,
+    speedMode, maxSpeedKmh: cap};
 }
 
 run(JSON.parse(readFileSync(0, 'utf8'))).then(report => console.log(JSON.stringify(report)), error => {

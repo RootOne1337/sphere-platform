@@ -9,16 +9,27 @@ import shutil
 import subprocess
 import threading
 from contextlib import closing
+from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Callable
+from unittest.mock import patch
 
 from scripts.pilot.check_route_full_replay import file_sha, query_provenance
 from scripts.pilot.check_vehicle_http_replay import copy_checked
 from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
 
 
-def prepare_frames(capture, excluded, directory):
+@dataclass(frozen=True)
+class MeasuredHoldout:
+    input_path: Path
+    route_sha256: str
+    geometry_sha256: str
+    provider_factory: Callable
+
+
+def prepare_frames(capture, excluded, directory, *, cadence_hz=10):
     import cv2 as cv
     from motor_worker.browser_teach import decoded_browser
 
@@ -29,7 +40,7 @@ def prepare_frames(capture, excluded, directory):
             seconds = row['relative_ticks_90k'] / 90000
             if seconds > 6:
                 break
-            if row['index'] in excluded or seconds - last < .095:
+            if row['index'] in excluded or seconds - last < 1 / cadence_hz - .005:
                 continue
             rgb = cv.resize(image.to_ndarray(format='rgb24'), (960, 540), interpolation=cv.INTER_AREA)
             ok, encoded = cv.imencode('.jpg', cv.cvtColor(rgb, cv.COLOR_RGB2BGR), [cv.IMWRITE_JPEG_QUALITY, 92])
@@ -44,7 +55,7 @@ def prepare_frames(capture, excluded, directory):
     return frames
 
 
-def exercise(fixture, active, key, expected, capture, frames):
+def exercise(fixture, active, key, expected, capture, frames, *, experimental=False):
     from scripts.pilot.reconstruction_service import BoundedServer, Jobs, handler
 
     control_path = fixture / 'control.json'
@@ -66,7 +77,8 @@ def exercise(fixture, active, key, expected, capture, frames):
         thread.start()
         try:
             inputs = dict(port=port, origin=origin, job=fixture.name, key=key, source=expected,
-                          width=capture.geometry[0], height=capture.geometry[1], frames=frames)
+                          width=capture.geometry[0], height=capture.geometry[1], frames=frames,
+                          experimental=experimental)
             result = subprocess.run(['node', str(script)], input=json.dumps(inputs), text=True,
                                     capture_output=True, timeout=45)
             if result.returncode != 0:
@@ -84,7 +96,7 @@ def exercise(fixture, active, key, expected, capture, frames):
                 jobs.navigation.stop_live(fixture, {'id': live['id']})
 
 
-def run(job, output):
+def run(job, output, *, measured_holdout=None):
     initialize_route_cpu_runtime()
     from motor_worker.browser_teach import validate_browser
     from motor_worker.route_reference_lk import ReferenceLKRoute
@@ -108,11 +120,28 @@ def run(job, output):
     expected = public_source(selected)
     capture = validate_browser(job / 'input')
     receipt = json.loads((nav / 'receipt.json').read_bytes())
+    experimental = measured_holdout is not None
+    query_hashes = {}
+    query_capture = capture
+    if experimental:
+        holdout = Path(measured_holdout.input_path).resolve(strict=True)
+        if (holdout.name != 'input' or holdout.parent.parent != job.parent
+                or receipt['sha256'] != measured_holdout.route_sha256
+                or expected['geometry_sha256'] != measured_holdout.geometry_sha256):
+            raise ValueError('vehicle_sink_experimental_binding')
+        query_capture = validate_browser(holdout)
+        query_hashes = {holdout / name: file_sha(holdout / name)
+                        for name in (*query_capture.originals, 'video.h264')}
     with closing(ReferenceLKRoute.load(nav / 'route.json', sha256=receipt['sha256'])) as route:
-        query, excluded = query_provenance(capture, capture, route.source_frame_indices)
+        query, excluded = query_provenance(capture, query_capture, route.source_frame_indices)
+    if experimental and not query['distinctCaptureFiles']:
+        raise ValueError('vehicle_sink_experimental_requires_distinct_capture')
     alternative = job / 'alternatives' / expected['alternativeId']
     sources = [job / 'control.json', job / 'state.json', active_path, job / 'prepared/reconstruction-input.json']
-    for directory in (job / 'input', nav, alternative, job / 'vehicle-speed-reference'):
+    directories = [job / 'input', nav, alternative]
+    if not experimental:
+        directories.append(job / 'vehicle-speed-reference')
+    for directory in directories:
         for path in directory.rglob('*'):
             if path.is_symlink() or getattr(path, 'is_junction', lambda: False)():
                 raise ValueError('vehicle_sink_fixture_link')
@@ -128,15 +157,36 @@ def run(job, output):
             fixture = directory / 'jobs' / secrets.token_hex(16)
             for source in sources:
                 copy_checked(source, fixture / source.relative_to(job), job, hashes)
-            fixture_capture = validate_browser(fixture / 'input')
-            frames = prepare_frames(fixture_capture, excluded, directory / 'jpeg')
-            checks = exercise(fixture, active, secrets.token_hex(32), expected, fixture_capture, frames)
+            if experimental:
+                from motor_worker import route_confirmation
+                from scripts.pilot.check_vehicle_measured_provider import experiment_tracker
+
+                invocations = []
+                tracker = experiment_tracker(measured_holdout.provider_factory, cache_sha=receipt['cache_sha256'],
+                                             geometry_sha=expected['geometry_sha256'], invocations=invocations)
+                frames = prepare_frames(query_capture, excluded, directory / 'jpeg', cadence_hz=5)
+                with patch.object(route_confirmation, 'ReferenceLKConfirmationLocalizer', tracker):
+                    checks = exercise(fixture, active, secrets.token_hex(32), expected, query_capture, frames,
+                                      experimental=True)
+                observed = {row['sequence']: row for row in checks['observations']}
+                if not invocations or any(observed[call['sequence']]['rgbSha256'] != call['rgbSha256']
+                                          for call in invocations):
+                    raise RuntimeError('vehicle_sink_experimental_observation_binding')
+                checks['providerInvocations'] = len(invocations)
+            else:
+                fixture_capture = validate_browser(fixture / 'input')
+                frames = prepare_frames(fixture_capture, excluded, directory / 'jpeg')
+                checks = exercise(fixture, active, secrets.token_hex(32), expected, fixture_capture, frames)
     finally:
         if any(file_sha(job / name) != sha for name, sha in hashes.items()):
             raise RuntimeError('vehicle_sink_source_changed')
+        if any(file_sha(path) != sha for path, sha in query_hashes.items()):
+            raise RuntimeError('vehicle_sink_query_changed')
     result = dict(schema='sphere-vehicle-http-input-sink-v1', source=expected, routeSha256=receipt['sha256'],
                   query=query, referenceFramesExcluded=len(excluded), sourceUnchanged=True,
                   physicalActions=0, simulatedContactAcknowledgements=True, browserComponentUsed=False,
+                  experimentalMeasuredProvider=experimental, precomputedPosesUsed=False,
+                  recordedFramesScheduledAtMediaCadence=experimental,
                   feedbackFromAcknowledgedContacts=True, motionChangesImages=False, closedLoopDriving=False,
                   browserTransportTested=False, arrivalProven=False, liveServiceUsed=False, **checks)
     output.mkdir(parents=True)
