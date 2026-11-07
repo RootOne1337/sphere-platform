@@ -191,7 +191,8 @@ def experiment_tracker(provider_factory, *, cache_sha, geometry_sha, invocations
     return ExperimentalTracker
 
 
-def run(job, output, *, expected_route_sha, expected_geometry_sha, provider_factory, **replay_options):
+def run(job, output, *, expected_route_sha, expected_geometry_sha, provider_factory,
+        provider_source=None, **replay_options):
     job = Path(job).resolve(strict=True)
     output = Path(output).resolve()
     pilot = Path.cwd().resolve() / '.local-pilot'
@@ -210,6 +211,7 @@ def run(job, output, *, expected_route_sha, expected_geometry_sha, provider_fact
     # server. The product imports the ordinary tracker when launched separately.
     if output.exists():
         raise FileExistsError(output)
+    provider_sha = file_sha(provider_source) if provider_source is not None else None
     with patch.object(route_confirmation, 'ReferenceLKConfirmationLocalizer', tracker):
         replay = check_vehicle_http_replay.run(job, output / 'replay', **replay_options)
     if not invocations or any('offline_measured_provider_v1' not in row['verificationPolicy'] for row in replay['samples']):
@@ -219,6 +221,8 @@ def run(job, output, *, expected_route_sha, expected_geometry_sha, provider_fact
         raise RuntimeError('vehicle_measured_provider_observation_binding')
     if replay['source']['geometry_sha256'] != expected_geometry_sha or file_sha(folder / 'route.json') != expected_route_sha:
         raise RuntimeError('vehicle_measured_provider_source_changed')
+    if provider_sha is not None and file_sha(provider_source) != provider_sha:
+        raise RuntimeError('vehicle_measured_provider_code_changed')
     report = dict(schema='sphere-vehicle-measured-provider-v1', physicalActions=0, liveServiceUsed=False,
                   precomputedPosesUsed=False, experimental=True, fixtureReplay='replay/result.json',
                   adapterSha256=file_sha(Path(__file__)),
@@ -228,6 +232,8 @@ def run(job, output, *, expected_route_sha, expected_geometry_sha, provider_fact
                   localizedWinnerStages=dict(Counter(call['winner'] for call in invocations
                       if by_sequence[call['sequence']]['pose']['state'] == 'localized')),
                   sourceTimelyLocalized=replay['sourceTimelyLocalized'], planReasons=replay['planReasons'])
+    if provider_sha is not None:
+        report['providerSha256'] = provider_sha
     (output / 'result.json').write_text(json.dumps(dict(report, measuredFrames=invocations), indent=2) + '\n',
                                        encoding='utf-8')
     return report
@@ -241,13 +247,36 @@ if __name__ == '__main__':
     parser.add_argument('--expected-geometry-sha', required=True)
     parser.add_argument('--holdout', type=Path)
     parser.add_argument('--browser-tape', nargs=2, type=Path)
+    parser.add_argument('--browser-tape-segment', action='append', type=Path, dest='browser_segments', default=[])
     parser.add_argument('--from-seconds', type=float, default=0)
     parser.add_argument('--max-seconds', type=float, default=5)
-    parser.add_argument('--cadence-hz', type=int, choices=(5, 10), default=10)
+    parser.add_argument('--cadence-hz', type=int, choices=(5, 10, 15), default=10)
     parser.add_argument('--speed-mode', choices=('visual_tempo_live_hud', 'recorded_hud'), default='visual_tempo_live_hud')
     parser.add_argument('--max-speed-kmh', type=int, default=5)
+    parser.add_argument('--provider', choices=('lk', 'epipolar'), default='lk')
     parser.add_argument('--propagate', action='store_true')
     options = vars(parser.parse_args())
     propagate = options.pop('propagate')
-    print(json.dumps(run(**options, provider_factory=lambda bank: measured_lk_provider(bank, propagate=propagate),
-                         start_mode='recognized_route')))
+    provider = options.pop('provider')
+    if provider == 'epipolar':
+        if propagate:
+            parser.error('--propagate requires --provider lk')
+        from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
+        initialize_route_cpu_runtime()
+        from scripts.pilot import route_epipolar_proposals
+
+        def factory(bank):
+            proposals = route_epipolar_proposals.EpipolarProposals(bank)
+
+            def provide(frame, _anchor):
+                for rows, pixels in proposals.measure(frame.gray):
+                    yield Measurements(rows, pixels)
+
+            return provide
+
+        options['provider_source'] = Path(route_epipolar_proposals.__file__)
+    else:
+        def factory(bank):
+            return measured_lk_provider(bank, propagate=propagate)
+
+    print(json.dumps(run(**options, provider_factory=factory, start_mode='recognized_route')))
