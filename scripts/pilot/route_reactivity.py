@@ -1,7 +1,8 @@
-"""Read-only timing analysis of bounded browser route reports.
+"""Read-only timing analysis of bounded browser route and HTTP replay reports.
 
-All intervals use one browser clock. Android uptime and browser time are never
-subtracted. A native acknowledgement is input application, not world motion.
+Browser intervals use one browser clock. Replay intervals use the scheduled
+source timeline and measured source age. Android uptime and browser time are
+never subtracted. A native acknowledgement is input application, not world motion.
 The source-frame sequence and native-input sequence are different namespaces;
 these logs cannot prove frame-to-Android latency by joining their numbers.
 """
@@ -99,3 +100,79 @@ def summarize_reactivity(report):
                      'no_query_to_native_command_correlation',
                      'no_android_capture_or_world_motion_latency',
                      'ack_is_not_distance_or_route_completion'])
+
+
+def summarize_vehicle_replay_continuity(rows, from_seconds, max_seconds):
+    """Measure fresh reply gaps and potential plan permits on the scheduled media clock."""
+    if not _number(from_seconds) or not _number(max_seconds) or max_seconds <= from_seconds:
+        raise ValueError('vehicle_replay_continuity_window')
+    duration = (max_seconds - from_seconds) * 1000
+    previous_source, reply_times = None, []
+    for row in rows:
+        source, age = row['seconds'], row['sourceAgeMs']
+        if (not _number(source) or not from_seconds <= source <= max_seconds
+                or not _number(age) or row['sourceExpired'] is not (age >= 250)
+                or previous_source is not None and source <= previous_source):
+            raise ValueError('vehicle_replay_continuity_clock')
+        answer = (source - from_seconds) * 1000 + age
+        if reply_times and answer < reply_times[-1]:
+            raise ValueError('vehicle_replay_continuity_clock')
+        previous_source = source
+        reply_times.append(answer)
+
+    localized_times, spans = [], []
+    last_localized = first_control = last_control = terminal = None
+    for index, (row, answer) in enumerate(zip(rows, reply_times, strict=True)):
+        plan, pose = row['vehicle'], row['pose']
+        timely = not row['sourceExpired']
+        following = plan['phase'] == 'following'
+        point = dict(sourceSeconds=row['seconds'], replyOffsetMs=answer, poseSegment=pose['segment'])
+        if terminal is None and plan['phase'] in ('stopped', 'arrived'):
+            terminal = dict(point, phase=plan['phase'], reason=plan['reason'], sourceTimely=timely,
+                            planProgressFraction=plan['progressFraction'], remainderMs=max(0., duration - answer))
+        if answer >= duration or not timely or pose['state'] != 'localized':
+            continue
+        localized_times.append(answer)
+        last_localized = dict(point, progressUnits=pose['progress_units'])
+        if (terminal is not None or not following or plan['speedAccepted'] is not True
+                or plan['pedal'] == 'coast' and plan['steering'] == 0):
+            continue
+
+        # Browser decision deadline for an already admitted reply. Any later
+        # reply replaces it or asks for neutral, including an expired reply.
+        due = (row['seconds'] - from_seconds) * 1000
+        next_answer = reply_times[index + 1] if index + 1 < len(reply_times) else duration
+        until = min(due + plan['maxDecisionAgeMs'], answer + plan['maxAnswerHoldMs'], next_answer, duration)
+        if until <= answer:
+            continue
+        if first_control is None:
+            first_control = answer
+        last_control = dict(point, planProgressFraction=plan['progressFraction'])
+        if spans and answer == spans[-1][1]:
+            spans[-1] = (spans[-1][0], until)
+        else:
+            spans.append((answer, until))
+
+    localization_points = [0., *localized_times, duration]
+    localization_gap = max(b - a for a, b in zip(localization_points, localization_points[1:]))
+    eligible_runs = [end - start for start, end in spans]
+    no_plan_runs, last_end = [], 0.
+    for start, end in spans:
+        no_plan_runs.append(start - last_end)
+        last_end = end
+    no_plan_runs.append(duration - last_end)
+    return dict(schema='sphere-vehicle-replay-continuity-v1', windowDurationMs=duration,
+                timeBasis='scheduled_source_media_time_plus_source_age',
+                localization=dict(maximumTimelyReplyGapMs=localization_gap,
+                    firstTimelyReplyOffsetMs=localized_times[0] if localized_times else None,
+                    lastTimelyReply=last_localized),
+                optimisticPlanEligibility=dict(eligibleDurationMs=sum(eligible_runs), spanCount=len(spans),
+                    longestEligibleSpanMs=max(eligible_runs, default=0.), longestNoEligibleSpanMs=max(no_plan_runs),
+                    startupWithoutEligiblePlanMs=first_control if first_control is not None else duration,
+                    finalWithoutEligiblePlanMs=no_plan_runs[-1], lastEligibleReply=last_control,
+                    lastEligiblePermitEndsOffsetMs=last_end if spans else None),
+                firstTerminalReply=terminal,
+                limitations=['requested_media_window_includes_missing_source_or_replies',
+                             'assumes_source_freshness_between_replies_and_immediate_plan_delivery',
+                             'no_browser_execution_or_native_contact_feedback',
+                             'no_motion_or_arrival_evidence'])

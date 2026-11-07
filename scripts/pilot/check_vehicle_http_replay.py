@@ -23,6 +23,7 @@ from urllib.request import Request, urlopen
 
 from scripts.pilot.check_route_full_replay import file_sha, observation_timing, query_provenance
 from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
+from scripts.pilot.route_reactivity import summarize_vehicle_replay_continuity
 
 
 def copy_checked(source, target, root, hashes):
@@ -248,7 +249,8 @@ def run(job, output, *, diagnostic=None, holdout=None, from_seconds=0, max_secon
             for row in rows if row['vehicle']['phase'] in ('arrived', 'stopped')), None)
         report.update(speedMode=speed_mode, maxSpeedKmh=max_speed_kmh, firstTerminalPlan=first_terminal,
             speedCounts=dict(Counter(row['speedObservation']['status'] for row in rows)),
-            planReasons=dict(Counter(row['vehicle']['reason'] for row in rows)))
+            planReasons=dict(Counter(row['vehicle']['reason'] for row in rows)),
+            continuity=summarize_vehicle_replay_continuity(rows, from_seconds, max_seconds))
     (output / 'result.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
     return report
 
