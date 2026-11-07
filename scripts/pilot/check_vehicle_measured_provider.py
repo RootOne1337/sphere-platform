@@ -192,11 +192,12 @@ def experiment_tracker(provider_factory, *, cache_sha, geometry_sha, invocations
 
 
 def run(job, output, *, expected_route_sha, expected_geometry_sha, provider_factory,
-        provider_source=None, **replay_options):
+        provider_source=None, provider_variant=None, **replay_options):
     job = Path(job).resolve(strict=True)
     output = Path(output).resolve()
     pilot = Path.cwd().resolve() / '.local-pilot'
-    if job.parent != pilot / 'reconstruction-jobs' or replay_options.get('observer') is not None:
+    if (job.parent != pilot / 'reconstruction-jobs' or replay_options.get('observer') is not None
+            or provider_variant not in (None, 'lk', 'epipolar', 'epipolar-exact-local')):
         raise ValueError('vehicle_measured_provider_scope')
     active = job / 'navigation/active.json'
     folder = active.parent / json.loads(active.read_bytes())['id']
@@ -234,6 +235,8 @@ def run(job, output, *, expected_route_sha, expected_geometry_sha, provider_fact
                   sourceTimelyLocalized=replay['sourceTimelyLocalized'], planReasons=replay['planReasons'])
     if provider_sha is not None:
         report['providerSha256'] = provider_sha
+    if provider_variant is not None:
+        report['providerVariant'] = provider_variant
     (output / 'result.json').write_text(json.dumps(dict(report, measuredFrames=invocations), indent=2) + '\n',
                                        encoding='utf-8')
     return report
@@ -253,12 +256,12 @@ if __name__ == '__main__':
     parser.add_argument('--cadence-hz', type=int, choices=(5, 10, 15), default=10)
     parser.add_argument('--speed-mode', choices=('visual_tempo_live_hud', 'recorded_hud'), default='visual_tempo_live_hud')
     parser.add_argument('--max-speed-kmh', type=int, default=5)
-    parser.add_argument('--provider', choices=('lk', 'epipolar'), default='lk')
+    parser.add_argument('--provider', choices=('lk', 'epipolar', 'epipolar-exact-local'), default='lk')
     parser.add_argument('--propagate', action='store_true')
     options = vars(parser.parse_args())
     propagate = options.pop('propagate')
     provider = options.pop('provider')
-    if provider == 'epipolar':
+    if provider in ('epipolar', 'epipolar-exact-local'):
         if propagate:
             parser.error('--propagate requires --provider lk')
         from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
@@ -266,7 +269,7 @@ if __name__ == '__main__':
         from scripts.pilot import route_epipolar_proposals
 
         def factory(bank):
-            proposals = route_epipolar_proposals.EpipolarProposals(bank)
+            proposals = route_epipolar_proposals.EpipolarProposals(bank, exact_local=provider == 'epipolar-exact-local')
 
             def provide(frame, _anchor):
                 for rows, pixels in proposals.measure(frame.gray):
@@ -279,4 +282,4 @@ if __name__ == '__main__':
         def factory(bank):
             return measured_lk_provider(bank, propagate=propagate)
 
-    print(json.dumps(run(**options, provider_factory=factory, start_mode='recognized_route')))
+    print(json.dumps(run(**options, provider_factory=factory, provider_variant=provider, start_mode='recognized_route')))

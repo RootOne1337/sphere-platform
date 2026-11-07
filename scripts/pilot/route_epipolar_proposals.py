@@ -117,7 +117,8 @@ class EpipolarProposals:
 
     feature_size = (640, 360)
 
-    def __init__(self, bank):
+    def __init__(self, bank, *, exact_local=False):
+        self.exact_local = exact_local
         hud = reconstruction_mask(tuple(dict.fromkeys((*_precise_hud(), VEHICLE_MIRROR, WATERMARK))), SIZE)
         kernel = np.ones((17, 17), np.uint8)
         self.query_mask, reference_mask = [cv.erode(mask, kernel, borderType=cv.BORDER_CONSTANT, borderValue=0)
@@ -167,15 +168,20 @@ class EpipolarProposals:
                     votes[hit.imgIdx] += max(0., .62 - hit.distance)
         ranked = np.argsort(-votes, kind='stable')
         refs = dict.fromkeys([*ranked[:5], *self.gradient.rank(gray)[:3]])
-        cv.setRNGSeed(17)
-        index = cv.FlannBasedMatcher(dict(algorithm=1, trees=4), dict(checks=48))
-        index.add([desc])
-        index.train()
+        index = None
+        if not self.exact_local:
+            cv.setRNGSeed(17)
+            index = cv.FlannBasedMatcher(dict(algorithm=1, trees=4), dict(checks=48))
+            index.add([desc])
+            index.train()
         exact = cv.BFMatcher(cv.NORM_L2)
         proposals = []
         for ref in refs:
             _, reference_points, reference_desc, _, _ = self.views[ref]
-            outward = index.knnMatch(reference_desc, k=2)
+            if index is None:
+                outward = exact.knnMatch(reference_desc, desc, k=2)
+            else:
+                outward = index.knnMatch(reference_desc, k=2)
             inward = exact.match(desc, reference_desc)
             pairs = [(a.queryIdx, a.trainIdx) for pair in outward if len(pair) == 2 for a, b in [pair]
                      if a.distance < .80 * b.distance and inward[a.trainIdx].trainIdx == a.queryIdx]
