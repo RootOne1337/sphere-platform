@@ -37,7 +37,8 @@ export function readVehicleHudSpeed(value:unknown,reply:NavigationReply):number|
   if(!value||typeof value!=='object')return null;
   const speed=value as Record<string,unknown>,pose=reply.pose;
   if(speed.status!=='accepted'||speed.hudProfile!=='black_russia_scooter_v1'||speed.units!=='game_hud_kmh'||speed.world_metric!==false
-    ||speed.epoch!==reply.captureEpoch||pose.capture_epoch!==reply.captureEpoch
+    ||typeof pose.capture_epoch!=='string'||! /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(pose.capture_epoch)
+    ||speed.epoch!==pose.capture_epoch
     ||speed.sequence!==reply.sequence||pose.receiver_sequence!==reply.sequence||speed.jpeg_sha256!==reply.jpegSha256
     ||typeof pose.received_at!=='number'||!Number.isFinite(pose.received_at)||speed.received_at!==pose.received_at
     ||typeof pose.source_rgb_sha256!=='string'||! /^[0-9a-f]{64}$/.test(pose.source_rgb_sha256)||speed.source_rgb_sha256!==pose.source_rgb_sha256

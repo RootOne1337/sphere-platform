@@ -187,7 +187,7 @@ test('an unknown speed is coast with zero steering and visibly unknown, never sy
   fireEvent.keyDown(window,{code:'Escape'});await screen.findByText('Освобождение: CLOSED');
 });
 
-test.each([true,false])('a current HUD reading during pose search is diagnostic only (bound JPEG %s)',async bound=>{
+test.each(['bound','wrong JPEG','wrong worker epoch'] as const)('a current HUD reading during pose search is diagnostic only (%s)',async bindingCase=>{
   jest.spyOn(performance,'now').mockReturnValue(1000);
   const f=vehicleFixture({plan:p=>({...p,phase:'waiting',reason:'vehicle_confirming_position',pedal:'coast',steering:0,
     observedSpeedKmh:null,targetSpeedKmh:null,speedAccepted:false})});
@@ -195,17 +195,17 @@ test.each([true,false])('a current HUD reading during pose search is diagnostic 
   jest.mocked(reconstructionRequest).mockImplementation(async(...args)=>{
     const response=await original(...args);
     if(!args[0].endsWith('/observe'))return response;
-    const value=await response.json(),rgb='d'.repeat(64);
+    const value=await response.json(),rgb='d'.repeat(64),workerEpoch='12345678-abcd-4abc-9abc-0123456789ab';
     value.pose={state:'unknown',reason:'route_pose_not_verified',inliers:0,segment:null,progress_units:null,polyline_px:[],
-      capture_epoch:value.captureEpoch,receiver_sequence:value.sequence,received_at:50,source_rgb_sha256:rgb};
-    value.speedObservation={status:'accepted',speed_kmh:22,confidence:94,epoch:value.captureEpoch,sequence:value.sequence,
-      received_at:50,source_rgb_sha256:rgb,jpeg_sha256:bound?value.jpegSha256:'f'.repeat(64),
+      capture_epoch:workerEpoch,receiver_sequence:value.sequence,received_at:50,source_rgb_sha256:rgb};
+    value.speedObservation={status:'accepted',speed_kmh:22,confidence:94,epoch:bindingCase==='wrong worker epoch'?value.captureEpoch:workerEpoch,sequence:value.sequence,
+      received_at:50,source_rgb_sha256:rgb,jpeg_sha256:bindingCase==='wrong JPEG'?'f'.repeat(64):value.jpegSha256,
       hudProfile:'black_russia_scooter_v1',units:'game_hud_kmh',world_metric:false};
     return {json:async()=>value} as Response;
   });
   f.startVehicle();
   await waitFor(()=>expect(screen.getByRole('status')).toHaveTextContent('Ищем положение по ориентирам; педали отпущены'));
-  expect(screen.getByLabelText('Скорость транспорта по последнему ответу')).toHaveTextContent(bound?'22 км/ч':'не подтверждён');
+  expect(screen.getByLabelText('Скорость транспорта по последнему ответу')).toHaveTextContent(bindingCase==='bound'?'22 км/ч':'не подтверждён');
   expect(f.vehicleLease.neutral).toHaveBeenCalled();
   expect(f.vehicleLease.setVehicle).not.toHaveBeenCalled();
   fireEvent.keyDown(window,{code:'Escape'});await screen.findByText('Освобождение: CLOSED');
