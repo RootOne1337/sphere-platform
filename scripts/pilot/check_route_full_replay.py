@@ -20,13 +20,20 @@ def file_sha(path):
     with Path(path).open('rb') as file:return hashlib.file_digest(file,'sha256').hexdigest()
 
 
-def observation_timing(presented_at, sent_at, answered_at):
+def observation_timing(presented_at, sent_at, answered_at, *, scheduled_at=None):
     if (not all(math.isfinite(t) for t in (presented_at,sent_at,answered_at))
             or not presented_at<=sent_at<=answered_at):
         raise ValueError('replay_observation_clock_invalid')
     age=(answered_at-presented_at)*1000
-    return dict(encodeMs=(sent_at-presented_at)*1000,replyMs=(answered_at-sent_at)*1000,
-                queryAgeMs=age,queryExpired=age>=250)
+    timing = dict(encodeMs=(sent_at-presented_at)*1000, replyMs=(answered_at-sent_at)*1000,
+                  queryAgeMs=age, queryExpired=age>=250)
+    if scheduled_at is not None:
+        if not math.isfinite(scheduled_at) or scheduled_at > presented_at:
+            raise ValueError('replay_observation_clock_invalid')
+        source_age = (answered_at-scheduled_at)*1000
+        timing.update(presentationLagMs=(presented_at-scheduled_at)*1000,
+                      sourceAgeMs=source_age, sourceExpired=source_age>=250)
+    return timing
 
 
 def query_provenance(reference, query, reference_indices):

@@ -150,6 +150,9 @@ def run(job, output, *, diagnostic=None, holdout=None, from_seconds=0, max_secon
                   cadenceHz=cadence_hz, descriptorRecoveryPolicy=recovery_policy,
                   observations=len(rows), skippedLate=skipped,
                   timelyLocalized=sum(row['pose']['state'] == 'localized' and not row['queryExpired'] for row in rows),
+                  sourceTimelyLocalized=sum(row['pose']['state'] == 'localized' and not row['sourceExpired']
+                                            for row in rows),
+                  sourceExpiredObservations=sum(row['sourceExpired'] for row in rows),
                   methodCounts=dict(Counter(row['method'] for row in rows)),
                   poseCounts=dict(Counter(row['pose']['state'] for row in rows)), samples=rows)
     if observer is None:
@@ -254,7 +257,7 @@ def replay_http(target, key, active, expected, geometry, frames, excluded, from_
             raw, sequence = encoded.tobytes(), len(rows) + 1
             sent = time.perf_counter()
             result = request('observe-jpeg', raw=raw, sequence=sequence)
-            timing = observation_timing(presented, sent, time.perf_counter())
+            timing = observation_timing(presented, sent, time.perf_counter(), scheduled_at=due)
             if (result['physicalActions'] != 0 or result['jpegSha256'] != hashlib.sha256(raw).hexdigest()
                     or result['id'] != sid or result['captureEpoch'] != epoch or result['sequence'] != sequence
                     or result['geometrySha256'] != expected['geometry_sha256']):

@@ -54,3 +54,14 @@ def test_a_fast_http_reply_cannot_hide_an_expired_encoded_query():
     assert timing['queryExpired'] is True
     with pytest.raises(ValueError,match='clock_invalid'):
         observation_timing(10.,9.9,10.1)
+
+
+def test_a_late_presentation_cannot_hide_an_expired_source_frame():
+    timing = observation_timing(10.08, 10.12, 10.25, scheduled_at=10.)
+    assert timing['presentationLagMs'] == pytest.approx(80)
+    assert timing['queryAgeMs'] == pytest.approx(170)
+    assert timing['queryExpired'] is False
+    assert timing['sourceAgeMs'] == pytest.approx(250)
+    assert timing['sourceExpired'] is True
+    with pytest.raises(ValueError, match='clock_invalid'):
+        observation_timing(10., 10.1, 10.2, scheduled_at=10.05)
