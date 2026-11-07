@@ -11,6 +11,9 @@ test('initial acquisition is not described as losing a previously acquired vehic
   expect(vehicleReasonLabel('vehicle_confirming_position',true)).toContain('Положение потеряно');
   expect(vehicleReasonLabel('vehicle_confirming_current_position')).toContain('Три свежих подтверждения');
 });
+test('following describes a plan update independently of the pedal used',()=>{
+  expect(vehicleReasonLabel('vehicle_continuous_pursuit')).toBe('План движения обновлён по свежему кадру');
+});
 test('following requires same-reply accepted actual speed, target speed and camera direction',()=>{
   expect(readVehiclePlan(plan)).toEqual(plan);
   for(const change of [{observedSpeedKmh:null},{targetSpeedKmh:null},{speedAccepted:false},{maxSpeedKmh:51},{targetSpeedKmh:16},

@@ -33,6 +33,15 @@ type Run={id:string;job:ReconstructionJob;abort:AbortController;lease:WalkInputL
   freshUntil:number|null;freshWaits:number;trace:WalkRunDiagnostics;maxSeconds:number;maxSpeedKmh?:number;observationCount:number;positionConfirmed:boolean;
   observe:(()=>void)|null;inFlight:boolean;nextObservationAt:number;startMode:StartMode;camera:WalkCameraServo|null;binaryJpeg?:boolean;lastPreviewAt?:number;diagnosticVideo?:DiagnosticVideoCapture};
 type ResumeIntent={job:string;key:string;clip:string|null;epoch:string;width:number;height:number;remainingMs:number};
+const poseFailureLabels=new Map([
+  ['route_pose_not_verified','Геометрическая проверка кадра не подтвердила позу.'],
+  ['route_pose_discontinuity','Новая поза не согласуется с недавним движением. Ищем подтверждение на следующих кадрах.'],
+  ['route_progress_ambiguous','У кадра несколько возможных участков маршрута. Уточняем положение.'],
+  ['route_outside_observed_corridor','Поза определена за пределами участка вокруг записанного пути.'],
+  ['route_repeated_rgb_not_independent','Изображение повторилось. Для подтверждения нужен новый кадр.'],
+  ['route_observation_gap','После паузы кадров повторно подтверждаем положение.'],
+  ['route_frame_expired_during_localization','Этот кадр устарел во время обработки.'],
+]);
 const gapReason=(active:Run|null)=>{
   try{const health=active?.lease?.sourceHealth?.();
     return health?.hidden?'presentation_gap_hidden':health?.encodedAgeMs!=null&&health.encodedAgeMs<500?'presentation_gap_encoded_active':'presentation_gap_packets_unconfirmed';
@@ -465,6 +474,9 @@ export function WalkingRoutePilot({job,clip,video,ready,binding,assetsReady,inpu
     :stageCounts?'нет ракурсов':'нет данных';
   const detailReason=`Последний ответ: ${last?.poseReason??'ожидается'} · расчёт ${last?`${last.computeMs.toFixed(1)} мс`:'—'}`;
   const detailStages=`Пары LK после проверки по ракурсам: ${stageText} · признаков кадра для дескрипторов: ${last?.localizationDiagnostic?.queryFeatures??'нет данных'}`;
+  const poseNotice=last?.poseState==='localized'
+    ?'Последний обработанный кадр дал подтверждённую позу по 3D-ориентирам.'
+    :poseFailureLabels.get(last?.poseReason??'')??'Ожидаем подтверждение положения по новым кадрам.';
   return <section aria-label={vehicleMode?'Тест транспорта по маршруту':'Пеший тест маршрута'} className="space-y-3 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4">
     <div className="flex items-center gap-2">{vehicleMode?<Car size={19} className="text-amber-500"/>:<Footprints size={19} className="text-amber-500"/>}<h3 className="font-semibold">{vehicleMode?'Транспорт · газ и руль по живому кадру':'Пеший проход · живой стик'}</h3><span className="ml-auto text-xs text-muted-foreground">{budgetSeconds?`до ${budgetSeconds} с`:vehicleMode?`до ${durationSeconds} с`:'время по длине маршрута · до 10 мин'} · до 35% стика</span></div>
     <p aria-label="Диагностика локализации" className="h-10 overflow-hidden text-[10px] leading-5 text-muted-foreground"><span className="block truncate">Контур {vehicleMode?'vehicle_live_v1':'walk_live_v8'} · {last?.captureMode??'захват ожидается'} · {last?.method??'локализация ожидается'}</span><span className="block truncate">Ракурсов {last?.localizationDiagnostic?.candidateCount??'—'} · пар LK до {last?.localizationDiagnostic?.maxRetainedLkCount??'—'} · геометрических гипотез {last?.localizationDiagnostic?.verifiedCandidateCount??'—'}</span></p>
@@ -489,7 +501,7 @@ export function WalkingRoutePilot({job,clip,video,ready,binding,assetsReady,inpu
     {vehicleMode&&<div aria-label="Скорость транспорта по последнему ответу" className="rounded-lg border p-3 text-xs"><p>Спидометр в последнем кадре — {last?.vehicle?.hudSpeedKmh==null?'не подтверждён':`${last.vehicle.hudSpeedKmh} км/ч`} · {visualTempo?'тестовая цель':'цель записи'} — {last?.vehicle?.targetSpeedKmh==null?'неизвестна':`${last.vehicle.targetSpeedKmh} км/ч`}</p><p className="mt-1 text-muted-foreground">Показание спидометра и подтверждение положения проверяются отдельно.</p></div>}
     {visibilityPaused&&<p className="rounded-lg border border-sky-500/25 bg-sky-500/5 p-3 text-xs">Проход на паузе: вкладка скрыта, касания закрываются. При возврате продолжим с текущего узнанного места после подтверждения закрытия ввода и свежего потока. Esc отменяет продолжение.</p>}
     <p role="status" className="h-20 overflow-auto rounded-lg border bg-background/60 p-3 text-xs">{notice}</p>
-    <p aria-label="Состояние узнавания" className="h-10 overflow-hidden text-xs leading-5 text-muted-foreground">{last?.poseState==='localized'?'Положение подтверждено по 3D-ориентирам.':last?.poseReason==='route_pose_not_verified'?'На текущем изображении положение не подтверждено по ориентирам.':last?.poseReason==='route_observation_gap'?'После паузы кадров повторно подтверждаем положение.':last?.poseReason==='route_frame_expired_during_localization'?'Этот кадр устарел во время обработки.':'Ожидаем подтверждение положения по новым кадрам.'}</p>
+    <p aria-label="Состояние узнавания" className="h-10 overflow-hidden text-xs leading-5 text-muted-foreground">{poseNotice}</p>
     {stopDetail&&<p className="rounded-lg border border-amber-500/25 bg-amber-500/5 p-3 text-xs">{stopDetail}</p>}
     <div aria-label="Подтверждение движения" className="grid gap-2 text-xs sm:grid-cols-3">
       <p className="rounded-lg border p-3">Инлайеры последней позы: <strong aria-label="Инлайеры текущей позы прохода">{last&&last.poseState!=='unknown'?last.inliers:'—'}</strong></p>

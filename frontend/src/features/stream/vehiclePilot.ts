@@ -105,7 +105,7 @@ export function vehicleReasonLabel(reason:string,positionPreviouslyConfirmed=fal
     vehicle_confirming_position:positionPreviouslyConfirmed?'Положение потеряно: газ отпущен, ожидаем подтверждённые ориентиры':'Ищем положение по ориентирам; педали отпущены',
     vehicle_fresh_pose_required:'Ожидаем свежее положение; движение приостановлено',
     vehicle_speed_unconfirmed:'Скорость не подтверждена — газ отпущен; ждём свежие показания',
-    vehicle_continuous_pursuit:'Следуем маршруту: газ удерживается, руль корректируется по свежим кадрам',
+    vehicle_continuous_pursuit:'План движения обновлён по свежему кадру',
     vehicle_confirming_end:'Подтверждаем конец маршрута и остановку транспорта',
     vehicle_camera_trace_end_confirmed:'Конец записанного пути подтверждён; транспорт остановлен',
     vehicle_relocalization_timeout:'Положение не восстановилось за 15 секунд; сеанс завершён с отпущенными педалями',

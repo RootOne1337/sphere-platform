@@ -244,7 +244,7 @@ test('vehicle goes neutral through loss and tentative recovery, then resumes on 
     const response=await original(...args);if(!args[0].endsWith('/observe'))return response;
     const value=await response.json();
     if(stage==='confirming')value.pose={...value.pose,state:'confirming',inliers:351,reason:'route_pose_confirming'};
-    else if(stage!=='following')value.pose={...value.pose,state:'unknown',inliers:0,reason:'route_pose_not_verified'};
+    else if(stage!=='following')value.pose={...value.pose,state:'unknown',inliers:0,reason:stage==='lost'?'route_pose_discontinuity':'route_pose_not_verified'};
     value.localizationDiagnostic={schema:'sphere-localization-observation-diagnostic-v1',candidateCount:3,maxRetainedLkCount:stage==='following'?72:stage==='initial'?0:12,verifiedCandidateCount:stage==='following'?1:0,candidateReferenceIndices:[165,171,170],flowRetainedByCandidate:stage==='initial'?[0,0,0]:stage==='following'?[72,4,0]:[12,4,0],...(stage==='confirming'?{queryFeatures:351}:{}),descriptors:['ignored']};
     return {json:async()=>value} as Response;
   });
@@ -252,6 +252,7 @@ test('vehicle goes neutral through loss and tentative recovery, then resumes on 
   expect(screen.getByLabelText('Инлайеры текущей позы прохода')).toHaveTextContent('—');
   expect(screen.getByLabelText('Диагностика локализации')).toHaveTextContent('Ракурсов 3 · пар LK до 0 · геометрических гипотез 0');
   expect(screen.getByLabelText('Причина и этапы последнего кадра')).toHaveTextContent('route_pose_not_verified');
+  expect(screen.getByLabelText('Состояние узнавания')).toHaveTextContent('Геометрическая проверка кадра не подтвердила позу');
   expect(screen.getByLabelText('Причина и этапы последнего кадра')).toHaveTextContent('#166: 0 / #172: 0 / #171: 0 · признаков кадра для дескрипторов: нет данных');
   expect(screen.getByLabelText('Диагностика локализации')).toHaveClass('h-10');
   expect(screen.getByLabelText('Причина и этапы последнего кадра')).toHaveClass('h-16','overflow-hidden');
@@ -259,10 +260,12 @@ test('vehicle goes neutral through loss and tentative recovery, then resumes on 
   expect(f.vehicleLease.setVehicle).not.toHaveBeenCalled();expect(f.vehicleLease.neutral).toHaveBeenCalled();
   stage='following';now+=200;fresh();await waitFor(()=>expect(f.vehicleLease.setVehicle).toHaveBeenCalled());
   expect(screen.getByLabelText('Инлайеры текущей позы прохода')).toHaveTextContent('40');
+  expect(screen.getByLabelText('Состояние узнавания')).toHaveTextContent('Последний обработанный кадр дал подтверждённую позу');
   expect(screen.getByLabelText('Диагностика локализации')).toHaveTextContent('пар LK до 72 · геометрических гипотез 1');
   stage='lost';now+=200;fresh();await waitFor(()=>expect(screen.getByRole('status')).toHaveTextContent('Положение потеряно'));
   expect(screen.getByLabelText('Инлайеры текущей позы прохода')).toHaveTextContent('—');
   expect(screen.getByLabelText('Причина и этапы последнего кадра')).toHaveTextContent('#166: 12 / #172: 4 / #171: 0');
+  expect(screen.getByLabelText('Состояние узнавания')).toHaveTextContent('Новая поза не согласуется с недавним движением');
   const history=screen.getByRole('table');
   expect(history).toHaveTextContent('Ищем положение по ориентирам; педали отпущены');
   expect(history).toHaveTextContent('Положение потеряно');
@@ -741,7 +744,7 @@ test('waiting camera does not hide failed place recognition in the UI or saved r
   });
   lease.canLook=()=>true;lease.drag=jest.fn(async()=>true);
   view({scope:'e'.repeat(32),input:{issue:null,cameraIssue:null,open}});start();
-  await screen.findByText('На текущем изображении положение не подтверждено по ориентирам.');
+  await screen.findByText('Геометрическая проверка кадра не подтвердила позу.');
   fireEvent.keyDown(window,{code:'Escape'});await screen.findByText('Освобождение: CLOSED');
   await waitFor(()=>expect(saveRouteDebugReport).toHaveBeenCalled());
   expect(jest.mocked(saveRouteDebugReport).mock.calls.at(-1)?.[3]).toMatchObject({observations:[expect.objectContaining({reason:'walk_confirming_start'})]});
