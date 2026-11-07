@@ -1,9 +1,12 @@
 """A duplicate video must not inflate independent repeat-pass evidence."""
+import hashlib
+import json
 from types import SimpleNamespace
 
 import pytest
 
 from scripts.pilot.check_route_full_replay import query_provenance,observation_timing
+from scripts.pilot.check_vehicle_http_replay import browser_tape_frames
 
 
 def test_observation_expires_at_browser_cutoff():
@@ -65,3 +68,35 @@ def test_a_late_presentation_cannot_hide_an_expired_source_frame():
     assert timing['sourceExpired'] is True
     with pytest.raises(ValueError, match='clock_invalid'):
         observation_timing(10., 10.1, 10.2, scheduled_at=10.05)
+
+
+@pytest.mark.parametrize('fault', [None, 'sha', 'timestamp', 'remux'])
+def test_browser_tape_binds_exact_bytes_and_source_timestamp(tmp_path, fault):
+    video_sha, mp4_sha = '1' * 64, '2' * 64
+    source = SimpleNamespace(geometry=(1920, 1080), frames=[{'index': 3, 'relative_ticks_90k': 3030}],
+                             originals={'manifest.json': b'manifest', 'frames.jsonl': b'journal'})
+    jpeg = b'\xff\xd8\xff\xd9'
+    tape = dict(schema='sphere-recorded-browser-jpeg-tape-v1', physicalActions=0,
+                capture='playback_video_frame_callback', realWebRTC=False, geometry=list(source.geometry),
+                mp4Sha256=mp4_sha, rows=[dict(ticks90k=3030, bytes=len(jpeg),
+                                              sha256=hashlib.sha256(jpeg).hexdigest())])
+    remux = dict(schema='sphere-lossless-mp4-export-v1', reencoded=False, frames=1,
+                 source_video_sha256=video_sha, mp4_sha256=mp4_sha,
+                 source_manifest_sha256=hashlib.sha256(source.originals['manifest.json']).hexdigest(),
+                 source_frames_sha256=hashlib.sha256(source.originals['frames.jsonl']).hexdigest(),
+                 pixels_identical=True, original_timestamps_preserved=True)
+    if fault == 'sha':
+        tape['rows'][0]['sha256'] = '0' * 64
+    if fault == 'timestamp':
+        tape['rows'][0]['ticks90k'] = 3031
+    if fault == 'remux':
+        remux['source_video_sha256'] = '3' * 64
+    (tmp_path / '3030.jpg').write_bytes(jpeg)
+    (tmp_path / 'result.json').write_text(json.dumps(tape))
+    receipt = tmp_path / 'remux.json'
+    receipt.write_text(json.dumps(remux))
+    if fault:
+        with pytest.raises(ValueError, match='vehicle_replay_browser_tape_'):
+            browser_tape_frames(tmp_path, receipt, source, video_sha)
+    else:
+        assert list(browser_tape_frames(tmp_path, receipt, source, video_sha)) == [(source.frames[0], jpeg)]

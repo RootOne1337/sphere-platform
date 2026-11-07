@@ -43,9 +43,54 @@ def copy_checked(source, target, root, hashes):
     hashes[str(source.relative_to(root))] = before
 
 
+def browser_tape_frames(directory, remux_receipt, capture, source_video_sha):
+    """Use the displayed-frame JPEG bytes, bound to validated source timestamps."""
+    report_path = directory / 'result.json'
+    if report_path.is_symlink() or remux_receipt.is_symlink():
+        raise ValueError('vehicle_replay_browser_tape_scope')
+    if report_path.stat().st_size > 512 * 1024 or remux_receipt.stat().st_size > 64 * 1024:
+        raise ValueError('vehicle_replay_browser_tape_quota')
+    tape = json.loads(report_path.read_bytes())
+    receipt = json.loads(remux_receipt.read_bytes())
+    if not isinstance(tape, dict) or not isinstance(receipt, dict):
+        raise ValueError('vehicle_replay_browser_tape_binding')
+    rows = tape.get('rows')
+    if (tape.get('schema') != 'sphere-recorded-browser-jpeg-tape-v1' or tape.get('physicalActions') != 0
+            or tape.get('capture') != 'playback_video_frame_callback' or tape.get('realWebRTC') is not False
+            or tape.get('geometry') != list(capture.geometry) or not isinstance(rows, list) or not 1 <= len(rows) < 300
+            or receipt.get('schema') != 'sphere-lossless-mp4-export-v1' or receipt.get('reencoded') is not False
+            or receipt.get('source_video_sha256') != source_video_sha or receipt.get('frames') != len(capture.frames)
+            or receipt.get('source_manifest_sha256') != hashlib.sha256(capture.originals['manifest.json']).hexdigest()
+            or receipt.get('source_frames_sha256') != hashlib.sha256(capture.originals['frames.jsonl']).hexdigest()
+            or receipt.get('pixels_identical') is not True or receipt.get('original_timestamps_preserved') is not True
+            or not isinstance(tape.get('mp4Sha256'), str) or len(tape['mp4Sha256']) != 64
+            or tape['mp4Sha256'] != receipt.get('mp4_sha256')):
+        raise ValueError('vehicle_replay_browser_tape_binding')
+    by_ticks = {frame['relative_ticks_90k']: frame for frame in capture.frames}
+    items = []
+    last = -1
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError('vehicle_replay_browser_tape_timestamp_or_size')
+        ticks = row.get('ticks90k')
+        if (type(ticks) is not int or ticks <= last or ticks not in by_ticks
+                or type(row.get('bytes')) is not int or not 4 <= row['bytes'] <= 384 * 1024):
+            raise ValueError('vehicle_replay_browser_tape_timestamp_or_size')
+        path = directory / f'{ticks}.jpg'
+        if path.is_symlink() or not path.is_file() or path.stat().st_size != row['bytes']:
+            raise ValueError('vehicle_replay_browser_tape_frame')
+        with path.open('rb') as file:
+            raw = file.read(384 * 1024 + 1)
+        if len(raw) != row['bytes'] or raw[:2] != b'\xff\xd8' or hashlib.sha256(raw).hexdigest() != row.get('sha256'):
+            raise ValueError('vehicle_replay_browser_tape_frame')
+        items.append((by_ticks[ticks], raw))
+        last = ticks
+    return (item for item in items)
+
+
 def run(job, output, *, diagnostic=None, holdout=None, from_seconds=0, max_seconds=15,
         start_mode='beginning', speed_mode='visual_tempo_live_hud', max_speed_kmh=5,
-        observer=None, cadence_hz=10):
+        observer=None, cadence_hz=10, browser_tape=None, tape_opencv_control=False):
     initialize_route_cpu_runtime()
     from motor_worker.browser_teach import validate_browser, decoded_browser
     from motor_worker.route_reference_lk import ReferenceLKRoute
@@ -64,6 +109,8 @@ def run(job, output, *, diagnostic=None, holdout=None, from_seconds=0, max_secon
             or not math.isfinite(from_seconds) or not math.isfinite(max_seconds)
             or not 0 <= from_seconds <= max_seconds - 1 or max_seconds > 55
             or (diagnostic is not None and holdout is not None)
+            or browser_tape is not None and holdout is None
+            or tape_opencv_control and browser_tape is None
             or start_mode not in ('beginning', 'recognized_route')
             or speed_mode not in ('visual_tempo_live_hud', 'recorded_hud')
             or type(max_speed_kmh) is not int or not 1 <= max_speed_kmh <= 50
@@ -106,6 +153,21 @@ def run(job, output, *, diagnostic=None, holdout=None, from_seconds=0, max_secon
             query, excluded = query_provenance(reference, capture, route.source_frame_indices)
         query_hashes = {path: file_sha(path) for path in (query_path / 'video.h264', query_path / 'frames.jsonl',
                                                           query_path / 'manifest.json')}
+        if browser_tape is not None:
+            directory, remux_receipt = (Path(p).resolve(strict=True) for p in browser_tape)
+            if any(not p.is_relative_to(pilot) for p in (directory, remux_receipt)):
+                raise ValueError('vehicle_replay_browser_tape_scope')
+            tape_meta = directory / 'result.json'
+            query_hashes.update({p: file_sha(p) for p in (tape_meta, remux_receipt)})
+            exact = browser_tape_frames(directory, remux_receipt, capture, query['queryVideoSha256'])
+            if tape_opencv_control:
+                indices = {row['index'] for row, _ in exact}
+                frames = filter_replay_frames(frames, indices)
+            else:
+                frames.close()
+                frames = exact
+            query.update(jpegOrigin='opencv_same_tape_indices' if tape_opencv_control else 'chromium_recorded_playback',
+                         browserTapeSha256=query_hashes[tape_meta])
     if capture.geometry[0] * reference.geometry[1] != capture.geometry[1] * reference.geometry[0]:
         raise ValueError('vehicle_replay_aspect_mismatch')
     alternative = selected['binding']['alternative_id']
@@ -164,6 +226,13 @@ def run(job, output, *, diagnostic=None, holdout=None, from_seconds=0, max_secon
             planReasons=dict(Counter(row['vehicle']['reason'] for row in rows)))
     (output / 'result.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
     return report
+
+
+def filter_replay_frames(frames, indices):
+    with closing(frames):
+        for row, frame in frames:
+            if row['index'] in indices:
+                yield row, frame
 
 
 def replay_http(target, key, active, expected, geometry, frames, excluded, from_seconds, max_seconds,
@@ -250,11 +319,15 @@ def replay_http(target, key, active, expected, geometry, frames, excluded, from_
                 time.sleep(delay)
             last = seconds
             presented = time.perf_counter()
-            rgb = cv.resize(image.to_ndarray(format='rgb24'), (960, 540), interpolation=cv.INTER_AREA)
-            ok, encoded = cv.imencode('.jpg', cv.cvtColor(rgb, cv.COLOR_RGB2BGR), [cv.IMWRITE_JPEG_QUALITY, 92])
-            if not ok or len(encoded) > 384 * 1024:
-                raise ValueError('vehicle_replay_jpeg')
-            raw, sequence = encoded.tobytes(), len(rows) + 1
+            if isinstance(image, bytes):
+                raw = image
+            else:
+                rgb = cv.resize(image.to_ndarray(format='rgb24'), (960, 540), interpolation=cv.INTER_AREA)
+                ok, encoded = cv.imencode('.jpg', cv.cvtColor(rgb, cv.COLOR_RGB2BGR), [cv.IMWRITE_JPEG_QUALITY, 92])
+                if not ok or len(encoded) > 384 * 1024:
+                    raise ValueError('vehicle_replay_jpeg')
+                raw = encoded.tobytes()
+            sequence = len(rows) + 1
             sent = time.perf_counter()
             result = request('observe-jpeg', raw=raw, sequence=sequence)
             timing = observation_timing(presented, sent, time.perf_counter(), scheduled_at=due)
@@ -302,11 +375,16 @@ def main():
     parser.add_argument('--observer', choices=('baseline', 'attached'),
                         help='Use the observer endpoint, with or without the existing reviewed attachment')
     parser.add_argument('--cadence-hz', choices=(5, 10), type=int, default=10)
+    parser.add_argument('--browser-tape', nargs=2, type=Path, metavar=('DIRECTORY', 'REMUX_RECEIPT'),
+                        help='Replay exact Chromium playback JPEGs for the validated holdout capture')
+    parser.add_argument('--tape-opencv-control', action='store_true',
+                        help='Re-encode the same validated tape indices from the original capture with OpenCV')
     args = parser.parse_args()
     result = run(args.job, args.output, diagnostic=args.diagnostic, holdout=args.holdout,
                  from_seconds=args.from_seconds, max_seconds=args.max_seconds, start_mode=args.start_mode,
                  speed_mode=args.speed_mode, max_speed_kmh=args.max_speed_kmh,
-                 observer=args.observer, cadence_hz=args.cadence_hz)
+                 observer=args.observer, cadence_hz=args.cadence_hz, browser_tape=args.browser_tape,
+                 tape_opencv_control=args.tape_opencv_control)
     print(json.dumps({key: value for key, value in result.items() if key not in ('samples', 'sourceHashes')}))
 
 

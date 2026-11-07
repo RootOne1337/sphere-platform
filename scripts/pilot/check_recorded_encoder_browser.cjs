@@ -1,11 +1,61 @@
 // Isolated Chromium: original H.264 remux, production encoder/worker, no input.
 const fs=require('fs'),path=require('path'),http=require('http'),crypto=require('crypto'),{spawn}=require('child_process');
-const root=path.resolve(__dirname,'../..'),out=path.resolve(process.argv[2]||''),cli=process.argv[3],media=path.resolve(process.argv[4]||''),loopback=process.argv[5]==='webrtc';
+const root=path.resolve(__dirname,'../..'),out=path.resolve(process.argv[2]||''),cli=process.argv[3],media=path.resolve(process.argv[4]||'');
+const mode=process.argv[5]||'playback',loopback=mode==='webrtc',tape=mode==='jpeg-tape';
+const fromSeconds=Number(process.argv[6]),toSeconds=Number(process.argv[7]);
+const playbackStart=Math.max(0,fromSeconds-1);
 const inside=p=>p.startsWith(path.join(root,'.local-pilot')+path.sep);
 if(!inside(out)||fs.existsSync(out)||!inside(media)||!fs.existsSync(media)||fs.statSync(media).size>256*1024**2||!cli||!fs.existsSync(cli))throw Error('bench_scope');
+if(!['playback','webrtc','jpeg-tape'].includes(mode)||tape&&(!Number.isFinite(fromSeconds)||!Number.isFinite(toSeconds)
+ ||fromSeconds<0||toSeconds<=fromSeconds||toSeconds-fromSeconds>10))throw Error('bench_window');
 fs.mkdirSync(out);const token=crypto.randomBytes(16).toString('hex'),ts=require(path.join(root,'frontend/node_modules/typescript'));
+const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+const mediaSha=tape?hash(fs.readFileSync(media)):null,stored=new Map();
 const compiled=ts.transpileModule(fs.readFileSync(path.join(root,'frontend/src/features/stream/walkFrameEncoder.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
-const page=`<!doctype html><meta charset="utf-8"><style>body{background:#091321;color:#eaf5ff;font:18px Segoe UI;padding:20px}video{width:550px}pre{font-size:15px}</style><h1>Recorded-game encoder comparison · ${loopback?'local WebRTC loopback':'MP4 playback'} · no Android input</h1><video id="source" src="/source.mp4" muted autoplay playsinline></video>${loopback?'<video id="receiver" muted autoplay playsinline></video>':''}<pre id="status">Running…</pre><script>
+const page=tape?`<!doctype html><meta charset="utf-8"><h1>Recorded-game JPEG tape · no Android input</h1>
+<video src="/source.mp4" muted playsinline width="720"></video><pre id="status">Running…</pre>
+<script src="/encoder.js"></script><script>
+(async()=>{
+ const video=document.querySelector('video');
+ await new Promise((resolve,reject)=>{
+  if(video.readyState>=1)return resolve();
+  video.addEventListener('loadedmetadata',resolve,{once:true});
+  video.addEventListener('error',()=>reject(Error('video_decode_error')),{once:true});
+ });
+ if(video.duration<=${toSeconds})throw Error('video_too_short');
+ if(video.currentTime!==${playbackStart})await new Promise(resolve=>{
+  video.addEventListener('seeked',resolve,{once:true});video.currentTime=${playbackStart};
+ });
+ const fallback=document.createElement('canvas');fallback.width=960;fallback.height=540;
+ const encoder=new WalkFrameEncoder(),rows=[];
+ const next=()=>new Promise(resolve=>video.requestVideoFrameCallback((now,meta)=>resolve({now,meta})));
+ let lastTicks=-1;
+ try{
+  await video.play();
+  while(rows.length<300){
+   const {now,meta}=await next();
+   if(meta.mediaTime>${toSeconds})break;
+   if(meta.mediaTime<${fromSeconds})continue;
+   const ticks=Math.round(meta.mediaTime*90000);
+   if(ticks<=lastTicks)continue;
+   const began=performance.now(),frame=await encoder.encode(video,fallback);
+   const elapsedMs=performance.now()-began;
+   const response=await fetch('/jpeg',{method:'POST',headers:{'X-Bench-Token':'${token}',
+    'X-Frame-Ticks':String(ticks),'X-Frame-Sha256':frame.sha},body:frame.blob});
+   if(!response.ok)throw Error('jpeg_write_'+response.status);
+   rows.push({ticks90k:ticks,sha256:frame.sha,presentedFrames:meta.presentedFrames,bytes:frame.blob.size,
+     callbackAgeMs:began-now,elapsedMs,...encoder.snapshot()});
+   lastTicks=ticks;
+  }
+ }finally{video.pause();encoder.close();}
+ if(!rows.length||rows.length>=300)throw Error('incomplete_tape');
+ const result={schema:'sphere-recorded-browser-jpeg-tape-v1',physicalActions:0,realWebRTC:false,
+  capture:'playback_video_frame_callback',userAgent:navigator.userAgent,geometry:[video.videoWidth,video.videoHeight],rows};
+ const response=await fetch('/result',{method:'POST',headers:{'X-Bench-Token':'${token}'},body:JSON.stringify(result)});
+ if(!response.ok)throw Error('tape_result_'+response.status);
+ document.querySelector('#status').textContent='Captured '+rows.length+' frames';document.body.dataset.state='complete';
+})().catch(async error=>{await fetch('/result',{method:'POST',headers:{'X-Bench-Token':'${token}'},body:JSON.stringify({error:String(error)})});document.body.dataset.state='complete';});
+</script>`:`<!doctype html><meta charset="utf-8"><style>body{background:#091321;color:#eaf5ff;font:18px Segoe UI;padding:20px}video{width:550px}pre{font-size:15px}</style><h1>Recorded-game encoder comparison · ${loopback?'local WebRTC loopback':'MP4 playback'} · no Android input</h1><video id="source" src="/source.mp4" muted autoplay playsinline></video>${loopback?'<video id="receiver" muted autoplay playsinline></video>':''}<pre id="status">Running…</pre><script>
 const NativeWorker=window.Worker;window.Worker=class extends NativeWorker{constructor(url,options){super(String(url)+'?readback='+(window.benchReadback?'1':'0'),options);}};
 </script><script src="/encoder.js"></script><script>
 (async()=>{const source=document.querySelector('#source');await source.play();let video=source,peers=[],received=null;
@@ -44,7 +94,35 @@ const server=http.createServer((req,res)=>{
   if(match){start=Number(match[1]);end=match[2]?Math.min(end,Number(match[2])):end;if(start>end||end>=size){res.writeHead(416);return res.end();}}
   res.writeHead(match?206:200,{'Content-Type':'video/mp4','Accept-Ranges':'bytes','Content-Length':end-start+1,...(match?{'Content-Range':`bytes ${start}-${end}/${size}`}:{})});return fs.createReadStream(media,{start,end}).pipe(res);
  }
- if(req.method==='POST'&&req.url==='/result'&&req.headers['x-bench-token']===token){let body='';req.on('data',chunk=>{body+=chunk;if(body.length>512*1024)req.destroy();});req.on('end',()=>{try{fs.writeFileSync(path.join(out,'result.json'),JSON.stringify(JSON.parse(body),null,2),{flag:'wx'});res.end('saved');}catch{res.writeHead(400);res.end();}});return;}
+ if(tape&&req.method==='POST'&&req.url==='/jpeg'&&req.headers['x-bench-token']===token){
+  const pts=req.headers['x-frame-ticks'],sha=req.headers['x-frame-sha256'],tick=Number(pts);
+  if(!/^\d{1,9}$/.test(pts||'')||!/^[a-f0-9]{64}$/.test(sha||'')||req.headers['content-type']!=='image/jpeg'
+      ||tick<Math.round(fromSeconds*90000)||tick>Math.round(toSeconds*90000)||stored.size>=300||stored.has(tick)){
+   res.writeHead(400);return res.end();
+  }
+  let size=0;const chunks=[];
+  req.on('data',chunk=>{size+=chunk.length;if(size>384*1024)req.destroy();else chunks.push(chunk);});
+  req.on('end',()=>{
+   try{
+    const jpeg=Buffer.concat(chunks);
+    if(jpeg.length<4||jpeg[0]!==255||jpeg[1]!==216||hash(jpeg)!==sha)throw Error('jpeg_integrity');
+    fs.writeFileSync(path.join(out,`${tick}.jpg`),jpeg,{flag:'wx'});stored.set(tick,sha);res.end('saved');
+   }catch{res.writeHead(400);res.end();}
+  });return;
+ }
+ if(req.method==='POST'&&req.url==='/result'&&req.headers['x-bench-token']===token){
+  let body='';req.on('data',chunk=>{body+=chunk;if(body.length>512*1024)req.destroy();});req.on('end',()=>{
+   try{
+    const result=JSON.parse(body);
+    if(tape&&!result.error){
+     if(result.rows.length!==stored.size||result.rows.some(row=>stored.get(row.ticks90k)!==row.sha256)
+         ||hash(fs.readFileSync(media))!==mediaSha)throw Error('tape_integrity');
+     result.mp4Sha256=mediaSha;
+    }
+    fs.writeFileSync(path.join(out,'result.json'),JSON.stringify(result,null,2),{flag:'wx'});res.end('saved');
+   }catch{res.writeHead(400);res.end();}
+  });return;
+ }
  res.writeHead(404);res.end();
 });
 server.listen(0,'127.0.0.1',()=>{
