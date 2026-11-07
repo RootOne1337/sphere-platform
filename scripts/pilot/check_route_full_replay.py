@@ -97,7 +97,8 @@ def run(source, output, *, query=None, max_seconds=55):
     def request(action, body=None, raw=None, sequence=None):
         headers={'Origin':'http://127.0.0.1:3015','X-Sphere-Reconstruction':'1','X-Job-Key':key}
         if raw is not None:
-            headers.update({'Content-Type':'image/jpeg','X-Route-Session':sid,'X-Capture-Epoch':epoch,'X-Frame-Sequence':str(sequence)})
+            headers.update({'Content-Type':'image/jpeg','X-Route-Session':sid,'X-Capture-Epoch':epoch,
+                            'X-Frame-Sequence':str(sequence),'X-Walk-Motion':'0'})
         else:raw=json.dumps(body).encode()
         with urlopen(Request(f'http://127.0.0.1:{server.server_address[1]}/jobs/{identity}/navigation/{action}',data=raw,headers=headers),timeout=10) as response:
             return json.load(response)
@@ -105,7 +106,8 @@ def run(source, output, *, query=None, max_seconds=55):
     rows=[];skipped=0;last_media=-1.;sequence=0;opened=False;cpu=time.process_time();wall=time.perf_counter();peak_private=private_bytes()
     try:
         request('walk-start',dict(id=sid,captureEpoch=epoch,width=capture.geometry[0],height=capture.geometry[1],sceneConfirmed=True,
-            footCameraAssumptionConfirmed=True,startMode='recognized_route',cameraTracking=True,cameraControl='continuous_drag_v1'))
+            footCameraAssumptionConfirmed=True,startMode='recognized_route',cameraTracking=True,
+            cameraControl='continuous_drag_v1',clientVersion='walk_live_v8'))
         opened=True;wall=time.perf_counter();first_media=None
         for row,image in decoded_browser(capture):
             seconds=row['relative_ticks_90k']/90000
