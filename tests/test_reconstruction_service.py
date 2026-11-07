@@ -39,6 +39,33 @@ def test_creation_is_idempotent_and_only_one_active(jobs):
     assert 'b' * 64 not in (job / 'control.json').read_text()
 
 
+@pytest.mark.parametrize(('phase', 'owned_process', 'active'), [
+    ('ready', False, False),
+    ('awaiting_qualification', False, False),
+    ('not_prepared', False, False),
+    ('pending_auto_prepare', False, False),
+    ('running', False, True),
+    ('ready', True, True),
+])
+def test_active_reuses_the_navigation_phase_from_status(jobs, monkeypatch, phase, owned_process, active):
+    job = create(jobs)
+    service.write_json(job / 'state.json', {'phase': 'sparse_complete'})
+    if phase == 'pending_auto_prepare':
+        control = job / 'control.json'
+        service.write_json(control, {**json.loads(control.read_bytes()), 'prepare_route': True})
+    if owned_process:
+        jobs.navigation.processes[job.name] = object()
+    reads = []
+
+    def navigation_status(target):
+        reads.append(target)
+        return {'phase': 'not_prepared' if phase == 'pending_auto_prepare' else phase}
+
+    monkeypatch.setattr(jobs.navigation, 'status', navigation_status)
+    assert jobs.active(job) is active
+    assert reads == [job]
+
+
 def test_detail_profile_is_preserved_and_does_not_relax_exclusive_execution(jobs):
     request = dict(id='a' * 32, key='b' * 64, mask='none', steps=30000)
     jobs.create(request)

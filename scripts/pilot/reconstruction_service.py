@@ -42,7 +42,7 @@ from scripts.pilot.reconstruction_quality import export_interval
 from scripts.pilot.resource_guard import collect, evaluate
 from scripts.pilot.route_reconstruction_resources import profile as route_resource_profile,findings as route_resource_findings
 from scripts.pilot.route_motion_audit import audit as audit_camera_motion
-from scripts.pilot.route_workspace import RouteWorkspaces
+from scripts.pilot.route_workspace import TERMINAL as NAVIGATION_TERMINAL, RouteWorkspaces
 from scripts.pilot.surface_asset import MAX_BYTES, MAX_FACES, validate_glb
 from scripts.pilot.walk_diagnostics import RuntimeMetadataRing
 
@@ -321,9 +321,14 @@ class Jobs:
     def active(self, job):
         state = self.status(job)
         live = self.navigation.live_status()
+        # pending_auto_prepare is the display label for a missing attempt.
+        # Reuse the validated phase instead of hashing the same source again.
+        navigation_pending = (job.name in self.navigation.processes
+                              or state['navigation']['phase'] not in NAVIGATION_TERMINAL | {
+                                  'not_prepared', 'pending_auto_prepare'})
         return (job.name in self.processes or state['phase'] not in TERMINAL or any(item['phase'] not in SURFACE_TERMINAL
                 for item in [state['surface'], *state['fragments']] if item)
-                or self.navigation.preparing(job) or live.get('job') == job.name)
+                or navigation_pending or live.get('job') == job.name)
 
     def surface_asset(self, job, fragment=None):
         status = self.surface_status(job, fragment)
