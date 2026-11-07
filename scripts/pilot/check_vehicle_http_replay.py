@@ -18,6 +18,7 @@ from contextlib import closing
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from scripts.pilot.check_route_full_replay import file_sha, observation_timing, query_provenance
@@ -179,9 +180,22 @@ def replay_http(target, key, active, expected, geometry, frames, excluded, from_
         else:
             headers.update({'Content-Type': 'image/jpeg', 'X-Route-Session': sid,
                             'X-Capture-Epoch': epoch, 'X-Frame-Sequence': str(sequence), 'X-Walk-Motion': '0'})
-        with urlopen(Request(f'http://127.0.0.1:{server.server_address[1]}/jobs/{target.name}/navigation/{action}',
-                             data=raw, headers=headers), timeout=15) as response:
-            return json.load(response)
+        http_request = Request(f'http://127.0.0.1:{server.server_address[1]}/jobs/{target.name}/navigation/{action}',
+                               data=raw, headers=headers)
+        try:
+            with urlopen(http_request, timeout=15) as response:
+                return json.load(response)
+        except HTTPError as error:
+            with error:
+                payload = error.read(512)
+            try:
+                reason = json.loads(payload).get('error', '')
+            except (ValueError, AttributeError):
+                reason = ''
+            if (not isinstance(reason, str) or len(reason) > 80 or not reason.isascii()
+                    or not reason.replace('_', '').isalnum()):
+                reason = 'unknown'
+            raise RuntimeError(f'vehicle_replay_http_{error.code}:{action}:{sequence}:{reason}') from None
 
     rows, skipped, opened = [], 0, False
     try:
