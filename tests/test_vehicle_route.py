@@ -356,6 +356,16 @@ class VehicleRouteTests(unittest.TestCase):
         self.assertEqual((result['phase'], result['pedal']), ('following', 'throttle'))
         self.assertAlmostEqual(self.follower.high_water, 2.7)
 
+    def test_forward_recovery_records_current_votes_with_a_lateral_offset(self):
+        self._acquire_moving_dense_trace()
+        for i in range(3):
+            progress = 2.5 + i * .1
+            plan = self.observe(progress, center=(.25, 0., progress), cross_track_units=.25,
+                                state='confirming' if i < 2 else 'localized')
+            self.assertEqual(plan['confirmationValidCount'], i + 1)
+            self.assertEqual(plan['phase'], 'waiting' if i < 2 else 'following')
+            self.now += .1
+
     def test_forward_recovery_keeps_earlier_post_loss_votes_inside_ordinary_limit(self):
         self._acquire_moving_dense_trace()
         for progress in (2.0, 2.1):

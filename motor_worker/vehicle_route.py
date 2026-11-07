@@ -217,7 +217,8 @@ class VehicleRouteFollower:
             return False
         reach = min(self.step * 16., self.total * .10, recorded['limit'],
                     epsilon + max(self.recent_progress_rates) * elapsed)
-        return max(progress - self.high_water, self.np.linalg.norm(center - self.last_center)) <= reach
+        center_displacement = float(self.np.linalg.norm(center - self.last_center))
+        return max(progress - self.high_water, center_displacement) <= reach
 
     def observe(self, pose, speed, *, motion_active=None):
         np, now = self.np, self.clock()
