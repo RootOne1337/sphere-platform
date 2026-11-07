@@ -1,4 +1,4 @@
-"""Isolated exact-JPEG proof of asynchronous, acknowledgment-only frame intake."""
+"""Isolated exact-JPEG replay fixtures with an auxiliary frame lane."""
 from __future__ import annotations
 
 import hashlib
@@ -10,6 +10,8 @@ import threading
 import time
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from unittest.mock import patch
@@ -18,6 +20,14 @@ from urllib.request import Request, urlopen
 
 from scripts.pilot import check_vehicle_http_replay as replay
 from scripts.pilot.check_route_full_replay import observation_timing
+
+
+@dataclass(frozen=True)
+class AssistFrame:
+    received_at: float
+    sequence: int
+    jpeg_sha256: str
+    jpeg: bytes
 
 
 class AssistMailbox:
@@ -32,6 +42,7 @@ class AssistMailbox:
         self.clock = clock
         self.lock = threading.Lock()
         self.binding = None
+        self.generation = 0
         self.deadline = 0
         self.high_sequence = 0
         self.rows = deque(maxlen=self.max_frames)
@@ -43,6 +54,7 @@ class AssistMailbox:
             if binding is not None and binding == self.binding and deadline == self.deadline:
                 return
             self.binding, self.deadline = binding, deadline
+            self.generation += 1
             self.high_sequence = self.evicted = 0
             self.rows.clear()
             self.digests.clear()
@@ -51,7 +63,7 @@ class AssistMailbox:
         self.start(None, 0)
 
     def _prune(self, now):
-        while self.rows and now - self.rows[0][0] >= self.max_age:
+        while self.rows and now - self.rows[0].received_at >= self.max_age:
             self.rows.popleft()
 
     def put(self, binding, sequence, digest, raw):
@@ -72,66 +84,48 @@ class AssistMailbox:
             if digest in self.digests:
                 raise ValueError('assist_repeated_jpeg')
             self.evicted += int(len(self.rows) == self.max_frames)
-            self.rows.append((now, sequence, digest, raw))
+            self.rows.append(AssistFrame(now, sequence, digest, raw))
             self.digests.append(digest)
             self.high_sequence = sequence
 
     def snapshot(self, binding, *, after, before):
+        return tuple((row.sequence, row.jpeg_sha256) for row in self.prior_frames(binding, after=after, before=before))
+
+    def prior_frames(self, binding, *, after, before):
+        return self.freeze(binding, after=after, before=before)[1]
+
+    def freeze(self, binding, *, after, before):
         with self.lock:
             now = self.clock()
             self._prune(now)
             if binding != self.binding or now >= self.deadline:
+                return self.generation, ()
+            return self.generation, tuple(row for row in self.rows if after < row.sequence < before)
+
+    def consume(self, snapshot):
+        generation, frames = snapshot
+        with self.lock:
+            now = self.clock()
+            if generation != self.generation or now >= self.deadline:
                 return ()
-            return tuple((sequence, sha) for _, sequence, sha, _ in self.rows if after < sequence < before)
+            return tuple(frame for frame in frames if now - frame.received_at < self.max_age)
 
     def counts(self):
         with self.lock:
-            return len(self.rows), sum(len(row[3]) for row in self.rows), self.evicted
+            return len(self.rows), sum(len(row.jpeg) for row in self.rows), self.evicted
 
 
-def fixture_http(target, key, active, expected, geometry, frames, excluded, provider_factory, primary_index, proof):
-    from motor_worker import route_confirmation
-    from scripts.pilot.check_vehicle_measured_provider import experiment_tracker
+@contextmanager
+def assist_server(target, *, binding, allowed_jpegs=None):
+    """Serve one copied replay job with a separate prior-JPEG fixture lane."""
     from scripts.pilot.reconstruction_service import AccessDenied, BoundedServer, Jobs, handler
 
-    rows = [(row, raw) for row, raw in frames if row['index'] not in excluded]
-    at = next(i for i, (row, _) in enumerate(rows) if row['index'] == primary_index)
-    if not 0 < at < len(rows) - 7 or any(not isinstance(raw, bytes) for _, raw in rows):
-        raise ValueError('assist_fixture_frames')
-    older, primary, future = rows[at - 1:at + 2]
-    sequence_of = lambda item: item[0]['index'] + 1
-    primary_sequence = sequence_of(primary)
-    sid, epoch = secrets.token_hex(16), secrets.token_hex(16)
-    geometry_sha = expected['geometry_sha256']
-    binding = (sid, epoch, geometry_sha)
-    control_path = target / 'control.json'
-    control = json.loads(control_path.read_bytes())
-    control['key_sha256'] = hashlib.sha256(key.encode()).hexdigest()
-    control_path.write_text(json.dumps(control), encoding='utf-8')
-    nav = target / 'navigation' / active
-    intent_path = nav / 'intent.json'
-    intent = json.loads(intent_path.read_bytes())
-    intent['cancellationPolicy']['parentCancelAtIntent'] = None
-    intent_path.write_text(json.dumps(intent), encoding='utf-8')
-    cache_sha = json.loads((nav / 'receipt.json').read_bytes())['cache_sha256']
+    if not target.parent.name.startswith('fixture-'):
+        raise ValueError('assist_fixture_scope')
     jobs = Jobs(target.parent, target.parent / 'worker-disabled.exe')
     mailbox = AssistMailbox(clock=jobs.navigation.clock)
     assist_slot = threading.BoundedSemaphore(1)
-    entered, release = threading.Event(), threading.Event()
-    invocations = []
-    Tracker = experiment_tracker(provider_factory, cache_sha=cache_sha, geometry_sha=geometry_sha,
-                                 invocations=invocations)
-
-    class HeldPnP(Tracker):
-        def _verify_correspondences(self, world, image):
-            if self.last_sequence == primary_sequence and not entered.is_set():
-                proof['heldCandidatePairs'] = len(image)
-                entered.set()
-                if not release.wait(1):
-                    raise RuntimeError('assist_fixture_release_timeout')
-                proof['snapshot'] = mailbox.snapshot(binding, after=0, before=primary_sequence)
-            return super()._verify_correspondences(world, image)
-
+    dispatch = threading.local()
     origin = 'http://127.0.0.1:3015'
     with BoundedServer(('127.0.0.1', 0), BaseHTTPRequestHandler) as server:
         port = server.server_address[1]
@@ -150,14 +144,27 @@ def fixture_http(target, key, active, expected, geometry, frames, excluded, prov
                 # This runs under the ordinary owner's lock on these two paths.
                 if code == 200 and self.path == prefix + 'vehicle-start':
                     live = jobs.navigation.live
-                    mailbox.start((live['id'], live['binding']['captureEpoch'], live['geometry_sha256']), live['deadline'])
+                    actual = (live['id'], live['binding']['captureEpoch'], live['geometry_sha256'])
+                    if actual == binding:
+                        mailbox.start(actual, live['deadline'])
                 if code == 200 and self.path == prefix + 'stop' and jobs.navigation.live is None:
                     mailbox.stop()
                 super().reply(code, body, content_type)
 
             def do_POST(self):
                 if self.path != prefix + 'assist-jpeg':
-                    return super().do_POST()
+                    sequence = self.headers.get('X-Frame-Sequence', '')
+                    if (self.path != prefix + 'observe-jpeg'
+                            or not re.fullmatch(r'[1-9][0-9]{0,6}', sequence)):
+                        return super().do_POST()
+                    current_binding = (self.headers.get('X-Route-Session', ''),
+                                       self.headers.get('X-Capture-Epoch', ''),
+                                       binding[2])
+                    dispatch.snapshot = mailbox.freeze(current_binding, after=0, before=int(sequence))
+                    try:
+                        return super().do_POST()
+                    finally:
+                        dispatch.snapshot = None
                 if not assist_slot.acquire(blocking=False):
                     self.close_connection = True
                     self.reply(429, {'error': 'assist_lane_busy'})
@@ -176,6 +183,8 @@ def fixture_http(target, key, active, expected, geometry, frames, excluded, prov
                         raise ValueError('assist_sequence_syntax')
                     digest = self.headers.get('X-Frame-Sha256', '')
                     raw = self.body(mailbox.max_jpeg)
+                    if allowed_jpegs is not None and allowed_jpegs.get(int(sequence)) != digest:
+                        raise ValueError('assist_tape_frame_mismatch')
                     mailbox.put((sid, epoch, geometry), int(sequence), digest, raw)
                     self.reply(200, dict(id=sid, captureEpoch=epoch, sequence=int(sequence),
                                          jpegSha256=digest, geometrySha256=geometry))
@@ -193,6 +202,67 @@ def fixture_http(target, key, active, expected, geometry, frames, excluded, prov
         serving = threading.Thread(target=server.serve_forever, daemon=True)
         serving.start()
 
+        def prior_at_dispatch():
+            frozen = getattr(dispatch, 'snapshot', None)
+            return () if frozen is None else mailbox.consume(frozen)
+
+        try:
+            yield jobs, mailbox, port, prior_at_dispatch
+        finally:
+            server.shutdown()
+            serving.join(5)
+            if jobs.navigation.live_status()['phase'] == 'observing':
+                jobs.navigation.stop_live(target, {'id': binding[0]})
+            mailbox.stop()
+
+
+def bind_replay_copy(target, key, active):
+    """Bind authorization and cancellation to the disposable replay copy."""
+    control_path = target / 'control.json'
+    control = json.loads(control_path.read_bytes())
+    control['key_sha256'] = hashlib.sha256(key.encode()).hexdigest()
+    control_path.write_text(json.dumps(control), encoding='utf-8')
+    nav = target / 'navigation' / active
+    intent_path = nav / 'intent.json'
+    intent = json.loads(intent_path.read_bytes())
+    intent['cancellationPolicy']['parentCancelAtIntent'] = None
+    intent_path.write_text(json.dumps(intent), encoding='utf-8')
+    return json.loads((nav / 'receipt.json').read_bytes())['cache_sha256']
+
+
+def fixture_http(target, key, active, expected, geometry, frames, excluded, provider_factory, primary_index, proof):
+    from motor_worker import route_confirmation
+    from scripts.pilot.check_vehicle_measured_provider import experiment_tracker
+
+    rows = [(row, raw) for row, raw in frames if row['index'] not in excluded]
+    at = next(i for i, (row, _) in enumerate(rows) if row['index'] == primary_index)
+    if not 0 < at < len(rows) - 7 or any(not isinstance(raw, bytes) for _, raw in rows):
+        raise ValueError('assist_fixture_frames')
+    older, primary, future = rows[at - 1:at + 2]
+    sequence_of = lambda item: item[0]['index'] + 1
+    primary_sequence = sequence_of(primary)
+    sid, epoch = secrets.token_hex(16), secrets.token_hex(16)
+    geometry_sha = expected['geometry_sha256']
+    binding = (sid, epoch, geometry_sha)
+    cache_sha = bind_replay_copy(target, key, active)
+    entered, release = threading.Event(), threading.Event()
+    invocations = []
+    Tracker = experiment_tracker(provider_factory, cache_sha=cache_sha, geometry_sha=geometry_sha,
+                                 invocations=invocations)
+
+    class HeldPnP(Tracker):
+        def _verify_correspondences(self, world, image):
+            if self.last_sequence == primary_sequence and not entered.is_set():
+                proof['heldCandidatePairs'] = len(image)
+                entered.set()
+                if not release.wait(1):
+                    raise RuntimeError('assist_fixture_release_timeout')
+                proof['snapshot'] = tuple((row.sequence, row.jpeg_sha256) for row in prior_at_dispatch())
+            return super()._verify_correspondences(world, image)
+
+    origin = 'http://127.0.0.1:3015'
+    prefix = f'/jobs/{target.name}/navigation/'
+    with assist_server(target, binding=binding) as (jobs, mailbox, port, prior_at_dispatch):
         def request(action, *, body=None, item=None, headers=None, timeout=4):
             fields = {'Origin': origin, 'X-Sphere-Reconstruction': '1', 'X-Job-Key': key, 'Connection': 'close'}
             if item is None:
@@ -301,11 +371,6 @@ def fixture_http(target, key, active, expected, geometry, frames, excluded, prov
                 return [row], 0, opened['descriptorRecoveryPolicy']
         finally:
             release.set()
-            server.shutdown()
-            serving.join(5)
-            if jobs.navigation.live_status()['phase'] == 'observing':
-                jobs.navigation.stop_live(target, {'id': sid})
-            mailbox.stop()
 
 
 def run(job, output, *, holdout, browser_tape, provider_factory, primary_index):

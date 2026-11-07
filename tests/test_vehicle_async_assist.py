@@ -28,12 +28,16 @@ def test_mailbox_caps_frames_and_fences_time_and_session():
     assert (count, evicted) == (4, 2)
     assert size == sum(len(raw) for _, raw in list(frames.values())[-4:])
     assert mailbox.snapshot(original, after=3, before=6) == tuple((i, frames[i][0]) for i in (4, 5))
+    frozen = mailbox.freeze(original, after=3, before=6)
+    assert tuple((row.sequence, row.jpeg) for row in mailbox.consume(frozen)) == tuple(
+        (i, frames[i][1]) for i in (4, 5))
     mailbox.start(original, deadline=5.)
     with pytest.raises(ValueError, match='assist_sequence_not_increasing'):
         mailbox.put(original, 3, *frames[3])
 
     now += mailbox.max_age
     assert not mailbox.snapshot(original, after=0, before=20)
+    assert not mailbox.consume(frozen)
     with pytest.raises(ValueError, match='assist_repeated_jpeg'):
         mailbox.put(original, 7, *frames[6])
     mailbox.start(replacement, deadline=2.)
@@ -41,6 +45,10 @@ def test_mailbox_caps_frames_and_fences_time_and_session():
         mailbox.put(original, 7, *jpeg(110))
     mailbox.put(replacement, 1, *frames[1])
     assert mailbox.snapshot(replacement, after=0, before=2) == ((1, frames[1][0]),)
+    other = mailbox.freeze(replacement, after=0, before=2)
+    mailbox.start(original, deadline=4.)
+    assert not mailbox.consume(other)
+    mailbox.start(replacement, deadline=2.)
     now = 2.
     assert not mailbox.snapshot(replacement, after=0, before=2)
     with pytest.raises(ValueError, match='assist_session_not_bound'):

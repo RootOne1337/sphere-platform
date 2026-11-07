@@ -117,7 +117,7 @@ def run(job, output, *, diagnostic=None, holdout=None, from_seconds=0, max_secon
             or speed_mode == 'visual_tempo_live_hud' and max_speed_kmh != 5
             or observer not in (None, 'baseline', 'attached')
             or observer is not None and (speed_mode != 'visual_tempo_live_hud' or start_mode != 'beginning')
-            or type(cadence_hz) is not int or cadence_hz not in (5, 10)
+            or type(cadence_hz) is not int or cadence_hz not in (5, 10, 15)
             or windows_memory()['availableRamBytes'] < 4.75 * 1024**3):
         raise ValueError('vehicle_replay_scope_or_resources')
     active = json.loads((job / 'navigation/active.json').read_bytes())['id']
@@ -376,7 +376,7 @@ def main():
     parser.add_argument('--max-speed-kmh', type=int, default=5)
     parser.add_argument('--observer', choices=('baseline', 'attached'),
                         help='Use the observer endpoint, with or without the existing reviewed attachment')
-    parser.add_argument('--cadence-hz', choices=(5, 10), type=int, default=10)
+    parser.add_argument('--cadence-hz', choices=(5, 10, 15), type=int, default=10)
     parser.add_argument('--browser-tape', nargs=2, type=Path, metavar=('DIRECTORY', 'REMUX_RECEIPT'),
                         help='Replay exact Chromium playback JPEGs for the validated holdout capture')
     parser.add_argument('--tape-opencv-control', action='store_true',
