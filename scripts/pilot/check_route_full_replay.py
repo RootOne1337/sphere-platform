@@ -3,6 +3,7 @@
 Held-out source frames, receiver wall clock, binary JPEG, no Android input.
 The video does NOT respond to commands: this is not closed-loop navigation.
 Only a minimal isolated fixture is created, then discarded with its receipt.
+Optional half-open media intervals suppress input while keeping its clock.
 """
 import argparse
 import hashlib
@@ -36,6 +37,30 @@ def observation_timing(presented_at, sent_at, answered_at, *, scheduled_at=None)
     return timing
 
 
+def validate_drop_windows(windows, max_seconds):
+    """Return sorted half-open intervals without moving any source timestamps."""
+    ordered = []
+    for window in windows:
+        if (not isinstance(window, (tuple, list)) or len(window) != 2
+                or any(type(value) not in (int, float) or not 0 <= value <= max_seconds
+                       for value in window)
+                or window[0] >= window[1]):
+            raise ValueError('full_replay_drop_window_range')
+        ordered.append(tuple(window))
+    ordered.sort()
+    if any(left[1] > right[0] for left, right in zip(ordered, ordered[1:])):
+        raise ValueError('full_replay_drop_window_overlap')
+    return ordered
+
+
+def parse_drop_window(value):
+    try:
+        start, end = map(float, value.split(':'))
+    except ValueError as error:
+        raise argparse.ArgumentTypeError('expected START:END in source media seconds') from error
+    return start, end
+
+
 def query_provenance(reference, query, reference_indices):
     """Different file names/IDs do not make a copied video an independent run."""
     if reference.geometry[0]*query.geometry[1] != query.geometry[0]*reference.geometry[1]:
@@ -54,7 +79,7 @@ def query_provenance(reference, query, reference_indices):
         fovCompatibility='same_aspect_fov_unverified'),set(reference_indices) if same_pixels else set()
 
 
-def run(source, output, *, query=None, max_seconds=55):
+def run(source, output, *, query=None, max_seconds=55, drop_windows=()):
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
     initialize_route_cpu_runtime()
     import cv2 as cv
@@ -74,6 +99,8 @@ def run(source, output, *, query=None, max_seconds=55):
             or type(max_seconds) not in (int,float) or not 5<=max_seconds<=55
             or windows_memory()['availableRamBytes']<4.75*1024**3):
         raise ValueError('full_replay_scope_or_resources')
+    outages = [dict(startSeconds=start, endSeconds=end, droppedSourceFrames=0)
+               for start, end in validate_drop_windows(drop_windows, max_seconds)]
     nav=json.loads((source/'navigation/active.json').read_bytes())['id']
     receipt=json.loads((source/'navigation'/nav/'receipt.json').read_bytes())
     route=SparseRoute.load(source/'navigation'/nav/'route.json',sha256=receipt['sha256'])
@@ -104,19 +131,30 @@ def run(source, output, *, query=None, max_seconds=55):
             return json.load(response)
 
     rows=[];skipped=0;last_media=-1.;sequence=0;opened=False;cpu=time.process_time();wall=time.perf_counter();peak_private=private_bytes()
+    outage_index = 0
     try:
         request('walk-start',dict(id=sid,captureEpoch=epoch,width=capture.geometry[0],height=capture.geometry[1],sceneConfirmed=True,
             footCameraAssumptionConfirmed=True,startMode='recognized_route',cameraTracking=True,
             cameraControl='continuous_drag_v1',clientVersion='walk_live_v8'))
         opened=True;wall=time.perf_counter();first_media=None
+        last_dropped_due = None
         for row,image in decoded_browser(capture):
             seconds=row['relative_ticks_90k']/90000
             if seconds>max_seconds:break
             if first_media is None:first_media=seconds
+            due = wall + seconds - first_media
+            while outage_index < len(outages) and seconds >= outages[outage_index]['endSeconds']:
+                outage_index += 1
+            if outage_index < len(outages) and seconds >= outages[outage_index]['startSeconds']:
+                outages[outage_index]['droppedSourceFrames'] += 1
+                last_dropped_due = due
+                continue
             if row['index'] in excluded or seconds-last_media<.095:continue
-            due=wall+seconds-first_media;lag=time.perf_counter()-due
+            lag=time.perf_counter()-due
             if lag>.1:skipped+=1;continue
-            if lag<0:time.sleep(-lag)
+            while lag < 0:
+                time.sleep(-lag)
+                lag = time.perf_counter() - due
             last_media=seconds;sequence+=1
             presented_at=time.perf_counter()
             rgb=cv.resize(image.to_ndarray(format='rgb24'),(960,540),interpolation=cv.INTER_AREA)
@@ -124,7 +162,7 @@ def run(source, output, *, query=None, max_seconds=55):
             if not encoded:raise RuntimeError('jpeg')
             raw=jpeg.tobytes();began=time.perf_counter()
             result=request('observe-jpeg',raw=raw,sequence=sequence)
-            timing=observation_timing(presented_at,began,time.perf_counter())
+            timing=observation_timing(presented_at,began,time.perf_counter(),scheduled_at=due)
             if result['jpegSha256']!=hashlib.sha256(raw).hexdigest() or result['physicalActions']!=0:raise RuntimeError('query_scope_or_hash')
             pose,plan=result['pose'],result['walk']
             rows.append(dict(index=row['index'],seconds=seconds,pose=pose['state'],poseReason=pose['reason'],inliers=pose['inliers'],
@@ -134,6 +172,11 @@ def run(source, output, *, query=None, max_seconds=55):
                 computeMs=result['computeMs'],method=result['method'],**timing))
             peak_private=max(peak_private,private_bytes())
             if sequence%100==0:print(json.dumps(dict(observations=sequence,sourceSeconds=seconds,phase=plan['phase'],pose=pose['state'])),flush=True)
+        if last_dropped_due is not None:
+            # With a trailing outage there may be no later query to pace the gap.
+            remaining = last_dropped_due - time.perf_counter()
+            if remaining > 0:
+                time.sleep(remaining)
     finally:
         try:
             if opened:request('stop',dict(id=sid))
@@ -147,12 +190,16 @@ def run(source, output, *, query=None, max_seconds=55):
         runtimeSources=recipe,runtimeUnchanged=all(file_sha(root/p)==sha for p,sha in recipe.items()),sourceHashes=hashes,
         sourceUnchanged=all(file_sha(root/p)==sha for p,sha in hashes.items()),
         observations=len(rows),skippedLate=skipped,firstSeconds=rows[0]['seconds'],lastSeconds=rows[-1]['seconds'],
+        dropWindows=outages,droppedSourceFrames=sum(window['droppedSourceFrames'] for window in outages),
         counts=dict(Counter(r['pose'] for r in rows)),planReasons=dict(Counter(r['reason'] for r in rows)),
         cpuCoreSeconds=time.process_time()-cpu,wallSeconds=time.perf_counter()-wall,peakSampledPrivateBytes=peak_private,
         replyMs=dict(p50=float(np.median([r['replyMs'] for r in rows])),p95=float(np.percentile([r['replyMs'] for r in rows],95)),maximum=max(r['replyMs'] for r in rows)),
         queryAgeMs=dict(p50=float(np.median([r['queryAgeMs'] for r in rows])),p95=float(np.percentile([r['queryAgeMs'] for r in rows],95)),maximum=max(r['queryAgeMs'] for r in rows)),
+        sourceAgeMs=dict(p50=float(np.median([r['sourceAgeMs'] for r in rows])),p95=float(np.percentile([r['sourceAgeMs'] for r in rows],95)),maximum=max(r['sourceAgeMs'] for r in rows)),
         ageBasis='decoded_query_presentation_before_jpeg; excludes Android/browser delivery',
-        expiredReplies=sum(r['replyMs']>=250 for r in rows),expiredQueries=sum(r['queryExpired'] for r in rows),samples=rows)
+        sourceAgeBasis='scheduled_media_presentation; excludes Android/browser delivery',
+        expiredReplies=sum(r['replyMs']>=250 for r in rows),expiredQueries=sum(r['queryExpired'] for r in rows),
+        expiredSourceFrames=sum(r['sourceExpired'] for r in rows),samples=rows)
     (output/'result.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
     return result
 
@@ -160,4 +207,6 @@ def run(source, output, *, query=None, max_seconds=55):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--job',type=Path,required=True);parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--query',type=Path);parser.add_argument('--max-seconds',type=float,default=55)
-    args=parser.parse_args();r=run(args.job,args.output,query=args.query,max_seconds=args.max_seconds);print(json.dumps({k:v for k,v in r.items() if k not in {'samples','sourceHashes'}}))
+    parser.add_argument('--drop-window', action='append', type=parse_drop_window, default=[],
+                        metavar='START:END', help='skip source frames in [START, END) seconds; repeatable')
+    args=parser.parse_args();r=run(args.job,args.output,query=args.query,max_seconds=args.max_seconds,drop_windows=args.drop_window);print(json.dumps({k:v for k,v in r.items() if k not in {'samples','sourceHashes'}}))

@@ -13,7 +13,12 @@ from scripts.pilot import check_route_full_replay as replay
 
 @pytest.mark.skipif(not all(importlib.util.find_spec(name) for name in ('cv2', 'numpy')),
                    reason='optional CPU vision dependencies required')
-def test_full_replay_starts_and_observes_without_claiming_applied_input(tmp_path, monkeypatch):
+@pytest.mark.parametrize('drop_windows, expected_times', [
+    ((), [0., .1, .2, .3, .4]),
+    (((.2, .3), (.1, .2)), [0., .3, .4]),
+])
+def test_full_replay_starts_and_observes_without_claiming_applied_input(
+        tmp_path, monkeypatch, drop_windows, expected_times):
     import numpy as np
 
     from motor_worker import browser_teach
@@ -59,16 +64,36 @@ def test_full_replay_starts_and_observes_without_claiming_applied_input(tmp_path
 
     capture = SimpleNamespace(root=inputs, geometry=(960, 540), manifest=json.loads(manifest))
     image = SimpleNamespace(to_ndarray=lambda **kwargs: np.zeros((540, 960, 3), np.uint8))
-    frames = [({'index': 8 + index, 'relative_ticks_90k': index * 9000}, image) for index in range(2)]
+    frames = [({'index': 8 + index, 'relative_ticks_90k': index * 9000}, image) for index in range(5)]
     monkeypatch.setattr(browser_teach, 'validate_browser', lambda directory: capture)
     monkeypatch.setattr(browser_teach, 'decoded_browser', lambda capture: iter(frames))
 
-    report = replay.run(source, tmp_path / '.local-pilot/result', max_seconds=5)
+    report = replay.run(source, tmp_path / '.local-pilot/result', max_seconds=5, drop_windows=drop_windows)
 
-    assert report['observations'] == 2
+    assert report['observations'] == len(expected_times)
+    assert [sample['seconds'] for sample in report['samples']] == expected_times
+    assert report['skippedLate'] == 0
+    assert report['droppedSourceFrames'] == len(drop_windows)
+    assert report['dropWindows'] == [
+        dict(startSeconds=start, endSeconds=end, droppedSourceFrames=1)
+        for start, end in sorted(drop_windows)
+    ]
+    assert all(sample['sourceAgeMs'] >= sample['queryAgeMs'] for sample in report['samples'])
     assert report['physicalActions'] == 0
-    assert report['counts'] == {'unknown': 2}
+    assert report['counts'] == {'unknown': len(expected_times)}
     assert report['sourceUnchanged'] and report['runtimeUnchanged']
     assert all(sample['stick'] == [0, 0] for sample in report['samples'])
     cleanup = json.loads((tmp_path / '.local-pilot/result/fixture-receipt.json').read_bytes())
     assert cleanup['temporaryCopiesRemoved'] is True
+
+
+@pytest.mark.parametrize('windows, error', [
+    (((-.1, 1.),), 'range'),
+    (((1., 1.),), 'range'),
+    (((1., 5.1),), 'range'),
+    (((float('nan'), 1.),), 'range'),
+    (((0., 2.), (1., 3.)), 'overlap'),
+])
+def test_drop_window_validation(windows, error):
+    with pytest.raises(ValueError, match=f'full_replay_drop_window_{error}'):
+        replay.validate_drop_windows(windows, 5)
