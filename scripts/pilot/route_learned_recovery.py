@@ -211,6 +211,22 @@ def recover_with_learned(job, prepared, baseline, selected, source_start, source
                 report.update(accepted=True, chosen_model=str(identity), reason='complete_observed_route_improved')
             else:
                 report['reason'] = 'no_admissible_route_improvement'
+                # Reuse these already verified learned observations before
+                # declaring failure. The native global mapper owns only a DB
+                # copy and must pass exactly the same measured quality gates.
+                from scripts.pilot.route_learned_global_recovery import recover_global
+                alternative, global_report = recover_global(
+                    folder, report['baseline'], selected, source_start, source_end,
+                    remaining_seconds=TOTAL_SECONDS-(time.monotonic()-began),
+                    check=bounded, evaluate=_evaluate, assessment_check=bounded_assessment)
+                report['global_fallback'] = global_report
+                report['models'].extend(global_report['models'])
+                bounded()
+                if alternative is not None and global_report['accepted']:
+                    chosen = alternative
+                    report.update(accepted=True, chosen_model=global_report['chosen_model'],
+                                  chosen_method=global_report['method'],
+                                  reason='complete_observed_route_improved')
     except Exception as error:
         reason = reasons[0] if reasons else str(error)
         report.update(accepted=False, chosen_model=None, reason='learned_recovery_inconclusive',
