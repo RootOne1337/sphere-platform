@@ -4,6 +4,8 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import pytest
+
 from scripts.pilot.check_vehicle_async_replay import VehicleReplayClient, run_schedule
 
 
@@ -66,3 +68,67 @@ def test_assist_http_ack_arrives_during_primary_without_lending_authority():
                for sample in report['samples'])
     observed = [sample['sequence'] for sample in report['samples']]
     assert observed == sorted(set(observed))
+
+
+def _fixed_frames():
+    return [({'index': i, 'relative_ticks_90k': i * 4500}, bytes((255, 216, i)) + bytes(120))
+            for i in range(10)]
+
+
+def _pose_receipt():
+    return dict(pose={'state': 'localized'}, method='fixture', verificationPolicy='fixture',
+                computeMs=0, localizationDiagnostic={}, vehicle={'reason': 'fixture_waiting'}, speedObservation={})
+
+
+def test_fixed_primary_preserves_exact_sequences_and_timing_in_both_arms():
+    frames = _fixed_frames()
+    plan = (1, 4, 8, 10)
+    reports = []
+    for assist in (None, lambda item, deadline: None):
+        sent = []
+
+        def primary(item, deadline):
+            assert .215 <= deadline - time.perf_counter() <= .25
+            sent.append((item.sequence, item.raw))
+            return _pose_receipt()
+
+        report = run_schedule(frames, primary=primary, assist=assist, max_seconds=.45,
+                              fixed_primary_sequences=plan)
+        assert sent == [(sequence, frames[sequence - 1][1]) for sequence in plan]
+        assert [row['sourceTicks90k'] for row in report['samples']] == [(seq - 1) * 4500 for seq in plan]
+        assert all((seq - 1) * 50 <= row['dispatchedAtMs'] <= (seq - 1) * 50 + 34.0001
+                   for seq, row in zip(plan, report['samples']))
+        assert not report['fixedPrimaryDrops'] and report['sourceTimelyLocalized'] == len(plan)
+        assert {row['sequence'] for row in report['assistSamples']}.isdisjoint(plan)
+        reports.append(report)
+    assert reports[0]['fixedPrimaryPlanned'] == reports[1]['fixedPrimaryPlanned']
+    assert reports[1]['assistCounts']['acknowledged'] > 0
+
+
+def test_fixed_primary_reports_blocked_sequence_without_replacement():
+    frames = _fixed_frames()
+    sent = []
+
+    def primary(item, deadline):
+        sent.append(item.sequence)
+        if item.sequence == 1:
+            time.sleep(.27)
+        return _pose_receipt()
+
+    report = run_schedule(frames, primary=primary, assist=lambda item, deadline: None,
+                          max_seconds=.45, fixed_primary_sequences=(1, 3, 9))
+    assert sent == [1, 9]
+    assert [row['sequence'] for row in report['samples']] == sent
+    [dropped] = report['fixedPrimaryDrops']
+    assert dropped['sequence'] == 3 and dropped['reason'] == 'primary_lane_busy'
+    assert dropped['jpegSha256'] == hashlib.sha256(frames[2][1]).hexdigest()
+    assert report['skippedLate'] == 1
+    assert report['samples'][0]['sourceExpired'] and report['sourceTimelyLocalized'] == 1
+    assert {row['sequence'] for row in report['assistSamples']}.isdisjoint({1, 3, 9})
+
+
+@pytest.mark.parametrize('plan, options', [([], {}), ([True], {}), ([1, 1], {}), ([3, 1], {}), ([11], {}),
+                                           ([2], {'excluded': [1]}), ([1], {'phase_seconds': .01})])
+def test_fixed_primary_rejects_unbound_or_retimed_plan(plan, options):
+    with pytest.raises(ValueError, match='async_fixture_fixed_primary_plan'):
+        run_schedule(_fixed_frames(), primary=None, max_seconds=.45, fixed_primary_sequences=plan, **options)

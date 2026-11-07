@@ -8,7 +8,7 @@ import re
 import threading
 import time
 from bisect import bisect_right
-from collections import Counter
+from collections import Counter, deque
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from dataclasses import dataclass, field
@@ -124,13 +124,27 @@ def prepare_tape(frames, *, excluded=(), from_seconds=0., max_seconds=4.3):
 
 
 def run_schedule(frames, *, primary, assist=None, from_seconds=0., max_seconds=4.3,
-                 phase_seconds=0., cadence_hz=15, excluded=()):
-    """One in-flight request per lane. Intermediate frames are never queued."""
+                 phase_seconds=0., cadence_hz=15, excluded=(), fixed_primary_sequences=None):
+    """One in-flight request per lane. Fixed primaries keep their source timing."""
     if (type(cadence_hz) is not int or cadence_hz not in (5, 10, 15)
             or not all(map(math.isfinite, (from_seconds, max_seconds, phase_seconds)))
             or not 0 <= from_seconds < max_seconds <= 55 or not 0 <= phase_seconds < 1 / cadence_hz):
         raise ValueError('async_fixture_schedule')
     items = prepare_tape(frames, excluded=excluded, from_seconds=from_seconds, max_seconds=max_seconds)
+    fixed_mode = fixed_primary_sequences is not None
+    fixed_plan = []
+    fixed_sequences = set()
+    if fixed_mode:
+        indices = {item.sequence: index for index, item in enumerate(items)}
+        if (phase_seconds or type(fixed_primary_sequences) not in (tuple, list)
+                or not 1 <= len(fixed_primary_sequences) <= len(items)
+                or any(type(seq) is not int or seq not in indices for seq in fixed_primary_sequences)
+                or any(left >= right for left, right in zip(fixed_primary_sequences, fixed_primary_sequences[1:]))):
+            raise ValueError('async_fixture_fixed_primary_plan')
+        fixed_sequences = set(fixed_primary_sequences)
+        fixed_plan = [indices[sequence] for sequence in fixed_primary_sequences]
+    pending_fixed = deque(fixed_plan)
+    fixed_drops = []
     clock = time.perf_counter
     wake = threading.Event()
     observations, side_observations = [], []
@@ -143,11 +157,14 @@ def run_schedule(frames, *, primary, assist=None, from_seconds=0., max_seconds=4
     max_admission_age = .034
     max_source_age = .250
 
+    def frame_identity(item):
+        return dict(index=item.index, sourceTicks90k=item.ticks, seconds=item.seconds,
+                    sequence=item.sequence, jpegSha256=item.sha256)
+
     def transmit(callback, item, selected, due, *, helper):
         sent = clock()
         deadline = due + max_source_age
-        row = dict(index=item.index, sourceTicks90k=item.ticks, seconds=item.seconds,
-                   sequence=item.sequence, jpegSha256=item.sha256)
+        row = frame_identity(item)
 
         def finish(status):
             answered = clock()
@@ -196,16 +213,33 @@ def run_schedule(frames, *, primary, assist=None, from_seconds=0., max_seconds=4
                     observations.append(row)
                 else:
                     stats['primaryDispatchLate'] += 1
+                    if fixed_mode:
+                        fixed_drops.append(dict(row, status='dropped', reason=row['status']))
                 primary_future = None
             if assist_future is not None and assist_future.done():
                 side_observations.append(assist_future.result())
                 assist_future = None
             now = clock()
-            if now > end and seen == len(items) - 1:
+            if now > end and seen == len(items) - 1 and not pending_fixed:
                 if primary_future is None and assist_future is None:
                     break
                 wake.wait(.25)
                 continue
+            while pending_fixed:
+                index = pending_fixed[0]
+                due = presentation[index]
+                if now < due:
+                    break
+                item = items[index]
+                if now >= due + max_admission_age:
+                    reason = 'primary_lane_busy' if primary_future is not None else 'missed_dispatch_window'
+                    fixed_drops.append(dict(frame_identity(item), status='dropped', reason=reason,
+                                            presentationLagMs=(now - due) * 1000))
+                elif primary_future is None:
+                    primary_future = submit(primary_lane, primary, item, now, due, helper=False)
+                else:
+                    break
+                pending_fixed.popleft()
             latest = bisect_right(presentation, now) - 1
             new = latest > seen
             if new:
@@ -216,7 +250,7 @@ def run_schedule(frames, *, primary, assist=None, from_seconds=0., max_seconds=4
                 due = presentation[latest]
                 fresh = now - due <= max_admission_age
                 eligible = (item.sequence > last_primary and item.seconds - primary_source >= period - .005)
-                if fresh and eligible and primary_future is None and now >= next_primary:
+                if not fixed_mode and fresh and eligible and primary_future is None and now >= next_primary:
                     if item.sequence == last_assist:
                         stats['primaryPreviouslyAssisted'] += 1
                     primary_future = submit(primary_lane, primary, item, now, due, helper=False)
@@ -224,7 +258,7 @@ def run_schedule(frames, *, primary, assist=None, from_seconds=0., max_seconds=4
                     next_primary = now + period
                 elif new and not fresh:
                     stats['latePresentations'] += 1
-                elif new and assist is not None:
+                elif new and assist is not None and item.sequence not in fixed_sequences:
                     if assist_future is None:
                         if primary_future is not None:
                             stats['assistSubmittedWhilePrimaryPending'] += 1
@@ -236,19 +270,25 @@ def run_schedule(frames, *, primary, assist=None, from_seconds=0., max_seconds=4
             deadlines = [end] if now < end else []
             if seen + 1 < len(items):
                 deadlines.append(presentation[seen + 1])
-            if (latest >= 0 and eligible and fresh and primary_future is None
+            if (not fixed_mode and latest >= 0 and eligible and fresh and primary_future is None
                     and now < next_primary <= due + max_admission_age):
                 deadlines.append(next_primary)
+            if pending_fixed:
+                fixed_due = presentation[pending_fixed[0]]
+                deadlines.append(fixed_due if now < fixed_due else fixed_due + max_admission_age)
+            if fixed_mode and not deadlines and primary_future is None and assist_future is None:
+                break
             wake.wait(max(0., min(deadlines) - now) if deadlines else .25)
 
-    if not observations:
+    if not observations and not fixed_mode:
         raise RuntimeError('async_fixture_no_primary_observations')
     ack_during_primary = sum(row['status'] == 'acknowledged' and any(
         query['dispatchedAtMs'] <= row['dispatchedAtMs'] <= row['completedAtMs'] < query['completedAtMs']
         for query in observations
     ) for row in side_observations)
-    return dict(samples=observations, assistSamples=side_observations, observations=len(observations),
-                skippedLate=stats['latePresentations'] + stats['primaryDispatchLate'],
+    result = dict(samples=observations, assistSamples=side_observations, observations=len(observations),
+                skippedLate=(len(fixed_drops) if fixed_mode
+                             else stats['latePresentations'] + stats['primaryDispatchLate']),
                 cadenceHz=cadence_hz, phaseSeconds=phase_seconds, tapeFrames=len(items),
                 assistEnabled=assist is not None, scheduling=dict(stats),
                 assistAcknowledgedDuringPrimary=ack_during_primary,
@@ -259,3 +299,7 @@ def run_schedule(frames, *, primary, assist=None, from_seconds=0., max_seconds=4
                 sourceExpiredObservations=sum(row['sourceExpired'] for row in observations),
                 sourceTimelyLocalized=sum(row['pose']['state'] == 'localized' and not row['sourceExpired']
                                           for row in observations))
+    if fixed_mode:
+        result.update(fixedPrimaryPlanned=[frame_identity(items[index]) for index in fixed_plan],
+                      fixedPrimaryDrops=sorted(fixed_drops, key=lambda row: row['sequence']))
+    return result

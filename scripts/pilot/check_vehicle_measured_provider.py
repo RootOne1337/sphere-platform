@@ -102,7 +102,7 @@ def measured_lk_provider(bank, *, propagate=False):
     return candidates
 
 
-def experiment_tracker(provider_factory, *, cache_sha, geometry_sha, invocations):
+def experiment_tracker(provider_factory, *, cache_sha, geometry_sha, invocations, on_winner=None):
     class MeasuredSolve(ReferenceLKLocalizer):
         def __init__(self, route, **kwargs):
             if route.cache_sha256 != cache_sha or route.source_geometry_sha256 != geometry_sha:
@@ -161,15 +161,17 @@ def experiment_tracker(provider_factory, *, cache_sha, geometry_sha, invocations
                 measured_pixels.setflags(write=False)
                 diagnostic['verifiedInliers'] = verified[2]
                 proposals.append(proposal)
-                inliers[id(proposal)] = Measurements(measured_rows, measured_pixels, candidate.stage)
+                inliers[id(proposal)] = (index, Measurements(measured_rows, measured_pixels, candidate.stage))
             self.last_diagnostic.update(method='measured_reference_lk', flowRetainedByCandidate=retained,
                                         verifiedCandidateCount=len(proposals),
                                         candidateMatchPnPMs=(time.perf_counter() - began) * 1000)
             winner = self._rank_proposals(proposals) if proposals else None
             if winner is not None:
-                measured = inliers[id(winner)]
+                candidate_index, measured = inliers[id(winner)]
                 invocation['winner'] = measured.stage
                 self.current = Anchor(frame, measured)
+                if on_winner is not None:
+                    on_winner(self.current, candidate_index)
             return winner
 
     class ExperimentalTracker(route_confirmation._BoundedConfirmationMixin, MeasuredSolve):
