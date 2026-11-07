@@ -14,10 +14,12 @@ import shutil
 import threading
 import time
 from collections import Counter
-from contextlib import closing
+from contextlib import closing, nullcontext
+from functools import partial
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -109,7 +111,8 @@ def browser_segment_frames(directories, remux_receipt, capture, source_video_sha
 
 def run(job, output, *, diagnostic=None, holdout=None, from_seconds=0, max_seconds=15,
         start_mode='beginning', speed_mode='visual_tempo_live_hud', max_speed_kmh=5,
-        observer=None, cadence_hz=10, browser_tape=None, tape_opencv_control=False, browser_segments=()):
+        observer=None, cadence_hz=10, browser_tape=None, tape_opencv_control=False, browser_segments=(),
+        causal_shortlist=False):
     initialize_route_cpu_runtime()
     from motor_worker.browser_teach import validate_browser, decoded_browser
     from motor_worker.route_reference_lk import ReferenceLKRoute
@@ -137,6 +140,7 @@ def run(job, output, *, diagnostic=None, holdout=None, from_seconds=0, max_secon
             or speed_mode == 'visual_tempo_live_hud' and max_speed_kmh != 5
             or observer not in (None, 'baseline', 'attached')
             or observer is not None and (speed_mode != 'visual_tempo_live_hud' or start_mode != 'beginning')
+            or type(causal_shortlist) is not bool or causal_shortlist and observer is not None
             or type(cadence_hz) is not int or cadence_hz not in (5, 10, 15)
             or windows_memory()['availableRamBytes'] < 4.75 * 1024**3):
         raise ValueError('vehicle_replay_scope_or_resources')
@@ -216,18 +220,33 @@ def run(job, output, *, diagnostic=None, holdout=None, from_seconds=0, max_secon
     if shutil.disk_usage(output).free < 2 * 1024**3:
         raise ValueError('vehicle_replay_disk_reserve')
     hashes = {}
+    tracker_override = nullcontext()
+    if causal_shortlist:
+        from motor_worker import route_confirmation
+        from scripts.pilot import route_causal_retrieval
+
+        tracker = route_causal_retrieval.MeasuredArcReferenceLocalizer
+        implementation = Path(route_causal_retrieval.__file__)
+        query_hashes[implementation] = file_sha(implementation)
+        tracker_override = patch.object(route_confirmation, 'ReferenceLKConfirmationLocalizer',
+                                        partial(tracker, start_mode=start_mode))
     with TemporaryDirectory(prefix='fixture-', dir=output) as fixture, closing(frames):
         identity, key = secrets.token_hex(16), secrets.token_hex(32)
         target = Path(fixture) / identity
         for source in sources:
             copy_checked(source, target / source.relative_to(job), job, hashes)
-        rows, skipped, recovery_policy = replay_http(target, key, active, expected, capture.geometry,
-            frames, excluded, from_seconds, max_seconds, start_mode, speed_mode, max_speed_kmh,
-            observer, cadence_hz)
+        with tracker_override:
+            rows, skipped, recovery_policy = replay_http(target, key, active, expected, capture.geometry,
+                frames, excluded, from_seconds, max_seconds, start_mode, speed_mode, max_speed_kmh,
+                observer, cadence_hz)
     if any(file_sha(job / name) != sha for name, sha in hashes.items()):
         raise RuntimeError('vehicle_replay_source_changed')
     if any(file_sha(path) != sha for path, sha in query_hashes.items()):
         raise RuntimeError('vehicle_replay_query_changed')
+    if causal_shortlist:
+        if any(row['verificationPolicy'] != tracker.verification_policy for row in rows):
+            raise RuntimeError('vehicle_replay_causal_shortlist_not_exercised')
+        query['referenceSearchSha256'] = query_hashes[implementation]
     schema = 'sphere-vehicle-http-replay-v1' if observer is None else 'sphere-observer-http-replay-v1'
     report = dict(schema=schema, physicalActions=0, openLoop=True,
                   browserTransportTested=False, liveServiceUsed=False, arrivalProven=False,
@@ -409,12 +428,15 @@ def main():
                         help='Append a non-overlapping Chromium window bound to the same remux receipt')
     parser.add_argument('--tape-opencv-control', action='store_true',
                         help='Re-encode the same validated tape indices from the original capture with OpenCV')
+    parser.add_argument('--causal-shortlist', action='store_true',
+                        help='Evaluate measured arc-based reference selection in the isolated vehicle fixture')
     args = parser.parse_args()
     result = run(args.job, args.output, diagnostic=args.diagnostic, holdout=args.holdout,
                  from_seconds=args.from_seconds, max_seconds=args.max_seconds, start_mode=args.start_mode,
                  speed_mode=args.speed_mode, max_speed_kmh=args.max_speed_kmh,
                  observer=args.observer, cadence_hz=args.cadence_hz, browser_tape=args.browser_tape,
-                 tape_opencv_control=args.tape_opencv_control, browser_segments=args.browser_segments)
+                 tape_opencv_control=args.tape_opencv_control, browser_segments=args.browser_segments,
+                 causal_shortlist=args.causal_shortlist)
     print(json.dumps({key: value for key, value in result.items() if key not in ('samples', 'sourceHashes')}))
 
 
