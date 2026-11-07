@@ -112,7 +112,7 @@ def browser_segment_frames(directories, remux_receipt, capture, source_video_sha
 def run(job, output, *, diagnostic=None, holdout=None, from_seconds=0, max_seconds=15,
         start_mode='beginning', speed_mode='visual_tempo_live_hud', max_speed_kmh=5,
         observer=None, cadence_hz=10, browser_tape=None, tape_opencv_control=False, browser_segments=(),
-        causal_shortlist=False):
+        causal_shortlist=False, latest_frame=False):
     initialize_route_cpu_runtime()
     from motor_worker.browser_teach import validate_browser, decoded_browser
     from motor_worker.route_reference_lk import ReferenceLKRoute
@@ -141,6 +141,8 @@ def run(job, output, *, diagnostic=None, holdout=None, from_seconds=0, max_secon
             or observer not in (None, 'baseline', 'attached')
             or observer is not None and (speed_mode != 'visual_tempo_live_hud' or start_mode != 'beginning')
             or type(causal_shortlist) is not bool or causal_shortlist and observer is not None
+            or type(latest_frame) is not bool
+            or latest_frame and (observer is not None or browser_tape is None or tape_opencv_control)
             or type(cadence_hz) is not int or cadence_hz not in (5, 10, 15)
             or windows_memory()['availableRamBytes'] < 4.75 * 1024**3):
         raise ValueError('vehicle_replay_scope_or_resources')
@@ -238,7 +240,7 @@ def run(job, output, *, diagnostic=None, holdout=None, from_seconds=0, max_secon
         with tracker_override:
             rows, skipped, recovery_policy = replay_http(target, key, active, expected, capture.geometry,
                 frames, excluded, from_seconds, max_seconds, start_mode, speed_mode, max_speed_kmh,
-                observer, cadence_hz)
+                observer, cadence_hz, **({'latest_frame': True} if latest_frame else {}))
     if any(file_sha(job / name) != sha for name, sha in hashes.items()):
         raise RuntimeError('vehicle_replay_source_changed')
     if any(file_sha(path) != sha for path, sha in query_hashes.items()):
@@ -253,6 +255,7 @@ def run(job, output, *, diagnostic=None, holdout=None, from_seconds=0, max_secon
                   motionFeedback=False, source=expected, sourceUnchanged=True, sourceHashes=hashes,
                   query=query, windowSeconds=[from_seconds, max_seconds], excludedReferenceFrames=len(excluded),
                   replayMode='vehicle' if observer is None else f'observer_{observer}',
+                  dispatchPolicy='latest_presentation' if latest_frame else 'ordered_source',
                   cadenceHz=cadence_hz, descriptorRecoveryPolicy=recovery_policy,
                   observations=len(rows), skippedLate=skipped,
                   timelyLocalized=sum(row['pose']['state'] == 'localized' and not row['queryExpired'] for row in rows),
@@ -282,7 +285,7 @@ def filter_replay_frames(frames, indices):
 
 
 def replay_http(target, key, active, expected, geometry, frames, excluded, from_seconds, max_seconds,
-                start_mode, speed_mode, max_speed_kmh, observer, cadence_hz):
+                start_mode, speed_mode, max_speed_kmh, observer, cadence_hz, *, latest_frame=False):
     import cv2 as cv
     from motor_worker.route_descriptor_recovery import DESCRIPTOR_RECOVERY_POLICY
     from scripts.pilot.reconstruction_service import BoundedServer, Jobs, handler
@@ -347,6 +350,20 @@ def replay_http(target, key, active, expected, geometry, frames, excluded, from_
                 or start['id'] != sid or start['job'] != target.name or recovery_policy != expected_policy
                 or observer is None and (start['speedMode'] != speed_mode or start['maxSpeedKmh'] != max_speed_kmh)):
             raise RuntimeError('vehicle_replay_scope')
+        if latest_frame:
+            from itertools import dropwhile, takewhile
+
+            from scripts.pilot.check_vehicle_async_replay import VehicleReplayClient, run_schedule
+
+            source_window = takewhile(lambda item: item[0]['relative_ticks_90k'] / 90000 <= max_seconds,
+                                      dropwhile(lambda item: item[0]['relative_ticks_90k'] / 90000 < from_seconds,
+                                                frames))
+            client = VehicleReplayClient(server.server_address[1], target.name, key, sid, epoch,
+                                         expected['geometry_sha256'])
+            scheduled = run_schedule(source_window, primary=client.primary, from_seconds=from_seconds,
+                                     max_seconds=max_seconds, cadence_hz=cadence_hz, excluded=excluded)
+            rows, skipped = scheduled['samples'], scheduled['skippedLate']
+            frames = ()
         wall, first, last = None, None, -1.0
         for row, image in frames:
             seconds = row['relative_ticks_90k'] / 90000
@@ -430,13 +447,15 @@ def main():
                         help='Re-encode the same validated tape indices from the original capture with OpenCV')
     parser.add_argument('--causal-shortlist', action='store_true',
                         help='Evaluate measured arc-based reference selection in the isolated vehicle fixture')
+    parser.add_argument('--latest-frame', action='store_true',
+                        help='Send only the newest exact tape JPEG with one request in flight')
     args = parser.parse_args()
     result = run(args.job, args.output, diagnostic=args.diagnostic, holdout=args.holdout,
                  from_seconds=args.from_seconds, max_seconds=args.max_seconds, start_mode=args.start_mode,
                  speed_mode=args.speed_mode, max_speed_kmh=args.max_speed_kmh,
                  observer=args.observer, cadence_hz=args.cadence_hz, browser_tape=args.browser_tape,
                  tape_opencv_control=args.tape_opencv_control, browser_segments=args.browser_segments,
-                 causal_shortlist=args.causal_shortlist)
+                 causal_shortlist=args.causal_shortlist, latest_frame=args.latest_frame)
     print(json.dumps({key: value for key, value in result.items() if key not in ('samples', 'sourceHashes')}))
 
 
