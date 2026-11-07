@@ -1,9 +1,15 @@
 """Closed-loop controller and binding tests; synthetic plant is not a game."""
 
 import hashlib
+import json
 import math
+import shutil
+import subprocess
 import unittest
+from contextlib import ExitStack
 from dataclasses import replace
+from pathlib import Path
+from threading import Timer
 from types import SimpleNamespace
 
 from motor_worker.route_localization import RoutePose
@@ -544,7 +550,59 @@ class VehicleRouteTests(unittest.TestCase):
                 self.assertLess(sign * first_steer, 0.)
                 self.assertLess(min(row['crossTrack'] for row in observations if 3 <= row['progress'] <= 9), .35)
 
-    def _drive_delayed_bicycle_plant(self, *, initial_x=0., initial_yaw=0.):
+    def test_software_contacts_drive_bicycle_plant_through_independent_gaps(self):
+        root = Path(__file__).resolve().parents[1]
+        node = shutil.which('node')
+        if not node or not (root / 'frontend/node_modules/typescript/package.json').is_file():
+            self.skipTest('Node and frontend TypeScript are required for the contact fixture')
+        for source_gap in (False, True):
+            with self.subTest(source_gap=source_gap), subprocess.Popen(
+                [node, str(root / 'scripts/pilot/check_vehicle_contact_plant.cjs')],
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding='utf-8',
+            ) as process, ExitStack() as cleanup:
+                timeout = Timer(20, process.kill)
+                cleanup.callback(process.kill)
+                cleanup.callback(timeout.cancel)
+                timeout.start()
+
+                def exchange(row):
+                    process.stdin.write(json.dumps(row, allow_nan=False) + '\n')
+                    process.stdin.flush()
+                    line = process.stdout.readline(4096)
+                    self.assertTrue(line.endswith('\n'), 'missing bounded contact fixture response')
+                    return json.loads(line)
+
+                self._drive_delayed_bicycle_plant(contact_sink=exchange, source_gap=source_gap, max_speed=5)
+                receipt = exchange(dict(close=True))
+                process.stdin.close()
+                self.assertEqual(process.wait(timeout=5), 0)
+                self.assertTrue(receipt['closed'])
+                self.assertGreater(receipt['pedalDowns'], 1)
+                self.assertGreater(receipt['brakeDowns'], 0)
+                self.assertGreater(receipt['steeringMoves'], 0)
+                self.assertGreater(receipt['appliedContacts'], receipt['pedalDowns'])
+                self.assertTrue(self.plant_result['gapStartedWhileApplied'])
+                self.assertGreater(self.plant_result['gapNeutralActuatorTicks'], 0)
+                self.assertTrue(self.plant_result['gapStayedNeutralAfterRelease'])
+                self.assertEqual(self.plant_result['gapSourceStaleObserved'], source_gap)
+                self.assertEqual(self.plant_result['staleRepliesRejected'], 0 if source_gap else 1)
+                neutral_at = self.plant_result['firstGapNeutralAtMs']
+                old_deadline = self.plant_result['gapPriorPermitDeadlineMs']
+                if source_gap:
+                    self.assertLessEqual(neutral_at, old_deadline)
+                    stale_at = self.plant_result['firstGapSourceStaleAtMs']
+                    self.assertLessEqual(0, neutral_at - stale_at)
+                    self.assertLessEqual(neutral_at - stale_at, 50)
+                else:
+                    self.assertLessEqual(0, neutral_at - old_deadline)
+                    self.assertLessEqual(neutral_at - old_deadline, 50)
+                self.assertEqual(self.plant_result['firstThrottleAppliedLagMs'], 50)
+                self.assertTrue(all(row['targetSpeedKmh'] <= 5 for row in self.plant_result['observations']
+                                    if row['phase'] == 'following'))
+                self.plant_result['softwareContactReceipt'] = receipt
+
+    def _drive_delayed_bicycle_plant(self, *, initial_x=0., initial_yaw=0., contact_sink=None, source_gap=False,
+                                     max_speed=15, contact_gap_tick=16):
         # This known synthetic plant exercises temporal/control integration.
         # It supplies oracle poses, not image localization or game calibration.
         np = self.np
@@ -569,10 +627,10 @@ class VehicleRouteTests(unittest.TestCase):
             preview=lambda ticks, horizon_ticks: float(min(np.interp(ticks / 90000., seconds, speeds),
                 np.interp((ticks + horizon_ticks) / 90000., seconds, speeds))))
         self.now = 10.
-        follower = self.make(max_seconds=120, max_speed_kmh=15)
+        follower = self.make(max_seconds=120, max_speed_kmh=max_speed)
         # Actuation runs at 20 Hz. Pose corrections run at 5 Hz with 150 ms
         # latency. Two consecutive corrections are lost; source frames stay
-        # fresh and a decision may be held at most 450 ms, never indefinitely.
+        # fresh except in the explicit source-gap case.
         state = np.array([initial_x, 0., initial_yaw, 0.])  # x,z,body yaw, speed m/s in THIS plant.
         history = [state.copy()] * 4
         plan, deadline = None, -1.
@@ -580,9 +638,21 @@ class VehicleRouteTests(unittest.TestCase):
         neutral_due_to_deadline = 0
         sequence = 0
         observations = []
+        throttle_history = [False] * 4
+        gap_started_while_applied = gap_source_stale = False
+        gap_neutral_ticks = 0
+        gap_prior_deadline = first_gap_neutral = first_gap_source_stale = None
+        gap_stayed_neutral = True
+        first_throttle_plan = first_throttle_applied = None
+        stale_replies_rejected = 0
+        gap_start = contact_gap_tick + int(source_gap) if contact_sink else 120
+        gap_end = gap_start + 8
         for tick in range(2400):
             self.now = 10. + tick * .05
-            if tick % 4 == 0 and tick not in {120, 124}:
+            gap = gap_start <= tick < gap_end
+            frame = not (source_gap and gap)
+            command = {}
+            if tick % 4 == 0 and not gap:
                 old = history[-4]
                 center = np.array([old[0], 0., old[1]])
                 offset = center - trace[:-1]
@@ -603,7 +673,8 @@ class VehicleRouteTests(unittest.TestCase):
                 speed = dict(status='accepted', speed_kmh=float(old[3] * 3.6), confidence=95.,
                     epoch=pose.capture_epoch, sequence=sequence, received_at=received,
                     source_rgb_sha256=pose.source_rgb_sha256)
-                plan = follower.observe(pose, speed, motion_active=bool(plan and plan['pedal'] == 'throttle'))
+                feedback = throttle_history[-4] if contact_sink else bool(plan and plan['pedal'] == 'throttle')
+                plan = follower.observe(pose, speed, motion_active=feedback)
                 deadline = min(received + .45, self.now + .35)
                 reasons.append(plan['reason'])
                 errors.append(float(distances[segment]))
@@ -615,9 +686,41 @@ class VehicleRouteTests(unittest.TestCase):
                     curve_speeds.append(float(old[3] * 3.6))
                 if plan['phase'] in {'stopped', 'arrived'}:
                     break
-            active = plan is not None and plan['phase'] == 'following' and self.now <= deadline
-            pedal = plan['pedal'] if active else 'coast'
-            steering = plan['steering'] if active else 0.
+                command = dict(plan=None)
+                if plan['phase'] == 'following':
+                    command = dict(plan={key: plan[key] for key in ('pedal', 'steering')},
+                                   capturedMs=round((received - 10.) * 1000))
+                    if first_throttle_plan is None and plan['pedal'] == 'throttle':
+                        first_throttle_plan = tick
+            if contact_sink:
+                if not source_gap and tick == gap_start + 4:
+                    # Deliver a plausible but late reply for the first withheld correction.
+                    # The raw feed still presents frames and cannot renew this older reply.
+                    command = dict(plan={key: plan[key] for key in ('pedal', 'steering')},
+                                   capturedMs=gap_start * 50 - 150)
+                applied = contact_sink(dict(atMs=tick * 50, frame=frame, **command))
+                stale_replies_rejected += applied['staleReplyRejected']
+                pedal, steering = applied['pedal'], applied['steering']
+                throttle_history.append(applied['throttleFeedback'])
+                neutral = pedal == 'coast' and steering == 0
+                if first_throttle_applied is None and pedal == 'throttle':
+                    first_throttle_applied = tick
+                if tick == gap_start - 1:
+                    gap_started_while_applied = not neutral
+                    gap_prior_deadline = round((deadline - 10.) * 1000)
+                if gap:
+                    gap_neutral_ticks += neutral
+                    gap_source_stale |= not applied['sourceFresh']
+                    if not applied['sourceFresh'] and first_gap_source_stale is None:
+                        first_gap_source_stale = tick * 50
+                    if neutral and first_gap_neutral is None:
+                        first_gap_neutral = tick * 50
+                    if first_gap_neutral is not None:
+                        gap_stayed_neutral &= neutral
+            else:
+                active = plan is not None and plan['phase'] == 'following' and self.now <= deadline
+                pedal = plan['pedal'] if active else 'coast'
+                steering = plan['steering'] if active else 0.
             if plan and plan['phase'] == 'following' and self.now > deadline:
                 neutral_due_to_deadline += 1
             pedals.append(pedal)
@@ -643,9 +746,21 @@ class VehicleRouteTests(unittest.TestCase):
             controller='VehicleRouteFollower', physicalActions=0, sourceMetricCalibration=False,
             imageLocalizationTested=False, syntheticUnits='metres_in_this_plant_only',
             actuatorHz=20, correctionHz=5, correctionLatencyMs=150, droppedCorrections=2,
-            decisionHoldMaxMs=450, maxSpeedKmh=15, phase=plan['phase'],
+            decisionHoldMaxMs=450, maxSpeedKmh=max_speed, phase=plan['phase'],
             elapsedSeconds=self.now - 10., maxCrossTrack=float(max(errors)),
             curveMaxSpeedKmh=float(max(curve_speeds)), neutralExpiredActuatorTicks=neutral_due_to_deadline,
             pedalTransitions=transitions, actuatorTicks=len(pedals),
             confirmedRecoveryWaits=sum(r == 'vehicle_confirming_current_position' for r in reasons),
             referencePath=xz.tolist(), referenceSpeedKmh=speeds.tolist(), observations=observations)
+        if contact_sink:
+            max_observed_speed = max(row['speedKmh'] for row in observations)
+            self.plant_result.update(softwareContactDriven=True, simulatedContactAcknowledgements=True,
+                nativeAndroidInputTested=False, androidViewTested=False, browserTransportTested=False,
+                gapKind='source_presentation' if source_gap else 'correction_only',
+                gapStartedWhileApplied=gap_started_while_applied, gapNeutralActuatorTicks=gap_neutral_ticks,
+                gapSourceStaleObserved=gap_source_stale, gapStayedNeutralAfterRelease=gap_stayed_neutral,
+                firstGapNeutralAtMs=first_gap_neutral, gapPriorPermitDeadlineMs=gap_prior_deadline,
+                firstGapSourceStaleAtMs=first_gap_source_stale,
+                staleRepliesRejected=stale_replies_rejected,
+                maxObservedSpeedKmh=max_observed_speed, maxObservedOvershootKmh=max(0., max_observed_speed - max_speed),
+                firstThrottleAppliedLagMs=(first_throttle_applied - first_throttle_plan) * 50)

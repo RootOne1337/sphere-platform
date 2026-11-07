@@ -26,7 +26,7 @@ const token = () => randomBytes(16).toString('hex');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const now = () => performance.now();
 
-function inputSink(binding, isFresh) {
+function inputSink(binding, isFresh, {acknowledgeLater = queueMicrotask, idleFresh = () => true} = {}) {
   const profile = blackRussiaScooterProfile(binding);
   const {center} = vehicleSteeringTarget(profile, binding, 0);
   const session = token();
@@ -41,7 +41,7 @@ function inputSink(binding, isFresh) {
     listen(callback) { listener = callback; return () => { listener = null; }; },
     send(raw) {
       const event = JSON.parse(raw);
-      queueMicrotask(() => {
+      acknowledgeLater(() => {
         const acknowledge = (fields) => listener?.({type: 'shared_input_status', ...envelope,
           device_uptime_ms: Math.floor(now()), ...fields});
         const identity = {sequence: 0, gesture: 0, action: 4, pointer_id: -1};
@@ -74,7 +74,7 @@ function inputSink(binding, isFresh) {
     },
   };
   const controls = new TeachingContacts(endpoint, binding, isFresh, event => receipts.push(event),
-    () => {}, undefined, () => true, center, true, 'vehicle');
+    () => {}, undefined, idleFresh, center, true, 'vehicle');
   const contacts = new VehicleContacts(controls, profile, binding);
   function neutral() {
     clearTimeout(timer);
@@ -294,7 +294,10 @@ async function run(input) {
     speedMode, maxSpeedKmh: cap};
 }
 
-run(JSON.parse(readFileSync(0, 'utf8'))).then(report => console.log(JSON.stringify(report)), error => {
-  console.error(error.message);
-  process.exitCode = 1;
-});
+module.exports = {inputSink};
+if (require.main === module) {
+  run(JSON.parse(readFileSync(0, 'utf8'))).then(report => console.log(JSON.stringify(report)), error => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}
