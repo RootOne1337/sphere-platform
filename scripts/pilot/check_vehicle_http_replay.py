@@ -262,8 +262,9 @@ def replay_http(target, key, active, expected, geometry, frames, excluded, from_
                     or result['id'] != sid or result['captureEpoch'] != epoch or result['sequence'] != sequence
                     or result['geometrySha256'] != expected['geometry_sha256']):
                 raise RuntimeError('vehicle_replay_scope_or_hash')
-            sample = dict(index=row['index'], seconds=seconds, pose=result['pose'], method=result['method'],
-                          verificationPolicy=result['verificationPolicy'], **timing)
+            sample = dict(index=row['index'], seconds=seconds, sourceTicks90k=row['relative_ticks_90k'],
+                          sequence=sequence, jpegSha256=result['jpegSha256'], pose=result['pose'],
+                          method=result['method'], verificationPolicy=result['verificationPolicy'], **timing)
             if observer is None:
                 sample.update(vehicle=result['vehicle'], speedObservation=result['speedObservation'])
             elif 'vehicle' in result or 'walk' in result:
