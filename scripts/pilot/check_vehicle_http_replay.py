@@ -88,9 +88,27 @@ def browser_tape_frames(directory, remux_receipt, capture, source_video_sha):
     return (item for item in items)
 
 
+def browser_segment_frames(directories, remux_receipt, capture, source_video_sha):
+    """Validate ordered windows of one source before opening one HTTP session."""
+    if not 2 <= len(directories) <= 8:
+        raise ValueError('vehicle_replay_browser_segment_quota')
+    items, total_bytes, last = [], 0, -1
+    for directory in directories:
+        for row, raw in browser_tape_frames(directory, remux_receipt, capture, source_video_sha):
+            ticks = row['relative_ticks_90k']
+            if ticks <= last:
+                raise ValueError('vehicle_replay_browser_segment_order')
+            total_bytes += len(raw)
+            if total_bytes > 160 * 1024**2 or len(items) >= 1600:
+                raise ValueError('vehicle_replay_browser_segment_quota')
+            items.append((row, raw))
+            last = ticks
+    return (item for item in items)
+
+
 def run(job, output, *, diagnostic=None, holdout=None, from_seconds=0, max_seconds=15,
         start_mode='beginning', speed_mode='visual_tempo_live_hud', max_speed_kmh=5,
-        observer=None, cadence_hz=10, browser_tape=None, tape_opencv_control=False):
+        observer=None, cadence_hz=10, browser_tape=None, tape_opencv_control=False, browser_segments=()):
     initialize_route_cpu_runtime()
     from motor_worker.browser_teach import validate_browser, decoded_browser
     from motor_worker.route_reference_lk import ReferenceLKRoute
@@ -110,7 +128,8 @@ def run(job, output, *, diagnostic=None, holdout=None, from_seconds=0, max_secon
             or not 0 <= from_seconds <= max_seconds - 1 or max_seconds > 55
             or (diagnostic is not None and holdout is not None)
             or browser_tape is not None and holdout is None
-            or tape_opencv_control and browser_tape is None
+            or (tape_opencv_control or browser_segments) and browser_tape is None
+            or len(browser_segments) > 7
             or start_mode not in ('beginning', 'recognized_route')
             or speed_mode not in ('visual_tempo_live_hud', 'recorded_hud')
             or type(max_speed_kmh) is not int or not 1 <= max_speed_kmh <= 50
@@ -155,19 +174,24 @@ def run(job, output, *, diagnostic=None, holdout=None, from_seconds=0, max_secon
                                                           query_path / 'manifest.json')}
         if browser_tape is not None:
             directory, remux_receipt = (Path(p).resolve(strict=True) for p in browser_tape)
-            if any(not p.is_relative_to(pilot) for p in (directory, remux_receipt)):
+            directories = (directory, *(Path(p).resolve(strict=True) for p in browser_segments))
+            if any(not p.is_relative_to(pilot) for p in (*directories, remux_receipt)):
                 raise ValueError('vehicle_replay_browser_tape_scope')
-            tape_meta = directory / 'result.json'
-            query_hashes.update({p: file_sha(p) for p in (tape_meta, remux_receipt)})
-            exact = browser_tape_frames(directory, remux_receipt, capture, query['queryVideoSha256'])
+            metadata = [p / 'result.json' for p in directories]
+            query_hashes.update({p: file_sha(p) for p in (*metadata, remux_receipt)})
+            if browser_segments:
+                exact = browser_segment_frames(directories, remux_receipt, capture, query['queryVideoSha256'])
+                query['browserTapeSegmentsSha256'] = [query_hashes[p] for p in metadata]
+            else:
+                exact = browser_tape_frames(directory, remux_receipt, capture, query['queryVideoSha256'])
+                query['browserTapeSha256'] = query_hashes[metadata[0]]
             if tape_opencv_control:
                 indices = {row['index'] for row, _ in exact}
                 frames = filter_replay_frames(frames, indices)
             else:
                 frames.close()
                 frames = exact
-            query.update(jpegOrigin='opencv_same_tape_indices' if tape_opencv_control else 'chromium_recorded_playback',
-                         browserTapeSha256=query_hashes[tape_meta])
+            query['jpegOrigin'] = 'opencv_same_tape_indices' if tape_opencv_control else 'chromium_recorded_playback'
     if capture.geometry[0] * reference.geometry[1] != capture.geometry[1] * reference.geometry[0]:
         raise ValueError('vehicle_replay_aspect_mismatch')
     alternative = selected['binding']['alternative_id']
@@ -379,6 +403,8 @@ def main():
     parser.add_argument('--cadence-hz', choices=(5, 10, 15), type=int, default=10)
     parser.add_argument('--browser-tape', nargs=2, type=Path, metavar=('DIRECTORY', 'REMUX_RECEIPT'),
                         help='Replay exact Chromium playback JPEGs for the validated holdout capture')
+    parser.add_argument('--browser-tape-segment', dest='browser_segments', action='append', type=Path, default=[],
+                        help='Append a non-overlapping Chromium window bound to the same remux receipt')
     parser.add_argument('--tape-opencv-control', action='store_true',
                         help='Re-encode the same validated tape indices from the original capture with OpenCV')
     args = parser.parse_args()
@@ -386,7 +412,7 @@ def main():
                  from_seconds=args.from_seconds, max_seconds=args.max_seconds, start_mode=args.start_mode,
                  speed_mode=args.speed_mode, max_speed_kmh=args.max_speed_kmh,
                  observer=args.observer, cadence_hz=args.cadence_hz, browser_tape=args.browser_tape,
-                 tape_opencv_control=args.tape_opencv_control)
+                 tape_opencv_control=args.tape_opencv_control, browser_segments=args.browser_segments)
     print(json.dumps({key: value for key, value in result.items() if key not in ('samples', 'sourceHashes')}))
 
 

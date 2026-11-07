@@ -29,14 +29,18 @@ const page=tape?`<!doctype html><meta charset="utf-8"><h1>Recorded-game JPEG tap
  const fallback=document.createElement('canvas');fallback.width=960;fallback.height=540;
  const encoder=new WalkFrameEncoder(),rows=[];
  const next=()=>new Promise(resolve=>video.requestVideoFrameCallback((now,meta)=>resolve({now,meta})));
+ const ended=new Promise(resolve=>video.addEventListener('ended',()=>resolve(null),{once:true}));
+ const firstTicks=${Math.round(fromSeconds*90000)},lastTicksRequested=${Math.round(toSeconds*90000)};
  let lastTicks=-1;
  try{
   await video.play();
   while(rows.length<300){
-   const {now,meta}=await next();
-   if(meta.mediaTime>${toSeconds})break;
-   if(meta.mediaTime<${fromSeconds})continue;
+   const frameEvent=await Promise.race([next(),ended]);
+   if(frameEvent===null)break;
+   const {now,meta}=frameEvent;
    const ticks=Math.round(meta.mediaTime*90000);
+   if(ticks>lastTicksRequested)break;
+   if(ticks<firstTicks)continue;
    if(ticks<=lastTicks)continue;
    const began=performance.now(),frame=await encoder.encode(video,fallback);
    const elapsedMs=performance.now()-began;
@@ -46,6 +50,7 @@ const page=tape?`<!doctype html><meta charset="utf-8"><h1>Recorded-game JPEG tap
    rows.push({ticks90k:ticks,sha256:frame.sha,presentedFrames:meta.presentedFrames,bytes:frame.blob.size,
      callbackAgeMs:began-now,elapsedMs,...encoder.snapshot()});
    lastTicks=ticks;
+   if(ticks===lastTicksRequested)break;
   }
  }finally{video.pause();encoder.close();}
  if(!rows.length||rows.length>=300)throw Error('incomplete_tape');
