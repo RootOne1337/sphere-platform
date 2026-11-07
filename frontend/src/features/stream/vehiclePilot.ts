@@ -1,6 +1,7 @@
 import {calibrated,fromPercent,profileIssue,type TeachingProfile} from './teachingKeymap';
 import {WalkStickSlew,walkingCameraIssue,type WalkInputControl,type WalkInputLease} from './walkPilot';
 import type {TeachingPoint} from './teachingContacts';
+import type {NavigationReply} from './routeNavigation';
 
 export type VehicleCommand={pedal:'coast'|'throttle'|'brake';steering:number};
 export type VehiclePlan=VehicleCommand&{schema:'sphere-vehicle-plan-v1';phase:'waiting'|'following'|'stopped'|'arrived';reason:string;
@@ -29,6 +30,20 @@ export function readVehiclePlan(value:unknown):VehiclePlan|null {
     ||p.phase!=='following'&&(p.pedal!=='coast'||p.steering!==0)
     ||p.stick!==undefined&&(!Array.isArray(p.stick)||p.stick.length!==2||p.stick[0]!==p.steering||p.stick[1]!==0))return null;
   return p;
+}
+
+/** OCR for the exact reply frame, used only in diagnostics. */
+export function readVehicleHudSpeed(value:unknown,reply:NavigationReply):number|null {
+  if(!value||typeof value!=='object')return null;
+  const speed=value as Record<string,unknown>,pose=reply.pose;
+  if(speed.status!=='accepted'||speed.hudProfile!=='black_russia_scooter_v1'||speed.units!=='game_hud_kmh'||speed.world_metric!==false
+    ||speed.epoch!==reply.captureEpoch||pose.capture_epoch!==reply.captureEpoch
+    ||speed.sequence!==reply.sequence||pose.receiver_sequence!==reply.sequence||speed.jpeg_sha256!==reply.jpegSha256
+    ||typeof pose.received_at!=='number'||!Number.isFinite(pose.received_at)||speed.received_at!==pose.received_at
+    ||typeof pose.source_rgb_sha256!=='string'||! /^[0-9a-f]{64}$/.test(pose.source_rgb_sha256)||speed.source_rgb_sha256!==pose.source_rgb_sha256
+    ||typeof speed.confidence!=='number'||!Number.isFinite(speed.confidence)||speed.confidence<80||speed.confidence>100
+    ||typeof speed.speed_kmh!=='number'||!Number.isFinite(speed.speed_kmh)||speed.speed_kmh<0||speed.speed_kmh>350)return null;
+  return speed.speed_kmh;
 }
 /** Hold an approved vehicle command, not a predicted pose. Reply admission and
  * independent raw RGB/native ACK freshness keep their existing strict fences. */

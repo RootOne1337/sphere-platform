@@ -2,7 +2,8 @@
 import {routeCameraFrame,type RouteMapCamera} from './routeMapProjection';
 export type NavigationReply = {id:string;sequence:number;captureEpoch:string;jpegSha256:string;computeMs:number;method:string;geometrySha256?:string;referenceTicks90k?:number|null;localizationDiagnostic?:unknown;
   physicalActions:0;executionQualified:false;groundRoute:false;pose:{state:'unknown'|'confirming'|'localized';reason:string;
-    inliers:number;segment:number|null;progress_units:number|null;polyline_px:[number,number][];center?:number[]|null;rotation?:number[]|null;median_error_px?:number|null;cross_track_units?:number|null}};
+    inliers:number;segment:number|null;progress_units:number|null;polyline_px:[number,number][];center?:number[]|null;rotation?:number[]|null;median_error_px?:number|null;cross_track_units?:number|null;
+    capture_epoch?:string;receiver_sequence?:number;received_at?:number;source_rgb_sha256?:string}};
 export function navigationReply(value:unknown,id:string,epoch:string,sequence:number,jpegSha256:string):NavigationReply|null {
   const v=value as NavigationReply,p=v?.pose;
   if(!v||v.id!==id||v.captureEpoch!==epoch||v.sequence!==sequence||v.physicalActions!==0||v.executionQualified!==false||v.groundRoute!==false

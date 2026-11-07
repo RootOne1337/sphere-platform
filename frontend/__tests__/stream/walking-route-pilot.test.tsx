@@ -92,6 +92,34 @@ test.each([403,409] as const)('a vehicle source mismatch %s is fenced before ped
   expect(JSON.parse(String(call[2]?.body)).expectedSource).toEqual(expectedSource);
   expect(f.vehicleOpen).not.toHaveBeenCalled();expect(f.vehicleLease.setVehicle).not.toHaveBeenCalled();
   expect(jest.mocked(reconstructionRequest).mock.calls.some(([path])=>path.endsWith('/observe'))).toBe(false);
+  expect(screen.getByRole('button',{name:'Скачать отчёт теста'})).toBeEnabled();
+});
+
+test.each([
+  ['missing',undefined,false],
+  ['different','a'.repeat(64),false],
+  ['matching',expectedSource.geometry_sha256,true],
+] as const)('a vehicle reply with %s geometry follows the bound map contract',async(_kind,geometrySha256,accepted)=>{
+  jest.spyOn(performance,'now').mockReturnValue(1000);
+  const f=vehicleFixture({expectedSource}),original=jest.mocked(reconstructionRequest).getMockImplementation()!;
+  const permit=jest.fn();f.vehicleLease.permit=permit;
+  jest.mocked(reconstructionRequest).mockImplementation(async(...args)=>{
+    const response=await original(...args);
+    if(!args[0].endsWith('/observe'))return response;
+    const value=await response.json();
+    return {json:async()=>({...value,geometrySha256})} as Response;
+  });
+  f.startVehicle();
+  if(accepted){
+    await waitFor(()=>expect(f.vehicleLease.setVehicle).toHaveBeenCalledWith({pedal:'throttle',steering:.2}));
+    expect(permit).toHaveBeenCalled();
+    fireEvent.keyDown(window,{code:'Escape'});
+  }
+  await screen.findByText('Освобождение: CLOSED');
+  if(!accepted){
+    expect(screen.getByRole('status')).toHaveTextContent('Ответ транспорта не связан с этим кадром и сеансом');
+    expect(permit).not.toHaveBeenCalled();expect(f.vehicleLease.setVehicle).not.toHaveBeenCalled();
+  }
 });
 
 test('vehicle mode uses a separate opt-in contract, capped speed and held pedal while fixed camera never drags',async()=>{
@@ -156,6 +184,30 @@ test('an unknown speed is coast with zero steering and visibly unknown, never sy
   await waitFor(()=>expect(f.vehicleLease.neutral).toHaveBeenCalled());expect(f.vehicleLease.setVehicle).not.toHaveBeenCalled();
   expect(screen.getByLabelText('Скорость транспорта по последнему ответу')).toHaveTextContent('не подтверждён');
   expect(screen.getByLabelText('Скорость транспорта по последнему ответу')).not.toHaveTextContent('0 км/ч');
+  fireEvent.keyDown(window,{code:'Escape'});await screen.findByText('Освобождение: CLOSED');
+});
+
+test.each([true,false])('a current HUD reading during pose search is diagnostic only (bound JPEG %s)',async bound=>{
+  jest.spyOn(performance,'now').mockReturnValue(1000);
+  const f=vehicleFixture({plan:p=>({...p,phase:'waiting',reason:'vehicle_confirming_position',pedal:'coast',steering:0,
+    observedSpeedKmh:null,targetSpeedKmh:null,speedAccepted:false})});
+  const original=jest.mocked(reconstructionRequest).getMockImplementation()!;
+  jest.mocked(reconstructionRequest).mockImplementation(async(...args)=>{
+    const response=await original(...args);
+    if(!args[0].endsWith('/observe'))return response;
+    const value=await response.json(),rgb='d'.repeat(64);
+    value.pose={state:'unknown',reason:'route_pose_not_verified',inliers:0,segment:null,progress_units:null,polyline_px:[],
+      capture_epoch:value.captureEpoch,receiver_sequence:value.sequence,received_at:50,source_rgb_sha256:rgb};
+    value.speedObservation={status:'accepted',speed_kmh:22,confidence:94,epoch:value.captureEpoch,sequence:value.sequence,
+      received_at:50,source_rgb_sha256:rgb,jpeg_sha256:bound?value.jpegSha256:'f'.repeat(64),
+      hudProfile:'black_russia_scooter_v1',units:'game_hud_kmh',world_metric:false};
+    return {json:async()=>value} as Response;
+  });
+  f.startVehicle();
+  await waitFor(()=>expect(screen.getByRole('status')).toHaveTextContent('Ищем положение по ориентирам; педали отпущены'));
+  expect(screen.getByLabelText('Скорость транспорта по последнему ответу')).toHaveTextContent(bound?'22 км/ч':'не подтверждён');
+  expect(f.vehicleLease.neutral).toHaveBeenCalled();
+  expect(f.vehicleLease.setVehicle).not.toHaveBeenCalled();
   fireEvent.keyDown(window,{code:'Escape'});await screen.findByText('Освобождение: CLOSED');
 });
 

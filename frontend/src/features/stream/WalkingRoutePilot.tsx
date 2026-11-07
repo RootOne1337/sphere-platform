@@ -8,7 +8,7 @@ import {freshNavigationFrame,navigationReply,type LiveRouteObservation} from './
 import {WalkLivePreview,type WalkPreviewFrame} from './WalkLivePreview';
 import {WalkFrameEncoder} from './walkFrameEncoder';
 import {readWalkPlan,walkReasonLabel,waitForFreshWalkSource,walkDecisionDeadline,type WalkInputControl,type WalkInputLease,type WalkPlan} from './walkPilot';
-import {readVehiclePlan,vehicleReasonLabel,vehicleDecisionDeadline,type VehicleCommand,type VehicleInputControl,type VehicleInputLease} from './vehiclePilot';
+import {readVehicleHudSpeed,readVehiclePlan,vehicleReasonLabel,vehicleDecisionDeadline,type VehicleCommand,type VehicleInputControl,type VehicleInputLease} from './vehiclePilot';
 import type {TeachingInput} from './teachingContacts';
 import {saveRouteDebugReport} from './routeDebugStorage';
 import {RouteDebugArchive} from './RouteDebugArchive';
@@ -26,7 +26,7 @@ type Sample={elapsedMs:number;sequence:number;ageMs:number;computeMs:number;stat
   sourcePresented:number|null;sourceMediaTime:number|null;decodeMs:number|null;receiveAgeMs:number|null;captureAgeMs:number|null;
   poseState:'unknown'|'confirming'|'localized';positionPreviouslyConfirmed:boolean;localizationDiagnostic:LocalizationDiagnostic|null;
   inliers:number;progress:number|null;stick:[number,number];jpegSha256:string;image?:string;
-  vehicle?:VehicleCommand&{targetSpeedKmh:number|null;observedSpeedKmh:number|null;speedAccepted:boolean};
+  vehicle?:VehicleCommand&{targetSpeedKmh:number|null;observedSpeedKmh:number|null;speedAccepted:boolean;hudSpeedKmh:number|null};
   poseReason:string;plannerReason:string;cameraYawRadians:number|null;cameraPitchRadians:number|null;segment:number|null;medianErrorPx:number|null;crossTrackUnits:number|null;center:number[]|null;rotation:number[]|null;geometrySha256:string|null};
 type Run={id:string;job:ReconstructionJob;abort:AbortController;lease:WalkInputLease|null;opening:Promise<WalkInputLease>|null;began:number;
   binding:Binding;deadline:number;permitUntil:number;moving:boolean;lastSequence:number;clip:string|null;scope:string|null;
@@ -327,7 +327,9 @@ export function WalkingRoutePilot({job,clip,video,ready,binding,assetsReady,inpu
           active.trace.add('http',performance.now(),{sequence:frame.sequence,durationMs:performance.now()-sentAt,ageMs:performance.now()-frame.at});
           const reply=navigationReply(value,active.id,binding.captureEpoch,frame.sequence,sha),vehiclePlan=vehicleMode?readVehiclePlan(value.vehicle):null,
             plan=vehicleMode?vehiclePlan:readWalkPlan(value.walk),rawPlan=vehicleMode?value.vehicle:value.walk,now=performance.now();
-          if(!reply||!plan||plan.maxSeconds!==active.maxSeconds||vehiclePlan&&vehiclePlan.maxSpeedKmh!==active.maxSpeedKmh)throw Error(vehicleMode?'vehicle_reply_not_bound':'walk_reply_not_bound');
+          if(!reply||expectedSource&&reply.geometrySha256!==expectedSource.geometry_sha256
+            ||!plan||plan.maxSeconds!==active.maxSeconds||vehiclePlan&&vehiclePlan.maxSpeedKmh!==active.maxSpeedKmh)
+            throw Error(vehicleMode?'vehicle_reply_not_bound':'walk_reply_not_bound');
           if(!lease.active())throw Error(lease.failure?.()??'walk_native_closed');
           const permitUntil=vehicleMode?vehicleDecisionDeadline(frame.at,now):walkDecisionDeadline(frame.at,now);
           if(permitUntil===null)throw Error('walk_decision_expired');
@@ -358,8 +360,11 @@ export function WalkingRoutePilot({job,clip,video,ready,binding,assetsReady,inpu
             poseState:reply.pose.state,inliers:reply.pose.inliers,progress:plan.progressFraction,stick:command,jpegSha256:sha,
             poseReason:reply.pose.reason,plannerReason:plan.reason,cameraYawRadians:cameraStep?.yaw??null,cameraPitchRadians:cameraStep?.pitch??null,segment:reply.pose.segment,medianErrorPx:reply.pose.median_error_px??null,
             crossTrackUnits:reply.pose.cross_track_units??null,center:reply.pose.center?[...reply.pose.center]:null,rotation:reply.pose.rotation?[...reply.pose.rotation]:null,geometrySha256:reply.geometrySha256??null};
-          if(vehiclePlan&&vehicleCommand)sample.vehicle={...vehicleCommand,targetSpeedKmh:vehiclePlan.targetSpeedKmh,
-            observedSpeedKmh:vehiclePlan.speedAccepted?vehiclePlan.observedSpeedKmh:null,speedAccepted:vehiclePlan.speedAccepted};
+          if(vehiclePlan&&vehicleCommand){
+            const observedSpeedKmh=vehiclePlan.speedAccepted?vehiclePlan.observedSpeedKmh:null;
+            sample.vehicle={...vehicleCommand,targetSpeedKmh:vehiclePlan.targetSpeedKmh,observedSpeedKmh,speedAccepted:vehiclePlan.speedAccepted,
+              hudSpeedKmh:value.speedObservation===undefined?observedSpeedKmh:readVehicleHudSpeed(value.speedObservation,reply)};
+          }
           if(reply.pose.state==='localized')active.positionConfirmed=true;
           // Deliver the fresh decision before any diagnostic canvas or React
           // work. Rendering may be skipped; input identity/deadline never is.
@@ -444,9 +449,8 @@ export function WalkingRoutePilot({job,clip,video,ready,binding,assetsReady,inpu
     }
   };
   const download=()=>{
-    const report=lastReport.current??{schema:vehicleMode?'sphere-vehicle-debug-v1':'sphere-walk-debug-v1',scope:vehicleMode?'supervised_vehicle_camera_trace_pilot':'supervised_camera_trace_pilot',clip,job:job?.id,
-      executionQualified:false,metricAccuracyKnown:false,sourceCaptureAgeKnown:false,release,
-      observations:history.current,nativeInputs:inputs.current,nativeInputTailLimit:4096};
+    const report=lastReport.current;
+    if(!report)return;
     const url=URL.createObjectURL(new Blob([JSON.stringify(report)],{type:'application/json'}));
     const a=document.createElement('a');a.href=url;a.download=vehicleMode?'sphere-vehicle-debug.json':'sphere-walk-debug.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
@@ -481,8 +485,8 @@ export function WalkingRoutePilot({job,clip,video,ready,binding,assetsReady,inpu
     <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={saveFrames} disabled={busy} onChange={e=>setSaveFrames(e.target.checked)}/>Диагностика: до 60 кадров, положения стика и подтверждения Android остаются в этой вкладке</label>
     {vehicleMode&&scope&&beginVehicleVideo&&<label className="flex items-start gap-2 text-xs"><input type="checkbox" checked={saveVideo} disabled={busy} onChange={e=>setSaveVideo(e.target.checked)}/><span>Сохранить видео запуска транспорта<br/><span className="text-muted-foreground">Два последних сохранённых запуска в этом браузере. До 30 минут или 512 МиБ на запуск. В архиве будет весь видимый игровой экран.</span></span></label>}
     {(input.issue||!assetsReady)&&<p className="text-xs text-amber-500">{!assetsReady?(preparationIssue??'Проверяем обработку записи и готовность ориентиров…'):input.issue}</p>}
-    <div className="flex flex-wrap gap-2"><Button size="sm" disabled={busy||observerBusy||!job||!ready||!assetsReady||!confirmed||!!input.issue||cameraEnabled&&!!input.cameraIssue||release==='unknown'} onClick={()=>{void start();}}>{vehicleMode?'Запустить транспорт':'Запустить проход'}</Button><Button size="sm" variant="destructive" disabled={!busy&&!visibilityPaused} onClick={()=>{void stop('walk_manual_stop');}}><Square size={13} className="mr-1"/>{vehicleMode?'Стоп транспорта · Esc':'Стоп пешего теста · Esc'}</Button><Button size="sm" variant="outline" disabled={!samples.length||busy} onClick={download}><Download size={13} className="mr-1"/>Скачать отчёт теста</Button></div>
-    {vehicleMode&&<div aria-label="Скорость транспорта по последнему ответу" className="rounded-lg border p-3 text-xs"><p>Игровой HUD в последнем ответе: {last?.vehicle?.speedAccepted?`${last.vehicle.observedSpeedKmh} км/ч`:'не подтверждён'} · {visualTempo?'тестовая цель':'цель записи'}: {last?.vehicle?.targetSpeedKmh==null?'неизвестна':`${last.vehicle.targetSpeedKmh} км/ч`}</p><p className="mt-1 text-muted-foreground">Скорость интерфейса игры, без калибровки физического масштаба. Неизвестное значение не заменяется нулём.</p></div>}
+    <div className="flex flex-wrap gap-2"><Button size="sm" disabled={busy||observerBusy||!job||!ready||!assetsReady||!confirmed||!!input.issue||cameraEnabled&&!!input.cameraIssue||release==='unknown'} onClick={()=>{void start();}}>{vehicleMode?'Запустить транспорт':'Запустить проход'}</Button><Button size="sm" variant="destructive" disabled={!busy&&!visibilityPaused} onClick={()=>{void stop('walk_manual_stop');}}><Square size={13} className="mr-1"/>{vehicleMode?'Стоп транспорта · Esc':'Стоп пешего теста · Esc'}</Button><Button size="sm" variant="outline" disabled={!lastReport.current||busy} onClick={download}><Download size={13} className="mr-1"/>Скачать отчёт теста</Button></div>
+    {vehicleMode&&<div aria-label="Скорость транспорта по последнему ответу" className="rounded-lg border p-3 text-xs"><p>Спидометр в последнем кадре — {last?.vehicle?.hudSpeedKmh==null?'не подтверждён':`${last.vehicle.hudSpeedKmh} км/ч`} · {visualTempo?'тестовая цель':'цель записи'} — {last?.vehicle?.targetSpeedKmh==null?'неизвестна':`${last.vehicle.targetSpeedKmh} км/ч`}</p><p className="mt-1 text-muted-foreground">Показание спидометра и подтверждение положения проверяются отдельно.</p></div>}
     {visibilityPaused&&<p className="rounded-lg border border-sky-500/25 bg-sky-500/5 p-3 text-xs">Проход на паузе: вкладка скрыта, касания закрываются. При возврате продолжим с текущего узнанного места после подтверждения закрытия ввода и свежего потока. Esc отменяет продолжение.</p>}
     <p role="status" className="h-20 overflow-auto rounded-lg border bg-background/60 p-3 text-xs">{notice}</p>
     <p aria-label="Состояние узнавания" className="h-10 overflow-hidden text-xs leading-5 text-muted-foreground">{last?.poseState==='localized'?'Положение подтверждено по 3D-ориентирам.':last?.poseReason==='route_pose_not_verified'?'На текущем изображении положение не подтверждено по ориентирам.':last?.poseReason==='route_observation_gap'?'После паузы кадров повторно подтверждаем положение.':last?.poseReason==='route_frame_expired_during_localization'?'Этот кадр устарел во время обработки.':'Ожидаем подтверждение положения по новым кадрам.'}</p>
