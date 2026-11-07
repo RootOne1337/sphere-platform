@@ -106,6 +106,40 @@ class WalkRouteFollower:
             return self._stop('walk_recovery_time_budget')
         return self._reply('waiting', 'walk_relocalizing_neutral', self.high_water)
 
+    def _recovery_heading_matches(self, rotation, progress):
+        np = self.np
+        old_rotation = self.last_good[1]
+
+        def angular_distance(first, second):
+            return float(np.arccos(np.clip((np.trace(first @ second.T) - 1) / 2, -1., 1.)))
+
+        turn = angular_distance(rotation, old_rotation)
+        if turn <= .7:
+            return True
+        if (self.reference_rotations is None or progress <= self.high_water or turn > math.pi / 2):
+            return False
+        # Match the observed turn to hash-bound recorded views at localized arc
+        # progress. A changed heading on a straight segment grants no exception.
+        moving = np.flatnonzero(self.steps >= MIN_TRACE_STEP_UNITS)
+        references = []
+        for at in (self.high_water, progress):
+            selected = min(len(moving) - 1, int(np.searchsorted(self.arc[moving + 1], at, side='left')))
+            index = int(moving[selected])
+            fraction = float(np.clip((at - self.arc[index]) / self.steps[index], 0., 1.))
+            blended = ((1 - fraction) * self.reference_rotations[index]
+                       + fraction * self.reference_rotations[index + 1])
+            left, singular, right = np.linalg.svd(blended)
+            reference = left @ right
+            if singular[-1] < .01 or np.linalg.det(reference) <= 0:
+                return False
+            references.append(reference)
+        before, after = references
+        expected_turn = angular_distance(after, before)
+        return (.5 <= expected_turn <= math.pi / 2
+                and angular_distance(old_rotation, before) <= .2
+                and angular_distance(rotation, after) <= .2
+                and angular_distance(rotation @ old_rotation.T, after @ before.T) <= .2)
+
     def _recovery_evidence(self, pose):
         """Fresh compatible geometry can keep a NEUTRAL acquisition alive.
 
@@ -117,13 +151,13 @@ class WalkRouteFollower:
         try:
             center=np.asarray(pose.center,float);rotation=np.asarray(pose.rotation,float).reshape(3,3)
             progress=float(pose.progress_units);cross=float(pose.cross_track_units)
-            old_center,old_rotation=self.last_good
-            turn=float(np.arccos(np.clip((np.trace(rotation@old_rotation.T)-1)/2,-1,1)))
+            old_center = self.last_good[0]
             if (center.shape==(3,) and np.isfinite(center).all() and np.isfinite(rotation).all()
                     and np.allclose(rotation@rotation.T,np.eye(3),atol=.01) and abs(np.linalg.det(rotation)-1)<=.01
                     and 0<=cross<=self.step*3 and 0<=progress<=self.total
-                    and np.linalg.norm(center-old_center)<=self.step*4 and turn<=.7
-                    and self.high_water-self.step*2<=progress<=self.high_water+self.step*4):
+                    and np.linalg.norm(center-old_center)<=self.step*4
+                    and self.high_water-self.step*2<=progress<=self.high_water+self.step*4
+                    and self._recovery_heading_matches(rotation, progress)):
                 self.relocalizing['evidence_at']=pose.received_at
         except (TypeError,ValueError):pass
 
@@ -195,10 +229,10 @@ class WalkRouteFollower:
             recovery_seconds=(self.recovery_seconds if counted else 0.)+pose.received_at-self.relocalizing['began']
             if recovery_seconds>=self.MAX_RECOVERY_SECONDS:
                 return self._stop('walk_recovery_time_budget')
-            old_center,old_rotation=self.last_good
-            turn=float(np.arccos(np.clip((np.trace(rotation@old_rotation.T)-1)/2,-1,1)))
-            if (np.linalg.norm(center-old_center)>self.step*4 or turn>.7
-                    or progress<self.high_water-self.step*2 or progress>self.high_water+self.step*4):
+            old_center = self.last_good[0]
+            if (np.linalg.norm(center-old_center)>self.step*4
+                    or progress<self.high_water-self.step*2 or progress>self.high_water+self.step*4
+                    or not self._recovery_heading_matches(rotation, progress)):
                 return self._stop('walk_relocalization_drift')
             self.relocalizing['confirmations']+=1
             if self.relocalizing['confirmations']<3:

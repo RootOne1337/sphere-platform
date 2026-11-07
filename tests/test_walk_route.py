@@ -297,6 +297,130 @@ class WalkRouteTests(unittest.TestCase):
         self.now+=.2;reply=self.observe(.5)
         self.assertEqual(reply['phase'],'following');self.assertLess(reply['stick'][1],0.)
 
+    def recorded_bend(self, degrees=60, *, references=True):
+        import numpy as np
+        angles = np.radians([0., degrees / 2, *([degrees] * 6)])
+        rotations = tuple(np.array([[np.cos(a), 0., -np.sin(a)], [0., 1., 0.],
+                                   [np.sin(a), 0., np.cos(a)]]) for a in angles)
+        trace = [np.zeros(3)]
+        for rotation in rotations[:-1]:
+            trace.append(trace[-1] + 5 * rotation[2])
+        self.route = replace(self.route, camera_trace=tuple(tuple(map(float, row)) for row in trace))
+        self.follower = WalkRouteFollower(
+            self.route, clock=lambda: self.now, camera_tracking=True,
+            reference_rotations=rotations if references else None)
+        return dict(progress_units=10., center=tuple(trace[2]), rotation=tuple(rotations[2].flat), segment=2)
+
+    def test_recorded_forward_bend_recovers_after_three_fresh_localized_poses(self):
+        for degrees in (45, 60):
+            with self.subTest(degrees=degrees):
+                pose = self.recorded_bend(degrees)
+                self.observe()
+                self.now += .1
+                self.observe(state='unknown')
+                for index in range(3):
+                    self.now += .1
+                    reply = self.observe(**pose)
+                    if index < 2:
+                        self.assertEqual(reply['phase'], 'waiting')
+                        self.assertEqual(reply['stick'], [0., 0.])
+                self.assertEqual(reply['phase'], 'following')
+                self.assertNotEqual(reply['stick'], [0., 0.])
+
+    def test_recorded_turn_exception_does_not_accept_other_heading_or_position(self):
+        import numpy as np
+        for change in ('opposite', 'reverse_heading', 'far_center', 'progress_jump', 'no_progress',
+                       'straight_reference', 'missing_reference', 'over_quarter_turn',
+                       'reference_error'):
+            with self.subTest(change=change):
+                pose = self.recorded_bend(100 if change == 'over_quarter_turn' else 60,
+                                          references=change != 'missing_reference')
+                if change == 'straight_reference':
+                    self.follower.reference_rotations = (np.eye(3),) * len(self.route.camera_trace)
+                self.observe()
+                self.now += .1
+                self.observe(state='unknown')
+                if change == 'opposite':
+                    pose['rotation'] = tuple(np.asarray(pose['rotation']).reshape(3, 3).T.flat)
+                elif change == 'reverse_heading':
+                    pose['rotation'] = tuple(np.diag((-1., 1., -1.)).flat)
+                elif change == 'far_center':
+                    pose['center'] = (21., 0., 0.)
+                elif change == 'progress_jump':
+                    pose['progress_units'] = 21.
+                elif change == 'no_progress':
+                    pose['progress_units'] = 0.
+                elif change == 'reference_error':
+                    a = np.radians(80)
+                    pose['rotation'] = (np.cos(a), 0., -np.sin(a), 0., 1., 0., np.sin(a), 0., np.cos(a))
+                self.now += .1
+                reply = self.observe(**pose)
+                self.assertEqual(reply['reason'], 'walk_relocalization_drift')
+                self.assertEqual(reply['stick'], [0., 0.])
+
+    def test_recorded_turn_interpolates_attitude_inside_the_reference_segment(self):
+        import numpy as np
+        pose = self.recorded_bend()
+        axis = np.array([1., 2., 3.]) / np.sqrt(14.)
+        x, y, z = axis
+        skew = np.array([[0., -z, y], [z, 0., -x], [-y, x, 0.]])
+
+        def rotation(degrees):
+            radians = np.radians(degrees)
+            return np.eye(3) + np.sin(radians) * skew + (1 - np.cos(radians)) * skew @ skew
+
+        references = (np.eye(3), np.eye(3), *((rotation(100),) * 6))
+        self.follower = WalkRouteFollower(self.route, clock=lambda: self.now, reference_rotations=references)
+        pose.update(progress_units=7.5, segment=1, rotation=tuple(rotation(50).flat),
+                    center=tuple((np.array(self.route.camera_trace[1]) + self.route.camera_trace[2]) / 2))
+        self.observe()
+        self.now += .1
+        self.observe(state='unknown')
+        for index in range(3):
+            self.now += .1
+            reply = self.observe(**pose)
+            if index < 2:
+                self.assertEqual(reply['phase'], 'waiting')
+                self.assertEqual(reply['stick'], [0., 0.])
+        self.assertEqual(reply['phase'], 'following')
+
+    def test_recorded_turn_confirming_geometry_keeps_recovery_waiting(self):
+        pose = self.recorded_bend()
+        self.observe()
+        self.now += .1
+        self.observe(state='unknown', reason='route_frame_expired_during_localization')
+        for _ in range(8):
+            self.now += .3
+            reply = self.observe(state='confirming', **pose)
+            self.assertEqual(reply['phase'], 'waiting')
+            self.assertEqual(reply['stick'], [0., 0.])
+        for index in range(3):
+            self.now += .1
+            reply = self.observe(**pose)
+            if index < 2:
+                self.assertEqual(reply['phase'], 'waiting')
+        self.assertEqual(reply['phase'], 'following')
+
+    def test_expired_turn_pose_resets_the_three_fresh_confirmation_requirement(self):
+        pose = self.recorded_bend()
+        self.observe()
+        self.now += .1
+        self.observe(state='unknown')
+        for _ in range(2):
+            self.now += .1
+            self.assertEqual(self.observe(**pose)['phase'], 'waiting')
+        self.now += .4
+        stale = self.observe(received_at=self.now - .3, **pose)
+        self.assertEqual(stale['phase'], 'waiting')
+        self.assertEqual(stale['stick'], [0., 0.])
+        for index in range(3):
+            self.now += .1
+            reply = self.observe(**pose)
+            if index < 2:
+                self.assertEqual(reply['phase'], 'waiting')
+                self.assertEqual(reply['stick'], [0., 0.])
+        self.assertEqual(reply['phase'], 'following')
+
     def test_current_confirming_geometry_keeps_neutral_recovery_alive_after_two_wall_seconds(self):
         self.observe();self.now+=.1;self.observe(state='unknown',reason='route_frame_expired_during_localization')
         for _ in range(8):
