@@ -1,4 +1,4 @@
-"""Recorded vehicle frames through an isolated HTTP handler; never sends input.
+"""Recorded frames through an isolated vehicle or observer HTTP session.
 
 This is open-loop diagnostic evidence, not an Android/browser transport test
 or proof that a vehicle can follow the route. Only the report is retained.
@@ -44,12 +44,14 @@ def copy_checked(source, target, root, hashes):
 
 
 def run(job, output, *, diagnostic=None, holdout=None, from_seconds=0, max_seconds=15,
-        start_mode='beginning', speed_mode='visual_tempo_live_hud', max_speed_kmh=5):
+        start_mode='beginning', speed_mode='visual_tempo_live_hud', max_speed_kmh=5,
+        observer=None, cadence_hz=10):
     initialize_route_cpu_runtime()
     from motor_worker.browser_teach import validate_browser, decoded_browser
     from motor_worker.route_reference_lk import ReferenceLKRoute
     from scripts.pilot.resource_guard import windows_memory
     from scripts.pilot.route_diagnostic_video import validate_diagnostic_video, decoded_diagnostic_video
+    from scripts.pilot.route_descriptor_attachment import REVIEW, DESCRIPTORS
     from scripts.pilot.route_preparation_source import attempt_cancelled, attempt_source, public_source
 
     root = Path.cwd().resolve()
@@ -66,6 +68,9 @@ def run(job, output, *, diagnostic=None, holdout=None, from_seconds=0, max_secon
             or speed_mode not in ('visual_tempo_live_hud', 'recorded_hud')
             or type(max_speed_kmh) is not int or not 1 <= max_speed_kmh <= 50
             or speed_mode == 'visual_tempo_live_hud' and max_speed_kmh != 5
+            or observer not in (None, 'baseline', 'attached')
+            or observer is not None and (speed_mode != 'visual_tempo_live_hud' or start_mode != 'beginning')
+            or type(cadence_hz) is not int or cadence_hz not in (5, 10)
             or windows_memory()['availableRamBytes'] < 4.75 * 1024**3):
         raise ValueError('vehicle_replay_scope_or_resources')
     active = json.loads((job / 'navigation/active.json').read_bytes())['id']
@@ -109,12 +114,15 @@ def run(job, output, *, diagnostic=None, holdout=None, from_seconds=0, max_secon
                job / 'prepared/reconstruction-input.json']
     if speed_mode == 'recorded_hud':
         sources.extend(job / 'vehicle-speed-reference' / name for name in ('COMPLETE', 'receipt.json', 'profile.json'))
+    attachment = {nav / REVIEW, nav / DESCRIPTORS}
     for directory in (job / 'input', nav, job / 'alternatives' / alternative):
         for path in directory.rglob('*'):
             if path.is_symlink() or getattr(path, 'is_junction', lambda: False)():
                 raise ValueError('fixture_link')
-            if path.is_file():
+            if path.is_file() and not (observer == 'baseline' and path in attachment):
                 sources.append(path)
+    if observer == 'attached' and not attachment.issubset(sources):
+        raise ValueError('vehicle_replay_observer_attachment_required')
     if len(sources) > 1000 or sum(p.stat().st_size for p in sources) > 1024**3:
         raise ValueError('fixture_copy_quota')
     output.mkdir(parents=True)
@@ -126,32 +134,39 @@ def run(job, output, *, diagnostic=None, holdout=None, from_seconds=0, max_secon
         target = Path(fixture) / identity
         for source in sources:
             copy_checked(source, target / source.relative_to(job), job, hashes)
-        rows, skipped = replay_http(target, key, active, expected, capture.geometry, frames, excluded,
-                                    from_seconds, max_seconds, start_mode, speed_mode, max_speed_kmh)
+        rows, skipped, recovery_policy = replay_http(target, key, active, expected, capture.geometry,
+            frames, excluded, from_seconds, max_seconds, start_mode, speed_mode, max_speed_kmh,
+            observer, cadence_hz)
     if any(file_sha(job / name) != sha for name, sha in hashes.items()):
         raise RuntimeError('vehicle_replay_source_changed')
     if any(file_sha(path) != sha for path, sha in query_hashes.items()):
         raise RuntimeError('vehicle_replay_query_changed')
-    first_terminal = next((dict(seconds=row['seconds'], phase=row['vehicle']['phase'],
-                                reason=row['vehicle']['reason'], progressFraction=row['vehicle']['progressFraction'])
-                           for row in rows if row['vehicle']['phase'] in ('arrived', 'stopped')), None)
-    report = dict(schema='sphere-vehicle-http-replay-v1', physicalActions=0, openLoop=True,
+    schema = 'sphere-vehicle-http-replay-v1' if observer is None else 'sphere-observer-http-replay-v1'
+    report = dict(schema=schema, physicalActions=0, openLoop=True,
                   browserTransportTested=False, liveServiceUsed=False, arrivalProven=False,
                   motionFeedback=False, source=expected, sourceUnchanged=True, sourceHashes=hashes,
                   query=query, windowSeconds=[from_seconds, max_seconds], excludedReferenceFrames=len(excluded),
-                  speedMode=speed_mode, maxSpeedKmh=max_speed_kmh,
+                  replayMode='vehicle' if observer is None else f'observer_{observer}',
+                  cadenceHz=cadence_hz, descriptorRecoveryPolicy=recovery_policy,
                   observations=len(rows), skippedLate=skipped,
-                  firstTerminalPlan=first_terminal,
-                  speedCounts=dict(Counter(row['speedObservation']['status'] for row in rows)),
-                  poseCounts=dict(Counter(row['pose']['state'] for row in rows)),
-                  planReasons=dict(Counter(row['vehicle']['reason'] for row in rows)), samples=rows)
+                  timelyLocalized=sum(row['pose']['state'] == 'localized' and not row['queryExpired'] for row in rows),
+                  methodCounts=dict(Counter(row['method'] for row in rows)),
+                  poseCounts=dict(Counter(row['pose']['state'] for row in rows)), samples=rows)
+    if observer is None:
+        first_terminal = next((dict(seconds=row['seconds'], phase=row['vehicle']['phase'],
+            reason=row['vehicle']['reason'], progressFraction=row['vehicle']['progressFraction'])
+            for row in rows if row['vehicle']['phase'] in ('arrived', 'stopped')), None)
+        report.update(speedMode=speed_mode, maxSpeedKmh=max_speed_kmh, firstTerminalPlan=first_terminal,
+            speedCounts=dict(Counter(row['speedObservation']['status'] for row in rows)),
+            planReasons=dict(Counter(row['vehicle']['reason'] for row in rows)))
     (output / 'result.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
     return report
 
 
 def replay_http(target, key, active, expected, geometry, frames, excluded, from_seconds, max_seconds,
-                start_mode, speed_mode, max_speed_kmh):
+                start_mode, speed_mode, max_speed_kmh, observer, cadence_hz):
     import cv2 as cv
+    from motor_worker.route_descriptor_recovery import DESCRIPTOR_RECOVERY_POLICY
     from scripts.pilot.reconstruction_service import BoundedServer, Jobs, handler
 
     control_path = target / 'control.json'
@@ -199,21 +214,27 @@ def replay_http(target, key, active, expected, geometry, frames, excluded, from_
 
     rows, skipped, opened = [], 0, False
     try:
-        start = request('vehicle-start', dict(id=sid, captureEpoch=epoch, width=geometry[0],
-            height=geometry[1], sceneConfirmed=True, vehicleCameraAssumptionConfirmed=True,
-            cameraFollowsBodyConfirmed=True, hudProfile='black_russia_scooter_v1', maxSpeedKmh=max_speed_kmh,
-            cameraTracking=True, cameraControl='continuous_drag_v1', clientVersion='vehicle_live_v1',
-            startMode=start_mode, speedMode=speed_mode, expectedSource=expected))
+        body = dict(id=sid, captureEpoch=epoch, width=geometry[0], height=geometry[1],
+                    sceneConfirmed=True, expectedSource=expected)
+        if observer is None:
+            body.update(vehicleCameraAssumptionConfirmed=True, cameraFollowsBodyConfirmed=True,
+                hudProfile='black_russia_scooter_v1', maxSpeedKmh=max_speed_kmh, cameraTracking=True,
+                cameraControl='continuous_drag_v1', clientVersion='vehicle_live_v1', startMode=start_mode,
+                speedMode=speed_mode)
+        start = request('vehicle-start' if observer is None else 'start', body)
         opened = True
-        if (start['physicalActions'] != 0 or start['speedMode'] != speed_mode
-                or start['maxSpeedKmh'] != max_speed_kmh):
+        recovery_policy = start.get('descriptorRecoveryPolicy')
+        expected_policy = DESCRIPTOR_RECOVERY_POLICY if observer == 'attached' else None
+        if (start['physicalActions'] != 0 or start['phase'] != 'observing'
+                or start['id'] != sid or start['job'] != target.name or recovery_policy != expected_policy
+                or observer is None and (start['speedMode'] != speed_mode or start['maxSpeedKmh'] != max_speed_kmh)):
             raise RuntimeError('vehicle_replay_scope')
         wall, first, last = None, None, -1.0
         for row, image in frames:
             seconds = row['relative_ticks_90k'] / 90000
             if seconds > max_seconds:
                 break
-            if seconds < from_seconds or row['index'] in excluded or seconds - last < .095:
+            if seconds < from_seconds or row['index'] in excluded or seconds - last < 1/cadence_hz - .005:
                 continue
             if first is None:
                 first, wall = seconds, time.perf_counter()
@@ -234,15 +255,23 @@ def replay_http(target, key, active, expected, geometry, frames, excluded, from_
             sent = time.perf_counter()
             result = request('observe-jpeg', raw=raw, sequence=sequence)
             timing = observation_timing(presented, sent, time.perf_counter())
-            if result['physicalActions'] != 0 or result['jpegSha256'] != hashlib.sha256(raw).hexdigest():
+            if (result['physicalActions'] != 0 or result['jpegSha256'] != hashlib.sha256(raw).hexdigest()
+                    or result['id'] != sid or result['captureEpoch'] != epoch or result['sequence'] != sequence
+                    or result['geometrySha256'] != expected['geometry_sha256']):
                 raise RuntimeError('vehicle_replay_scope_or_hash')
-            rows.append(dict(index=row['index'], seconds=seconds, pose=result['pose'], vehicle=result['vehicle'],
-                             speedObservation=result['speedObservation'], method=result['method'], **timing))
+            sample = dict(index=row['index'], seconds=seconds, pose=result['pose'], method=result['method'],
+                          verificationPolicy=result['verificationPolicy'], **timing)
+            if observer is None:
+                sample.update(vehicle=result['vehicle'], speedObservation=result['speedObservation'])
+            elif 'vehicle' in result or 'walk' in result:
+                raise RuntimeError('vehicle_replay_observer_received_plan')
+            rows.append(sample)
     finally:
         try:
             if opened:
                 stopped = request('stop', dict(id=sid))
-                if stopped['phase'] != 'closed' or stopped['physicalActions'] != 0:
+                if (stopped['phase'] != 'closed' or stopped['physicalActions'] != 0
+                        or jobs.navigation.live_status()['phase'] != 'idle'):
                     raise RuntimeError('vehicle_replay_stop_unconfirmed')
         finally:
             server.shutdown()
@@ -250,7 +279,7 @@ def replay_http(target, key, active, expected, geometry, frames, excluded, from_
             thread.join(5)
     if not rows or thread.is_alive():
         raise RuntimeError('vehicle_replay_incomplete')
-    return rows, skipped
+    return rows, skipped, recovery_policy
 
 
 def main():
@@ -266,10 +295,14 @@ def main():
     parser.add_argument('--speed-mode', choices=('visual_tempo_live_hud', 'recorded_hud'),
                         default='visual_tempo_live_hud')
     parser.add_argument('--max-speed-kmh', type=int, default=5)
+    parser.add_argument('--observer', choices=('baseline', 'attached'),
+                        help='Use the observer endpoint, with or without the existing reviewed attachment')
+    parser.add_argument('--cadence-hz', choices=(5, 10), type=int, default=10)
     args = parser.parse_args()
     result = run(args.job, args.output, diagnostic=args.diagnostic, holdout=args.holdout,
                  from_seconds=args.from_seconds, max_seconds=args.max_seconds, start_mode=args.start_mode,
-                 speed_mode=args.speed_mode, max_speed_kmh=args.max_speed_kmh)
+                 speed_mode=args.speed_mode, max_speed_kmh=args.max_speed_kmh,
+                 observer=args.observer, cadence_hz=args.cadence_hz)
     print(json.dumps({key: value for key, value in result.items() if key not in ('samples', 'sourceHashes')}))
 
 

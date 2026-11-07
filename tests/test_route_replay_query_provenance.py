@@ -6,6 +6,11 @@ import pytest
 from scripts.pilot.check_route_full_replay import query_provenance,observation_timing
 
 
+def test_observation_expires_at_browser_cutoff():
+    assert not observation_timing(10., 10.1, 10.249)['queryExpired']
+    assert observation_timing(10., 10.1, 10.25)['queryExpired']
+
+
 def capture(tmp_path, name, *, identity, video=b'original', geometry=(1920,1080)):
     root=tmp_path/name;root.mkdir();(root/'video.h264').write_bytes(video)
     (root/'manifest.json').write_text(identity)

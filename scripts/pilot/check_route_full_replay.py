@@ -26,7 +26,7 @@ def observation_timing(presented_at, sent_at, answered_at):
         raise ValueError('replay_observation_clock_invalid')
     age=(answered_at-presented_at)*1000
     return dict(encodeMs=(sent_at-presented_at)*1000,replyMs=(answered_at-sent_at)*1000,
-                queryAgeMs=age,queryExpired=age>250)
+                queryAgeMs=age,queryExpired=age>=250)
 
 
 def query_provenance(reference, query, reference_indices):
@@ -143,7 +143,7 @@ def run(source, output, *, query=None, max_seconds=55):
         replyMs=dict(p50=float(np.median([r['replyMs'] for r in rows])),p95=float(np.percentile([r['replyMs'] for r in rows],95)),maximum=max(r['replyMs'] for r in rows)),
         queryAgeMs=dict(p50=float(np.median([r['queryAgeMs'] for r in rows])),p95=float(np.percentile([r['queryAgeMs'] for r in rows],95)),maximum=max(r['queryAgeMs'] for r in rows)),
         ageBasis='decoded_query_presentation_before_jpeg; excludes Android/browser delivery',
-        expiredReplies=sum(r['replyMs']>250 for r in rows),expiredQueries=sum(r['queryExpired'] for r in rows),samples=rows)
+        expiredReplies=sum(r['replyMs']>=250 for r in rows),expiredQueries=sum(r['queryExpired'] for r in rows),samples=rows)
     (output/'result.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
     return result
 
