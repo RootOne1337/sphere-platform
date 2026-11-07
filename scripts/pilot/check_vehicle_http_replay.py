@@ -216,7 +216,8 @@ def run(job, output, *, diagnostic=None, holdout=None, from_seconds=0, max_secon
                                             for row in rows),
                   sourceExpiredObservations=sum(row['sourceExpired'] for row in rows),
                   methodCounts=dict(Counter(row['method'] for row in rows)),
-                  poseCounts=dict(Counter(row['pose']['state'] for row in rows)), samples=rows)
+                  poseCounts=dict(Counter(row['pose']['state'] for row in rows)),
+                  poseReasons=dict(Counter(row['pose']['reason'] for row in rows)), samples=rows)
     if observer is None:
         first_terminal = next((dict(seconds=row['seconds'], phase=row['vehicle']['phase'],
             reason=row['vehicle']['reason'], progressFraction=row['vehicle']['progressFraction'])
@@ -337,7 +338,8 @@ def replay_http(target, key, active, expected, geometry, frames, excluded, from_
                 raise RuntimeError('vehicle_replay_scope_or_hash')
             sample = dict(index=row['index'], seconds=seconds, sourceTicks90k=row['relative_ticks_90k'],
                           sequence=sequence, jpegSha256=result['jpegSha256'], pose=result['pose'],
-                          method=result['method'], verificationPolicy=result['verificationPolicy'], **timing)
+                          method=result['method'], verificationPolicy=result['verificationPolicy'],
+                          computeMs=result['computeMs'], localizationDiagnostic=result['localizationDiagnostic'], **timing)
             if observer is None:
                 sample.update(vehicle=result['vehicle'], speedObservation=result['speedObservation'])
             elif 'vehicle' in result or 'walk' in result:
