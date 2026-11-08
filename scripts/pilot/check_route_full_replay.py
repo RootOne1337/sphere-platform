@@ -176,6 +176,8 @@ def run(source, output, *, query=None, max_seconds=55, drop_windows=()):
                 crossTrackUnits=pose['cross_track_units'],medianErrorPx=pose['median_error_px'],phase=plan['phase'],reason=plan['reason'],stick=plan['stick'],
                 effectiveStick=plan['stick'] if not timing['queryExpired'] else [0,0],progress=plan['progressFraction'],targetViewCamera=plan.get('targetViewCamera'),
                 computeMs=result['computeMs'],method=result['method'],**timing))
+            if 'recoveryGate' in plan:
+                rows[-1]['recoveryGate'] = plan['recoveryGate']
             peak_private=max(peak_private,private_bytes())
             if sequence%100==0:print(json.dumps(dict(observations=sequence,sourceSeconds=seconds,phase=plan['phase'],pose=pose['state'])),flush=True)
         if last_dropped_due is not None:

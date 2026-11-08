@@ -57,6 +57,7 @@ class WalkRouteFollower:
         self.sequence, self.last_at = 0, None
         self.started, self.terminal = False, None
         self.terminal_phase, self.terminal_progress = 'stopped', None
+        self.terminal_details = {}
         self.high_water, self.arrival = 0., 0
         self.vector = np.zeros(2)
         self.history = deque(maxlen=64)
@@ -77,11 +78,12 @@ class WalkRouteFollower:
                     groundRoute=False, executionQualified=False,
                     cameraBodyAssumption=True, **extra)
 
-    def _stop(self, reason, phase='stopped', progress=None):
+    def _stop(self, reason, phase='stopped', progress=None, **details):
         if self.terminal is None:
             self.terminal, self.terminal_phase, self.terminal_progress = reason, phase, progress
+            self.terminal_details = details
         self.vector[:] = 0
-        return self._reply(self.terminal_phase, self.terminal, self.terminal_progress)
+        return self._reply(self.terminal_phase, self.terminal, self.terminal_progress, **self.terminal_details)
 
     def _wait_for_localization(self, at, *, confidence_only=False, transport_only=False):
         self.acquisition = 0
@@ -230,10 +232,16 @@ class WalkRouteFollower:
             if recovery_seconds>=self.MAX_RECOVERY_SECONDS:
                 return self._stop('walk_recovery_time_budget')
             old_center = self.last_good[0]
-            if (np.linalg.norm(center-old_center)>self.step*4
-                    or progress<self.high_water-self.step*2 or progress>self.high_water+self.step*4
-                    or not self._recovery_heading_matches(rotation, progress)):
-                return self._stop('walk_relocalization_drift')
+            center_delta = float(np.linalg.norm(center-old_center))
+            outside_center = center_delta > self.step*4
+            outside_arc = progress < self.high_water-self.step*2 or progress > self.high_water+self.step*4
+            heading_matches = self._recovery_heading_matches(rotation, progress)
+            if outside_center or outside_arc or not heading_matches:
+                return self._stop('walk_relocalization_drift', recoveryGate=dict(
+                    centerDeltaRouteUnits=center_delta, maxCenterDeltaRouteUnits=self.step*4,
+                    progressDeltaRouteUnits=progress-self.high_water,
+                    minProgressDeltaRouteUnits=-self.step*2, maxProgressDeltaRouteUnits=self.step*4,
+                    outsideCenter=outside_center, outsideArc=outside_arc, headingMatches=heading_matches))
             self.relocalizing['confirmations']+=1
             if self.relocalizing['confirmations']<3:
                 return self._reply('waiting','walk_relocalizing_neutral',progress)

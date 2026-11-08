@@ -357,6 +357,16 @@ class WalkRouteTests(unittest.TestCase):
                 reply = self.observe(**pose)
                 self.assertEqual(reply['reason'], 'walk_relocalization_drift')
                 self.assertEqual(reply['stick'], [0., 0.])
+                gate = reply['recoveryGate']
+                self.assertTrue(gate['outsideCenter'] or gate['outsideArc'] or not gate['headingMatches'])
+                if change == 'far_center':
+                    self.assertTrue(gate['outsideCenter'])
+                    self.assertGreater(gate['centerDeltaRouteUnits'], gate['maxCenterDeltaRouteUnits'])
+                if change == 'progress_jump':
+                    self.assertTrue(gate['outsideArc'])
+                    self.assertGreater(gate['progressDeltaRouteUnits'], gate['maxProgressDeltaRouteUnits'])
+                self.now += .1
+                self.assertEqual(self.observe(**pose)['recoveryGate'], gate)
 
     def test_recorded_turn_interpolates_attitude_inside_the_reference_segment(self):
         import numpy as np
