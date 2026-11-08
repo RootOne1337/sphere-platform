@@ -43,6 +43,7 @@ RECOVERY_ACQUISITION_STEPS = 6
 RECOVERY_TURN_STEP_PIXELS = 20
 RECOVERY_MAX_EPISODES = 3
 RECOVERY_CONFIRMATION_STEPS = 3
+RECOVERY_CONFIRMATION_ONLY_STEPS = 4
 RECOVERY_MAX_PIXELS = (RECOVERY_ACQUISITION_STEPS * RECOVERY_TURN_STEP_PIXELS
                        + RECOVERY_CONFIRMATION_STEPS * ACQUISITION_STEP_PIXELS)
 END_CONFIRMATION_STEPS = 3
@@ -365,7 +366,8 @@ class RecoverySweep:
                     return 0
                 remaining_pixels = RECOVERY_MAX_EPISODES * RECOVERY_MAX_PIXELS - sum(
                     episode.pixels_used for episode in self.episodes)
-                steps = min(RECOVERY_CONFIRMATION_STEPS, remaining_pixels // ACQUISITION_STEP_PIXELS)
+                # Two confirming replies can precede the planner's three localized replies.
+                steps = min(RECOVERY_CONFIRMATION_ONLY_STEPS, remaining_pixels // ACQUISITION_STEP_PIXELS)
                 if steps == 0:
                     return 0
                 self.active = self.confirmation_only = AcquisitionSweep(

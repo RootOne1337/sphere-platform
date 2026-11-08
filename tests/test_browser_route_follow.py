@@ -350,6 +350,19 @@ def test_after_search_limit_only_fresh_verified_pose_can_spend_remaining_budget(
     assert recovery.adjustment(False, 10., 'confirming', 'waiting') == 0
 
 
+def test_confirmation_only_can_collect_the_third_localized_view_after_two_confirming_views():
+    recovery = follow.RecoverySweep()
+    for _ in range(3):
+        recovery.adjustment(True, 10., 'localized', 'following', yaw_pixels=-80)
+        assert recovery.adjustment(False, 10., 'unknown', 'waiting') == -20
+    recovery.adjustment(True, 10., 'localized', 'following', yaw_pixels=-80)
+    for state in ('confirming', 'confirming', 'localized', 'localized'):
+        assert recovery.adjustment(False, 10., state, 'waiting') == -4
+    assert recovery.adjustment(False, 10., 'localized', 'waiting') == 0
+    recovery.adjustment(True, 10., 'localized', 'following')
+    assert recovery.report()['confirmationOnlyCompleted'] is True
+
+
 def test_recovery_reserves_small_new_views_after_verified_geometry_returns():
     recovery = follow.RecoverySweep()
     recovery.adjustment(True, 10., 'localized', 'following', yaw_pixels=-80)
