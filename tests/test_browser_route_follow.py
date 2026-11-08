@@ -219,10 +219,10 @@ def test_initial_sweep_waits_for_changed_pixels_and_stays_monotonic_and_bounded(
     assert not sweep.accept('first')
     assert sweep.deferred_duplicates == 1
     assert sweep.steps == 1
-    for index in range(5):
+    for index in range(follow.INITIAL_ACQUISITION_STEPS - 1):
         assert sweep.accept(f'new-{index}')
         assert sweep.adjustment(False, 20.) == 4
-    assert sweep.steps == 6
+    assert sweep.steps == follow.INITIAL_ACQUISITION_STEPS
     assert sweep.adjustment(False, 20.) == 0
     assert sweep.accept('localized-but-planner-still-waiting')
     assert sweep.adjustment(True, 20.) == 0
@@ -244,7 +244,7 @@ def test_initial_sweep_uses_only_fresh_waiting_observations():
 
 def test_acquisition_duplicate_wait_expires_without_hiding_the_core_timeout():
     now = [1.]
-    sweep = follow.AcquisitionSweep(clock=lambda: now[0])
+    sweep = follow.AcquisitionSweep(clock=lambda: now[0], maximum_steps=6)
     assert sweep.accept('before-camera')
     now[0] = 1.2  # A slow response must not consume the post-camera wait.
     assert sweep.adjustment(False, 200.) == 4
@@ -261,6 +261,24 @@ def test_acquisition_duplicate_wait_expires_without_hiding_the_core_timeout():
     # Once the bounded camera movement is exhausted, duplicate observations
     # continue to reach the existing core recovery timeout.
     assert sweep.accept('independent-4')
+
+
+def test_late_start_reply_does_not_force_next_identical_image_into_localizer():
+    now = [1.]
+    sweep = follow.AcquisitionSweep(clock=lambda: now[0], maximum_steps=2)
+    assert sweep.accept('initial')
+    now[0] = 1.26
+    assert sweep.adjustment(False, 260.) == 0
+    assert sweep.nudge_on_repeat('different', 25.) == 0
+    assert sweep.nudge_on_repeat('initial', 25.) == 4
+    assert not sweep.accept('initial')
+    now[0] = 1.31
+    assert sweep.nudge_on_repeat('initial', 25.) == 0
+    assert sweep.accept('changed-by-camera')
+    assert sweep.adjustment(False, 200.) == 4
+    now[0] = 1.57
+    assert sweep.accept('changed-by-camera')
+    assert sweep.nudge_on_repeat('changed-by-camera', 25.) == 0
 
 
 def test_recovery_sweep_needs_previous_actual_following_and_fresh_waiting_frames():
@@ -343,6 +361,15 @@ def test_recovery_releases_movement_before_looking_and_waits_for_following():
     assert recovery.report()['completed'] == 1
 
 
+def test_terminal_start_reply_does_not_move_camera():
+    events = []
+    controls = follow.FlightInputs(fake_page(events), [], lambda: 1.)
+    initial, recovery = follow.AcquisitionSweep(), follow.RecoverySweep()
+    stopped = dict(pose=dict(state='unknown'), walk=dict(phase='stopped', stick=[0., 0.]))
+    assert follow.control_adjustment(stopped, 20., controls, initial, recovery) == (0, 0, None)
+    assert not events and initial.steps == 0
+
+
 @pytest.mark.parametrize('state, phase, age, expected', [
     ('localized', 'following', 249.9, True),
     ('localized', 'following', 250., False),
@@ -355,6 +382,15 @@ def test_recovery_releases_movement_before_looking_and_waits_for_following():
 def test_only_fresh_localized_following_frames_qualify(state, phase, age, expected):
     result = dict(pose=dict(state=state), walk=dict(phase=phase))
     assert follow.frame_qualified(result, age) == expected
+
+
+def test_browser_source_age_counts_jpeg_conversion_once():
+    observed = dict(ageAtReadMs=12., ageMs=50.)
+    age = follow.source_age_upper_bound(observed, 1., 1.223)
+    result = dict(pose=dict(state='localized'), walk=dict(phase='following'))
+    assert age == pytest.approx(235.)
+    assert follow.frame_qualified(result, age)
+    assert not follow.frame_qualified(result, follow.source_age_upper_bound(observed, 1., 1.239))
 
 
 def test_module_import_does_not_load_browser_or_native_vision():
@@ -375,7 +411,7 @@ import scripts.pilot.browser_route_lab.follow_world
 def test_every_submitted_jpeg_has_a_bound_first_frame(tmp_path):
     (tmp_path / 'frames').mkdir()
     raw = b'exact already-encoded JPEG'
-    observed = dict(sequence=7, frameTimestampUs=123456, ageMs=8.)
+    observed = dict(sequence=7, frameTimestampUs=123456, ageAtReadMs=3., ageMs=8.)
     row = follow.save_frame(tmp_path, raw, 1, observed, .2)
     assert (tmp_path / row['jpeg']).read_bytes() == raw
     assert row['jpegSha256'] == hashlib.sha256(raw).hexdigest()
@@ -447,7 +483,8 @@ def test_failed_http_observation_keeps_exact_jpeg_and_expired_motion_header(tmp_
     (job / 'geometry.json').write_bytes(b'geometry fixture')
     events, requests, motion_headers = [], [], []
     raw = b'exact submitted JPEG fixture'
-    observed = dict(jpeg=base64.b64encode(raw).decode(), sequence=3, frameTimestampUs=99123, ageMs=4.)
+    observed = dict(jpeg=base64.b64encode(raw).decode(), sequence=3, frameTimestampUs=99123,
+                    ageAtReadMs=1., ageMs=4.)
     page = fake_page(events)
     page.url = 'https://samp.directory/tools/world?at=0,0,10&to=0,-10,10'
     page.on = lambda *args: None

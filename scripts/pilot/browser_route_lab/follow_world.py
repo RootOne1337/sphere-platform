@@ -37,10 +37,15 @@ RUNTIME_FILES = (
 MAX_OBSERVATIONS = 600
 MAX_JPEG_BYTES = 2 * 1024**2
 MAX_CAPTURE_BYTES = 256 * 1024**2
+ACQUISITION_STEP_PIXELS = 4
+INITIAL_ACQUISITION_STEPS = 12
+RECOVERY_ACQUISITION_STEPS = 6
 OBSERVER = r"""() => {
   const source = document.querySelector('canvas');
   const track = source.captureStream(24).getVideoTracks()[0];
   const reader = new MediaStreamTrackProcessor({track, maxBufferSize:1}).readable.getReader();
+  const canvas = new OffscreenCanvas(960,540);
+  const ctx = canvas.getContext('2d',{alpha:false});
   let latest, sequence = 0, stopped = false, error;
   const pump = (async () => {
     try {
@@ -57,9 +62,8 @@ OBSERVER = r"""() => {
     async jpeg(lastSequence) {
       if (!latest || latest.sequence === lastSequence) return null;
       const current = latest;
+      const ageAtReadMs = performance.now()-current.observedAt;
       const frameTimestampUs = current.frame.timestamp;
-      const canvas = new OffscreenCanvas(960,540);
-      const ctx = canvas.getContext('2d',{alpha:false});
       const rect = current.frame.visibleRect;
       const width = Math.min(rect.width,rect.height*960/540);
       const height = Math.min(rect.height,rect.width*540/960);
@@ -72,7 +76,7 @@ OBSERVER = r"""() => {
         file.readAsDataURL(blob);
       });
       return {jpeg:bytes,sequence:current.sequence,frameTimestampUs,
-              ageMs:performance.now()-current.observedAt};
+              ageAtReadMs,ageMs:performance.now()-current.observedAt};
     },
     async stop() {
       stopped=true;
@@ -165,6 +169,12 @@ def frame_qualified(result, source_age_ms):
     return (type(source_age_ms) in (int, float) and math.isfinite(source_age_ms)
             and 0 <= source_age_ms < 250 and result['pose']['state'] == 'localized'
             and result['walk']['phase'] == 'following')
+
+
+def source_age_upper_bound(observed, host_read_started, host_now):
+    # The host starts the read before the browser timestamps it. Count JPEG
+    # encoding once, in the host round trip, instead of in both clocks.
+    return observed['ageAtReadMs'] + (host_now - host_read_started) * 1000
 
 
 def camera_motion(look):
@@ -265,8 +275,9 @@ class FrameWatchdog:
 
 
 class AcquisitionSweep:
-    def __init__(self, clock=time.perf_counter):
+    def __init__(self, clock=time.perf_counter, *, maximum_steps=INITIAL_ACQUISITION_STEPS):
         self.steps = 0
+        self.maximum_steps = maximum_steps
         self.acquired = False
         self.last_submitted_sha = None
         self.last_adjusted_at = None
@@ -280,15 +291,23 @@ class AcquisitionSweep:
             self.deferred_duplicates += 1
             return False
         self.last_submitted_sha = jpeg_sha
+        self.last_adjusted_at = None
         return True
 
     def adjustment(self, qualified, source_age_ms):
         if qualified:
             self.acquired = True
-        elif not self.acquired and 0 <= source_age_ms < 250 and self.steps < 6:
+        elif not self.acquired and 0 <= source_age_ms < 250 and self.steps < self.maximum_steps:
             self.steps += 1
             self.last_adjusted_at = self.clock()
-            return 4
+            return ACQUISITION_STEP_PIXELS
+        return 0
+
+    def nudge_on_repeat(self, jpeg_sha, source_age_ms):
+        # A late pose reply cannot steer the camera. If the next current frame
+        # repeats its pixels, a bounded stationary scan can still request a new view.
+        if jpeg_sha == self.last_submitted_sha and self.last_adjusted_at is None:
+            return self.adjustment(False, source_age_ms)
         return 0
 
 
@@ -321,7 +340,7 @@ class RecoverySweep:
             if not self.armed or pose_state not in ('unknown', 'confirming') or len(self.episodes) >= 3:
                 return 0
             self.armed = False
-            self.active = AcquisitionSweep(self.clock)
+            self.active = AcquisitionSweep(self.clock, maximum_steps=RECOVERY_ACQUISITION_STEPS)
             self.active.last_submitted_sha = self.last_submitted_sha
             self.episodes.append(self.active)
         # Keep changing real views through localized/waiting: the walk planner
@@ -346,7 +365,7 @@ def control_adjustment(result, source_age_ms, controls, initial, recovery):
     look = plan.get('targetViewCamera') if qualified else None
     delta_x, delta_y = camera_motion(look) if look is not None else (0, 0)
     optical_kind = None
-    initial_step = initial.adjustment(qualified, source_age_ms)
+    initial_step = initial.adjustment(qualified, source_age_ms) if qualified or plan['phase'] == 'waiting' else 0
     recovery_step = recovery.adjustment(qualified, source_age_ms, result['pose']['state'], plan['phase'])
     if initial_step or recovery_step:
         delta_x, delta_y = initial_step or recovery_step, 0
@@ -377,6 +396,7 @@ def save_frame(output, raw, sequence, observed, seconds):
         os.fsync(stream.fileno())
     return dict(seconds=seconds, sequence=sequence, sourceFrame=observed['sequence'],
                 sourceTimestampUs=observed['frameTimestampUs'], browserReportedAgeMs=observed['ageMs'],
+                browserAgeAtReadMs=observed['ageAtReadMs'],
                 jpegSha256=hashlib.sha256(raw).hexdigest(), jpegBytes=len(raw),
                 jpeg=str(path.relative_to(output)))
 
@@ -422,7 +442,16 @@ def close_worker(worker):
     return worker.returncode == 0
 
 
-def follow(job, scenario, output, seconds, motor_python):
+def follow(job, scenario, output, seconds, motor_python, *, experimental_worker=None):
+    worker_entry = ['-m', 'scripts.pilot.browser_route_lab.follow_world', '--serve-only']
+    worker_identity = None
+    if experimental_worker is not None:
+        script = Path(experimental_worker).resolve(strict=True)
+        if not script.is_file() or script.suffix != '.py' or not script.is_relative_to(REPO / '.local-pilot'):
+            raise ValueError('Experimental worker must be a local pilot script')
+        worker_entry = [str(script)]
+        worker_identity = dict(path=script.relative_to(REPO).as_posix(), sha256=file_sha(script))
+
     params = {field: ','.join(str(value) for value in scenario[field]) for field in ('at', 'to')}
     source_url = f'{WORLD}?{urlencode(dict(params, m="f"), safe=",")}'
     output.mkdir(parents=True, exist_ok=False)
@@ -450,21 +479,24 @@ def follow(job, scenario, output, seconds, motor_python):
         return dict(
             schema='sphere-public-world-closed-loop-flight-v1', phase=phase,
             browserClosedLoop=True, AndroidActions=0, vehiclePhysics=False,
+            experimentalWorker=worker_identity,
             controls='public WASD flight and pointer movement', coordinatesUsedByPlanner=False,
             evaluationCoordinates='rounded public URL only', source=str(job), sourceUrl=source_url,
             scenario=scenario, secondsLimit=seconds, observationRateLimitHz=5,
             initialSweep=dict(steps=sweep.steps, acquired=sweep.acquired,
-                              deferredDuplicateFrames=sweep.deferred_duplicates, maximumPixels=24),
+                              deferredDuplicateFrames=sweep.deferred_duplicates,
+                              maximumPixels=INITIAL_ACQUISITION_STEPS * ACQUISITION_STEP_PIXELS),
             recoverySweep=recovery_sweep.report(),
-            opticalSweepBudget=dict(initialMaximumPixels=24, recoveryMaximumPixels=72,
-                                    combinedMaximumPixels=96),
+            opticalSweepBudget=dict(initialMaximumPixels=INITIAL_ACQUISITION_STEPS * ACQUISITION_STEP_PIXELS,
+                                    recoveryMaximumPixels=72,
+                                    combinedMaximumPixels=INITIAL_ACQUISITION_STEPS * ACQUISITION_STEP_PIXELS + 72),
             inputLease=dict(poseAdmissionMaximumAgeMs=250, maximumHoldAfterAcceptedReplyMs=250,
                             observerMaximumSourceAgeMs=250,
                             renewal='fresh_localized_following_replies_only',
                             keyDelivery='public_window_KeyboardEvent',
                             timing='browser_event_age_subtracted_from_host_drain_time_upper_bound',
                             crossThreadPlaywright=False),
-            sourceAgeBasis='browser_reported_frame_age_plus_host_evaluate_to_reply_elapsed',
+            sourceAgeBasis='browser_age_at_read_start_plus_host_evaluate_to_reply_elapsed',
             sourceAgeMeasurement='conservative_upper_bound_including_protocol_return_and_frame_fsync',
             sourceHashes=source_hashes,
             sourceUnchanged=hashes_unchanged(job, source_hashes),
@@ -500,12 +532,14 @@ def follow(job, scenario, output, seconds, motor_python):
     save_progress()
     try:
         runtime_hashes = {name: file_sha(REPO / name) for name in RUNTIME_FILES}
+        if worker_identity is not None:
+            runtime_hashes[worker_identity['path']] = worker_identity['sha256']
         snapshot_receipt = snapshot(job, target, secret)
         source_hashes = snapshot_receipt['sourceHashes']
         server_info = output / 'server-info.json'
         worker_log = (output / 'worker.log').open('xb')
         worker = subprocess.Popen(
-            [str(motor_python), '-m', 'scripts.pilot.browser_route_lab.follow_world', '--serve-only',
+            [str(motor_python), *worker_entry,
              '--server-root', str(output / 'jobs'), '--server-info', str(server_info),
              '--motor-python', str(motor_python)],
             cwd=REPO, stdin=subprocess.PIPE, stdout=worker_log, stderr=subprocess.STDOUT,
@@ -557,7 +591,19 @@ def follow(job, scenario, output, seconds, motor_python):
                 began = time.perf_counter()
                 phase = 'following'
                 frame_sequence, observation_sequence, captured_bytes = 0, 0, 0
+                startup_waiting = True
                 page.screenshot(path=str(output / 'first-browser.png'))
+
+                def move_camera(dx, dy, purpose):
+                    applied = page.evaluate('delta => { '
+                        'const age = window.sphereLiveObserver?.status().ageMs; '
+                        'if (!document.pointerLockElement || !Number.isFinite(age) || age < 0 || age >= 250) return false; '
+                        'document.dispatchEvent(new MouseEvent("mousemove", '
+                        '{movementX:delta[0],movementY:delta[1],bubbles:true})); return true; }', [dx, dy])
+                    if not applied:
+                        raise RuntimeError('Camera input lost its browser lock or fresh source')
+                    inputs.append(dict(seconds=elapsed(), action='look', dx=dx, dy=dy, purpose=purpose))
+
                 while elapsed() < seconds and observation_sequence < MAX_OBSERVATIONS:
                     tick = time.perf_counter()
                     observed = page.evaluate('sequence => sphereLiveObserver.jpeg(sequence)', frame_sequence)
@@ -571,10 +617,14 @@ def follow(job, scenario, output, seconds, motor_python):
                             save_progress()
                         page.wait_for_timeout(30)
                         continue
-                    watchdog.received(tick, observed['ageMs'])
+                    watchdog.received(tick, observed['ageAtReadMs'])
                     frame_sequence = observed['sequence']
                     raw = base64.b64decode(observed['jpeg'], validate=True)
                     jpeg_sha = hashlib.sha256(raw).hexdigest()
+                    if startup_waiting and not controls.held:
+                        delta = sweep.nudge_on_repeat(jpeg_sha, source_age_upper_bound(observed, tick, delivered_at))
+                        if delta:
+                            move_camera(delta, 0, 'initial_repeat_acquisition')
                     if not sweep.accept(jpeg_sha) or not recovery_sweep.accept(jpeg_sha):
                         page.wait_for_timeout(30)
                         continue
@@ -586,18 +636,16 @@ def follow(job, scenario, output, seconds, motor_python):
                     captured_bytes += len(raw)
                     rows.append(row)
                     result = request('observe-jpeg', raw=raw, sequence=observation_sequence)
-                    source_age = observed['ageMs'] + (time.perf_counter() - tick) * 1000
+                    source_age = source_age_upper_bound(observed, tick, time.perf_counter())
                     row['browserRoundTripMs'] = (delivered_at - tick) * 1000
                     if result['jpegSha256'] != sha or result['physicalActions'] != 0:
                         raise RuntimeError('HTTP pose reply did not bind exact browser JPEG')
                     pose, plan = result['pose'], result['walk']
+                    startup_waiting = plan['phase'] == 'waiting'
                     delta_x, delta_y, optical_kind = control_adjustment(
                         result, source_age, controls, sweep, recovery_sweep)
                     if delta_x or delta_y:
-                        page.evaluate('delta => document.dispatchEvent(new MouseEvent("mousemove", '
-                                      '{movementX:delta[0],movementY:delta[1],bubbles:true}))', [delta_x, delta_y])
-                        inputs.append(dict(seconds=elapsed(), action='look', dx=delta_x, dy=delta_y,
-                                           purpose=optical_kind or 'route_following'))
+                        move_camera(delta_x, delta_y, optical_kind or 'route_following')
                     row.update(sourceAgeAtReplyMs=source_age, stale=not (0 <= source_age < 250),
                                pose=pose, plan=plan, method=result['method'], browserKeys=sorted(controls.held),
                                cameraMouse=[delta_x, delta_y], evaluationCamera=read_share(page.url))
