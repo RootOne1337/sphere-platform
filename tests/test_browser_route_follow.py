@@ -314,7 +314,7 @@ def test_recovery_camera_has_three_episode_and_six_step_budgets(last_yaw, step_p
             assert recovery.adjustment(False, 10., 'unknown', 'waiting') == 0
         assert recovery.report()['episodes'] == episode + 1
         recovery.adjustment(True, 10., 'localized', 'following', yaw_pixels=last_yaw)
-    assert recovery.adjustment(False, 10., 'confirming', 'waiting') == 0
+    assert recovery.adjustment(False, 10., 'unknown', 'waiting') == 0
     report = recovery.report()
     assert report['episodes'] == report['maximumEpisodes'] == 3
     assert report['steps'] == [6, 6, 6]
@@ -322,6 +322,32 @@ def test_recovery_camera_has_three_episode_and_six_step_budgets(last_yaw, step_p
     assert report['maximumTotalPixels'] == 396
     assert report['maximumPixelsPerEpisode'] == 132
     assert report['active'] is False and report['completed'] == 3
+
+
+@pytest.mark.parametrize('reserve_used,remaining', [(0, 3), (2, 1), (3, 0)])
+def test_after_search_limit_only_fresh_verified_pose_can_spend_remaining_budget(reserve_used, remaining):
+    recovery = follow.RecoverySweep()
+    recovery.adjustment(True, 10., 'localized', 'following', yaw_pixels=-80)
+    for episode in range(3):
+        for _ in range(6):
+            assert recovery.adjustment(False, 10., 'unknown', 'waiting') == -20
+        for _ in range(reserve_used if episode == 2 else 3):
+            assert recovery.adjustment(False, 10., 'confirming', 'waiting') == -4
+        recovery.adjustment(True, 10., 'localized', 'following', yaw_pixels=-80)
+
+    assert recovery.adjustment(False, 10., 'unknown', 'waiting') == 0
+    assert recovery.adjustment(False, 250., 'confirming', 'waiting') == 0
+    assert recovery.adjustment(False, 10., 'confirming', 'stopped') == 0
+    for _ in range(remaining):
+        assert recovery.adjustment(False, 10., 'confirming', 'waiting') == -4
+    assert recovery.adjustment(False, 10., 'confirming', 'waiting') == 0
+    report = recovery.report()
+    assert report['episodes'] == 3
+    assert report['confirmationOnlySteps'] == remaining
+    assert report['pixelsUsed'] == report['maximumTotalPixels'] == 396
+    recovery.adjustment(True, 10., 'localized', 'following')
+    assert recovery.report()['confirmationOnlyCompleted'] is bool(remaining)
+    assert recovery.adjustment(False, 10., 'confirming', 'waiting') == 0
 
 
 def test_recovery_reserves_small_new_views_after_verified_geometry_returns():

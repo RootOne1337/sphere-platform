@@ -322,11 +322,12 @@ class AcquisitionSweep:
 
 
 class RecoverySweep:
-    """Offer at most three small view sweeps after actual following is lost."""
+    """Bound search and reserve a short confirmation after verified geometry returns."""
 
     def __init__(self, clock=time.perf_counter):
         self.clock = clock
         self.episodes = []
+        self.confirmation_only = None
         self.active = None
         self.armed = False
         self.last_submitted_sha = None
@@ -349,17 +350,28 @@ class RecoverySweep:
         if not 0 <= source_age_ms < 250 or plan_phase != 'waiting':
             return 0
         if self.active is None:
-            if (not self.armed or pose_state not in ('unknown', 'confirming')
-                    or len(self.episodes) >= RECOVERY_MAX_EPISODES):
+            if not self.armed or pose_state not in ('unknown', 'confirming'):
                 return 0
+            direction = -1 if self.last_qualified_yaw < 0 else 1
+            if len(self.episodes) < RECOVERY_MAX_EPISODES:
+                step = ACQUISITION_STEP_PIXELS
+                if abs(self.last_qualified_yaw) >= 25:
+                    step = RECOVERY_TURN_STEP_PIXELS * direction
+                self.active = AcquisitionSweep(self.clock, maximum_steps=RECOVERY_ACQUISITION_STEPS,
+                                               step_pixels=step)
+                self.episodes.append(self.active)
+            else:
+                if self.confirmation_only is not None or pose_state != 'confirming':
+                    return 0
+                remaining_pixels = RECOVERY_MAX_EPISODES * RECOVERY_MAX_PIXELS - sum(
+                    episode.pixels_used for episode in self.episodes)
+                steps = min(RECOVERY_CONFIRMATION_STEPS, remaining_pixels // ACQUISITION_STEP_PIXELS)
+                if steps == 0:
+                    return 0
+                self.active = self.confirmation_only = AcquisitionSweep(
+                    self.clock, maximum_steps=steps, step_pixels=ACQUISITION_STEP_PIXELS * direction)
             self.armed = False
-            step = ACQUISITION_STEP_PIXELS
-            if abs(self.last_qualified_yaw) >= 25:
-                step = RECOVERY_TURN_STEP_PIXELS if self.last_qualified_yaw > 0 else -RECOVERY_TURN_STEP_PIXELS
-            self.active = AcquisitionSweep(self.clock, maximum_steps=RECOVERY_ACQUISITION_STEPS,
-                                           step_pixels=step)
             self.active.last_submitted_sha = self.last_submitted_sha
-            self.episodes.append(self.active)
         # Keep changing real views through localized/waiting: the walk planner
         # still requires its own three fresh localized observations before W.
         if (self.active.steps == self.active.maximum_steps == RECOVERY_ACQUISITION_STEPS
@@ -369,11 +381,16 @@ class RecoverySweep:
         return self.active.adjustment(False, source_age_ms)
 
     def report(self):
+        confirmation = self.confirmation_only
         return dict(episodes=len(self.episodes), active=self.active is not None,
                     completed=sum(episode.acquired for episode in self.episodes),
                     steps=[episode.steps for episode in self.episodes],
-                    pixelsUsed=sum(episode.pixels_used for episode in self.episodes),
-                    deferredDuplicateFrames=sum(episode.deferred_duplicates for episode in self.episodes),
+                    confirmationOnlySteps=confirmation.steps if confirmation else 0,
+                    confirmationOnlyCompleted=bool(confirmation and confirmation.acquired),
+                    pixelsUsed=sum(episode.pixels_used for episode in self.episodes)
+                    + (confirmation.pixels_used if confirmation else 0),
+                    deferredDuplicateFrames=sum(episode.deferred_duplicates for episode in self.episodes)
+                    + (confirmation.deferred_duplicates if confirmation else 0),
                     maximumEpisodes=RECOVERY_MAX_EPISODES, maximumPixelsPerEpisode=RECOVERY_MAX_PIXELS,
                     maximumTotalPixels=RECOVERY_MAX_EPISODES * RECOVERY_MAX_PIXELS,
                     maximumDuplicateWaitMs=250)
