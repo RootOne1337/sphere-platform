@@ -137,8 +137,11 @@ class WalkRouteFollower:
             references.append(reference)
         before, after = references
         expected_turn = angular_distance(after, before)
+        # The last verified camera can already be lagging the recorded bend.
+        # A small lag may be corrected during a neutral wait when the new view
+        # and the change in orientation still agree with the recorded views.
         return (.5 <= expected_turn <= math.pi / 2
-                and angular_distance(old_rotation, before) <= .2
+                and angular_distance(old_rotation, before) <= .30
                 and angular_distance(rotation, after) <= .2
                 and angular_distance(rotation @ old_rotation.T, after @ before.T) <= .2)
 

@@ -394,6 +394,28 @@ class WalkRouteTests(unittest.TestCase):
                 self.assertEqual(reply['stick'], [0., 0.])
         self.assertEqual(reply['phase'], 'following')
 
+    def test_recorded_turn_can_correct_small_previous_view_lag_but_rejects_larger_lag(self):
+        import math
+
+        def yaw(degrees):
+            angle = math.radians(degrees)
+            cosine, sine = math.cos(angle), math.sin(angle)
+            return (cosine, 0., -sine, 0., 1., 0., sine, 0., cosine)
+
+        for old_yaw, new_yaw, accepted in ((-14.4, 54.7, True), (-18., 52., False)):
+            with self.subTest(old_yaw=old_yaw, new_yaw=new_yaw):
+                pose = self.recorded_bend()
+                pose['rotation'] = yaw(new_yaw)
+                self.observe(rotation=yaw(old_yaw))
+                self.now += .1
+                self.observe(state='unknown')
+                for index in range(3):
+                    self.now += .1
+                    reply = self.observe(**pose)
+                    if not accepted or index < 2:
+                        self.assertEqual(reply['stick'], [0., 0.])
+                self.assertEqual(reply['phase'], 'following' if accepted else 'stopped')
+
     def test_recorded_turn_confirming_geometry_keeps_recovery_waiting(self):
         pose = self.recorded_bend()
         self.observe()
