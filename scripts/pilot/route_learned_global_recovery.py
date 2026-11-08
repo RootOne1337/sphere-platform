@@ -239,12 +239,31 @@ def recover_global(folder, baseline_report, selected, source_start, source_end, 
             bounded()
             for name in ('cameras', 'images', 'points3D', 'frames', 'rigs'):
                 _regular(path / (name + '.bin'), output, MAX_DATABASE_BYTES)
-            model = p.Reconstruction(path)
-            model, track_policy = _qualify_model(model, output, 'model-' + path.name,
-                                                native, began+budget, bounded)
-            geometry, candidate = evaluate(model, folder, selected, source_start, source_end,
-                                           check=assessment_check or bounded)
             identity = 'global/' + path.name
+            try:
+                model = p.Reconstruction(path)
+                model, track_policy = _qualify_model(model, output, 'model-' + path.name,
+                                                    native, began+budget, bounded)
+                geometry, candidate = evaluate(model, folder, selected, source_start, source_end,
+                                               check=assessment_check or bounded)
+            except Exception as error:
+                # A bad component must not erase an independently qualified
+                # one. Shared cancellation, quotas and the deadline are still
+                # task-wide; file/scope checks above also remain task-wide.
+                bounded()
+                reason = str(error)
+                if (reason in {'cancelled', 'fused_child_memory_quota',
+                               'learned_global_timeout', 'learned_global_insufficient_ba_budget'}
+                        or reason.startswith('resource_guard')):
+                    raise
+                rejected = dict(model=identity, method=METHOD, route_admissible=False,
+                                error_type=type(error).__name__)
+                if reason.replace('_', '').isalnum() and len(reason) <= 80:
+                    rejected['error_code'] = reason
+                if hasattr(error, 'diagnostic'):
+                    rejected['native_track_failure_diagnostic'] = error.diagnostic
+                report['models'].append(rejected)
+                continue
             report['models'].append(dict(model=identity, method=METHOD,
                                           track_policy=track_policy, **candidate))
             if geometry is not None:

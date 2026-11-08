@@ -30,7 +30,8 @@ def route_recipe(job, prepared, *, vehicle, fused_enabled):
     producer_names = ('reconstruct_route.py', 'route_video_tracks.py',
                       'route_motion_sampling.py', 'route_fused_recovery.py',
                       'route_native_track_policy.py', 'route_reconstruction_recipe.py',
-                      'route_masks.py', 'route_mask_raster.py', 'route_learned_global_recovery.py')
+                      'route_masks.py', 'route_mask_raster.py', 'route_learned_recovery.py',
+                      'learned_route_features.py', 'route_learned_global_recovery.py')
     from scripts.pilot.route_mask_raster import raster_provenance
     from scripts.pilot.route_masks import capture_mask_plan
     manifest_path, control_path = job/'input/manifest.json', job/'control.json'

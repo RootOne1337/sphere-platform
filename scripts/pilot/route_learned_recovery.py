@@ -191,8 +191,21 @@ def recover_with_learned(job, prepared, baseline, selected, source_start, source
             options = p.IncrementalPipelineOptions(num_threads=2, random_seed=17,
                 max_runtime_seconds=180, max_num_models=4, ignore_watermarks=True,
                 structure_less_registration_fallback=False, ba_refine_sensor_from_rig=False)
-            models = p.incremental_mapping(folder / 'database.db', folder / 'images', folder / 'models',
-                                           options=options, cancellation_token=token)
+            try:
+                models = p.incremental_mapping(folder / 'database.db', folder / 'images', folder / 'models',
+                                               options=options, cancellation_token=token)
+            except Exception as error:
+                # A failed incremental solve does not invalidate the already
+                # verified correspondences. Global recovery can reuse those
+                # observations, but cancellation/resources/deadlines still win.
+                bounded()
+                reason = str(error)
+                if reason in {'cancelled', 'learned_recovery_timeout'} or reason.startswith('resource_guard'):
+                    raise
+                report['incremental_failure'] = dict(error_type=type(error).__name__)
+                if re.fullmatch(r'[a-z][a-z0-9_]{0,79}', reason):
+                    report['incremental_failure']['error_code'] = reason
+                models = {}
             bounded()
             if len(models) > 4:
                 raise RuntimeError('learned_recovery_model_quota')

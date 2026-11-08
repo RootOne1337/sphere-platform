@@ -105,7 +105,7 @@ def test_global_exit_success_does_not_override_quality_rank_or_native_audit(tmp_
     chosen, report = run(folder, **options)
     assert chosen is None and not report['accepted']
     if kind == 'strict_audit_failed':
-        assert report['error_code'] == 'component_merge_duplicate_image_observation'
+        assert report['models'][0]['error_code'] == 'component_merge_duplicate_image_observation'
 
 
 @pytest.mark.parametrize('kind,reason', [
