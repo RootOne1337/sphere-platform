@@ -1,0 +1,139 @@
+({selector, seconds, fps, width, height}) => {
+  if (window.sphereWorldCapture) throw Error('A capture is already active');
+  const source = document.querySelector(selector);
+  if (!(source instanceof HTMLCanvasElement) || !source.width || !source.height) {
+    throw Error('World canvas is unavailable');
+  }
+  const stream = source.captureStream(fps);
+  const track = stream.getVideoTracks()[0];
+  const reader = new MediaStreamTrackProcessor({track, maxBufferSize: 4}).readable.getReader();
+  const canvas = new OffscreenCanvas(width, height);
+  const context = canvas.getContext('2d', {alpha: false, willReadFrequently: true});
+  const controller = new AbortController();
+  const frames = [];
+  const chunks = [];
+  const pending = new Map();
+  const warmupFrames = [];
+  let ready = false;
+  let armed = false;
+  let captureStartedAt;
+  let encoderEpoch = null;
+  let startupLastTimestamp = null;
+  let startupStableFrames = 0;
+  let captureDeadline;
+  let failure;
+  let firstTimestamp = null;
+  let lastTimestamp = -1;
+  let lastKeyRequest = -1e6;
+  let dropped = 0;
+  const encoder = new VideoEncoder({
+    output(chunk) {
+      const row = pending.get(chunk.timestamp);
+      pending.delete(chunk.timestamp);
+      if (!row) return;
+      if (firstTimestamp === null) {
+        if (chunk.type !== 'key') return;
+        firstTimestamp = chunk.timestamp;
+        captureStartedAt = row.observedAt;
+        clearTimeout(timeout);
+        captureDeadline = setTimeout(stop, seconds * 1000);
+      }
+      const timestampUs = chunk.timestamp - firstTimestamp;
+      const bytes = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(bytes);
+      chunks.push(bytes);
+      frames.push({timestampUs, observedMs: row.observedAt - captureStartedAt,
+                   shareUrl: row.shareUrl, bytes: chunk.byteLength, key: chunk.type === 'key'});
+    },
+    error(error) {
+      failure = error;
+      controller.abort();
+    },
+  });
+  encoder.configure({codec: 'avc1.42001f', width, height, framerate: fps,
+                     bitrate: 4200000, latencyMode: 'realtime', avc: {format: 'annexb'}});
+  const stop = () => controller.abort();
+  controller.signal.addEventListener('abort', () => { void reader.cancel().catch(() => {}); }, {once: true});
+  const timeout = setTimeout(stop, 20000);
+  const start = () => {
+    if (!ready || armed || controller.signal.aborted) {
+      throw Error('World video capture is not ready to start');
+    }
+    armed = true;
+    lastKeyRequest = -1e6;
+  };
+  const promise = (async () => {
+    try {
+      while (!controller.signal.aborted) {
+        const {value, done} = await reader.read();
+        if (done) break;
+        try {
+          encoderEpoch ??= value.timestamp;
+          const encoderTimestamp = value.timestamp - encoderEpoch;
+          if (encoderTimestamp <= lastTimestamp || encoder.encodeQueueSize >= 5) {
+            dropped += 1;
+            continue;
+          }
+          const visible = value.visibleRect;
+          const cropWidth = Math.min(visible.width, visible.height * width / height);
+          const cropHeight = Math.min(visible.height, visible.width * height / width);
+          context.drawImage(value, (visible.width - cropWidth) / 2, (visible.height - cropHeight) / 2,
+                            cropWidth, cropHeight, 0, 0, width, height);
+          if (armed && pending.size === 0 && firstTimestamp === null && lastKeyRequest < 0) {
+            const pixels = context.getImageData(0, 0, width, height).data;
+            let active = 0;
+            for (let index = 0; index < pixels.length; index += 68) {
+              if (Math.max(pixels[index], pixels[index+1], pixels[index+2]) > 12) active += 1;
+            }
+            if (active < pixels.length / 680) throw Error('Captured canvas is dark or blank');
+          }
+          const frame = new VideoFrame(canvas, {timestamp: encoderTimestamp});
+          try {
+            const keyFrame = armed ? encoderTimestamp - lastKeyRequest >= (firstTimestamp === null ? 250000 : 1e6)
+                                   : warmupFrames.length === 0;
+            if (armed) pending.set(encoderTimestamp, {observedAt: performance.now(), shareUrl: location.href});
+            encoder.encode(frame, {keyFrame});
+            if (keyFrame) lastKeyRequest = encoderTimestamp;
+          } finally {
+            frame.close();
+          }
+          lastTimestamp = encoderTimestamp;
+          if (!armed) {
+            const delta = startupLastTimestamp === null ? null : value.timestamp - startupLastTimestamp;
+            startupLastTimestamp = value.timestamp;
+            warmupFrames.push(delta);
+            startupStableFrames = delta > 0 && delta <= 125000 ? startupStableFrames + 1 : 0;
+            ready = startupStableFrames >= 24;
+          }
+        } finally {
+          value.close();
+        }
+      }
+      if (failure) throw failure;
+      await encoder.flush();
+      if (frames.length < 24 || !frames[0]?.key ||
+          frames.some((frame, index) => index && frame.timestampUs <= frames[index - 1].timestampUs)) {
+        throw Error(`Invalid or too short capture: ${frames.length} frames, ${chunks.length} chunks`);
+      }
+      const blob = new Blob(chunks, {type: 'video/h264'});
+      const video = await new Promise((resolve, reject) => {
+        const file = new FileReader();
+        file.onload = () => resolve(file.result.split(',')[1]);
+        file.onerror = reject;
+        file.readAsDataURL(blob);
+      });
+      return {width, height, fps, sourceWidth: source.width, sourceHeight: source.height,
+              warmupFrames, frames, dropped, video};
+    } finally {
+      clearTimeout(timeout);
+      clearTimeout(captureDeadline);
+      track.stop();
+      if (encoder.state !== 'closed') encoder.close();
+    }
+  })();
+  // Capture failures are read by the caller when the movement script finishes.
+  void promise.catch(() => {});
+  window.sphereWorldCapture = {promise, stop, start, get ready() { return ready; },
+    get startedAt() { return captureStartedAt; },
+    status() { return {ready, dropped, warmupFrames, error: failure?.message}; }};
+}

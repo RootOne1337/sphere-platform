@@ -17,6 +17,12 @@ from http.server import BaseHTTPRequestHandler
 from urllib.request import Request,urlopen
 
 
+MAX_REPLAY_SECONDS = 120
+# Do not feed a queued 100 ms-old frame after an expensive query. At the lab's
+# 24 fps this budget is approximately one frame; source timestamps stay intact.
+MAX_PRESENTATION_LAG_SECONDS = .05
+
+
 def file_sha(path):
     with Path(path).open('rb') as file:return hashlib.file_digest(file,'sha256').hexdigest()
 
@@ -96,7 +102,7 @@ def run(source, output, *, query=None, max_seconds=55, drop_windows=()):
     if (not source.is_relative_to(root/'.local-pilot/reconstruction-jobs') or not output.is_relative_to(root/'.local-pilot')
             or not query.is_relative_to(root/'.local-pilot') or output.exists()
             or any(output.is_relative_to(p) or p.is_relative_to(output) for p in (source,query))
-            or type(max_seconds) not in (int,float) or not 5<=max_seconds<=55
+            or type(max_seconds) not in (int,float) or not 5<=max_seconds<=MAX_REPLAY_SECONDS
             or windows_memory()['availableRamBytes']<4.75*1024**3):
         raise ValueError('full_replay_scope_or_resources')
     outages = [dict(startSeconds=start, endSeconds=end, droppedSourceFrames=0)
@@ -151,7 +157,7 @@ def run(source, output, *, query=None, max_seconds=55, drop_windows=()):
                 continue
             if row['index'] in excluded or seconds-last_media<.095:continue
             lag=time.perf_counter()-due
-            if lag>.1:skipped+=1;continue
+            if lag>MAX_PRESENTATION_LAG_SECONDS:skipped+=1;continue
             while lag < 0:
                 time.sleep(-lag)
                 lag = time.perf_counter() - due
@@ -186,7 +192,8 @@ def run(source, output, *, query=None, max_seconds=55, drop_windows=()):
     from collections import Counter
     if not rows:raise ValueError('full_replay_no_query_frames')
     result=dict(schema='sphere-route-entire-video-http-check-v1',physicalActions=0,independentGameplay=False,closedLoop=False,
-        syntheticSourceClock=False,latestOnly=True,referenceFramesExcluded=bool(excluded),query=provenance,maxSeconds=max_seconds,
+        syntheticSourceClock=False,latestOnly=True,presentationLagLimitMs=MAX_PRESENTATION_LAG_SECONDS*1000,
+        referenceFramesExcluded=bool(excluded),query=provenance,maxSeconds=max_seconds,
         runtimeSources=recipe,runtimeUnchanged=all(file_sha(root/p)==sha for p,sha in recipe.items()),sourceHashes=hashes,
         sourceUnchanged=all(file_sha(root/p)==sha for p,sha in hashes.items()),
         observations=len(rows),skippedLate=skipped,firstSeconds=rows[0]['seconds'],lastSeconds=rows[-1]['seconds'],

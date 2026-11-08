@@ -1,0 +1,13 @@
+{
+  "name": "East Beach stadium south-west turn",
+  "at": [2824, -1616, 12.5],
+  "to": [2824, -1636, 12.5],
+  "wheelSteps": 7,
+  "stages": [
+    {"label": "initial view", "seconds": 0.5},
+    {"label": "approach south", "seconds": 2.55, "keys": ["KeyW"]},
+    {"label": "continuous right turn west", "seconds": 1.25, "keys": ["KeyW"], "mouseX": 714, "steps": 12},
+    {"label": "westbound street", "seconds": 10, "keys": ["KeyW"]},
+    {"label": "final view", "seconds": 0.5}
+  ]
+}

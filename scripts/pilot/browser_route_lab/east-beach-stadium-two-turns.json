@@ -1,0 +1,15 @@
+{
+  "name": "East Beach stadium two-turn road passage",
+  "at": [2824, -1616, 12.5],
+  "to": [2824, -1636, 12.5],
+  "wheelSteps": 7,
+  "stages": [
+    {"label": "initial view", "seconds": 0.5},
+    {"label": "approach south", "seconds": 2.55, "keys": ["KeyW"]},
+    {"label": "continuous right turn west", "seconds": 1.25, "keys": ["KeyW"], "mouseX": 714, "steps": 12},
+    {"label": "westbound street along stadium", "seconds": 12.65, "keys": ["KeyW"]},
+    {"label": "continuous left turn south at the western junction", "seconds": 1.25, "keys": ["KeyW"], "mouseX": -714, "steps": 12},
+    {"label": "southbound stadium street past the cross street", "seconds": 11.65, "keys": ["KeyW"]},
+    {"label": "final view before the bend", "seconds": 0.5}
+  ]
+}

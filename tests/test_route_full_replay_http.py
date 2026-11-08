@@ -13,12 +13,13 @@ from scripts.pilot import check_route_full_replay as replay
 
 @pytest.mark.skipif(not all(importlib.util.find_spec(name) for name in ('cv2', 'numpy')),
                    reason='optional CPU vision dependencies required')
-@pytest.mark.parametrize('drop_windows, expected_times', [
-    ((), [0., .1, .2, .3, .4]),
-    (((.2, .3), (.1, .2)), [0., .3, .4]),
+@pytest.mark.parametrize('drop_windows, expected_times, max_seconds, decoder_stall', [
+    ((), [0., .1, .2, .3, .4], 5, 0),
+    (((.2, .3), (.1, .2)), [0., .3, .4], 120, 0),
+    ((), [0., .2, .3, .4], 5, .175),
 ])
 def test_full_replay_starts_and_observes_without_claiming_applied_input(
-        tmp_path, monkeypatch, drop_windows, expected_times):
+        tmp_path, monkeypatch, drop_windows, expected_times, max_seconds, decoder_stall):
     import numpy as np
 
     from motor_worker import browser_teach
@@ -66,13 +67,30 @@ def test_full_replay_starts_and_observes_without_claiming_applied_input(
     image = SimpleNamespace(to_ndarray=lambda **kwargs: np.zeros((540, 960, 3), np.uint8))
     frames = [({'index': 8 + index, 'relative_ticks_90k': index * 9000}, image) for index in range(5)]
     monkeypatch.setattr(browser_teach, 'validate_browser', lambda directory: capture)
-    monkeypatch.setattr(browser_teach, 'decoded_browser', lambda capture: iter(frames))
+    if decoder_stall:
+        # A slow decoder leaves the next frame 75 ms behind the real source
+        # clock. Skip that queued image, then wait for the original 200 ms tick.
+        clock = [0.]
+        real_time = replay.time
+        monkeypatch.setattr(replay, 'time', SimpleNamespace(
+            perf_counter=lambda: clock[0], process_time=real_time.process_time,
+            sleep=lambda seconds: clock.__setitem__(0, clock[0] + seconds)))
 
-    report = replay.run(source, tmp_path / '.local-pilot/result', max_seconds=5, drop_windows=drop_windows)
+        def decoded(_capture):
+            for at, frame in enumerate(frames):
+                if at == 1:
+                    clock[0] += decoder_stall
+                yield frame
+        monkeypatch.setattr(browser_teach, 'decoded_browser', decoded)
+    else:
+        monkeypatch.setattr(browser_teach, 'decoded_browser', lambda capture: iter(frames))
+
+    report = replay.run(source, tmp_path / '.local-pilot/result', max_seconds=max_seconds, drop_windows=drop_windows)
 
     assert report['observations'] == len(expected_times)
     assert [sample['seconds'] for sample in report['samples']] == expected_times
-    assert report['skippedLate'] == 0
+    assert report['skippedLate'] == bool(decoder_stall)
+    assert report['presentationLagLimitMs'] == 50
     assert report['droppedSourceFrames'] == len(drop_windows)
     assert report['dropWindows'] == [
         dict(startSeconds=start, endSeconds=end, droppedSourceFrames=1)

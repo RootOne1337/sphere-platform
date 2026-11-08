@@ -1,0 +1,21 @@
+{
+  "name": "East Beach stadium and southern streets passage",
+  "at": [2824, -1616, 12.5],
+  "to": [2824, -1636, 12.5],
+  "wheelSteps": 7,
+  "stages": [
+    {"label": "initial view", "seconds": 0.5},
+    {"label": "approach south", "seconds": 2.55, "keys": ["KeyW"]},
+    {"label": "continuous right turn west", "seconds": 1.25, "keys": ["KeyW"], "mouseX": 714, "steps": 12},
+    {"label": "westbound street along stadium", "seconds": 12.65, "keys": ["KeyW"]},
+    {"label": "continuous left turn south at the western junction", "seconds": 1.25, "keys": ["KeyW"], "mouseX": -714, "steps": 12},
+    {"label": "southbound stadium street past the cross street", "seconds": 12.21, "keys": ["KeyW"]},
+    {"label": "long left bend around the south end of the stadium", "seconds": 8.45, "keys": ["KeyW"], "mouseX": -714, "steps": 24},
+    {"label": "eastbound street south of the stadium", "seconds": 3.98, "keys": ["KeyW"]},
+    {"label": "right turn into the narrow southbound street", "seconds": 1.25, "keys": ["KeyW"], "mouseX": 714, "steps": 12},
+    {"label": "southbound between the apartment blocks", "seconds": 6.7, "keys": ["KeyW"]},
+    {"label": "right turn west at the end of the block", "seconds": 1.25, "keys": ["KeyW"], "mouseX": 714, "steps": 12},
+    {"label": "westbound through the next junction", "seconds": 9.15, "keys": ["KeyW"]},
+    {"label": "final stationary view", "seconds": 1.25}
+  ]
+}
