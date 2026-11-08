@@ -6,12 +6,17 @@ import hashlib
 import json
 import math
 import random
+import re
 import traceback
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlsplit
 
+from scripts.pilot.browser_route_lab import conditions
+from scripts.pilot.browser_route_lab.limits import CAPTURE_FPS, MAX_CAPTURE_FRAMES, MAX_LAB_SECONDS, MAX_VIDEO_BYTES
+
 ROOT = Path(__file__).resolve().parent
 WORLD = 'https://samp.directory/ru/tools/world'
+FAGGIO_VIEW = 'faggio-first-person'
 CAPTURE_JS = (ROOT / 'capture_canvas.js').read_text(encoding='utf-8')
 DETAIL_STATE = r"""() => {
   const canvas = document.querySelector('canvas');
@@ -40,8 +45,17 @@ def read_share(url):
 
 
 def validate_scenario(scenario):
-    if not 3 <= len(scenario['stages']) <= 20:
-        raise ValueError('Use 3–20 bounded stages')
+    if 'conditions' in scenario:
+        conditions.validate_conditions(scenario['conditions'])
+    view = scenario.get('view', 'flight')
+    if view not in ('flight', FAGGIO_VIEW):
+        raise ValueError('Unknown browser camera mode')
+    if view == FAGGIO_VIEW and (scenario.get('wheelSteps', 0) or any(
+            stage.get('mouseX', 0) or set(stage.get('keys', [])) - {'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space'}
+            for stage in scenario['stages'])):
+        raise ValueError('Faggio uses driving keys and a fixed first-person camera')
+    if not 3 <= len(scenario['stages']) <= 96:
+        raise ValueError('Use 3–96 bounded stages')
     for field in ('at', 'to'):
         if len(scenario[field]) != 3 or not all(math.isfinite(value) for value in scenario[field]):
             raise ValueError(f'Invalid camera {field}')
@@ -53,8 +67,8 @@ def validate_scenario(scenario):
                 any(key not in ('KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyQ', 'Shift') for key in stage.get('keys', []))):
             raise ValueError(f'Invalid stage {stage}')
         total += stage['seconds']
-    if not 5 <= total <= 120:
-        raise ValueError('Stage durations must sum to 5–120 seconds')
+    if not 5 <= total <= MAX_LAB_SECONDS:
+        raise ValueError(f'Stage durations must sum to 5–{MAX_LAB_SECONDS} seconds')
     return total
 
 
@@ -112,19 +126,61 @@ def play_scenario(page, scenario, capture_started, on_stage=None):
     return stages
 
 
-def record(scenario, output):
+def enter_faggio(page, canvas, resume):
+    # Release captured mouse input before interacting with controls outside the canvas.
+    page.evaluate('document.exitPointerLock()')
+    page.wait_for_function('!document.pointerLockElement')
+    transport = page.get_by_role('button', name='Мой транспорт', exact=True)
+    if not transport.is_visible():
+        page.get_by_role('button', name=re.compile('^Меню')).click(timeout=8000)
+    transport.click(timeout=8000)
+    page.get_by_role('button', name='Поехать', exact=True).filter(visible=True).first.click(timeout=8000)
+    page.wait_for_function("new URL(location.href).searchParams.get('m') === 'w'")
+    page.wait_for_timeout(3000)
+    if resume.is_visible():
+        resume.click()
+    if not page.evaluate('!!document.pointerLockElement'):
+        canvas.click()
+    page.keyboard.down('d')
+    try:
+        page.wait_for_timeout(570)
+    finally:
+        page.keyboard.up('d')
+    page.wait_for_timeout(350)
+    page.keyboard.press('f')
+    page.wait_for_function("document.body.innerText.includes('ручник')", timeout=8000)
+    for _ in range(2):
+        page.keyboard.press('v')
+        page.wait_for_timeout(500)
+    # K hides viewer hints and F7 cycles its HUD overlays.
+    page.keyboard.press('k')
+    for _ in range(3):
+        page.keyboard.press('F7')
+
+
+def record(scenario, output, *, renderer=None):
     from playwright.sync_api import sync_playwright
 
     total = validate_scenario(scenario)
     params = {field: ','.join(str(value) for value in scenario[field]) for field in ('at', 'to')}
     params['m'] = 'f'
+    faggio = scenario.get('view') == FAGGIO_VIEW
+    if faggio:
+        params['car'] = '462.52.39.0.'
+    if 'conditions' in scenario:
+        if renderer is None:
+            raise ValueError('Fixed lighting requires the inspected local renderer source')
+        params['probe'] = '1'
     source_url = f'{WORLD}?{urlencode(params, safe=",")}'
     output.mkdir(parents=True, exist_ok=False)
+    partial_video = output / 'video.h264.part'
+    video_sha = hashlib.sha256()
     (output / 'scenario.json').write_text(json.dumps(scenario, indent=2), encoding='utf-8')
     world_errors = []
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel='chrome', headless=True)
         page = browser.new_page(viewport={'width': 1280, 'height': 720}, device_scale_factor=1)
+        scene_receipt = conditions.install(page, renderer, scenario['conditions']) if 'conditions' in scenario else None
         page.on('response', lambda response: world_errors.append([response.url, response.status])
                 if '/game/world/' in response.url and response.status >= 400 else None)
         page.on('requestfailed', lambda request: world_errors.append([request.url, request.failure])
@@ -136,31 +192,41 @@ def record(scenario, output):
         if resume.is_visible():
             resume.click()
         canvas = page.locator('canvas').first
-        if not page.evaluate('!!document.pointerLockElement'):
-            canvas.click()
-        if not page.evaluate('!!document.pointerLockElement'):
-            raise RuntimeError('Flight camera did not acquire pointer lock')
-        # In active flight F7 cycles through HUD variants. The pixels and camera
-        # both come from the normal viewer; the share coordinates are rounded.
-        for _ in range(3):
-            page.keyboard.press('F7')
-        wheel_steps = scenario.get('wheelSteps', 0)
-        if type(wheel_steps) is not int or not 0 <= wheel_steps <= 12:
-            raise ValueError('wheelSteps must be between 0 and 12')
-        for _ in range(wheel_steps):
-            page.mouse.wheel(0, 300)
-            page.wait_for_timeout(60)
+        if faggio:
+            try:
+                enter_faggio(page, canvas, resume)
+            except Exception:
+                page.screenshot(path=str(output / 'mount-error.png'), timeout=5000)
+                raise
+        else:
+            if not page.evaluate('!!document.pointerLockElement'):
+                canvas.click()
+            for _ in range(3):
+                page.keyboard.press('F7')
+            wheel_steps = scenario.get('wheelSteps', 0)
+            if type(wheel_steps) is not int or not 0 <= wheel_steps <= 12:
+                raise ValueError('wheelSteps must be between 0 and 12')
+            for _ in range(wheel_steps):
+                page.mouse.wheel(0, 300)
+                page.wait_for_timeout(60)
         page.wait_for_timeout(3000)
+        if scene_receipt is not None:
+            scene_receipt['actualStart'] = conditions.settle(page, scene_receipt, vehicle=faggio)
         if not page.evaluate('!!document.pointerLockElement'):
-            raise RuntimeError('Flight camera lost pointer lock before recording')
+            raise RuntimeError('World camera lost pointer lock before recording')
         start_url = page.url
-        page.evaluate(CAPTURE_JS, dict(selector='canvas', seconds=total+3, fps=24, width=960, height=540))
+        grace = min(15, 3 + len(scenario['stages']) / 4)
+        page.evaluate(CAPTURE_JS, dict(selector='canvas', seconds=total+grace, fps=CAPTURE_FPS,
+                                       width=960, height=540, maxBytes=MAX_VIDEO_BYTES))
         for _ in range(60):
             if page.evaluate('sphereWorldCapture.ready'):
                 break
-            for delta in (1, -1):
-                page.evaluate(MOVE_POINTER, delta)
-                page.wait_for_timeout(48)
+            if faggio:
+                page.wait_for_timeout(96)
+            else:
+                for delta in (1, -1):
+                    page.evaluate(MOVE_POINTER, delta)
+                    page.wait_for_timeout(48)
         else:
             status = page.evaluate('sphereWorldCapture.status()')
             (output / 'startup-error.json').write_text(json.dumps(status, indent=2), encoding='utf-8')
@@ -168,22 +234,41 @@ def record(scenario, output):
         page.evaluate('sphereWorldCapture.start()')
         page.wait_for_function('sphereWorldCapture.startedAt !== undefined', timeout=6000)
         capture_started = page.evaluate('sphereWorldCapture.startedAt')
-        def save_stages(stages):
-            (output / 'stage-progress.json').write_text(json.dumps(stages, indent=2), encoding='utf-8')
+        with partial_video.open('xb') as video:
+            def drain_video():
+                batch = base64.b64decode(page.evaluate('sphereWorldCapture.takeVideo()'), validate=True)
+                if video.tell() + len(batch) > MAX_VIDEO_BYTES:
+                    raise ValueError('World capture exceeded its video budget')
+                video.write(batch)
+                video_sha.update(batch)
 
-        stages = play_scenario(page, scenario, capture_started, on_stage=save_stages)
-        result = page.evaluate('async () => {sphereWorldCapture.stop(); return await sphereWorldCapture.promise;}')
-        video = base64.b64decode(result.pop('video'), validate=True)
+            def save_stages(stages):
+                drain_video()
+                (output / 'stage-progress.json').write_text(json.dumps(stages, indent=2), encoding='utf-8')
+
+            stages = play_scenario(page, scenario, capture_started, on_stage=save_stages)
+            result = page.evaluate('async () => {sphereWorldCapture.stop(); return await sphereWorldCapture.promise;}')
+            drain_video()
         final_detail = page.evaluate(DETAIL_STATE)
+        if scene_receipt is not None:
+            scene_receipt['actualEnd'] = conditions.read(page)
+            conditions.verify(scene_receipt['actualEnd'], scenario['conditions'], vehicle=faggio)
         last_url = page.url
+        if faggio:
+            page.screenshot(path=str(output / 'finish-browser.png'))
         browser.close()
-    if sum(frame['bytes'] for frame in result['frames']) != len(video):
+    if (len(result['frames']) > MAX_CAPTURE_FRAMES
+            or sum(frame['bytes'] for frame in result['frames']) != partial_video.stat().st_size):
         raise ValueError('Video packet lengths do not match')
-    (output / 'video.h264').write_bytes(video)
+    if result['frames'][-1]['observedMs'] < stages[-1]['endMs'] - 250:
+        raise ValueError('World recording ended before the last stage')
+    partial_video.rename(output / 'video.h264')
     result.update(schema='sphere-public-browser-world-capture-v1', scope='samp-directory-solo-world',
                   initialDetail=initial_detail, finalDetail=final_detail, sourceUrl=source_url,
+                  view=FAGGIO_VIEW if faggio else 'flight', vehicleModel=462 if faggio else None,
+                  conditions=scene_receipt,
                   startUrl=start_url, lastUrl=last_url, stages=stages, scenario=scenario,
-                  worldErrors=world_errors, videoSha256=hashlib.sha256(video).hexdigest(),
+                  worldErrors=world_errors, videoSha256=video_sha.hexdigest(),
                   positionEvidence='Viewer share coordinates, rounded; not exact camera ground truth')
     (output / 'capture.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
     print(json.dumps(dict(frames=len(result['frames']), duration=result['frames'][-1]['timestampUs']/1e6,
@@ -195,6 +280,7 @@ if __name__ == '__main__':
     parser.add_argument('--scenario', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--seed', type=int, help='randomize start within ±2 map units and ±6° of yaw')
+    parser.add_argument('--renderer', type=Path, help='inspected local renderer JS for fixed lighting scenarios')
     args = parser.parse_args()
     output = args.output.resolve()
     if not output.is_relative_to(ROOT.parents[2] / '.local-pilot'):
@@ -204,7 +290,7 @@ if __name__ == '__main__':
     if args.seed is not None:
         scenario = shifted_scenario(scenario, args.seed)
     try:
-        record(scenario, output)
+        record(scenario, output, renderer=args.renderer)
     except Exception as error:
         if output.is_dir() and not (output / 'capture.json').exists():
             (output / 'capture-error.json').write_text(json.dumps(

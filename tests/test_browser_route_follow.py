@@ -526,7 +526,8 @@ def test_motor_startup_failure_persists_a_report_and_closes_before_cleanup(tmp_p
     events = []
 
     def snapshot(source, target, key):
-        target.mkdir(parents=True)
+        (target / 'input').mkdir(parents=True)
+        (target / 'input/manifest.json').write_text('{}', encoding='utf-8')
         return dict(sourceHashes={'geometry.json': follow.file_sha(source / 'geometry.json')})
 
     def launch(*args, **kwargs):
@@ -607,7 +608,8 @@ def test_failed_http_observation_keeps_exact_jpeg_and_expired_motion_header(tmp_
     monkeypatch.setitem(sys.modules, 'playwright.sync_api', api)
 
     def snapshot(source, target, key):
-        target.mkdir(parents=True)
+        (target / 'input').mkdir(parents=True)
+        (target / 'input/manifest.json').write_text('{}', encoding='utf-8')
         return dict(sourceHashes={'geometry.json': follow.file_sha(source / 'geometry.json')})
 
     def launch(arguments, **kwargs):

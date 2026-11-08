@@ -12,6 +12,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from scripts.pilot.atomic_json import write_json
+from scripts.pilot.browser_route_lab.limits import MAX_CAPTURE_FRAMES, MAX_RECEIPT_BYTES, MAX_VIDEO_BYTES
 from scripts.pilot.check_route_full_replay import (
     MAX_REPLAY_SECONDS,
     parse_drop_window,
@@ -28,6 +29,8 @@ SOURCES = (
     'motor_worker/route_reference_view.py',
     'scripts/pilot/route_workspace.py',
     'scripts/pilot/check_route_full_replay.py',
+    'scripts/pilot/browser_route_lab/limits.py',
+    'scripts/pilot/browser_route_lab/conditions.py',
 )
 
 
@@ -44,6 +47,13 @@ def file_sha(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
+def parsed_packets(parser, source):
+    with source.open('rb') as stream:
+        while block := stream.read(1024**2):
+            yield from parser.parse(block)
+    yield from parser.parse(None)
+
+
 def make_capture(record, directory):
     import av
     from motor_worker.browser_teach import decoded_browser, validate_browser
@@ -51,26 +61,28 @@ def make_capture(record, directory):
 
     source = record / 'video.h264'
     sidecar = record / 'capture.json'
+    if sidecar.stat().st_size > MAX_RECEIPT_BYTES:
+        raise ValueError('Browser lab capture receipt exceeds its size limit')
     receipt = json.loads(sidecar.read_bytes())
     if (receipt.get('schema') != 'sphere-public-browser-world-capture-v1'
             or receipt.get('scope') != 'samp-directory-solo-world'):
         raise ValueError('Expected a browser lab capture receipt')
     if receipt['width'] != 960 or receipt['height'] != 540:
         raise ValueError('Replay expects 16:9 browser frames at 960×540')
-    if source.stat().st_size > 96 * 1024**2 or not 24 <= len(receipt['frames']) <= 3100:
+    video_size = source.stat().st_size
+    if video_size > MAX_VIDEO_BYTES or not 24 <= len(receipt['frames']) <= MAX_CAPTURE_FRAMES:
         raise ValueError('Browser lab capture exceeds its fixture limits')
     video_sha = file_sha(source)
     if video_sha != receipt['videoSha256']:
         raise ValueError('Browser video does not match capture receipt')
     parser = av.CodecContext.create('h264', 'r')
-    video = source.read_bytes()
-    units = [bytes(packet) for packet in parser.parse(video) + parser.parse(None)]
-    if b''.join(units) != video:
-        raise ValueError('H.264 parsing did not preserve the recording')
+    parsed_sha = hashlib.sha256()
     offset = 0
     rows = []
     first_clock = receipt['frames'][0]['timestampUs']
-    for index, (packet, frame) in enumerate(zip(units, receipt['frames'], strict=True)):
+    for index, (unit, frame) in enumerate(zip(parsed_packets(parser, source), receipt['frames'], strict=True)):
+        packet = bytes(unit)
+        parsed_sha.update(packet)
         types = set(nal_types(packet))
         key = 5 in types
         if len(packet) != frame['bytes'] or key != frame['key']:
@@ -81,10 +93,12 @@ def make_capture(record, directory):
                          key=key, seekable={5, 7, 8}.issubset(types),
                          sha256=hashlib.sha256(packet).hexdigest()))
         offset += len(packet)
+    if offset != video_size or parsed_sha.hexdigest() != video_sha:
+        raise ValueError('H.264 parsing did not preserve the recording')
     end = max(receipt['frames'][-1]['observedMs'], rows[-1]['relative_ticks_90k'] / 90) + 100
     closure = dict(stage='closed', at_ms=end, sequence=0, gesture=0, action=3,
                    pointer_id=-1, outcome='closed', cancelled_pointers=[])
-    files = {'video.h264': video, 'frames.jsonl': journal(rows), 'inputs.jsonl': journal([closure])}
+    files = {'frames.jsonl': journal(rows), 'inputs.jsonl': journal([closure])}
     capture_id = uuid4().hex
     manifest = dict(
         schema='sphere-browser-teaching-v2', id=capture_id, complete=True, release_confirmed=True,
@@ -92,15 +106,19 @@ def make_capture(record, directory):
         config=dict(id=capture_id, source='direct_webrtc_h264', width=960, height=540,
                     device_id=str(uuid4()), capture_epoch=str(uuid4()), input_capture='external_unobserved'),
         frames=len(rows), events=1, media_duration_ticks_90k=rows[-1]['relative_ticks_90k'],
-        files={name: dict(bytes=len(data), sha256=hashlib.sha256(data).hexdigest()) for name, data in files.items()},
+        files={'video.h264': dict(bytes=video_size, sha256=video_sha),
+               **{name: dict(bytes=len(data), sha256=hashlib.sha256(data).hexdigest()) for name, data in files.items()}},
         diagnosticSource=dict(kind='public-solo-map-browser-canvas', transportAdapter='fixture',
                               captureReceiptSha256=file_sha(sidecar), inputJournal='idle-closure-only',
+                              captureView=receipt.get('view', 'flight'),
+                              captureConditions=receipt.get('conditions'),
                               lightingDerivation=receipt.get('lightingDerivation'),
                               captureSlice=receipt.get('captureSlice')),
     )
     files['manifest.json'] = encode(manifest)
     files['COMPLETE'] = encode(dict(manifest_sha256=hashlib.sha256(files['manifest.json']).hexdigest()))
     directory.mkdir(parents=True)
+    shutil.copyfile(source, directory / 'video.h264')
     for name, data in files.items():
         (directory / name).write_bytes(data)
     checked = validate_browser(directory)

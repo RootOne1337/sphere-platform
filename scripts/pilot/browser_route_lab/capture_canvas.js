@@ -1,4 +1,4 @@
-({selector, seconds, fps, width, height}) => {
+({selector, seconds, fps, width, height, maxBytes}) => {
   if (window.sphereWorldCapture) throw Error('A capture is already active');
   const source = document.querySelector(selector);
   if (!(source instanceof HTMLCanvasElement) || !source.width || !source.height) {
@@ -26,6 +26,8 @@
   let lastTimestamp = -1;
   let lastKeyRequest = -1e6;
   let dropped = 0;
+  let totalBytes = 0;
+  let bufferedBytes = 0;
   const encoder = new VideoEncoder({
     output(chunk) {
       const row = pending.get(chunk.timestamp);
@@ -39,6 +41,13 @@
         captureDeadline = setTimeout(stop, seconds * 1000);
       }
       const timestampUs = chunk.timestamp - firstTimestamp;
+      totalBytes += chunk.byteLength;
+      bufferedBytes += chunk.byteLength;
+      if (totalBytes > maxBytes || bufferedBytes > 24 * 1024**2) {
+        failure = Error('World capture exceeded its video or transfer batch budget');
+        stop();
+        return;
+      }
       const bytes = new Uint8Array(chunk.byteLength);
       chunk.copyTo(bytes);
       chunks.push(bytes);
@@ -61,6 +70,17 @@
     }
     armed = true;
     lastKeyRequest = -1e6;
+  };
+  const takeVideo = () => {
+    if (!chunks.length) return '';
+    const blob = new Blob(chunks.splice(0), {type: 'video/h264'});
+    bufferedBytes = 0;
+    return new Promise((resolve, reject) => {
+      const file = new FileReader();
+      file.onload = () => resolve(file.result.split(',')[1]);
+      file.onerror = () => reject(file.error);
+      file.readAsDataURL(blob);
+    });
   };
   const promise = (async () => {
     try {
@@ -109,21 +129,14 @@
           value.close();
         }
       }
-      if (failure) throw failure;
       await encoder.flush();
+      if (failure) throw failure;
       if (frames.length < 24 || !frames[0]?.key ||
           frames.some((frame, index) => index && frame.timestampUs <= frames[index - 1].timestampUs)) {
         throw Error(`Invalid or too short capture: ${frames.length} frames, ${chunks.length} chunks`);
       }
-      const blob = new Blob(chunks, {type: 'video/h264'});
-      const video = await new Promise((resolve, reject) => {
-        const file = new FileReader();
-        file.onload = () => resolve(file.result.split(',')[1]);
-        file.onerror = reject;
-        file.readAsDataURL(blob);
-      });
       return {width, height, fps, sourceWidth: source.width, sourceHeight: source.height,
-              warmupFrames, frames, dropped, video};
+              warmupFrames, frames, dropped};
     } finally {
       clearTimeout(timeout);
       clearTimeout(captureDeadline);
@@ -133,7 +146,7 @@
   })();
   // Capture failures are read by the caller when the movement script finishes.
   void promise.catch(() => {});
-  window.sphereWorldCapture = {promise, stop, start, get ready() { return ready; },
+  window.sphereWorldCapture = {promise, stop, start, takeVideo, get ready() { return ready; },
     get startedAt() { return captureStartedAt; },
     status() { return {ready, dropped, warmupFrames, error: failure?.message}; }};
 }

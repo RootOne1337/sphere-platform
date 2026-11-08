@@ -5,7 +5,7 @@
   "countsByRole": {
     "ADR": 6,
     "CURRENT_ENTRYPOINT": 8,
-    "DATED_EVIDENCE": 462,
+    "DATED_EVIDENCE": 465,
     "DESIGN_SPECIFICATION": 91,
     "OPERATING_GUIDE": 92,
     "PROJECT_POLICY": 7,
@@ -1986,6 +1986,18 @@
     },
     {
       "file": "docs/audits/2026-11-06/SKUTER1-MASK-PARITY-AND-TURN-LOCALIZATION.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "docs/audits/2026-11-07/GTA-SA-REPLAY-VALIDATION.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "docs/audits/2026-11-08/GTA-SA-BROWSER-ROUTE-LAB.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "docs/audits/2026-11-09/GTA-SA-FAGGIO-CONDITIONS.md",
       "role": "DATED_EVIDENCE"
     },
     {

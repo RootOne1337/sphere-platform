@@ -1,0 +1,72 @@
+import pytest
+from types import SimpleNamespace
+
+from scripts.pilot.browser_route_lab.conditions import patch_client, validate_conditions, verify
+
+
+def test_native_environment_patch_does_not_modify_pose_or_clock():
+    source = ('siteNow:()=>Date.now(),dayNow:()=>null!==tv?tv:(null===ti?Date.now():tj())+tg,'
+              'weatherSet:()=>ty,ran(e){},lights:()=>ln&&se.setLights(!se.lights),'
+              'car:la?{id:null!=(ej=s1.id)?ej:null,heading:xI(se.car.quaternion)}:null')
+    patched = patch_client(source)
+    assert 'siteNow:()=>Date.now()' in patched
+    assert 'dayNow:()=>globalThis.sphereLabConditions.minute*1000' in patched
+    assert 'weatherSet:()=>globalThis.sphereLabConditions.weather' in patched
+    assert 'lights:()=>ln&&se.setLights(!se.lights)' in patched
+    assert 'car:la?{lights:se.lights,id:' in patched
+    assert 'heading:xI(se.car.quaternion)' in patched
+    with pytest.raises(ValueError, match='changed'):
+        patch_client(source.replace('weatherSet', 'weatherRead'))
+    with pytest.raises(ValueError, match='changed'):
+        patch_client(source + source)
+
+
+def test_environment_requires_verified_fog_and_headlight_state():
+    desired = dict(hour=23, weatherId=9, headlights=False)
+    actual = dict(minute=1380, weather=dict(set=9, to=9, shift=1), headlights=False)
+    verify(actual, desired, vehicle=True)
+    for changed in (dict(headlights=True), dict(minute=1381),
+                    dict(weather=dict(set=9, to=9, shift=.5))):
+        with pytest.raises(ValueError, match='did not settle'):
+            verify(dict(actual, **changed), desired, vehicle=True)
+    for changed in (dict(hour=float('nan')), dict(hour=24), dict(weatherId=True),
+                    dict(weatherId=255), dict(headlights=0)):
+        with pytest.raises(ValueError):
+            validate_conditions(dict(desired, **changed))
+    assert validate_conditions(dict(desired, hour=23.999))['minute'] == 1439
+
+
+def test_manual_headlight_selection_follows_native_nightfall_transition(monkeypatch):
+    from scripts.pilot.browser_route_lab import conditions
+
+    state = dict(minute=1380, weather=dict(set=0, to=0, shift=1), headlights=False)
+    presses = []
+
+    def wait(milliseconds):
+        if milliseconds == 4500:
+            state['headlights'] = True  # The native engine enables lights at nightfall.
+
+    def press(key):
+        presses.append(key)
+        state['headlights'] = not state['headlights']
+
+    monkeypatch.setattr(conditions, 'read', lambda _: state.copy())
+    page = SimpleNamespace(wait_for_timeout=wait, keyboard=SimpleNamespace(press=press))
+    receipt = dict(delivered=['inspected-renderer'], requested=dict(hour=23, weatherId=0, headlights=False))
+    assert conditions.settle(page, receipt, vehicle=True)['headlights'] is False
+    assert presses == ['l']
+
+
+@pytest.mark.parametrize('vehicle', [None, dict(heading=1.5707963267948966, kmh=0)])
+def test_reference_teacher_rejects_unmounted_or_reversed_body_before_throttle(tmp_path, vehicle):
+    from scripts.pilot.browser_route_lab.teach_faggio import teacher
+
+    events = []
+    page = SimpleNamespace(
+        url='https://samp.directory/tools/world?at=2826,-1617,12&to=2826,-1677,11',
+        evaluate=lambda expression: vehicle if expression == 'window.__world.state(0).car' else 0,
+        keyboard=SimpleNamespace(down=lambda key: events.append(key), up=lambda key: None),
+    )
+    with pytest.raises(ValueError, match='mounted vehicle|body heading'):
+        teacher(tmp_path)(page, dict(stages=[dict(seconds=10)] * 3), 0)
+    assert not events

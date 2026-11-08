@@ -17,7 +17,9 @@ from http.server import BaseHTTPRequestHandler
 from urllib.request import Request,urlopen
 
 
-MAX_REPLAY_SECONDS = 120
+from scripts.pilot.browser_route_lab.limits import MAX_CAPTURE_SECONDS
+
+MAX_REPLAY_SECONDS = MAX_CAPTURE_SECONDS
 # Do not feed a queued 100 ms-old frame after an expensive query. At the lab's
 # 24 fps this budget is approximately one frame; source timestamps stay intact.
 MAX_PRESENTATION_LAG_SECONDS = .05

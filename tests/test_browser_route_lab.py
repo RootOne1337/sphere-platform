@@ -4,6 +4,7 @@ from types import SimpleNamespace
 import pytest
 
 from scripts.pilot.browser_route_lab.capture_world import play_scenario, shifted_scenario, validate_scenario
+from scripts.pilot.browser_route_lab.split_capture import plan_windows
 
 
 def scenario(seconds):
@@ -14,10 +15,33 @@ def scenario(seconds):
     }
 
 
-def test_two_minute_scenario_is_bounded():
-    assert validate_scenario(scenario([15] * 8)) == 120
-    with pytest.raises(ValueError, match='5–120 seconds'):
-        validate_scenario(scenario([15] * 8 + [.25]))
+def test_five_minute_scenario_fits_with_time_for_recovery():
+    assert validate_scenario(scenario([15] * 20)) == 300
+    assert validate_scenario(scenario([15] * 24)) == 360
+    with pytest.raises(ValueError, match='5–360 seconds'):
+        validate_scenario(scenario([15] * 24 + [.25]))
+
+
+def test_five_minute_capture_is_partitioned_with_seekable_overlap():
+    frames = [{'timestampUs': round(index / 24 * 1_000_000)} for index in range(7201)]
+    keyframes = list(range(0, len(frames), 24))
+    windows = plan_windows(frames, keyframes, 70, 10)
+    assert len(windows) == 5
+    assert windows[0][0] == 0 and windows[-1][1] == len(frames)
+    assert all(start in keyframes and end - start <= 70 * 24 + 1 for start, end in windows)
+    assert all(end - 1 - next_start >= 10 * 24 for (_, end), (next_start, _) in zip(windows, windows[1:]))
+    with pytest.raises(ValueError, match='no seekable overlap'):
+        plan_windows(frames, [0, 70 * 24, 140 * 24], 70, 10)
+
+
+def test_faggio_scenario_cannot_use_flight_controls():
+    configured = scenario([2, 2, 2])
+    configured['view'] = 'faggio-first-person'
+    configured['stages'][1]['keys'] = ['KeyW', 'KeyD']
+    assert validate_scenario(configured) == 6
+    configured['stages'][1]['mouseX'] = 100
+    with pytest.raises(ValueError, match='fixed first-person camera'):
+        validate_scenario(configured)
 
 
 def test_randomized_start_is_repeatable_and_changes_only_the_initial_view():

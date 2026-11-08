@@ -26,15 +26,18 @@ from scripts.pilot.atomic_json import write_json
 from scripts.pilot.browser_route_lab.capture_world import (
     DETAIL_STATE, WORLD, read_share, shifted_scenario, validate_scenario,
 )
+from scripts.pilot.browser_route_lab.limits import MAX_LAB_SECONDS
 from scripts.pilot.route_replay_snapshot import discard_snapshot, snapshot
 
 RUNTIME_FILES = (
     'motor_worker/walk_route.py', 'motor_worker/route_tracking.py',
     'motor_worker/route_localization.py', 'motor_worker/route_reference_view.py',
     'scripts/pilot/route_workspace.py', 'scripts/pilot/browser_route_lab/follow_world.py',
-    'scripts/pilot/browser_route_lab/capture_world.py',
+    'scripts/pilot/browser_route_lab/capture_world.py', 'scripts/pilot/browser_route_lab/limits.py',
+    'scripts/pilot/browser_route_lab/conditions.py',
 )
-MAX_OBSERVATIONS = 600
+OBSERVATIONS_PER_SECOND = 5
+MAX_OBSERVATIONS = MAX_LAB_SECONDS * OBSERVATIONS_PER_SECOND
 MAX_JPEG_BYTES = 2 * 1024**2
 MAX_CAPTURE_BYTES = 256 * 1024**2
 ACQUISITION_STEP_PIXELS = 4
@@ -518,6 +521,7 @@ def follow(job, scenario, output, seconds, motor_python, *, experimental_worker=
     target = output / 'jobs' / identity
     port = None
     phase = 'starting'
+    progress_every = max(5, math.ceil(seconds / 12))
 
     def elapsed():
         return time.perf_counter() - began
@@ -587,6 +591,9 @@ def follow(job, scenario, output, seconds, motor_python, *, experimental_worker=
             runtime_hashes[worker_identity['path']] = worker_identity['sha256']
         snapshot_receipt = snapshot(job, target, secret)
         source_hashes = snapshot_receipt['sourceHashes']
+        capture = json.loads((target / 'input/manifest.json').read_bytes())
+        if capture.get('diagnosticSource', {}).get('captureView', 'flight') != 'flight':
+            raise ValueError('A driving capture cannot be followed with flight controls')
         server_info = output / 'server-info.json'
         worker_log = (output / 'worker.log').open('xb')
         worker = subprocess.Popen(
@@ -703,12 +710,13 @@ def follow(job, scenario, output, seconds, motor_python, *, experimental_worker=
                                localizationDiagnostic=result.get('localizationDiagnostic'),
                                browserKeys=sorted(controls.held),
                                cameraMouse=[delta_x, delta_y], evaluationCamera=read_share(page.url))
-                    if observation_sequence % 5 == 0:
+                    if observation_sequence % progress_every == 0:
                         save_progress()
                     if plan['phase'] in ('stopped', 'arrived'):
                         phase = plan['phase']
                         break
-                    page.wait_for_timeout(max(0, math.ceil((.2 - (time.perf_counter() - tick)) * 1000)))
+                    wait = 1 / OBSERVATIONS_PER_SECOND - (time.perf_counter() - tick)
+                    page.wait_for_timeout(max(0, math.ceil(wait * 1000)))
                 if phase == 'following':
                     phase = 'duration_complete'
             finally:
@@ -780,10 +788,12 @@ def main():
         parser.error('--job, --scenario and --output are required')
     output = args.output.resolve()
     if (not output.is_relative_to(REPO / '.local-pilot') or output.exists()
-            or not math.isfinite(args.seconds) or not 5 <= args.seconds <= 120):
-        parser.error('Use a new local pilot output directory and 5–120 seconds')
+            or not math.isfinite(args.seconds) or not 5 <= args.seconds <= MAX_LAB_SECONDS):
+        parser.error(f'Use a new local pilot output directory and 5–{MAX_LAB_SECONDS} seconds')
     scenario = json.loads(args.scenario.read_bytes())
     validate_scenario(scenario)
+    if scenario.get('view', 'flight') != 'flight':
+        parser.error('This follower uses flight controls. Faggio captures can be evaluated by HTTP replay.')
     if args.seed is not None:
         scenario = shifted_scenario(scenario, args.seed)
     follow(args.job.resolve(), scenario, output, args.seconds, motor_python)

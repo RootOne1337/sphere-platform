@@ -1,0 +1,8 @@
+"""Shared bounds for the isolated browser capture and replay tools."""
+
+MAX_LAB_SECONDS = 360
+MAX_CAPTURE_SECONDS = MAX_LAB_SECONDS + 15
+CAPTURE_FPS = 24
+MAX_CAPTURE_FRAMES = (MAX_CAPTURE_SECONDS + 1) * CAPTURE_FPS
+MAX_VIDEO_BYTES = 224 * 1024**2
+MAX_RECEIPT_BYTES = 8 * 1024**2

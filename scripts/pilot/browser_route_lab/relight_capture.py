@@ -12,13 +12,13 @@ from pathlib import Path
 LOCAL_PILOT = Path(__file__).resolve().parents[3] / '.local-pilot'
 
 from motor_worker.teach_capture import nal_types
+from scripts.pilot.browser_route_lab.limits import (
+    MAX_CAPTURE_FRAMES, MAX_CAPTURE_SECONDS, MAX_RECEIPT_BYTES, MAX_VIDEO_BYTES,
+)
 from scripts.pilot.reconstruct_route import initialize_reconstruction_tools
 from scripts.pilot.route_replay_lighting import LIGHTING_POLICY, LIGHTING_PROFILES, apply_lighting
 
 TIME_BASE = Fraction(1, 1_000_000)
-MAX_VIDEO_BYTES = 96 * 1024 * 1024
-MAX_RECEIPT_BYTES = 3 * 1024 * 1024
-MAX_FRAMES = 3100
 
 
 def read_receipt(directory):
@@ -37,13 +37,13 @@ def read_receipt(directory):
     ):
         raise ValueError("Expected an original 960×540 public-browser capture")
     frames = receipt["frames"]
-    if not 2 <= len(frames) <= MAX_FRAMES or not frames[0]["key"]:
+    if not 2 <= len(frames) <= MAX_CAPTURE_FRAMES or not frames[0]["key"]:
         raise ValueError("Invalid frame count or missing initial keyframe")
     last_pts = -1
     for row in frames:
         pts, observed, size = row["timestampUs"], row["observedMs"], row["bytes"]
         if (
-            type(pts) is not int or pts <= last_pts or pts > 123_000_000
+            type(pts) is not int or pts <= last_pts or pts > MAX_CAPTURE_SECONDS * 1_000_000
             or type(observed) not in (int, float) or not math.isfinite(observed)
             or type(size) is not int or not 0 < size <= MAX_VIDEO_BYTES
             or type(row["key"]) is not bool
