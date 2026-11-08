@@ -4,8 +4,10 @@ import hashlib
 import math
 import re
 
-CLIENT_NAME = '1159.addb215db3e90bbb.js'
-CLIENT_SHA256 = 'a3a47661e4212c67efe03ae6d2a79bd96ffa29db20cd4370ce8a2e2afe871241'
+INSPECTED_CLIENTS = {
+    'a3a47661e4212c67efe03ae6d2a79bd96ffa29db20cd4370ce8a2e2afe871241': '1159.addb215db3e90bbb.js',
+    '90f59148876653f2b4a58d81def940fc5d26f203092088135a589598bf6837d2': '7812.aad4caa9bf7d272d.js',
+}
 READ_CONDITIONS = """() => {
   const state = window.__world.state(0);
   return {minute: window.sphereLabConditions.minute, weather: state.weather,
@@ -48,7 +50,9 @@ def install(page, source_path, value):
     if source_path.stat().st_size > 4 * 1024**2:
         raise ValueError('Renderer source exceeds its size limit')
     raw = source_path.read_bytes()
-    if len(raw) > 4 * 1024**2 or hashlib.sha256(raw).hexdigest() != CLIENT_SHA256:
+    digest = hashlib.sha256(raw).hexdigest()
+    client = INSPECTED_CLIENTS.get(digest)
+    if len(raw) > 4 * 1024**2 or client is None:
         raise ValueError('Renderer source differs from the inspected version')
     text = raw.decode('utf-8')
     modified = patch_client(text).encode('utf-8')
@@ -58,11 +62,11 @@ def install(page, source_path, value):
         request.fulfill(status=200, content_type='application/javascript; charset=utf-8', body=modified)
         delivered.append(request.request.url)
 
-    page.route(f'**/_next/static/chunks/{CLIENT_NAME}', route)
+    page.route(f'https://samp.directory/_next/static/chunks/{client}', route)
     import json
     page.add_init_script('globalThis.sphereLabConditions=Object.seal(' + json.dumps(desired) + ');')
     return dict(policy='isolated-renderer-native-timecycle-v1', requested=value,
-                client=CLIENT_NAME, originalSha256=hashlib.sha256(raw).hexdigest(),
+                client=client, originalSha256=digest,
                 patchedSha256=hashlib.sha256(modified).hexdigest(), delivered=delivered,
                 modified='day/weather getters and read-only headlight diagnostic only',
                 cameraGeometryModified=False, physicsModified=False)
@@ -83,7 +87,7 @@ def verify(actual, desired, *, vehicle):
 
 def settle(page, receipt, *, vehicle):
     if len(receipt['delivered']) != 1:
-        raise ValueError('Pinned renderer was not delivered exactly once')
+        raise ValueError(f'Expected one delivery of the pinned renderer, observed {len(receipt["delivered"])}')
     # Native weather blends for four seconds and nightfall can enable lights.
     # Apply the manual light toggle after that transition, not before it.
     page.wait_for_timeout(4500)

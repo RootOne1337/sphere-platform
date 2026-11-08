@@ -246,9 +246,36 @@ def record(scenario, output, *, renderer=None):
                 drain_video()
                 (output / 'stage-progress.json').write_text(json.dumps(stages, indent=2), encoding='utf-8')
 
-            stages = play_scenario(page, scenario, capture_started, on_stage=save_stages)
-            result = page.evaluate('async () => {sphereWorldCapture.stop(); return await sphereWorldCapture.promise;}')
-            drain_video()
+            try:
+                stages = play_scenario(page, scenario, capture_started, on_stage=save_stages)
+                result = page.evaluate('async () => {sphereWorldCapture.stop(); return await sphereWorldCapture.promise;}')
+                drain_video()
+            except Exception as error:
+                failure = dict(schema='sphere-public-browser-world-interrupted-v1',
+                               error=type(error).__name__, message=str(error), complete=False,
+                               sourceUrl=source_url, conditions=scene_receipt)
+                try:
+                    failure['capture'] = page.evaluate(
+                        'async () => {sphereWorldCapture.stop(); return await sphereWorldCapture.promise;}')
+                except Exception as stop_error:
+                    failure['stopError'] = str(stop_error)
+                try:
+                    drain_video()
+                    video.flush()
+                except Exception as flush_error:
+                    failure['flushError'] = str(flush_error)
+                failure.update(videoBytes=video.tell(), videoSha256=video_sha.hexdigest(),
+                               partialVideo=partial_video.name)
+                try:
+                    page.screenshot(path=str(output / 'capture-interrupted.png'), timeout=5000)
+                except Exception as screenshot_error:
+                    failure['screenshotError'] = str(screenshot_error)
+                try:
+                    (output / 'capture-interrupted.json').write_text(
+                        json.dumps(failure, indent=2), encoding='utf-8')
+                except OSError as report_error:
+                    error.add_note(f'Interrupted-capture report could not be saved: {report_error}')
+                raise
         final_detail = page.evaluate(DETAIL_STATE)
         if scene_receipt is not None:
             scene_receipt['actualEnd'] = conditions.read(page)

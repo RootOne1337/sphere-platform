@@ -7,6 +7,7 @@ Only the recorded pixels are fed into reconstruction and subsequent localization
 import argparse
 import json
 import math
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -19,8 +20,8 @@ PATH = np.array([
     (2826, -1617), (2826, -1641), (2824, -1649), (2820, -1655), (2815, -1658),
     (2807, -1658), (2663, -1658), (2654, -1659), (2648, -1663), (2645, -1671),
     (2645, -1817), (2648, -1838), (2655, -1856), (2666, -1871), (2685, -1882), (2705, -1888),
-    (2758, -1888), (2768, -1890), (2774, -1896), (2778, -1906), (2783, -1965),
-    (2782, -1977), (2776, -1984), (2767, -1988), (2758, -1989), (2576, -1989), (2569, -1985),
+    (2758, -1888), (2768, -1890), (2771, -1896), (2770, -1906), (2770, -1965),
+    (2769, -1977), (2764, -1984), (2755, -1988), (2746, -1989), (2576, -1989), (2569, -1985),
     (2567, -1980), (2567, -1674), (2571, -1664), (2580, -1658), (2808, -1658),
     (2817, -1655), (2823, -1648), (2826, -1638), (2826, -1617),
 ], float)
@@ -35,8 +36,8 @@ def angle(first, second):
     return math.atan2(float(first[0] * second[1] - first[1] * second[0]), float(first @ second))
 
 
-def teacher(output):
-    path = np.vstack((PATH, PATH[1:], PATH[1:]))
+def teacher(output, *, road_plan=None):
+    path = road_plan[0] if road_plan else np.vstack((PATH, PATH[1:], PATH[1:]))
     delta = np.diff(path, axis=0)
     lengths = np.linalg.norm(delta, axis=1)
     arc = np.r_[0., np.cumsum(lengths)]
@@ -47,6 +48,13 @@ def teacher(output):
     def teach(page, scenario, capture_started, on_stage=None):
         held, rows, stages = set(), [], []
         progress, stop_since, stationary_since = 0., None, None
+        initial_health = None
+        if road_plan:
+            from scripts.pilot.browser_route_lab.road_graph import ROAD_GRAPH_SHA256
+
+            write_json(output / 'teacher-road-plan.json', dict(
+                roadGraphSha256=ROAD_GRAPH_SHA256, nodes=road_plan[1],
+                lanePath=path.tolist(), oracleForTeachingOnly=True))
 
         def controls(wanted):
             for key in sorted(held - wanted):
@@ -75,6 +83,12 @@ def teacher(output):
                 vehicle = page.evaluate('window.__world.state(0).car')
                 if not pose or not vehicle:
                     raise ValueError('Reference teacher lost its mounted vehicle or share coordinates')
+                health = vehicle.get('health')
+                if road_plan:
+                    if type(health) not in (int, float) or not math.isfinite(health):
+                        raise ValueError('Reference teacher has no native vehicle health reading')
+                    if initial_health is None:
+                        initial_health = health
                 position = np.array(pose['at'][:2])
                 forward = heading_vector(vehicle['heading'])
                 camera_forward = np.array(pose['to'][:2]) - position
@@ -89,9 +103,12 @@ def teacher(output):
                 if not math.isfinite(errors[nearest]):
                     raise ValueError('Reference teacher left its bounded path neighborhood')
                 progress = max(progress, candidates[nearest])
-                turn = angle(forward, at(progress + max(9, min(18, 7 + speed * .6))) - position)
+                lookahead = max(6, min(12, 5 + speed * .6)) if road_plan else max(9, min(18, 7 + speed * .6))
+                turn = angle(forward, at(progress + lookahead) - position)
                 ahead = angle(at(progress + 6) - at(progress), at(progress + 21) - at(progress + 10))
                 goal_speed = 7.5 if abs(turn) > .25 or abs(ahead) > .35 else 11.5
+                if road_plan:
+                    goal_speed = 4.5 if abs(turn) > .2 or abs(ahead) > .28 else 9.
                 stationary_since = now if speed < .5 and stationary_since is None else (
                     stationary_since if speed < .5 else None)
                 stopped = (progress >= arc[-1] - 6 or errors[nearest] >= 9 or
@@ -102,7 +119,7 @@ def teacher(output):
                         wanted.add('a' if turn > 0 else 'd')
                     if speed < goal_speed - .5:
                         wanted.add('w')
-                    if speed > goal_speed + 2:
+                    if speed > goal_speed + (1. if road_plan else 2.):
                         wanted.add('s')
                 elif now - start > 1.25:
                     wanted.add('Space')
@@ -111,7 +128,12 @@ def teacher(output):
                 controls(wanted)
                 rows.append(dict(seconds=now, at=position.tolist(), to=pose['to'][:2],
                     progress=float(progress), crossTrack=float(errors[nearest]), speed=speed,
-                    turnDegrees=math.degrees(turn), keys=sorted(wanted), stopped=stopped))
+                    turnDegrees=math.degrees(turn), keys=sorted(wanted), stopped=stopped,
+                    vehicleHealth=health))
+                if road_plan and (health < initial_health or errors[nearest] >= 5
+                                  or stationary_since is not None and now - stationary_since >= 8):
+                    save()
+                    raise ValueError('Reference drive lost health, left its lane corridor, or stalled')
                 if now - last_flush >= 1.5:
                     stages.append(dict(stage=dict(label='coordinate teacher, recorded footage'),
                         beginMs=last_flush * 1000, endMs=now * 1000, before=before, after=pose))
@@ -121,7 +143,20 @@ def teacher(output):
                     break
                 page.wait_for_timeout(150)
         finally:
-            controls(set())
+            original_error = sys.exc_info()[1]
+            release_errors = []
+            for key in sorted(held):
+                try:
+                    page.keyboard.up(key)
+                except Exception as error:
+                    release_errors.append(str(error))
+            held.clear()
+            if release_errors:
+                message = f'Reference teacher could not release controls: {release_errors}'
+                if original_error is not None:
+                    original_error.add_note(message)
+                else:
+                    raise RuntimeError(message)
         stages.append(dict(stage=dict(label='coordinate teacher, recorded footage'),
             beginMs=last_flush * 1000, endMs=clock() * 1000, before=before, after=lab.read_share(page.url)))
         save()
@@ -138,6 +173,7 @@ def main():
     parser.add_argument('--hour', type=int, choices=(12, 23), default=12)
     parser.add_argument('--weather', type=int, choices=(0, 9), default=0)
     parser.add_argument('--headlights', action='store_true')
+    parser.add_argument('--roads', type=Path, help='inspected viewer traffic road graph for lane-based teaching')
     args = parser.parse_args()
     output = args.output.resolve()
     if not output.is_relative_to(LOCAL_PILOT) or not 5 <= args.seconds <= 360:
@@ -151,8 +187,13 @@ def main():
         conditions=dict(hour=args.hour, weatherId=args.weather, headlights=args.headlights),
         stages=[dict(seconds=duration) for duration in durations])
     previous = lab.play_scenario
+    road_plan = None
+    if args.roads is not None:
+        from scripts.pilot.browser_route_lab.road_graph import RoadGraph
+
+        road_plan = RoadGraph(args.roads).east_beach()
     try:
-        lab.play_scenario = teacher(output)
+        lab.play_scenario = teacher(output, road_plan=road_plan)
         lab.record(scenario, output, renderer=args.renderer)
     finally:
         lab.play_scenario = previous

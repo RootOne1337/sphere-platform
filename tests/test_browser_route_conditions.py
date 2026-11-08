@@ -70,3 +70,27 @@ def test_reference_teacher_rejects_unmounted_or_reversed_body_before_throttle(tm
     with pytest.raises(ValueError, match='mounted vehicle|body heading'):
         teacher(tmp_path)(page, dict(stages=[dict(seconds=10)] * 3), 0)
     assert not events
+
+
+def test_teacher_releases_remaining_keys_without_hiding_vehicle_loss(tmp_path):
+    from scripts.pilot.browser_route_lab.teach_faggio import teacher
+
+    times = iter([0, 2000, 4000])
+    vehicles = iter([dict(heading=-1.5707963267948966, kmh=10), None])
+    events = []
+
+    def up(key):
+        events.append(('up', key))
+        if key == 'd':
+            raise RuntimeError('one key release failed')
+
+    page = SimpleNamespace(
+        url='https://samp.directory/tools/world?at=2828,-1617,12&to=2828,-1677,11',
+        evaluate=lambda expression: next(vehicles) if expression == 'window.__world.state(0).car'
+        else next(times),
+        wait_for_timeout=lambda _: None,
+        keyboard=SimpleNamespace(down=lambda key: events.append(('down', key)), up=up),
+    )
+    with pytest.raises(ValueError, match='lost its mounted vehicle'):
+        teacher(tmp_path)(page, dict(stages=[dict(seconds=10)] * 3), 0)
+    assert events == [('down', 'd'), ('down', 'w'), ('up', 'd'), ('up', 'w')]
