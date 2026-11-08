@@ -8,17 +8,21 @@ from scripts.pilot.walk_diagnostics import WalkFrameArchive, bounded_localizatio
 def test_runtime_motion_and_confirmation_fields_are_allowlisted():
     import math
     value=bounded_localization_diagnostic(dict(verifiedInliersBeforeTemporalGate=512,
+        descriptorBestMatches=33,descriptorBestRansacInliers=16,
         verifiedMedianErrorPx=.095,motionCenterDeltaUnits=.0002406,motionProgressDeltaUnits=.0015656,
         motionLimitUnits=.0002386,motionTurnRadians=.1,confirmationValidCount=3,
         confirmationObservationCount=5,confirmationPolicy='distinct_current_pose_3of5_source_bound_1second_v1',
         jpeg=b'secret',authorization='secret'))
     assert value['verifiedInliersBeforeTemporalGate']==512
+    assert value['descriptorBestMatches']==33 and value['descriptorBestRansacInliers']==16
     assert value['motionCenterDeltaUnits']==.0002406 and value['motionLimitUnits']==.0002386
     assert value['confirmationValidCount']==3 and 'jpeg'not in value and 'authorization'not in value
     bad=bounded_localization_diagnostic(dict(verifiedInliersBeforeTemporalGate=True,
+        descriptorBestMatches=4097,descriptorBestRansacInliers=-1,
         verifiedMedianErrorPx=float('nan'),motionCenterDeltaUnits=-1,motionTurnRadians=math.pi+.001,
         confirmationValidCount=6,confirmationPolicy='secret'))
     assert all(key not in bad for key in ('verifiedInliersBeforeTemporalGate','verifiedMedianErrorPx',
+        'descriptorBestMatches','descriptorBestRansacInliers',
         'motionCenterDeltaUnits','motionTurnRadians','confirmationValidCount','confirmationPolicy'))
 
 

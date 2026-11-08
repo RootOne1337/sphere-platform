@@ -175,7 +175,8 @@ def run(source, output, *, query=None, max_seconds=55, drop_windows=()):
                 segment=pose['segment'],center=pose['center'],rotation=pose['rotation'],poseProgress=pose['progress_units'],
                 crossTrackUnits=pose['cross_track_units'],medianErrorPx=pose['median_error_px'],phase=plan['phase'],reason=plan['reason'],stick=plan['stick'],
                 effectiveStick=plan['stick'] if not timing['queryExpired'] else [0,0],progress=plan['progressFraction'],targetViewCamera=plan.get('targetViewCamera'),
-                computeMs=result['computeMs'],method=result['method'],**timing))
+                computeMs=result['computeMs'],method=result['method'],
+                localizationDiagnostic=result.get('localizationDiagnostic'),**timing))
             if 'recoveryGate' in plan:
                 rows[-1]['recoveryGate'] = plan['recoveryGate']
             peak_private=max(peak_private,private_bytes())

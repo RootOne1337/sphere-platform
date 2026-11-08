@@ -386,7 +386,8 @@ class RouteLocalizer:
 
     def _solve(self, pixels, descriptors):
         np = self.np
-        self.last_diagnostic['queryFeatures'] = len(pixels)
+        self.last_diagnostic.update(queryFeatures=len(pixels), descriptorBestMatches=0,
+                                    descriptorBestRansacInliers=0)
         if len(pixels) < 24:
             return None
         # Coarse votes only select covisible reference neighborhoods. Ambiguous
@@ -511,6 +512,8 @@ class RouteLocalizer:
         matches = [a for pair in pairs if len(pair) == 2 for a, b in [pair]
                    if a.distance < .75*b.distance and a.distance < .7]
         matches = list({m.trainIdx: m for m in sorted(matches, key=lambda m: m.distance, reverse=True)}.values())
+        self.last_diagnostic['descriptorBestMatches'] = max(
+            self.last_diagnostic.get('descriptorBestMatches', 0), len(matches))
         if len(matches) < 24:
             return None
         ids = indices[[m.trainIdx for m in matches]]
@@ -538,6 +541,9 @@ class RouteLocalizer:
         # below still decide whether a current-image pose is usable.
         ok, rvec, tvec, inliers = cv.solvePnPRansac(world, image, self.K, None,
             iterationsCount=300, reprojectionError=3, confidence=.999, flags=cv.SOLVEPNP_AP3P)
+        if 'descriptorBestRansacInliers' in self.last_diagnostic and ok and inliers is not None:
+            self.last_diagnostic['descriptorBestRansacInliers'] = max(
+                self.last_diagnostic['descriptorBestRansacInliers'], len(inliers))
         if not ok or inliers is None or len(inliers) < 20:
             return None
         keep = inliers[:, 0]

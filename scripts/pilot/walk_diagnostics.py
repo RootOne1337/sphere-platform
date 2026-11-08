@@ -53,6 +53,7 @@ def bounded_localization_diagnostic(value, *, reason=None, source_family='unknow
         if type(number) is int and 0 <= number <= 65536:
             result[name] = number
     for name, maximum in (('verifiedInliersBeforeTemporalGate', 4096),
+                          ('descriptorBestMatches', 4096), ('descriptorBestRansacInliers', 4096),
                           ('confirmationValidCount', 5), ('confirmationObservationCount', 5)):
         number = value.get(name)
         if type(number) is int and 0 <= number <= maximum:

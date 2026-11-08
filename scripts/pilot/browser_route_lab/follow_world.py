@@ -647,7 +647,9 @@ def follow(job, scenario, output, seconds, motor_python, *, experimental_worker=
                     if delta_x or delta_y:
                         move_camera(delta_x, delta_y, optical_kind or 'route_following')
                     row.update(sourceAgeAtReplyMs=source_age, stale=not (0 <= source_age < 250),
-                               pose=pose, plan=plan, method=result['method'], browserKeys=sorted(controls.held),
+                               pose=pose, plan=plan, method=result['method'],
+                               localizationDiagnostic=result.get('localizationDiagnostic'),
+                               browserKeys=sorted(controls.held),
                                cameraMouse=[delta_x, delta_y], evaluationCamera=read_share(page.url))
                     if observation_sequence % 5 == 0:
                         save_progress()

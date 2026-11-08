@@ -7,6 +7,10 @@ test('localization diagnostic projects only bounded same-reply stage counts',()=
   expect(readLocalizationDiagnostic({...value,candidateCount:null,maxRetainedLkCount:null,verifiedCandidateCount:null})).not.toBeNull();
   expect(readLocalizationDiagnostic({...value,flowRetainedByCandidate:[0,-1,0],queryFeatures:Infinity},true)).toEqual(value);
   expect(readLocalizationDiagnostic({...value,flowRetainedByCandidate:[0,0],queryFeatures:0},true)).toEqual({...value,queryFeatures:0});
+  expect(readLocalizationDiagnostic({...value,descriptorBestMatches:33,descriptorBestRansacInliers:16},true))
+    .toEqual({...value,descriptorBestMatches:33,descriptorBestRansacInliers:16});
+  expect(readLocalizationDiagnostic({...value,descriptorBestMatches:4097,descriptorBestRansacInliers:-1},true))
+    .toEqual(value);
 });
 test('missing, malformed or excessive optional telemetry is ignored',()=>{
   for(const input of [undefined,null,{}, {...value,schema:'unknown'},{...value,candidateCount:9},{...value,candidateCount:1.5},{...value,candidateCount:-1},
