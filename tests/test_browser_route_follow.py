@@ -303,23 +303,39 @@ def test_recovery_sweep_needs_previous_actual_following_and_fresh_waiting_frames
     assert recovery.report()['completed'] == 1
 
 
-def test_recovery_camera_has_three_episode_and_six_step_budgets():
+@pytest.mark.parametrize('last_yaw,step_pixels', [(0, 4), (80, 20), (-80, -20)])
+def test_recovery_camera_has_three_episode_and_six_step_budgets(last_yaw, step_pixels):
     recovery = follow.RecoverySweep()
-    recovery.adjustment(True, 10., 'localized', 'following')
+    recovery.adjustment(True, 10., 'localized', 'following', yaw_pixels=last_yaw)
     for episode in range(3):
         for step in range(6):
-            assert recovery.adjustment(False, 10., 'unknown', 'waiting') == 4
+            assert recovery.adjustment(False, 10., 'unknown', 'waiting') == step_pixels
         for _ in range(10):
             assert recovery.adjustment(False, 10., 'unknown', 'waiting') == 0
         assert recovery.report()['episodes'] == episode + 1
-        recovery.adjustment(True, 10., 'localized', 'following')
+        recovery.adjustment(True, 10., 'localized', 'following', yaw_pixels=last_yaw)
     assert recovery.adjustment(False, 10., 'confirming', 'waiting') == 0
     report = recovery.report()
     assert report['episodes'] == report['maximumEpisodes'] == 3
     assert report['steps'] == [6, 6, 6]
-    assert report['pixelsUsed'] == report['maximumTotalPixels'] == 72
-    assert report['maximumPixelsPerEpisode'] == 24
+    assert report['pixelsUsed'] == 18 * abs(step_pixels)
+    assert report['maximumTotalPixels'] == 396
+    assert report['maximumPixelsPerEpisode'] == 132
     assert report['active'] is False and report['completed'] == 3
+
+
+def test_recovery_reserves_small_new_views_after_verified_geometry_returns():
+    recovery = follow.RecoverySweep()
+    recovery.adjustment(True, 10., 'localized', 'following', yaw_pixels=-80)
+    for _ in range(6):
+        assert recovery.adjustment(False, 10., 'unknown', 'waiting') == -20
+    assert recovery.adjustment(False, 10., 'unknown', 'waiting') == 0
+    assert recovery.adjustment(False, 250., 'confirming', 'waiting') == 0
+    assert recovery.adjustment(False, 10., 'confirming', 'waiting') == -4
+    assert recovery.adjustment(False, 10., 'unknown', 'waiting') == -4
+    assert recovery.adjustment(False, 10., 'localized', 'waiting') == -4
+    assert recovery.adjustment(False, 10., 'localized', 'waiting') == 0
+    assert recovery.report()['pixelsUsed'] == 132
 
 
 def test_recovery_waits_for_changed_pixels_but_never_waits_forever():
@@ -344,19 +360,20 @@ def test_recovery_releases_movement_before_looking_and_waits_for_following():
     events = []
     controls = follow.FlightInputs(fake_page(events), [], lambda: 1.)
     initial, recovery = follow.AcquisitionSweep(), follow.RecoverySweep()
+    end = follow.AcquisitionSweep(maximum_steps=follow.END_CONFIRMATION_STEPS)
     following = dict(pose=dict(state='localized'), walk=dict(phase='following', stick=[0., -.35]))
-    assert follow.control_adjustment(following, 10., controls, initial, recovery) == (0, 0, None)
+    assert follow.control_adjustment(following, 10., controls, initial, recovery, end) == (0, 0, None)
     waiting = dict(pose=dict(state='unknown'), walk=dict(phase='waiting', stick=[0., -.35]))
-    delta_x, delta_y, purpose = follow.control_adjustment(waiting, 10., controls, initial, recovery)
+    delta_x, delta_y, purpose = follow.control_adjustment(waiting, 10., controls, initial, recovery, end)
     events.append(('look', delta_x, delta_y))
     assert events == [('down', 'KeyW'), ('up', 'KeyW'), ('look', 4, 0)]
     assert purpose == 'recovery_acquisition' and controls.held == set()
     waiting['pose']['state'] = 'localized'
-    assert follow.control_adjustment(waiting, 10., controls, initial, recovery) == (4, 0, 'recovery_acquisition')
+    assert follow.control_adjustment(waiting, 10., controls, initial, recovery, end) == (4, 0, 'recovery_acquisition')
     assert controls.held == set()
-    assert follow.control_adjustment(waiting, 250., controls, initial, recovery) == (0, 0, None)
+    assert follow.control_adjustment(waiting, 250., controls, initial, recovery, end) == (0, 0, None)
     assert controls.held == set()
-    follow.control_adjustment(following, 10., controls, initial, recovery)
+    follow.control_adjustment(following, 10., controls, initial, recovery, end)
     assert events[-1] == ('down', 'KeyW')
     assert recovery.report()['completed'] == 1
 
@@ -365,9 +382,26 @@ def test_terminal_start_reply_does_not_move_camera():
     events = []
     controls = follow.FlightInputs(fake_page(events), [], lambda: 1.)
     initial, recovery = follow.AcquisitionSweep(), follow.RecoverySweep()
+    end = follow.AcquisitionSweep(maximum_steps=follow.END_CONFIRMATION_STEPS)
     stopped = dict(pose=dict(state='unknown'), walk=dict(phase='stopped', stick=[0., 0.]))
-    assert follow.control_adjustment(stopped, 20., controls, initial, recovery) == (0, 0, None)
+    assert follow.control_adjustment(stopped, 20., controls, initial, recovery, end) == (0, 0, None)
     assert not events and initial.steps == 0
+
+
+def test_end_confirmation_requests_distinct_views_without_reapplying_movement():
+    events = []
+    controls = follow.FlightInputs(fake_page(events), [], lambda: 1.)
+    initial, recovery = follow.AcquisitionSweep(), follow.RecoverySweep()
+    end = follow.AcquisitionSweep(maximum_steps=follow.END_CONFIRMATION_STEPS)
+    initial.adjustment(True, 10.)
+    controls.set_keys({'KeyW'})
+    waiting = dict(pose=dict(state='localized'),
+                   walk=dict(phase='waiting', reason='walk_confirming_end', stick=[0., 0.]))
+    assert follow.control_adjustment(waiting, 250., controls, initial, recovery, end) == (0, 0, None)
+    for _ in range(follow.END_CONFIRMATION_STEPS):
+        assert follow.control_adjustment(waiting, 20., controls, initial, recovery, end) == (4, 0, 'end_confirmation')
+    assert follow.control_adjustment(waiting, 20., controls, initial, recovery, end) == (0, 0, None)
+    assert events == [('down', 'KeyW'), ('up', 'KeyW')]
 
 
 @pytest.mark.parametrize('state, phase, age, expected', [

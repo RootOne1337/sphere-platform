@@ -40,6 +40,12 @@ MAX_CAPTURE_BYTES = 256 * 1024**2
 ACQUISITION_STEP_PIXELS = 4
 INITIAL_ACQUISITION_STEPS = 12
 RECOVERY_ACQUISITION_STEPS = 6
+RECOVERY_TURN_STEP_PIXELS = 20
+RECOVERY_MAX_EPISODES = 3
+RECOVERY_CONFIRMATION_STEPS = 3
+RECOVERY_MAX_PIXELS = (RECOVERY_ACQUISITION_STEPS * RECOVERY_TURN_STEP_PIXELS
+                       + RECOVERY_CONFIRMATION_STEPS * ACQUISITION_STEP_PIXELS)
+END_CONFIRMATION_STEPS = 3
 OBSERVER = r"""() => {
   const source = document.querySelector('canvas');
   const track = source.captureStream(24).getVideoTracks()[0];
@@ -275,9 +281,12 @@ class FrameWatchdog:
 
 
 class AcquisitionSweep:
-    def __init__(self, clock=time.perf_counter, *, maximum_steps=INITIAL_ACQUISITION_STEPS):
+    def __init__(self, clock=time.perf_counter, *, maximum_steps=INITIAL_ACQUISITION_STEPS,
+                 step_pixels=ACQUISITION_STEP_PIXELS):
         self.steps = 0
         self.maximum_steps = maximum_steps
+        self.step_pixels = step_pixels
+        self.pixels_used = 0
         self.acquired = False
         self.last_submitted_sha = None
         self.last_adjusted_at = None
@@ -299,8 +308,9 @@ class AcquisitionSweep:
             self.acquired = True
         elif not self.acquired and 0 <= source_age_ms < 250 and self.steps < self.maximum_steps:
             self.steps += 1
+            self.pixels_used += abs(self.step_pixels)
             self.last_adjusted_at = self.clock()
-            return ACQUISITION_STEP_PIXELS
+            return self.step_pixels
         return 0
 
     def nudge_on_repeat(self, jpeg_sha, source_age_ms):
@@ -320,6 +330,7 @@ class RecoverySweep:
         self.active = None
         self.armed = False
         self.last_submitted_sha = None
+        self.last_qualified_yaw = 0
 
     def accept(self, jpeg_sha):
         if self.active is not None and not self.active.accept(jpeg_sha):
@@ -327,37 +338,48 @@ class RecoverySweep:
         self.last_submitted_sha = jpeg_sha
         return True
 
-    def adjustment(self, qualified, source_age_ms, pose_state, plan_phase):
+    def adjustment(self, qualified, source_age_ms, pose_state, plan_phase, *, yaw_pixels=0):
         if qualified:
             if self.active is not None:
                 self.active.acquired = True
             self.active = None
             self.armed = True
+            self.last_qualified_yaw = yaw_pixels
             return 0
         if not 0 <= source_age_ms < 250 or plan_phase != 'waiting':
             return 0
         if self.active is None:
-            if not self.armed or pose_state not in ('unknown', 'confirming') or len(self.episodes) >= 3:
+            if (not self.armed or pose_state not in ('unknown', 'confirming')
+                    or len(self.episodes) >= RECOVERY_MAX_EPISODES):
                 return 0
             self.armed = False
-            self.active = AcquisitionSweep(self.clock, maximum_steps=RECOVERY_ACQUISITION_STEPS)
+            step = ACQUISITION_STEP_PIXELS
+            if abs(self.last_qualified_yaw) >= 25:
+                step = RECOVERY_TURN_STEP_PIXELS if self.last_qualified_yaw > 0 else -RECOVERY_TURN_STEP_PIXELS
+            self.active = AcquisitionSweep(self.clock, maximum_steps=RECOVERY_ACQUISITION_STEPS,
+                                           step_pixels=step)
             self.active.last_submitted_sha = self.last_submitted_sha
             self.episodes.append(self.active)
         # Keep changing real views through localized/waiting: the walk planner
         # still requires its own three fresh localized observations before W.
+        if (self.active.steps == self.active.maximum_steps == RECOVERY_ACQUISITION_STEPS
+                and pose_state in ('confirming', 'localized')):
+            self.active.maximum_steps += RECOVERY_CONFIRMATION_STEPS
+            self.active.step_pixels = ACQUISITION_STEP_PIXELS if self.active.step_pixels > 0 else -ACQUISITION_STEP_PIXELS
         return self.active.adjustment(False, source_age_ms)
 
     def report(self):
         return dict(episodes=len(self.episodes), active=self.active is not None,
                     completed=sum(episode.acquired for episode in self.episodes),
                     steps=[episode.steps for episode in self.episodes],
-                    pixelsUsed=4 * sum(episode.steps for episode in self.episodes),
+                    pixelsUsed=sum(episode.pixels_used for episode in self.episodes),
                     deferredDuplicateFrames=sum(episode.deferred_duplicates for episode in self.episodes),
-                    maximumEpisodes=3, maximumPixelsPerEpisode=24, maximumTotalPixels=72,
+                    maximumEpisodes=RECOVERY_MAX_EPISODES, maximumPixelsPerEpisode=RECOVERY_MAX_PIXELS,
+                    maximumTotalPixels=RECOVERY_MAX_EPISODES * RECOVERY_MAX_PIXELS,
                     maximumDuplicateWaitMs=250)
 
 
-def control_adjustment(result, source_age_ms, controls, initial, recovery):
+def control_adjustment(result, source_age_ms, controls, initial, recovery, end_confirmation):
     qualified = frame_qualified(result, source_age_ms)
     plan = result['walk']
     # Release translational controls before any acquisition camera movement.
@@ -366,10 +388,15 @@ def control_adjustment(result, source_age_ms, controls, initial, recovery):
     delta_x, delta_y = camera_motion(look) if look is not None else (0, 0)
     optical_kind = None
     initial_step = initial.adjustment(qualified, source_age_ms) if qualified or plan['phase'] == 'waiting' else 0
-    recovery_step = recovery.adjustment(qualified, source_age_ms, result['pose']['state'], plan['phase'])
+    recovery_step = recovery.adjustment(
+        qualified, source_age_ms, result['pose']['state'], plan['phase'], yaw_pixels=delta_x)
     if initial_step or recovery_step:
         delta_x, delta_y = initial_step or recovery_step, 0
         optical_kind = 'initial_acquisition' if initial_step else 'recovery_acquisition'
+    elif plan.get('reason') == 'walk_confirming_end' and result['pose']['state'] == 'localized':
+        delta_x = end_confirmation.adjustment(False, source_age_ms)
+        if delta_x:
+            optical_kind = 'end_confirmation'
     return delta_x, delta_y, optical_kind
 
 
@@ -463,6 +490,7 @@ def follow(job, scenario, output, seconds, motor_python, *, experimental_worker=
     controls = None
     sweep = AcquisitionSweep()
     recovery_sweep = RecoverySweep()
+    end_confirmation = AcquisitionSweep(maximum_steps=END_CONFIRMATION_STEPS)
     failure = None
     snapshot_receipt = None
     began = time.perf_counter()
@@ -487,9 +515,13 @@ def follow(job, scenario, output, seconds, motor_python, *, experimental_worker=
                               deferredDuplicateFrames=sweep.deferred_duplicates,
                               maximumPixels=INITIAL_ACQUISITION_STEPS * ACQUISITION_STEP_PIXELS),
             recoverySweep=recovery_sweep.report(),
+            endConfirmationSweep=dict(steps=end_confirmation.steps,
+                                      maximumPixels=END_CONFIRMATION_STEPS * ACQUISITION_STEP_PIXELS),
             opticalSweepBudget=dict(initialMaximumPixels=INITIAL_ACQUISITION_STEPS * ACQUISITION_STEP_PIXELS,
-                                    recoveryMaximumPixels=72,
-                                    combinedMaximumPixels=INITIAL_ACQUISITION_STEPS * ACQUISITION_STEP_PIXELS + 72),
+                                    recoveryMaximumPixels=RECOVERY_MAX_EPISODES * RECOVERY_MAX_PIXELS,
+                                    combinedMaximumPixels=(INITIAL_ACQUISITION_STEPS + END_CONFIRMATION_STEPS)
+                                    * ACQUISITION_STEP_PIXELS
+                                    + RECOVERY_MAX_EPISODES * RECOVERY_MAX_PIXELS),
             inputLease=dict(poseAdmissionMaximumAgeMs=250, maximumHoldAfterAcceptedReplyMs=250,
                             observerMaximumSourceAgeMs=250,
                             renewal='fresh_localized_following_replies_only',
@@ -625,7 +657,8 @@ def follow(job, scenario, output, seconds, motor_python, *, experimental_worker=
                         delta = sweep.nudge_on_repeat(jpeg_sha, source_age_upper_bound(observed, tick, delivered_at))
                         if delta:
                             move_camera(delta, 0, 'initial_repeat_acquisition')
-                    if not sweep.accept(jpeg_sha) or not recovery_sweep.accept(jpeg_sha):
+                    if (not sweep.accept(jpeg_sha) or not recovery_sweep.accept(jpeg_sha)
+                            or not end_confirmation.accept(jpeg_sha)):
                         page.wait_for_timeout(30)
                         continue
                     if captured_bytes + len(raw) > MAX_CAPTURE_BYTES:
@@ -643,7 +676,7 @@ def follow(job, scenario, output, seconds, motor_python, *, experimental_worker=
                     pose, plan = result['pose'], result['walk']
                     startup_waiting = plan['phase'] == 'waiting'
                     delta_x, delta_y, optical_kind = control_adjustment(
-                        result, source_age, controls, sweep, recovery_sweep)
+                        result, source_age, controls, sweep, recovery_sweep, end_confirmation)
                     if delta_x or delta_y:
                         move_camera(delta_x, delta_y, optical_kind or 'route_following')
                     row.update(sourceAgeAtReplyMs=source_age, stale=not (0 <= source_age < 250),
