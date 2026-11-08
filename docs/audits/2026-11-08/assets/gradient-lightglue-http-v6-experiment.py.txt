@@ -1,0 +1,185 @@
+"""Experimental pixel-only matcher through unchanged HTTP admission and replay."""
+from pathlib import Path
+import hashlib
+import json
+import os
+import shutil
+import sys
+import time
+import secrets
+
+LAB = Path(__file__).resolve().parent
+REPO = LAB.parents[2]
+sys.path.insert(0, str(REPO))
+from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
+initialize_route_cpu_runtime()
+import cv2 as cv
+import numpy as np
+import torch
+from motor_worker.route_localization import SparseRoute
+from motor_worker.route_tracking import AnchoredRouteLocalizer
+from scripts.pilot.browser_route_lab import pipeline
+from scripts.pilot.learned_route_features import extract_masked_sift, load_matcher, paths
+from scripts.pilot.route_epipolar_proposals import GradientRanks
+from scripts.pilot.route_replay_snapshot import snapshot
+from scripts.pilot.reconstruct_route import initialize_reconstruction_tools
+initialize_reconstruction_tools()
+import pycolmap
+
+source = LAB / 'runs/south-turn-v3/.local-pilot/reconstruction-jobs/browser-recording'
+route_path = source / 'navigation/71e3afdeb7fa43b8acd4aa058030e24d/route.json'
+bank_path = LAB / 'runs/epipolar-night-diagnostic-v1/native-bank.npz'
+output = LAB / 'runs/gradient-lightglue-http-night-v6-latest50'
+output.mkdir()
+shutil.copyfile(Path(__file__), output/'experiment.py')
+for name in pipeline.SOURCES:
+    target = output / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(REPO / name, target)
+
+def sha(path):
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+protected = [route_path, bank_path, paths(REPO)[1], *(REPO/name for name in pipeline.SOURCES),
+             source/'prepared/reconstruction-input.json', *sorted((source/'prepared/sparse/0').glob('*.bin'))]
+hashes = {str(path.relative_to(REPO)): sha(path) for path in protected}
+bank = dict(np.load(bank_path, allow_pickle=False))
+route = SparseRoute.load(route_path, sha256=sha(route_path))
+native = pycolmap.Reconstruction(source/'prepared/sparse/0')
+provenance = json.loads((source/'prepared/reconstruction-input.json').read_bytes())
+byname = {Path(row['image']).name: row for row in provenance['images']}
+ordered = sorted(native.images.values(), key=lambda im: byname[im.name]['relative_ticks_90k'])
+if len(ordered) != len(route.camera_trace):
+    raise ValueError('Reference camera count changed')
+xyz = np.asarray(route.points, np.float64)
+fx, fy, cx, cy = route.intrinsics
+device = 'cuda' if torch.cuda.is_available() else 'cpu'
+started = time.perf_counter()
+matcher = load_matcher(REPO, memory_fraction=.15, device=device, num_threads=2)
+
+def features(gray, mask, maximum):
+    keypoints, descriptors = extract_masked_sift(gray, mask, maximum)
+    if descriptors is None:
+        return None
+    descriptors = np.sqrt(descriptors / np.maximum(descriptors.sum(-1, keepdims=True), 1e-8))
+    descriptors /= np.maximum(np.linalg.norm(descriptors, axis=-1, keepdims=True), 1e-8)
+    return dict(keypoints=np.asarray([point.pt for point in keypoints], np.float32),
+                scales=np.asarray([point.size for point in keypoints], np.float32),
+                oris=np.deg2rad(np.asarray([point.angle for point in keypoints], np.float32)),
+                descriptors=descriptors, image_size=np.array([960, 540], np.float32))
+
+def tensor(values):
+    return {name: torch.from_numpy(value)[None].to(device) for name, value in values.items()}
+
+references = []
+associations = []
+for at, gray in enumerate(bank['grays']):
+    data = features(gray, bank['mask'], 8192)
+    matrix = ordered[at].cam_from_world().matrix()
+    in_camera = xyz @ matrix[:,:3].T + matrix[:,3]
+    visible = np.asarray([at in row for row in route.landmark_views]) & (in_camera[:,2] > 0)
+    identities = np.flatnonzero(visible)
+    measured = in_camera[identities]
+    projected = measured[:,:2] / measured[:,2,None] * [fx,fy] + [cx,cy]
+    errors = np.sum((data['keypoints'][:, None]-projected[None])**2, axis=2)
+    nearest = errors.argmin(axis=1)
+    selected = {}
+    for key in np.flatnonzero(errors[np.arange(len(nearest)), nearest] <= 1.5**2):
+        identity = int(identities[nearest[key]])
+        if identity not in selected or errors[key, nearest[key]] < selected[identity][0]:
+            selected[identity] = (errors[key, nearest[key]], int(key))
+    ids = np.array(sorted(selected), np.int64)
+    keys = np.array([selected[identity][1] for identity in ids], np.int64)
+    subset = {name: value[keys] if name != 'image_size' else value for name, value in data.items()}
+    references.append((tensor(subset), ids))
+    associations.append(len(ids))
+if min(associations) < 24:
+    raise ValueError(f'Reference associations unavailable: {associations}')
+with torch.inference_mode():
+    for _ in range(2):
+        matcher(dict(image0=references[0][0], image1=references[0][0]))
+    if device == 'cuda':
+        torch.cuda.synchronize()
+preparation_seconds = time.perf_counter()-started
+gradients = {}
+calls = []
+
+def solve(self):
+    began = time.perf_counter()
+    query_mask = bank['mask']
+    data = features(self._gray, query_mask, 1024)
+    if data is None:
+        return None
+    mask_key = hashlib.sha256(query_mask.tobytes()).hexdigest()
+    if mask_key not in gradients:
+        gradients[mask_key] = GradientRanks(bank['grays'], query_mask)
+    candidates = gradients[mask_key].rank(self._gray)[:3].tolist()
+    query = tensor(data)
+    proposals = []
+    with torch.inference_mode():
+        for index in candidates:
+            reference, ids = references[index]
+            if len(ids) < 24:
+                continue
+            predicted = matcher(dict(image0=reference, image1=query))
+            matches = predicted['matches'][0].cpu().numpy()
+            if len(matches) < 24:
+                continue
+            pixels = data['keypoints'][matches[:, 1]].astype(np.float64)
+            unique, chosen = set(), []
+            for row, xy in enumerate(pixels):
+                key = tuple(xy)
+                if key not in unique:
+                    unique.add(key)
+                    chosen.append(row)
+            matches, pixels = matches[chosen], pixels[chosen]
+            route_ids = ids[matches[:, 0]]
+            verified = self._verify_correspondences(self.xyz[route_ids], pixels)
+            if verified is not None:
+                center, rotation, count, error, mask = verified
+                proposals.append((center, rotation, count, error, route_ids[mask], pixels[mask]))
+    winner = self._rank_proposals(proposals) if proposals else None
+    elapsed = (time.perf_counter()-began)*1000
+    calls.append(dict(sequence=self._frame.receiver_sequence, ms=elapsed, candidates=candidates,
+                      maskAllowedFraction=float((query_mask != 0).mean()),
+                      inliers=winner[2] if winner is not None else 0))
+    self.last_diagnostic.update(descriptorBackend='experimental_gradient_lightglue_top3',
+                               descriptorPnPMs=elapsed, verifiedCandidateCount=len(proposals))
+    return winner
+
+AnchoredRouteLocalizer._solve_descriptors = solve
+query = LAB / 'runs/south-turn-v3/.local-pilot/query-05-stadium-night-first-turn/input'
+if not query.is_dir():
+    raise RuntimeError('Expected frozen independent night query')
+destination = output / '.local-pilot/reconstruction-jobs/browser-recording'
+query_copy = output / '.local-pilot/query/input'
+snapshot_receipt = snapshot(source, destination, secrets.token_hex(32))
+for old, new in ((source / 'input', destination / 'input'), (query, query_copy)):
+    new.mkdir(parents=True, exist_ok=True)
+    for filename in ('manifest.json', 'COMPLETE', 'frames.jsonl', 'inputs.jsonl', 'video.h264'):
+        target = new / filename
+        if not target.exists():
+            shutil.copyfile(old / filename, target)
+        if sha(old / filename) != sha(target):
+            raise ValueError('Prepared capture copy changed')
+initialize_reconstruction_tools()
+os.chdir(output)
+try:
+    result = pipeline.run_http(destination, output / '.local-pilot/result-night', query=query_copy, max_seconds=20)
+    report = dict(schema='sphere-experimental-gradient-lightglue-http-v1',
+                  experimentalMonkeyPatch=True, productionCodeChanged=False,
+                  device=device, preparationSeconds=preparation_seconds,
+                  associationRadiusPx=1.5, associatedReferenceCounts=associations,
+                  associationMethod='prepared_landmark_source_camera_projection_to_measured_SIFT',
+                  queryMaskExperiment='source_no_HUD_no_avatar_browser_flight_profile',
+                  maximumQueryFeatures=1024,
+                  onlyPreparedRouteLandmarks=True, originalAdmissionGates=True,
+                  poseHintsUsed=False, physicalActions=0, summary=pipeline.summarize(result),
+                  calls=calls, sourceHashes=hashes,
+                  snapshot=snapshot_receipt,
+                  sourceUnchanged=hashes == {str(path.relative_to(REPO)): sha(path) for path in protected})
+    (output / 'verification.json').write_text(json.dumps(report, indent=2), encoding='utf8')
+    print(json.dumps({name: value for name, value in report.items() if name not in ('calls', 'sourceHashes')}, indent=2))
+finally:
+    os.chdir(REPO)

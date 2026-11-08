@@ -1,0 +1,193 @@
+{
+  "sourceVideoSha256": "08036b66a2e3eee2292cff3272bf62bf99f4bf524c1bdd3fadb92923dca4c0a9",
+  "cases": [
+    {
+      "label": "\u0428\u0442\u0430\u0442\u043d\u044b\u0439 \u043f\u043e\u0438\u0441\u043a",
+      "sourceFreshLocalized": 27,
+      "observations": 119,
+      "p95SourceMs": 191.50901887915094,
+      "firstTerminal": {
+        "index": 234,
+        "seconds": 9.941444444444445,
+        "pose": "unknown",
+        "poseReason": "route_pose_not_verified",
+        "inliers": 0,
+        "segment": null,
+        "center": null,
+        "rotation": null,
+        "poseProgress": null,
+        "crossTrackUnits": null,
+        "medianErrorPx": null,
+        "phase": "stopped",
+        "reason": "walk_relocalization_timeout",
+        "stick": [
+          0.0,
+          0.0
+        ],
+        "effectiveStick": [
+          0.0,
+          0.0
+        ],
+        "progress": null,
+        "targetViewCamera": null,
+        "computeMs": 88.24110002024099,
+        "method": "descriptor_pnp",
+        "encodeMs": 2.068699977826327,
+        "replyMs": 92.02250000089407,
+        "queryAgeMs": 94.0911999787204,
+        "queryExpired": false,
+        "presentationLagMs": 0.4753555404022336,
+        "sourceAgeMs": 94.56655551912263,
+        "sourceExpired": false
+      }
+    },
+    {
+      "label": "LightGlue, \u043c\u0430\u0441\u043a\u0430 74%",
+      "sourceFreshLocalized": 35,
+      "observations": 98,
+      "p95SourceMs": 283.3080822427291,
+      "firstTerminal": {
+        "index": 297,
+        "seconds": 12.584944444444444,
+        "pose": "unknown",
+        "poseReason": "route_pose_not_verified",
+        "inliers": 0,
+        "segment": null,
+        "center": null,
+        "rotation": null,
+        "poseProgress": null,
+        "crossTrackUnits": null,
+        "medianErrorPx": null,
+        "phase": "stopped",
+        "reason": "walk_relocalization_timeout",
+        "stick": [
+          0.0,
+          0.0
+        ],
+        "effectiveStick": [
+          0.0,
+          0.0
+        ],
+        "progress": null,
+        "targetViewCamera": null,
+        "computeMs": 142.95559999300167,
+        "method": "descriptor_pnp",
+        "encodeMs": 1.7175000393763185,
+        "replyMs": 146.42799994908273,
+        "queryAgeMs": 148.14549998845905,
+        "queryExpired": false,
+        "presentationLagMs": 63.66775557398796,
+        "sourceAgeMs": 211.813255562447,
+        "sourceExpired": false
+      }
+    },
+    {
+      "label": "LightGlue, \u043c\u0430\u0441\u043a\u0430 \u0438\u0441\u0445\u043e\u0434\u043d\u0438\u043a\u0430 88%",
+      "sourceFreshLocalized": 39,
+      "observations": 93,
+      "p95SourceMs": 302.2040022420697,
+      "firstTerminal": {
+        "index": 340,
+        "seconds": 14.368444444444444,
+        "pose": "localized",
+        "poseReason": "relative_camera_pose_not_clearance_or_arrival",
+        "inliers": 26,
+        "segment": 34,
+        "center": [
+          3.4626280856724043,
+          0.12036748223767665,
+          5.477192041971703
+        ],
+        "rotation": [
+          0.7810487929546367,
+          -0.08226357033531903,
+          -0.6190278572243668,
+          0.02058575934814224,
+          0.9941382101643578,
+          -0.10613880347576775,
+          0.624130602947945,
+          0.07015642584178082,
+          0.7781639071409965
+        ],
+        "poseProgress": 13.655881615983109,
+        "crossTrackUnits": 0.015188493333313265,
+        "medianErrorPx": 0.838767618239117,
+        "phase": "arrived",
+        "reason": "walk_camera_trace_end_confirmed",
+        "stick": [
+          0.0,
+          0.0
+        ],
+        "effectiveStick": [
+          0.0,
+          0.0
+        ],
+        "progress": 0.9969220885615574,
+        "targetViewCamera": null,
+        "computeMs": 3.836599993519485,
+        "method": "map_anchored_flow",
+        "encodeMs": 1.6899999463930726,
+        "replyMs": 7.946200028527528,
+        "queryAgeMs": 9.6361999749206,
+        "queryExpired": false,
+        "presentationLagMs": 0.37085561780259013,
+        "sourceAgeMs": 10.00705559272319,
+        "sourceExpired": false
+      }
+    },
+    {
+      "label": "LightGlue + \u043e\u0447\u0435\u0440\u0435\u0434\u044c \u043d\u0435 \u0441\u0442\u0430\u0440\u0448\u0435 50 \u043c\u0441",
+      "sourceFreshLocalized": 54,
+      "observations": 94,
+      "p95SourceMs": 238.93978723790497,
+      "firstTerminal": {
+        "index": 212,
+        "seconds": 8.835466666666667,
+        "pose": "localized",
+        "poseReason": "relative_camera_pose_not_clearance_or_arrival",
+        "inliers": 36,
+        "segment": 23,
+        "center": [
+          0.38869846534834307,
+          0.031099703639729474,
+          1.6371295007089384
+        ],
+        "rotation": [
+          0.7800767465831147,
+          -0.08653904452369143,
+          -0.6196702858885763,
+          0.02539239926494164,
+          0.9939515791448205,
+          -0.1068432701441114,
+          0.6251683737201308,
+          0.06761103525641597,
+          0.7775559480909928
+        ],
+        "poseProgress": 8.731118794838999,
+        "crossTrackUnits": 0.030167362698876488,
+        "medianErrorPx": 0.7264690665534772,
+        "phase": "stopped",
+        "reason": "walk_relocalization_drift",
+        "stick": [
+          0.0,
+          0.0
+        ],
+        "effectiveStick": [
+          0.0,
+          0.0
+        ],
+        "progress": null,
+        "targetViewCamera": null,
+        "computeMs": 163.73239998938516,
+        "method": "descriptor_pnp",
+        "encodeMs": 1.7739000031724572,
+        "replyMs": 167.480300005991,
+        "queryAgeMs": 169.25420000916347,
+        "queryExpired": false,
+        "presentationLagMs": 44.41463330294937,
+        "sourceAgeMs": 213.66883331211284,
+        "sourceExpired": false
+      }
+    }
+  ]
+}
