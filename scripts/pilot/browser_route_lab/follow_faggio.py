@@ -32,11 +32,12 @@ from scripts.pilot.route_replay_snapshot import snapshot
 
 
 class RecordedSpeed:
-    def __init__(self, steps, *, offset=0.):
+    def __init__(self, steps, *, offset=0., finish=None):
         import numpy as np
 
         self.np = np
         self.offset = offset
+        self.finish = finish
         self.seconds = np.array([row['seconds'] for row in steps], float)
         self.kmh = np.array([row['speed'] * 3.6 for row in steps], float)
         if (len(steps) < 2 or not np.isfinite(self.seconds).all() or (np.diff(self.seconds) <= 0).any()
@@ -44,7 +45,13 @@ class RecordedSpeed:
             raise ValueError('Invalid recorded Faggio speed samples')
 
     def sample(self, ticks):
-        return float(self.np.interp(self.offset + ticks / 90000, self.seconds, self.kmh))
+        at = self.offset + ticks / 90000
+        speed = float(self.np.interp(at, self.seconds, self.kmh))
+        if self.finish is not None and self.finish - at < 3.:
+            # The parent capture may end at road speed. Approach the last
+            # visual position at a crawl and let the arrival gate stop it.
+            speed = min(speed, max(4., 10. * (self.finish - at)))
+        return speed
 
     def preview(self, ticks, horizon_ticks):
         return min(self.sample(ticks + offset * horizon_ticks / 4) for offset in range(1, 5))
@@ -325,8 +332,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             views = reference_rotations(live['geometry_path'], tracker.route, live['geometry_sha256'])
             sliced = json.loads((target / 'input/manifest.json').read_bytes())['diagnosticSource'].get('captureSlice')
             start_seconds = sliced['firstTimestampUs'] / 1e6 if sliced else 0.
+            finish = reference_duration if index == len(targets) - 1 else None
             window.update(tracker=tracker, views=views, start=start_seconds,
-                          reference=RecordedSpeed(steps, offset=start_seconds) if index else reference,
+                          reference=RecordedSpeed(steps, offset=start_seconds, finish=finish) if index else reference,
                           gate=FaggioHandoff(overlaps[index]) if index < len(overlaps) else None)
         with sync_playwright() as playwright, ThreadPoolExecutor(max_workers=1) as pool:
             browser = playwright.chromium.launch(channel='chrome', headless=True)

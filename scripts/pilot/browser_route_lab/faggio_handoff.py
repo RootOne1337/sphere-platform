@@ -2,19 +2,19 @@
 
 import math
 
-import numpy as np
-
 
 def source_time(driver, pose, start_seconds):
     if pose.state != 'localized' or pose.progress_units is None:
         return None
-    return start_seconds + float(np.interp(pose.progress_units, driver.arc, driver.route.source_seconds))
+    return start_seconds + float(driver.np.interp(pose.progress_units, driver.arc, driver.route.source_seconds))
 
 
 class FaggioHandoff:
     """Require two fresh common frames after both visual controllers confirm."""
 
     def __init__(self, overlap):
+        import numpy as np
+
         if not overlap['passed']:
             raise ValueError('Browser drive requires a verified overlap')
         self.first, self.last = overlap['firstSharedSeconds'], overlap['lastSharedSeconds']
@@ -26,6 +26,8 @@ class FaggioHandoff:
         self.previous = None
 
     def observe(self, before, after, before_time, after_time, age_ms, next_plan):
+        import numpy as np
+
         if (not 0 <= age_ms < 250 or before_time is None or after_time is None
                 or not self.first + .5 <= before_time <= self.last - .5
                 or not self.first <= after_time <= self.last

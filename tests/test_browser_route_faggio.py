@@ -39,6 +39,10 @@ def test_speed_reference_is_interpolated_in_source_time():
     assert reference.preview(135000, 45000) == 0
     shifted = RecordedSpeed([dict(seconds=4, speed=0), dict(seconds=5, speed=5)], offset=4.)
     assert shifted.sample(45000) == pytest.approx(9)
+    ending = RecordedSpeed([dict(seconds=4, speed=9), dict(seconds=8, speed=9)], offset=4., finish=8.)
+    assert ending.sample(0) == pytest.approx(32.4)
+    assert ending.sample(270000) == 10.
+    assert ending.sample(360000) == 4.
     with pytest.raises(ValueError, match='Invalid recorded Faggio speed'):
         RecordedSpeed([dict(seconds=1, speed=0), dict(seconds=1, speed=0)])
 
