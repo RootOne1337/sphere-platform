@@ -4,19 +4,26 @@ from __future__ import annotations
 
 import argparse
 import base64
-from collections import Counter
-from dataclasses import asdict
 import json
-from pathlib import Path
 import secrets
 import sys
 import time
+from collections import Counter
+from dataclasses import asdict
+from pathlib import Path
 from urllib.parse import urlencode
 
 from scripts.pilot.atomic_json import write_json
-from scripts.pilot.browser_route_lab import capture_world as lab, conditions
+from scripts.pilot.browser_route_lab import capture_world as lab
+from scripts.pilot.browser_route_lab import conditions
 from scripts.pilot.browser_route_lab.follow_world import (
-    BrowserInputLease, OBSERVER, REPO, RUNTIME_FILES, file_sha, hashes_unchanged, source_age_upper_bound,
+    OBSERVER,
+    REPO,
+    RUNTIME_FILES,
+    BrowserInputLease,
+    file_sha,
+    hashes_unchanged,
+    source_age_upper_bound,
 )
 from scripts.pilot.route_replay_snapshot import snapshot
 
@@ -45,6 +52,30 @@ def motion_keys(plan):
     if abs(steering) >= .07:
         keys.add('KeyD' if steering > 0 else 'KeyA')
     return keys
+
+
+def reference_source(record, parent_record):
+    """A first-window replay uses its verified parent only for setup and speed."""
+    receipt = json.loads((record / 'capture.json').read_bytes())
+    partition = receipt.get('captureSlice')
+    if partition is None:
+        if parent_record is not None:
+            raise ValueError('An unpartitioned recording already supplies its own speed')
+        return receipt, record, None
+    if parent_record is None or partition.get('firstFrameIndex') != 0:
+        raise ValueError('Only the first slice can reuse the original spawn and recorded speed')
+    parent_path = parent_record / 'capture.json'
+    parent = json.loads(parent_path.read_bytes())
+    last_index = partition.get('lastFrameIndex')
+    if (partition.get('sourceCaptureReceiptSha256') != file_sha(parent_path)
+            or partition.get('sourceVideoSha256') != parent.get('videoSha256')
+            or type(last_index) is not int or not 1 <= last_index < len(parent['frames'])
+            or partition.get('firstTimestampUs') != parent['frames'][0]['timestampUs']
+            or partition.get('lastTimestampUs') != parent['frames'][last_index]['timestampUs']
+            or len(receipt['frames']) != last_index + 1
+            or receipt['frames'][-1]['timestampUs'] != partition['lastTimestampUs'] - partition['firstTimestampUs']):
+        raise ValueError('First slice does not match its original recording')
+    return parent, parent_record, receipt['frames'][-1]['timestampUs'] / 1e6
 
 
 class StationaryPitchProbe:
@@ -97,7 +128,8 @@ def pitch(page, dy):
     }''', dy)
 
 
-def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, lookahead=None, steering_gain=1.):
+def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, lookahead=None, steering_gain=1.,
+           parent_record=None):
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
 
     initialize_route_cpu_runtime()
@@ -115,14 +147,23 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     class FaggioLocalizer(_BoundedConfirmationMixin, AnchoredRouteLocalizer):
         """Exercise the existing measured confirmation policy on a legacy sparse map."""
 
-    receipt = json.loads((record / 'capture.json').read_bytes())
+        current_pixels = None
+
+        def _solve(self, *args):
+            solved = super()._solve(*args)
+            self.current_pixels = None if solved is None else solved[5]
+            return solved
+
+    receipt, speed_record, reference_end = reference_source(record, parent_record)
     manifest = json.loads((job / 'input/manifest.json').read_bytes())
     scenario = receipt['scenario']
     desired = scenario['conditions']
     if (receipt['view'] != lab.FAGGIO_VIEW or desired != dict(hour=12, weatherId=0, headlights=False)
             or manifest['diagnosticSource']['captureReceiptSha256'] != file_sha(record / 'capture.json')):
         raise ValueError('Expected a bound daylight Faggio recording')
-    reference = RecordedSpeed(json.loads((record / 'teacher-progress.json').read_bytes())['steps'])
+    speed_path = speed_record / 'teacher-progress.json'
+    steps = json.loads(speed_path.read_bytes())['steps']
+    reference = RecordedSpeed(steps if reference_end is None else [r for r in steps if r['seconds'] <= reference_end])
     output.mkdir(parents=True, exist_ok=False)
     (output / 'frames').mkdir()
     target = output / 'jobs' / secrets.token_hex(16)
@@ -133,7 +174,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     rows, inputs, camera_probes = [], [], []
     probe = StationaryPitchProbe()
     phase, failure, scene = 'setup', None, None
-    speed_sha = file_sha(record / 'teacher-progress.json')
+    speed_sha = file_sha(speed_path)
     runtime_hashes = {name: file_sha(REPO / name) for name in (
         *RUNTIME_FILES, 'motor_worker/vehicle_route.py', 'motor_worker/route_confirmation.py',
         'scripts/pilot/browser_route_lab/follow_faggio.py',
@@ -142,7 +183,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     def save():
         write_json(output / 'progress.json', dict(
             schema='sphere-browser-faggio-closed-loop-v1', phase=phase, failure=failure,
-            reference=str(record), job=str(job), secondsLimit=seconds, speedCapKmh=speed_cap,
+            reference=str(speed_record), cameraReference=str(record), referenceEndSeconds=reference_end,
+            job=str(job), secondsLimit=seconds, speedCapKmh=speed_cap,
             referenceSpeedSha256=speed_sha,
             sourceHashes=proof['sourceHashes'], sourceUnchanged=hashes_unchanged(job, proof['sourceHashes']),
             runtimeHashes=runtime_hashes, runtimeUnchanged=hashes_unchanged(REPO, runtime_hashes),
@@ -193,7 +235,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                           max_speed_kmh=speed_cap, pursuit_lookahead_seconds=lookahead)
             phase = 'running'
             save()
-            sequence = archived = 0
+            sequence = archived = diagnostic_frames = 0
+            last_bucket = 0
+            last_diagnostic_at = -1.
             try:
                 while (tick := time.perf_counter()) - started < seconds:
                     sample = page.evaluate('''async sequence => {
@@ -216,6 +260,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         if image is None or image.shape != (540, 960, 3):
                             raise ValueError('Unexpected live JPEG geometry')
                         rgb = cv.cvtColor(image, cv.COLOR_BGR2RGB).tobytes()
+                        tracker.current_pixels = None
                         pose = tracker.observe(PolicyFrame(live['epoch'], sequence, received_at, 960, 540, rgb),
                                                episode_id=live['episode'], goal_revision=live['goal'], scene='active')
                         speed = dict(epoch=pose.capture_epoch, sequence=sequence, received_at=received_at,
@@ -245,13 +290,23 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         # The rounded map position is sampled after the input decision.
                         position = lab.read_share(page.url)
                         frame_name = None
-                        if archived < 48 and (len(rows) < 20 or not qualified or len(rows) % 25 == 0):
+                        pixels = None
+                        bucket = int(29 * (plan['progressFraction'] or 0.))
+                        diagnostic = not qualified and diagnostic_frames < 10 and tick - started - last_diagnostic_at >= .8
+                        if archived < 48 and (len(rows) < 8 or diagnostic or bucket > last_bucket):
                             frame_name = f'frames/{sequence:06}.jpg'
                             (output / frame_name).write_bytes(raw)
+                            if pose.state in {'localized', 'confirming'} and tracker.current_pixels is not None:
+                                pixels = tracker.current_pixels.tolist()
                             archived += 1
+                            last_bucket = max(last_bucket, bucket)
+                            if diagnostic:
+                                diagnostic_frames += 1
+                                last_diagnostic_at = tick - started
                         rows.append(dict(seconds=tick - started, sequence=sequence, pose=asdict(pose), plan=plan,
                                          sourceAgeMs=age, kmh=sample.get('kmh'), health=sample['health'],
                                          diagnostic=tracker.last_diagnostic, keys=applied['held'], frame=frame_name,
+                                         currentInlierPixels=pixels,
                                          requestedAnalogSteering=steering if analog else None,
                                          at=position['at'][:2] if position else None))
                         if len(rows) % 25 == 0:
@@ -287,12 +342,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('job', 'record', 'renderer', 'output'):
         parser.add_argument(f'--{name}', required=True, type=Path)
+    parser.add_argument('--parent-record', type=Path, help='bound original reference for its first video slice')
     parser.add_argument('--seconds', type=int, default=120)
     parser.add_argument('--speed-cap', type=int, default=15)
     parser.add_argument('--analog', action='store_true', help='use the native gamepad steering axis')
     parser.add_argument('--lookahead', type=float, help='recorded seconds used for the pursuit target')
     parser.add_argument('--steering-gain', type=float, default=1., help='calibrate the native steering axis')
+    parser.add_argument('--report-roads', type=Path, help='generate reports with this inspected road graph')
+    parser.add_argument('--report-teacher', type=Path, help='include this native road reference in the reports')
     args = parser.parse_args()
+    if bool(args.report_roads) != bool(args.report_teacher):
+        parser.error('Supply both report inputs to generate reports after the drive')
     output = args.output.resolve()
     if (not output.is_relative_to(REPO / '.local-pilot') or not 60 <= args.seconds <= 360
             or not 1 <= args.speed_cap <= 25 or not 1. <= args.steering_gain <= 2.8
@@ -300,7 +360,11 @@ def main():
         parser.error('Use a local pilot output, 60–360 seconds, 1–25 km/h and analog steering gain 1–2.8')
     follow(args.job.resolve(), args.record.resolve(), args.renderer.resolve(), output,
            seconds=args.seconds, speed_cap=args.speed_cap, analog=args.analog, lookahead=args.lookahead,
-           steering_gain=args.steering_gain)
+           steering_gain=args.steering_gain, parent_record=args.parent_record.resolve() if args.parent_record else None)
+    if args.report_roads:
+        from scripts.pilot.browser_route_lab.plot_faggio import generate
+
+        generate(args.report_roads, args.report_teacher, output)
 
 
 if __name__ == '__main__':

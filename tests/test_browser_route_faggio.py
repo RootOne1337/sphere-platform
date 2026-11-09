@@ -1,11 +1,17 @@
+import json
 import shutil
 import subprocess
 
 import pytest
 
 from scripts.pilot.browser_route_lab.follow_faggio import (
-    ANALOG_STEERING, RecordedSpeed, StationaryPitchProbe, motion_keys,
+    ANALOG_STEERING,
+    RecordedSpeed,
+    StationaryPitchProbe,
+    motion_keys,
+    reference_source,
 )
+from scripts.pilot.browser_route_lab.follow_world import file_sha
 
 
 def test_stationary_probe_is_bounded_and_leaves_moving_vehicle_alone():
@@ -66,3 +72,25 @@ assert.throws(()=>window.sphereFaggioSteering(1.01), /Invalid lab steering/);
 '''
     result = subprocess.run([node, '-e', script], capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
+
+
+def test_first_slice_requires_its_own_parent_and_binds_the_source_end(tmp_path):
+    parent = tmp_path / 'parent'
+    segment = tmp_path / 'segment'
+    parent.mkdir()
+    segment.mkdir()
+    original = dict(videoSha256='a'*64, frames=[dict(timestampUs=n) for n in (2500, 42500, 82500)])
+    parent_receipt = parent / 'capture.json'
+    parent_receipt.write_text(json.dumps(original))
+    partition = dict(sourceCaptureReceiptSha256=file_sha(parent_receipt), sourceVideoSha256='a'*64,
+                     firstFrameIndex=0, lastFrameIndex=1, firstTimestampUs=2500, lastTimestampUs=42500)
+    slice_receipt = segment / 'capture.json'
+    first = dict(captureSlice=partition, frames=[dict(timestampUs=n) for n in (0, 40000)])
+    slice_receipt.write_text(json.dumps(first))
+    assert reference_source(segment, parent) == (original, parent, .04)
+    with pytest.raises(ValueError, match='Only the first slice'):
+        reference_source(segment, None)
+    partition['lastTimestampUs'] += 1
+    slice_receipt.write_text(json.dumps(first))
+    with pytest.raises(ValueError, match='does not match'):
+        reference_source(segment, parent)
