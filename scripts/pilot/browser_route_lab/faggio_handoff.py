@@ -1,6 +1,22 @@
 """Gate movement between independently reconstructed windows of one recording."""
 
 import math
+from threading import Lock
+
+
+class FrameDescriptors:
+    """Share one extraction for the same RGB and mask, only within one tick."""
+
+    def __init__(self):
+        self.lock = Lock()
+        self.result = None
+
+    def get(self, extract):
+        with self.lock:
+            if self.result is not None:
+                return self.result, True
+            self.result = extract()
+            return self.result, False
 
 
 def source_time(driver, pose, start_seconds):

@@ -17,7 +17,11 @@ from urllib.parse import urlencode
 from scripts.pilot.atomic_json import write_json
 from scripts.pilot.browser_route_lab import capture_world as lab
 from scripts.pilot.browser_route_lab import conditions
-from scripts.pilot.browser_route_lab.faggio_handoff import FaggioHandoff, source_time
+from scripts.pilot.browser_route_lab.faggio_handoff import (
+    FaggioHandoff,
+    FrameDescriptors,
+    source_time,
+)
 from scripts.pilot.browser_route_lab.faggio_pedals import AnalogPedals
 from scripts.pilot.browser_route_lab.follow_world import (
     OBSERVER,
@@ -212,6 +216,14 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         """Exercise the existing measured confirmation policy on a legacy sparse map."""
 
         current_pixels = None
+        shared_descriptors = None
+
+        def _extract(self):
+            if self.shared_descriptors is None:
+                return super()._extract()
+            features, reused = self.shared_descriptors.get(super()._extract)
+            self.last_diagnostic['descriptorsReusedForOverlap'] = reused
+            return features
 
         def _solve(self, *args):
             solved = super()._solve(*args)
@@ -306,11 +318,15 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     params = {name: ','.join(map(str, scenario[name])) for name in ('at', 'to')}
     url = f'{lab.WORLD}?{urlencode(dict(params, m="f", car="462.52.39.0.", probe="1"), safe=",")}'
 
-    def observe(window, speed_kmh, sequence, received_at, rgb, moving):
+    def observe(window, speed_kmh, sequence, received_at, rgb, moving, descriptors=None):
         tracker = window['tracker']
         tracker.current_pixels = None
-        pose = tracker.observe(PolicyFrame(tracker.epoch, sequence, received_at, 960, 540, rgb),
-                               episode_id=tracker.episode, goal_revision=tracker.goal, scene='active')
+        tracker.shared_descriptors = descriptors
+        try:
+            pose = tracker.observe(PolicyFrame(tracker.epoch, sequence, received_at, 960, 540, rgb),
+                                   episode_id=tracker.episode, goal_revision=tracker.goal, scene='active')
+        finally:
+            tracker.shared_descriptors = None
         speed = dict(epoch=pose.capture_epoch, sequence=sequence, received_at=received_at,
                      source_rgb_sha256=pose.source_rgb_sha256, status='accepted',
                      speed_kmh=speed_kmh, confidence=100)
@@ -400,12 +416,15 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         args = (sample.get('kmh'), sequence, received_at, rgb,
                                 bool(sample['state']['held'] or sample['pedal']))
                         next_pose = None
+                        descriptors = None
                         if gate and last_source_time is not None and last_source_time >= gate.first:
                             upcoming = windows[active + 1]
                             if 'driver' not in upcoming or upcoming['driver'].terminal:
                                 upcoming['driver'] = make_driver(upcoming)
-                            next_pose = pool.submit(observe, upcoming, *args)
-                        pose, plan = observe(window, *args)
+                            if np.array_equal(window['tracker'].mask, upcoming['tracker'].mask):
+                                descriptors = FrameDescriptors()
+                            next_pose = pool.submit(observe, upcoming, *args, descriptors)
+                        pose, plan = observe(window, *args, descriptors)
                         recorded_at = source_time(window['driver'], pose, window['start'])
                         if next_pose:
                             incoming_pose, incoming_plan = next_pose.result()

@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from scripts.pilot.browser_route_lab.audit_window_overlap import Window, compare
-from scripts.pilot.browser_route_lab.faggio_handoff import FaggioHandoff
+from scripts.pilot.browser_route_lab.faggio_handoff import FaggioHandoff, FrameDescriptors
 from scripts.pilot.browser_route_lab.faggio_pedals import AnalogPedals
 from scripts.pilot.browser_route_lab.follow_faggio import (
     ANALOG_STEERING,
@@ -65,6 +65,15 @@ def test_analog_pedals_coast_before_cap_and_brake_above_it():
     assert pedals.demand(25, 26, .8, qualified=True) < 0.
     assert pedals.demand(25, 23, 1., qualified=False) == 0.
     assert pedals.demand(25, 24, 1.2, qualified=True) > 0.
+
+
+def test_overlap_descriptors_are_reused_only_in_one_tick():
+    shared = FrameDescriptors()
+    points = object()
+    assert shared.get(lambda: points) == (points, False)
+    assert shared.get(lambda: pytest.fail('same frame was extracted twice')) == (points, True)
+    next_frame = object()
+    assert FrameDescriptors().get(lambda: next_frame) == (next_frame, False)
 
 
 def test_native_analog_axis_neutralizes_on_expiry_stale_frames_and_pointer_unlock():
