@@ -235,7 +235,7 @@ def reconstruct(job, mask, steps, *, route_only=False):
     if not route_only:
         return _reconstruct_with_telemetry(job,mask,steps,route_only=False)
     from scripts.pilot.route_resource_monitor import TaskResourceMonitor
-    with TaskResourceMonitor(ROOT) as monitor:
+    with TaskResourceMonitor(job) as monitor:
         _TASK_RESOURCES=monitor
         _TASK_RESOURCE_JOB=Path(job).resolve()
         try:
