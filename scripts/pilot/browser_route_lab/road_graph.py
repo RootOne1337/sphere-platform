@@ -107,3 +107,14 @@ class RoadGraph:
         if any(a == c for a, c in zip(nodes, nodes[2:])):
             raise ValueError('The reference drive contains a road reversal')
         return self.samples(edges), nodes
+
+    def east_coast_highway(self):
+        # Stay on the northbound coast road through East Beach and the
+        # bridge. The extra continuation gives the timed capture room to run.
+        checkpoints = (5032, 5076, 5098, 10159, 10150, 10145, 10135, 14855,
+                       14892, 14865, 18761, 18770, 18779, 18908)
+        edges = [edge for start, finish in zip(checkpoints, checkpoints[1:]) for edge in self.path(start, finish)]
+        nodes = [checkpoints[0], *(int(self.to[edge]) for edge in edges)]
+        if any(first == last for first, last in zip(nodes, nodes[2:])):
+            raise ValueError('The coastal reference contains a road reversal')
+        return self.samples(edges), nodes

@@ -25,6 +25,22 @@ PATH = np.array([
     (2817, -1655), (2823, -1648), (2826, -1638), (2826, -1617),
 ], float)
 
+TEACH_STEERING = """() => {
+    const neutral = {pressed:false, touched:false, value:0};
+    const pad = {id:'Sphere Teacher', index:0, connected:true, mapping:'standard',
+                 axes:[0,0,0,0], buttons:Array(17).fill(neutral)};
+    let deadline = 0;
+    Object.defineProperty(navigator, 'getGamepads', {value:() => {
+        if (!document.pointerLockElement || performance.now() >= deadline) pad.axes[0] = 0;
+        return [pad];
+    }});
+    window.sphereTeacherSteer = value => {
+        pad.axes[0] = value ? .84 * value + .16 * Math.sign(value) : 0;
+        deadline = performance.now() + 250;
+    };
+    window.dispatchEvent(new Event('gamepadconnected'));
+}"""
+
 
 def heading_vector(radians):
     # The viewer's native vehicle diagnostic is atan2(map_forward_y, map_forward_x).
@@ -35,7 +51,7 @@ def angle(first, second):
     return math.atan2(float(first[0] * second[1] - first[1] * second[0]), float(first @ second))
 
 
-def teacher(output, *, road_plan=None):
+def teacher(output, *, road_plan=None, full_throttle=False):
     path = road_plan[0] if road_plan else np.vstack((PATH, PATH[1:], PATH[1:]))
     delta = np.diff(path, axis=0)
     lengths = np.linalg.norm(delta, axis=1)
@@ -54,6 +70,8 @@ def teacher(output, *, road_plan=None):
             write_json(output / 'teacher-road-plan.json', dict(
                 roadGraphSha256=ROAD_GRAPH_SHA256, nodes=road_plan[1],
                 lanePath=path.tolist(), oracleForTeachingOnly=True))
+        if full_throttle:
+            page.evaluate(TEACH_STEERING)
 
         def controls(wanted):
             for key in sorted(held - wanted):
@@ -71,15 +89,21 @@ def teacher(output, *, road_plan=None):
                 on_stage(stages)
             write_json(output / 'teacher-progress.json', dict(
                 coordinatesUsedByTeacher=True, vehicleStateUsedByTeacher=True,
-                visualAutonomyQualified=False, routeLength=float(arc[-1]), steps=rows))
+                visualAutonomyQualified=False, fullThrottle=full_throttle,
+                routeLength=float(arc[-1]), steps=rows))
 
         start = last_flush = clock()
         before = lab.read_share(page.url)
-        limit = sum(stage['seconds'] for stage in scenario['stages']) - 2
+        duration = sum(stage['seconds'] for stage in scenario['stages'])
+        limit = duration if full_throttle else duration - 2
         try:
-            while (now := clock()) - start < limit:
+            while (now := clock()) < (limit if full_throttle else start + limit):
                 pose = lab.read_share(page.url)
-                vehicle = page.evaluate('window.__world.state(0).car')
+                if full_throttle:
+                    telemetry = page.evaluate('() => {const {at, car} = window.__world.state(0); return {at, car};}')
+                    vehicle = telemetry['car']
+                else:
+                    vehicle = page.evaluate('window.__world.state(0).car')
                 if not pose or not vehicle:
                     raise ValueError('Reference teacher lost its mounted vehicle or share coordinates')
                 health = vehicle.get('health')
@@ -88,7 +112,7 @@ def teacher(output, *, road_plan=None):
                         raise ValueError('Reference teacher has no native vehicle health reading')
                     if initial_health is None:
                         initial_health = health
-                position = np.array(pose['at'][:2])
+                position = np.array(telemetry['at'][:2] if full_throttle else pose['at'][:2])
                 forward = heading_vector(vehicle['heading'])
                 camera_forward = np.array(pose['to'][:2]) - position
                 if not rows and float(forward @ camera_forward / np.linalg.norm(camera_forward)) < .9:
@@ -103,6 +127,8 @@ def teacher(output, *, road_plan=None):
                     raise ValueError('Reference teacher left its bounded path neighborhood')
                 progress = max(progress, candidates[nearest])
                 lookahead = max(6, min(12, 5 + speed * .6)) if road_plan else max(9, min(18, 7 + speed * .6))
+                if full_throttle:
+                    lookahead = 9 + .6 * speed
                 turn = angle(forward, at(progress + lookahead) - position)
                 ahead = angle(at(progress + 6) - at(progress), at(progress + 21) - at(progress + 10))
                 goal_speed = 7.5 if abs(turn) > .25 or abs(ahead) > .35 else 11.5
@@ -113,7 +139,19 @@ def teacher(output, *, road_plan=None):
                 stopped = bool(progress >= arc[-1] - 6 or errors[nearest] >= 9 or
                                stationary_since is not None and now - stationary_since >= 8)
                 wanted = set()
-                if now - start > 1.25 and not stopped:
+                steer = 0.
+                if full_throttle:
+                    if stopped:
+                        save()
+                        raise ValueError('The full-throttle reference left its timed road corridor')
+                    if now > 1.:
+                        wanted.add('w')
+                        entry = at(progress + 8.) - at(progress)
+                        exit_direction = at(progress + lookahead + 11.) - at(progress + lookahead)
+                        preview_turn = angle(entry, exit_direction)
+                        steer = float(np.clip(-2.5 * turn - .8 * preview_turn, -.9, .9))
+                    page.evaluate('value => sphereTeacherSteer(value)', steer)
+                elif now - start > 1.25 and not stopped:
                     if abs(turn) > .10 and (speed > 1 or abs(turn) < .7):
                         wanted.add('a' if turn > 0 else 'd')
                     if speed < goal_speed - .5:
@@ -127,7 +165,7 @@ def teacher(output, *, road_plan=None):
                 controls(wanted)
                 rows.append(dict(seconds=now, at=position.tolist(), to=pose['to'][:2],
                     progress=float(progress), crossTrack=float(errors[nearest]), speed=speed,
-                    turnDegrees=math.degrees(turn), keys=sorted(wanted), stopped=stopped,
+                    turnDegrees=math.degrees(turn), keys=sorted(wanted), steering=steer, stopped=stopped,
                     vehicleHealth=health))
                 if road_plan and (health < initial_health or errors[nearest] >= 5
                                   or stationary_since is not None and now - stationary_since >= 8):
@@ -140,7 +178,7 @@ def teacher(output, *, road_plan=None):
                     last_flush, before = now, pose
                 if stop_since is not None and now - stop_since >= 2:
                     break
-                page.wait_for_timeout(150)
+                page.wait_for_timeout(60 if full_throttle else 150)
         finally:
             original_error = sys.exc_info()[1]
             release_errors = []
@@ -150,6 +188,11 @@ def teacher(output, *, road_plan=None):
                 except Exception as error:
                     release_errors.append(str(error))
             held.clear()
+            if full_throttle:
+                try:
+                    page.evaluate('() => sphereTeacherSteer(0)')
+                except Exception as error:
+                    release_errors.append(str(error))
             if release_errors:
                 message = f'Reference teacher could not release controls: {release_errors}'
                 if original_error is not None:
@@ -173,10 +216,14 @@ def main():
     parser.add_argument('--weather', type=int, choices=(0, 9), default=0)
     parser.add_argument('--headlights', action='store_true')
     parser.add_argument('--roads', type=Path, help='inspected viewer traffic road graph for lane-based teaching')
+    parser.add_argument('--coast-full-throttle', action='store_true',
+                        help='hold full throttle on the directed coastal highway during the timed reference')
     args = parser.parse_args()
     output = args.output.resolve()
     if not output.is_relative_to(LOCAL_PILOT) or not 5 <= args.seconds <= 360:
         parser.error('Use a new local pilot directory and a 5–360 second capture')
+    if args.coast_full_throttle and not args.roads:
+        parser.error('The coastal highway reference needs the inspected road graph')
     parts, rest = divmod(args.seconds, 10)
     durations = [10.] * parts + ([float(rest)] if rest else [])
     if len(durations) < 3:
@@ -190,9 +237,15 @@ def main():
     if args.roads is not None:
         from scripts.pilot.browser_route_lab.road_graph import RoadGraph
 
-        road_plan = RoadGraph(args.roads).east_beach()
+        graph = RoadGraph(args.roads)
+        road_plan = graph.east_coast_highway() if args.coast_full_throttle else graph.east_beach()
+        if args.coast_full_throttle:
+            path, nodes = road_plan
+            elevation = float(graph.xyz[nodes[0], 2]) + 1.
+            scenario.update(name='East Beach coastal highway · full-throttle Faggio reference',
+                            at=[*path[0].tolist(), elevation], to=[*path[10].tolist(), elevation])
     try:
-        lab.play_scenario = teacher(output, road_plan=road_plan)
+        lab.play_scenario = teacher(output, road_plan=road_plan, full_throttle=args.coast_full_throttle)
         lab.record(scenario, output, renderer=args.renderer)
     finally:
         lab.play_scenario = previous
