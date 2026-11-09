@@ -1,9 +1,15 @@
+import json
 import math
 from types import SimpleNamespace
 
 import pytest
 
-from scripts.pilot.browser_route_lab.capture_world import play_scenario, shifted_scenario, validate_scenario
+from scripts.pilot.browser_route_lab import pipeline
+from scripts.pilot.browser_route_lab.capture_world import (
+    play_scenario,
+    shifted_scenario,
+    validate_scenario,
+)
 from scripts.pilot.browser_route_lab.split_capture import plan_windows
 
 
@@ -32,6 +38,24 @@ def test_five_minute_capture_is_partitioned_with_seekable_overlap():
     assert all(end - 1 - next_start >= 10 * 24 for (_, end), (next_start, _) in zip(windows, windows[1:]))
     with pytest.raises(ValueError, match='no seekable overlap'):
         plan_windows(frames, [0, 70 * 24, 140 * 24], 70, 10)
+
+
+def test_direct_window_preparation_writes_control_before_running_worker(tmp_path, monkeypatch):
+    calls = []
+
+    def invoke(module, args, log):
+        control = json.loads((tmp_path / 'control.json').read_bytes())
+        assert control['route_only'] is True
+        assert control['physicalActions'] == 0
+        calls.append(module)
+        if module.endswith('prepare_route_workspace'):
+            (tmp_path / 'navigation' / args[-1] / 'state.json').write_text('{"phase":"ready"}')
+
+    monkeypatch.setattr(pipeline, 'invoke', invoke)
+    assert pipeline.prepare(tmp_path).is_dir()
+    assert calls == ['scripts.pilot.reconstruct_route', 'scripts.pilot.prepare_route_workspace']
+    with pytest.raises(ValueError, match='fresh job'):
+        pipeline.prepare(tmp_path)
 
 
 def test_faggio_scenario_cannot_use_flight_controls():

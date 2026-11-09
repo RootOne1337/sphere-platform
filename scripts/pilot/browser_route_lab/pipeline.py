@@ -138,7 +138,12 @@ def invoke(module, args, log):
 
 
 def prepare(job):
-    invoke('scripts.pilot.reconstruct_route', ('--job', job, '--mask', 'none', '--route-only'),
+    if any((job / name).exists() for name in (
+            'control.json', 'reconstruction.log', 'state.json', 'prepared', 'navigation')):
+        raise ValueError('Use a fresh job for route preparation')
+    write_json(job / 'control.json', dict(mask='none', steps=5000, route_only=True,
+                                         scope='isolated-browser-reconstruction', physicalActions=0))
+    invoke('scripts.pilot.reconstruct_route', ('--job', job, '--mask', 'none', '--steps', 5000, '--route-only'),
            job / 'reconstruction.log')
     attempt = uuid4().hex
     navigation = job / 'navigation'
@@ -225,8 +230,6 @@ def main():
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(REPO / name, destination)
         source = make_capture(args.record.resolve(), job / 'input')
-        write_json(job / 'control.json', dict(mask='none', steps=5000, route_only=True,
-                                             scope='isolated-browser-reconstruction', physicalActions=0))
         try:
             attempt = prepare(job)
         except (OSError, RuntimeError, ValueError) as error:
