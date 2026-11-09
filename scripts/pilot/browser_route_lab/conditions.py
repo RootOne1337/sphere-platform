@@ -9,6 +9,7 @@ INSPECTED_CLIENTS = {
     '90f59148876653f2b4a58d81def940fc5d26f203092088135a589598bf6837d2': '7812.aad4caa9bf7d272d.js',
     'ea70e976fec6429914ee3f2442cec3e2a2cf7ebe1cbcd5eaa7a87d6f4e70d7ae': '1286.1196a301f33654d8.js',
     '8c01f2423ffc96fb9ef1c94d3883d277b335bd68b53cad3f2533f31124d9d7d9': '4275.b433a1c50dc08118.js',
+    'ab77632364d369a7c8d73e5de2c0e6a3602bb7039d31bd0443cd09bdfe1bd37a': '4880.04aae2e3abae391f.js',
 }
 READ_CONDITIONS = """() => {
   const state = window.__world.state(0);
@@ -38,12 +39,14 @@ def patch_client(source):
     lights = re.search(r'lights:\(\)=>[\w$]+&&([\w$]+)\.setLights\(!\1\.lights\)', source)
     if lights is None:
         raise ValueError('Renderer light control changed')
+
+    def expose_lights(match):
+        return f'car:{match[1]}?{{lights:{lights[1]}.lights,id:null!=({match[2]}={match[3]}.id)'
+
     for pattern, replacement in patterns:
         if len(re.findall(pattern, source)) != 1:
             raise ValueError('Renderer environment getters changed')
-        if replacement is None:
-            replacement = lambda m: f'car:{m[1]}?{{lights:{lights[1]}.lights,id:null!=({m[2]}={m[3]}.id)'
-        source = re.sub(pattern, replacement, source)
+        source = re.sub(pattern, expose_lights if replacement is None else replacement, source)
     return source
 
 

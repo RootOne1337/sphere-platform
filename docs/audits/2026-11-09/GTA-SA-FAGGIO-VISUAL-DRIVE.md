@@ -82,6 +82,8 @@ The follow-up `faggio-visual-road-segment01-video-v5-speed-cap` tested the analo
 
 The optional `--coast-first` trial fades throttle near the cap and uses a short coast band for small speed overruns. A sustained overrun of 350 ms, an overrun of at least 3 km/h, or a drop in the upcoming route speed still triggers braking. The freshness gate and terminal handbrake use the same checks. On the v5 telemetry, the trial requested 49 braking samples instead of 127 and 25 direct throttle-to-brake or brake-to-throttle transitions instead of 117. Those values use a 0.09 demand threshold and fixed observations from v5. Closed-loop speed and arrival require a new drive.
 
+On renderer `4880.04aae2e3abae391f.js` the first trial stayed at the spawn. The solver found up to 185 inliers, but 14 solves exceeded the 250 ms frame budget and only eight images remained usable for confirmation. The next trial starts acquisition with the usual three competing global neighborhoods and widens to eight after six seconds if necessary. It qualified the first pose at 0.41 s and completed the first window at 0 km/h and health 1000. The coast-first v8 result took 107.59 s. Direct pedal reversals fell from 117 to 25, brake episodes from 71 to 24, and maximum deviation from four to three map units. Deviation p95 remained one map unit. Observed speed reached 29 km/h. Speed at or below 1 km/h occurred in 13 positive-target following samples after 30 s, compared with one in v5. The different renderer and active host workloads limit attribution to the pedal policy.
+
 ### Whole-recording handoff
 
 The five slices retain the parent H.264 bitstream and original frame identities. Adjacent windows must share at least nine identical decoded camera frames spanning five seconds. A similarity transform uses camera orientations and centers and is checked on every third view held out from the fit. Live handoff requires fresh paired poses on two distinct RGB frames, independent controller confirmation, agreement on source time, and compatible centers and viewing directions. The controller continues with one browser and one pedal state. The simulator supplies speed, and ground-truth coordinates are collected for evaluation. Reaching the end of the overlap without agreement releases input and identifies the missed handoff.
@@ -96,6 +98,8 @@ An offline replay of 29 source frames excluded from both reconstructions confirm
 
 The fourth window initially stopped at 90.05% Windows commit with 11.50 GiB physical RAM available. It had already verified 1,062 image pairs. The separate global retry registered 219 views and passed support, mean and p95 requirements. A maximum reprojection error of 9.387 px failed the 8 px limit. On the saved fixed-intrinsics model, removing the three whole tracks containing these residuals retained all 219 views and 17,902 landmarks. The second audit measured a 6.313 px maximum, 2.136 px p95, and at least 88 independent observations within 4 px per view. The fallback permits this pass only for isolated maximum-error failures and limits removal to 0.5% of tracks. It verifies that camera poses, intrinsics, image coordinates and retained 3D positions are identical and reruns the original audit.
 
+Rebuilding the fourth window with that fallback passed the reprojection audit, then independently failed the camera-motion audit. Its first interval travelled 3.58 arbitrary units in 0.217 s while the median interval travelled about 0.008 units. Two seekable replacement slices cover 177.583–222.970 and 211.386–247.540 s of the same parent bitstream. The first replacement registered all 236 cameras, produced 21,991 landmarks and passed the map gate. Its overlap with window three passed on three held-out shared views, with center error p95 of 0.041 reference steps and orientation error p95 of 0.123°. The separate fifth window registered all 239 cameras and 15,751 landmarks and passed the map gate.
+
 ## Reproduce in the isolated browser lab
 
 Use a Python environment with Playwright, OpenCV matching the prepared map, and the local Sphere runtime dependencies. Run the plotter with Matplotlib. Keep the inspected vendor assets, recording, reconstruction and results in the ignored local pilot directory.
@@ -106,7 +110,7 @@ $run = "$lab/runs/faggio-visual-day-repeat"
 $record = "$lab/runs/faggio-day-clear-off-teacher-v5"
 $job = "$lab/runs/faggio-day-clear-off-teacher-v5-reconstruction-v3/.local-pilot/reconstruction-jobs/browser-recording"
 python -m scripts.pilot.browser_route_lab.follow_faggio --job $job --record $record --output $run `
-  --renderer "$lab/public-world-client-ea70e976fec6.js" --seconds 180 --speed-cap 25 `
+  --renderer "$lab/public-world-client-ab77632364d3.js" --seconds 180 --speed-cap 25 `
   --analog --lookahead 1.25 --steering-gain 2.4 `
   --report-roads "$lab/roads-3e5bee197f05.bin" --report-teacher "$lab/runs/faggio-road-graph-day-5min-v1"
 ```

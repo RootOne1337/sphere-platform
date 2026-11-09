@@ -323,6 +323,11 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
 
     def observe(window, speed_kmh, sequence, received_at, rgb, moving, descriptors=None):
         tracker = window['tracker']
+        first_query = window.setdefault('firstQueryAt', received_at)
+        # Competing global PnP proposals are still required. Try the usual
+        # shortlist first so acquisition can complete on fresh frames under load.
+        quick_acquisition = not window['driver'].started and received_at - first_query < 6.
+        tracker.recovery_candidate_limit = tracker.candidate_limit if quick_acquisition else 8
         tracker.current_pixels = None
         tracker.shared_descriptors = descriptors
         try:
