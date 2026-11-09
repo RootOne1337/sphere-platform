@@ -185,3 +185,23 @@ def test_overlap_checks_held_out_views_and_handoff_checks_live_frames(tmp_path):
 
     shifted[1] += [30, 0, 0]
     assert compare(previous, upcoming, frames)['reason'] == 'overlap_alignment_disagrees'
+
+
+def test_handoff_can_restrict_an_inconsistent_overlap_to_its_verified_end(tmp_path):
+    def window(name, first, last, centers):
+        hashes = list(range(first, last + 1))
+        route = SimpleNamespace(camera_trace=centers, reference_rgb_sha256=hashes)
+        rotations = np.repeat(np.eye(3)[None], len(hashes), axis=0)
+        return Window(tmp_path / name, route, rotations, {i: i - first for i in hashes}, first, last, name)
+
+    trace = np.array([(float(i), 0., 0.) for i in range(36)])
+    shifted = trace[5:].copy()
+    shifted[:8, 2] = 10.
+    previous = window('a', 0, 29, trace[:30])
+    upcoming = window('b', 5, 35, shifted)
+    frames = [{'timestampUs': i * 500_000} for i in range(len(trace))]
+    overlap = compare(previous, upcoming, frames)
+    assert overlap['passed'] and overlap['qualificationInterval'] == 'late_overlap'
+    assert overlap['firstSharedSeconds'] == 9.
+    assert overlap['lastSharedSeconds'] == 14.5
+    assert not overlap['fullOverlap']['passed']

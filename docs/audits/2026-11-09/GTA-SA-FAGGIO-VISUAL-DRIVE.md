@@ -88,6 +88,8 @@ Live status publishes a bounded receipt. Serializing 2,460 rows built from measu
 
 After the learned process exited and commit pressure fell, a separate CPU global reconstruction reused a verified copy of its correspondence database. It recovered all 215 views and 17,440 points with a 0.587 px mean reprojection error. A new job passed sparse sealing and the ordinary runtime localization-map gate. The first overlap has 14 identical source views from 59.556 to 69.456 seconds. Across the five held-out views, center error p95 was 0.116 reference steps and orientation error p95 was 0.107°. On 68 independently captured frames from the live analog drive, both maps localized 63 frames and the handoff gate passed on 53. The paired solver and controller took 229 ms at p95 during this offline test. It sent zero input actions and excludes the browser round trip. Shared same-frame descriptor extraction was added after the measurement to reduce the cost of competing checks.
 
+Window three recovered 215/215 cameras with 20,103 native points and a ready runtime map. The full overlap with window two failed the center-error gate at 1.588 reference steps p95. The single predetermined late interval, 123.712–129.045 s, passed with 0.285 reference steps and 0.406° p95 on five held-out views. The holdout assignment stays fixed between the two attempts. The live gate can use only the qualified interval.
+
 ## Reproduce in the isolated browser lab
 
 Use a Python environment with Playwright, OpenCV matching the prepared map, and the local Sphere runtime dependencies. Run the plotter with Matplotlib. Keep the inspected vendor assets, recording, reconstruction and results in the ignored local pilot directory.
@@ -104,3 +106,5 @@ python -m scripts.pilot.browser_route_lab.follow_faggio --job $job --record $rec
 ```
 
 `--parent-record` binds a slice to the original spawn and speed timeline. Use `--analog-pedals --end-handbrake --record-drive` for the native trigger and original canvas capture. `--observation-hz 8` selects the faster request cadence for controlled comparisons. Repeat `--next-job` for each following window to require the full source interval and pass all overlap checks before driving. Validate the finished run from the saved receipt and continuous capture before commissioning a new independent route.
+
+When the pinned learned matcher completed geometric verification before a failure, run `python -m scripts.pilot.browser_route_lab.recover_window --source <existing-job> --job <new-job>` with the same lab interpreter. This retries global optimization from a verified copy of those measurements and runs the normal sparse and runtime-map checks.

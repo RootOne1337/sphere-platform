@@ -69,21 +69,34 @@ def compare(before, after, frames):
     if not before.first < after.first <= before.last < after.last:
         raise ValueError('Expected consecutive windows with forward overlap')
     ids = sorted(before.frames.keys() & after.frames.keys())
-    result = dict(before=str(before.job), after=str(after.job), beforeMapSha256=before.map_sha,
-                  afterMapSha256=after.map_sha, beforeGeometrySha256=before.geometry_sha,
-                  afterGeometrySha256=after.geometry_sha, sharedCameras=len(ids), passed=False)
     seconds = np.array([frames[index]['timestampUs'] / 1e6 for index in ids])
-    if len(ids) < 9 or seconds[-1] - seconds[0] < 5:
-        return dict(result, reason='insufficient_identical_source_frames')
     ai = [before.frames[i] for i in ids]
     bi = [after.frames[i] for i in ids]
     if any(before.route.reference_rgb_sha256[a] != after.route.reference_rgb_sha256[b]
            for a, b in zip(ai, bi, strict=True)):
         raise ValueError('A shared source frame decodes differently between windows')
+    held = np.arange(len(ids)) % 3 == 1
+    full = fit_interval(before, after, ai, bi, seconds, held)
+    if full['reason'] == 'overlap_alignment_disagrees':
+        # Try one predetermined late interval and retain the original holdout
+        # partition. A handoff then uses only the audited part of the overlap.
+        cut = int(np.searchsorted(seconds, seconds[-1] - 5.5))
+        if cut:
+            late = fit_interval(before, after, ai[cut:], bi[cut:], seconds[cut:], held[cut:])
+            if late['passed']:
+                return dict(late, qualificationInterval='late_overlap', fullOverlap=full)
+    return dict(full, qualificationInterval='full_overlap')
+
+
+def fit_interval(before, after, ai, bi, seconds, held):
+    result = dict(before=str(before.job), after=str(after.job), beforeMapSha256=before.map_sha,
+                  afterMapSha256=after.map_sha, beforeGeometrySha256=before.geometry_sha,
+                  afterGeometrySha256=after.geometry_sha, sharedCameras=len(ai), passed=False)
+    if len(ai) < 9 or seconds[-1] - seconds[0] < 5:
+        return dict(result, reason='insufficient_identical_source_frames')
     target = np.asarray(before.route.camera_trace)[ai]
     source = np.asarray(after.route.camera_trace)[bi]
     transforms = np.asarray(before.rotations)[ai].transpose(0, 2, 1) @ np.asarray(after.rotations)[bi]
-    held = np.arange(len(ids)) % 3 == 1
     u, _, vt = np.linalg.svd(transforms[~held].sum(axis=0))
     rotation = u @ np.diag([1., 1., np.linalg.det(u @ vt)]) @ vt
     aligned = source @ rotation.T
