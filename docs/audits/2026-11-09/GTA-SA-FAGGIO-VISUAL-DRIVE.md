@@ -59,7 +59,30 @@ The 5 Hz closed-loop replay `faggio-visual-road-segment01-v1` used that map and 
 
 The 8 Hz repeat used the same map, renderer, weather, speed cap, steering gain, lookahead and freshness limit. It reached 99.90% progress after 177.17 s and stopped sending input with `vehicle_motion_without_route_progress`. The last measured position was `(2732,-1892)` with health 1,000 and a reported speed of 7 km/h, so the run did not meet the arrival condition. It confirmed 1,308 of 1,328 poses. Source-age p95 was 196 ms, the browser-side interval between applied decisions had a p95 of 263 ms, and p95 deviation was again 1.00 map unit. Reply-timeout releases fell from 80 to 53 while ordinary throttle releases rose from 109 to 184. These runs do not support making 8 Hz the default.
 
-Near the end of the repeat, the requested brake stayed active as displayed speed fell from 10 to 1 km/h and climbed back to 9. The reported position subsequently moved back along the route and the controller raised the target from 0 to 25 km/h. The viewer exposes rounded absolute speed, and its `KeyS` input also feeds negative longitudinal demand. Signed speed was not recorded in this run. Reversal and endpoint re-entry are a specific hypothesis to verify before changing the arrival policy.
+Near the end of the repeat, the requested brake stayed active as displayed speed fell from 10 to 1 km/h and climbed back to 9. The reported position subsequently moved back along the route and the controller raised the target from 0 to 25 km/h. The viewer exposes rounded absolute speed, and its `KeyS` input also feeds negative longitudinal demand. Signed speed was not recorded in this run.
+
+### Continuous footage and analog input
+
+Two further runs used the same 69.973-second reference window, 5 Hz query cadence, 1.25-second pursuit preview and 25 km/h target cap. The separate native handbrake supplied the final stop in both.
+
+| Measured result | Keyboard throttle | Analog trigger |
+| --- | ---: | ---: |
+| Time to confirmed stop | 168.29 s | 99.43 s |
+| Median observed speed | 9.5 km/h | 21.5 km/h |
+| Qualified following samples at ≤1 km/h after 30 s | 100 / 664 | 6 / 335 |
+| Within ±5 km/h of a positive target in that interval | 35.2% | 79.6% |
+| Samples above 25 km/h across the run | 16 / 834 | 129 / 492 |
+| Maximum reported speed | 30 km/h | 30 km/h |
+| Deviation from the recorded trace, p95 / maximum | 1 / 3 map units | 1 / 4 map units |
+| Final speed / scooter health | 0 km/h / 1000 | 0 km/h / 1000 |
+
+The analog drive `faggio-visual-road-segment01-video-v3-analog` supplied 2,405 indexed canvas frames covering 100.54 seconds. The annotated copy displays the route in map coordinates, recent projected 3D inliers on the original canvas and a short optical-flow continuation between measured frames. It displays no points across 166 frames without synchronized overlay evidence. The compositor rechecks 46 archived query frames against their live RGB hashes. The video hash and source freshness are recorded separately. The map deviation uses rounded simulator positions sampled after decisions, so its units and precision are those of the viewer. The analog controller subsequently gained a speed-cap approach and overspeed check. Those checks have unit coverage. The table describes the earlier live run.
+
+### Whole-recording handoff
+
+The five slices retain the parent H.264 bitstream and original frame identities. Adjacent windows must share at least nine identical decoded camera frames spanning five seconds. A similarity transform uses camera orientations and centers and is checked on every third view held out from the fit. Live handoff requires fresh paired poses on two distinct RGB frames, independent controller confirmation, agreement on source time, and compatible centers and viewing directions. The controller continues with one browser and one pedal state. The simulator supplies speed, and ground-truth coordinates are collected for evaluation. Reaching the end of the overlap without agreement releases input and identifies the missed handoff.
+
+Live status publishes a bounded receipt. Serializing 2,460 rows built from measured drive observations took 370 ms in a local diagnostic, above the 250 ms lease. Full observations and integrity hashes are emitted at termination. The Windows resource guard still limits processing. One run of the second window reached native video tracking, then stopped at 90.17% commit with 10.68 GiB physical RAM available.
 
 ## Reproduce in the isolated browser lab
 
@@ -76,4 +99,4 @@ python -m scripts.pilot.browser_route_lab.follow_faggio --job $job --record $rec
   --report-roads "$lab/roads-3e5bee197f05.bin" --report-teacher "$lab/runs/faggio-road-graph-day-5min-v1"
 ```
 
-`--parent-record` allows the first hash-bound slice to reuse its parent's spawn and speed timeline, restricted to that slice. `--observation-hz 8` selects the faster request cadence for controlled comparisons. Moving between maps and validating a single uninterrupted five-minute replay remain open.
+`--parent-record` binds a slice to the original spawn and speed timeline. Use `--analog-pedals --end-handbrake --record-drive` for the native trigger and original canvas capture. `--observation-hz 8` selects the faster request cadence for controlled comparisons. Repeat `--next-job` for each following window to require the full source interval and pass all overlap checks before driving. Validate the finished run from the saved receipt and continuous capture before commissioning a new independent route.

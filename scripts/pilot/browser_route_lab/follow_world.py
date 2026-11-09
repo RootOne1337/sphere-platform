@@ -85,7 +85,7 @@ OBSERVER = r"""() => {
         file.onerror = reject;
         file.readAsDataURL(blob);
       });
-      return {jpeg:bytes,sequence:current.sequence,frameTimestampUs,
+      return {jpeg:bytes,sequence:current.sequence,frameTimestampUs,observedAtMs:current.observedAt,
               ageAtReadMs,ageMs:performance.now()-current.observedAt};
     },
     async stop() {
@@ -100,13 +100,14 @@ OBSERVER = r"""() => {
 }"""
 
 
-INPUT_LEASE = r"""() => {
+INPUT_LEASE = r"""(allowHandbrake = false) => {
   const allowed = new Set(['KeyW','KeyA','KeyS','KeyD']);
+  if (allowHandbrake) allowed.add('Space');
   const held = new Set(), events = [];
   let deadline = 0, timer;
   const emit = (action, code, reason) => {
     window.dispatchEvent(new KeyboardEvent(action === 'down' ? 'keydown' : 'keyup', {
-      code, key:code.slice(3).toLowerCase(), bubbles:true, cancelable:true, repeat:false,
+      code, key:code === 'Space' ? ' ' : code.slice(3).toLowerCase(), bubbles:true, cancelable:true, repeat:false,
     }));
     events.push({action,key:code,atMs:performance.now(),reason});
   };
@@ -146,12 +147,16 @@ INPUT_LEASE = r"""() => {
 
 
 class BrowserInputLease:
-    def __init__(self, page):
+    def __init__(self, page, *, allow_handbrake=False):
         self.page, self.installed = page, False
+        self.allow_handbrake = allow_handbrake
 
     def apply(self, desired):
         if not self.installed:
-            self.page.evaluate(INPUT_LEASE)
+            if self.allow_handbrake:
+                self.page.evaluate(INPUT_LEASE, True)
+            else:
+                self.page.evaluate(INPUT_LEASE)
             self.installed = True
         return self.page.evaluate('keys => window.sphereFlightLease.apply(keys)', sorted(desired))
 

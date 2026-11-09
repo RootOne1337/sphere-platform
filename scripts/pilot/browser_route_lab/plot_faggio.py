@@ -71,9 +71,13 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
     supports = np.array([row['pose']['inliers'] for row in rows])
     localized = np.array([row['pose']['state'] == 'localized' for row in rows])
     deviation = nearest_distances(actual, visual)
-    progress = np.array([row['plan']['progressFraction'] for row in rows], float)
-    started = any(event['action'] == 'down' and event['key'] == 'KeyW' for event in drive['inputs'])
+    progress = np.array([row.get('referenceProgressFraction', row['plan']['progressFraction']) for row in rows], float)
+    analog_pedals = drive.get('pedalPolicy') == 'analog_speed_feedback'
+    gas = [row['seconds'] for row in rows if 'KeyW' in row['keys'] or (row.get('appliedAnalogPedal') or 0) > 0]
+    started = bool(gas) or any(event['action'] == 'down' and event['key'] == 'KeyW' for event in drive['inputs'])
     successful = drive['phase'] == 'vehicle_camera_trace_end_confirmed'
+    if successful:
+        progress[-1] = 1.
     distance = float(np.nansum(np.linalg.norm(np.diff(actual, axis=0), axis=1)))
     markers = []
     if landmarks is not None:
@@ -85,6 +89,13 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
                 raise ValueError('The landmark report belongs to a different drive')
             if row['at'] is not None:
                 markers.append((index, mark['label'], row['at']))
+    handoffs = drive.get('handoffs') or []
+    if handoffs:
+        positions_by_sequence = {row['sequence']: row['at'] for row in rows}
+        for event in handoffs:
+            point = positions_by_sequence.get(event['sequence'])
+            if point is not None:
+                markers.append((event['window'], f'Переход на карту {event["window"] + 1}', point))
 
     apply(plt)
     fig = plt.figure(figsize=(18, 12), facecolor=colors['background'])
@@ -174,7 +185,8 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
                           bbox=dict(boxstyle='circle,pad=.21', fc=colors['actual'], ec=colors['background']),
                           arrowprops=dict(arrowstyle='-', color=colors['actual'], lw=.7, shrinkA=1, shrinkB=1))
     if markers:
-        key.text(0, .66, 'КАДРЫ ИЗ ОТЧЁТА 02', color=colors['teacher'], fontsize=9, weight='bold')
+        label = 'ПЕРЕХОДЫ МЕЖДУ КАРТАМИ' if handoffs else 'КАДРЫ ИЗ ОТЧЁТА 02'
+        key.text(0, .66, label, color=colors['teacher'], fontsize=9, weight='bold')
         for index, label, _ in markers:
             key.text(0, .66 - index * .054, f'{index:02}   {label}', color=colors['ink'], fontsize=9)
     finish = actual_xy[-1]
@@ -186,12 +198,15 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
 
     ax = panel(grid[0, 1], '03    Скорость и команды')
     timeouts = sum(event['reason'] == 'reply_timeout' for event in drive['inputs'])
-    ax.text(1, 1.07, f'Отпускания по таймауту · {timeouts}', transform=ax.transAxes,
+    label = f'Отпускания клавиш по таймауту · {timeouts}'
+    if analog_pedals:
+        label = f'Выше {drive["speedCapKmh"]} км/ч · {np.count_nonzero(speed > drive["speedCapKmh"])} замеров'
+    ax.text(1, 1.07, label, transform=ax.transAxes,
             ha='right', va='bottom', color=colors['stop'] if timeouts else colors['muted'], fontsize=9)
     ax.plot(time, target, color=colors['teacher'], lw=1.3, ls='--', label='Цель')
     ax.plot(time, speed, color=colors['actual'], lw=1.6, label='Измерено')
-    gas = [row['seconds'] for row in rows if 'KeyW' in row['keys']]
-    ax.plot(gas, np.zeros(len(gas)), '|', color=colors['actual'], label='Газ удерживается')
+    if not analog_pedals:
+        ax.plot(gas, np.zeros(len(gas)), '|', color=colors['actual'], label='Газ удерживается')
     ax.set(ylabel='км/ч', ylim=(-1, None))
     handles, labels = ax.get_legend_handles_labels()
     if drive.get('steeringPolicy', '').startswith('analog_'):
@@ -200,7 +215,11 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
                             alpha=.65, lw=1)
         handles.append(handle)
         labels.append('Руль')
-        twin.set(ylabel='Ось руля', ylim=(-1.02, 1.02))
+        if analog_pedals:
+            handle, = twin.plot(time, [row['appliedAnalogPedal'] for row in rows], color=colors['stop'], lw=1.)
+            handles.append(handle)
+            labels.append('Педаль')
+        twin.set(ylabel='Ввод ±1' if analog_pedals else 'Ось руля', ylim=(-1.02, 1.02))
         twin.yaxis.label.set_color(colors['visual'])
         twin.tick_params(axis='y', colors=colors['visual'], labelsize=9)
     ax.legend(handles, labels, loc='upper left', bbox_to_anchor=(0, -.16), ncol=len(labels), frameon=False,
@@ -220,6 +239,8 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
 
     ax = panel(grid[2, 1], '05    Прогресс и отклонение')
     ax.plot(time, progress * 100, color=colors['actual'], lw=1.55)
+    for event in handoffs:
+        ax.axvline(event['seconds'], ls=':', lw=1, color=colors['visual'])
     ax.set(xlabel='Время прогона, с', ylabel='Прогресс записи, %', ylim=(0, 100))
     ax.yaxis.label.set_color(colors['actual'])
     twin = ax.twinx()
@@ -230,6 +251,7 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
     reason = {'damage_or_vehicle_lost': 'Сработала защита по состоянию скутера',
               'vehicle_relocalization_timeout': 'Контроллер остановился после ожидания позиции',
               'time_limit': 'Истёк лимит времени', 'startup_confirmation_timeout': 'Поза для старта не подтвердилась',
+              'next_window_handoff_unconfirmed': 'Переход на следующую карту не подтверждён',
               'vehicle_motion_without_route_progress': 'Защита сработала при движении без прогресса',
               'vehicle_camera_trace_end_confirmed': 'Конец записи подтверждён'}
     fig.text(.055, .052, f'Дорожный граф · {len(graph.xyz):,} узлов · {len(graph.to):,} направленных связей',
@@ -282,10 +304,11 @@ def generate(roads, teacher, output):
     from scripts.pilot.browser_route_lab.plot_faggio_matches import make_report
 
     drive = output / 'progress.json'
-    rows = read(drive)['observations']
+    receipt = read(drive)
+    rows = receipt['observations']
     files = []
     if rows:
-        requests = report_frames(rows)
+        requests = report_frames(rows) if len(receipt.get('windowMaps', ())) < 2 else []
         landmarks = None
         if len(requests) >= 2:
             frames = output / 'landmarks.png'

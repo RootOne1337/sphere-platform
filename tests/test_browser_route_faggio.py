@@ -1,9 +1,14 @@
 import json
 import shutil
 import subprocess
+from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
+from scripts.pilot.browser_route_lab.audit_window_overlap import Window, compare
+from scripts.pilot.browser_route_lab.faggio_handoff import FaggioHandoff
+from scripts.pilot.browser_route_lab.faggio_pedals import AnalogPedals
 from scripts.pilot.browser_route_lab.follow_faggio import (
     ANALOG_STEERING,
     RecordedSpeed,
@@ -32,6 +37,8 @@ def test_speed_reference_is_interpolated_in_source_time():
                                dict(seconds=2, speed=0)])
     assert reference.sample(45000) == pytest.approx(9)
     assert reference.preview(135000, 45000) == 0
+    shifted = RecordedSpeed([dict(seconds=4, speed=0), dict(seconds=5, speed=5)], offset=4.)
+    assert shifted.sample(45000) == pytest.approx(9)
     with pytest.raises(ValueError, match='Invalid recorded Faggio speed'):
         RecordedSpeed([dict(seconds=1, speed=0), dict(seconds=1, speed=0)])
 
@@ -41,6 +48,19 @@ def test_steering_changes_do_not_require_dropping_the_accelerator():
     assert motion_keys(dict(pedal='throttle', steering=.2)) == {'KeyW', 'KeyD'}
     assert motion_keys(dict(pedal='brake', steering=-.1)) == {'KeyS', 'KeyA'}
     assert motion_keys(dict(pedal='coast', steering=.04)) == set()
+    assert motion_keys(dict(pedal='brake', steering=0, targetSpeedKmh=0), end_handbrake=True) == {'Space'}
+    assert motion_keys(dict(pedal='brake', steering=0, targetSpeedKmh=8), end_handbrake=True) == {'KeyS'}
+
+
+def test_analog_pedals_coast_before_cap_and_brake_above_it():
+    pedals = AnalogPedals(25)
+    assert pedals.demand(25, 18, 0., qualified=True) > 0
+    assert pedals.demand(25, 21, .2, qualified=True) > 0
+    assert pedals.demand(25, 24, .4, qualified=True) == 0.
+    assert pedals.demand(25, 25, .6, qualified=True) == 0.
+    assert pedals.demand(25, 26, .8, qualified=True) < 0.
+    assert pedals.demand(25, 23, 1., qualified=False) == 0.
+    assert pedals.demand(25, 24, 1.2, qualified=True) > 0.
 
 
 def test_native_analog_axis_neutralizes_on_expiry_stale_frames_and_pointer_unlock():
@@ -69,6 +89,23 @@ assert.ok(Math.abs(axis() + .79) < .000001);
 document.pointerLockElement=null;
 assert.equal(axis(),0);
 assert.throws(()=>window.sphereFaggioSteering(1.01), /Invalid lab steering/);
+document.pointerLockElement={};
+window.sphereFaggioSteering(0);
+window.sphereFaggioPedals(.8, false);
+const triggers=()=>navigator.getGamepads()[0].buttons.slice(6,8).map(button=>button.value);
+now+=20;
+assert.deepEqual(triggers(),[0,0]);
+now+=40;
+assert.ok(triggers()[1] > 0);
+assert.equal(triggers()[0],0);
+window.sphereFaggioPedals(-.8, false);
+now+=50;
+assert.deepEqual(triggers(),[0,0]);
+now+=40;
+assert.ok(triggers()[0] > 0);
+assert.equal(triggers()[1],0);
+now=500;
+assert.deepEqual(triggers(),[0,0]);
 '''
     result = subprocess.run([node, '-e', script], capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
@@ -94,3 +131,44 @@ def test_first_slice_requires_its_own_parent_and_binds_the_source_end(tmp_path):
     slice_receipt.write_text(json.dumps(first))
     with pytest.raises(ValueError, match='does not match'):
         reference_source(segment, parent)
+
+
+def test_overlap_checks_held_out_views_and_handoff_checks_live_frames(tmp_path):
+    def window(name, first, last, points, rotations):
+        route = SimpleNamespace(camera_trace=points, reference_rgb_sha256=list(range(first, last + 1)))
+        return Window(tmp_path / name, route, rotations, {i: i - first for i in range(first, last + 1)},
+                      first, last, name)
+
+    trace = np.array([(i, i % 3, 0.) for i in range(23)])
+    rotation = np.array([[0., -1., 0.], [1., 0., 0.], [0., 0., 1.]])
+    previous = window('a', 0, 14, trace[:15], np.repeat(np.eye(3)[None], 15, axis=0))
+    shifted = (trace[4:] - [6., 8., 2.]) @ rotation / 2
+    upcoming = window('b', 4, 22, shifted, np.repeat(rotation[None], len(shifted), axis=0))
+    frames = [{'timestampUs': i * 500_000} for i in range(len(trace))]
+    overlap = compare(previous, upcoming, frames)
+    assert overlap['passed'] and overlap['heldOutViews'] == 4
+    assert overlap['nextToPrevious']['scale'] == pytest.approx(2.)
+    assert overlap['centerP95ReferenceSteps'] < 1e-8
+
+    gate = FaggioHandoff(overlap)
+    plan = dict(phase='following', speedAccepted=True)
+
+    def observe(seq, now, age=150, digest=None, center=shifted[3]):
+        a = SimpleNamespace(center=trace[7], rotation=np.eye(3), receiver_sequence=seq,
+                            received_at=now, source_rgb_sha256=str(seq))
+        b = SimpleNamespace(center=center, rotation=rotation, receiver_sequence=seq,
+                            source_rgb_sha256=digest or str(seq))
+        return gate.observe(a, b, 3.5, 3.5, age, plan)
+
+    assert observe(1, 1.) is None
+    assert observe(1, 1.1) is None
+    assert observe(2, 1.2, digest='different-image') is None
+    assert observe(3, 1.4) is None
+    assert observe(4, 1.6, age=250) is None
+    assert observe(5, 1.8) is None
+    assert observe(6, 2., center=shifted[3] + [30, 0, 0]) is None
+    assert observe(7, 2.2) is None
+    assert observe(8, 2.4)['positionDifference'] < 1e-8
+
+    shifted[1] += [30, 0, 0]
+    assert compare(previous, upcoming, frames)['reason'] == 'overlap_alignment_disagrees'
