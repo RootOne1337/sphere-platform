@@ -86,7 +86,8 @@ class VehicleRouteFollower:
     LOCALIZED_CORRIDOR_STEPS = 5.
 
     def __init__(self, route, speed_reference, *, clock, reference_rotations,
-                 start_mode='beginning', max_seconds=120, max_speed_kmh=15):
+                 start_mode='beginning', max_seconds=120, max_speed_kmh=15,
+                 pursuit_lookahead_seconds=None):
         import numpy as np
 
         if type(route) not in (SparseRoute, ReferenceLKRoute) or not callable(getattr(speed_reference, 'sample', None)):
@@ -99,6 +100,10 @@ class VehicleRouteFollower:
             raise ValueError('vehicle_duration_invalid')
         if type(max_speed_kmh) is not int or not 1 <= max_speed_kmh <= 50:
             raise ValueError('vehicle_speed_cap_invalid')
+        if pursuit_lookahead_seconds is not None and (
+                type(pursuit_lookahead_seconds) not in (float, int)
+                or not .25 <= pursuit_lookahead_seconds <= 1.5):
+            raise ValueError('vehicle_lookahead_invalid')
         views = np.asarray(reference_rotations, float)
         if (views.shape != (len(route.camera_trace), 3, 3) or not np.isfinite(views).all()
                 or not np.allclose(views @ views.transpose(0, 2, 1), np.eye(3), atol=1e-5)
@@ -107,6 +112,7 @@ class VehicleRouteFollower:
         self.route, self.speed_reference, self.clock, self.np = route, speed_reference, clock, np
         self.views, self.start_mode, self.max_seconds = views, start_mode, max_seconds
         self.max_speed_kmh = max_speed_kmh
+        self.pursuit_lookahead_seconds = pursuit_lookahead_seconds
         self.trace = np.asarray(route.camera_trace, float)
         self.steps = np.linalg.norm(np.diff(self.trace, axis=0), axis=1)
         self.step = trace_step_scale(self.steps)
@@ -419,7 +425,9 @@ class VehicleRouteFollower:
                 return self._neutral('vehicle_camera_trace_end_confirmed', terminal=True, arrived=True)
             return self._neutral('vehicle_confirming_end')
         self.arrival = 0
-        look_seconds = .25 + min(self.observed_speed / 350., .3)
+        look_seconds = self.pursuit_lookahead_seconds
+        if look_seconds is None:
+            look_seconds = .25 + min(self.observed_speed / 350., .3)
         source_at = ticks / 90000.
         look_arc = min(self.total, max(progress + self.step, float(np.interp(
             source_at + look_seconds, self.route.source_seconds, self.arc))))

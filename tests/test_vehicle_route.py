@@ -64,6 +64,23 @@ class VehicleRouteTests(unittest.TestCase):
         self.assertTrue(all(r['targetViewCamera'] is None for r in replies))
         self.assertFalse(replies[-1]['executionQualified'])
 
+    def test_longer_explicit_preview_is_used_by_the_heading_gate_and_steering(self):
+        for preview, expected in [(None, 'waiting'), (1.25, 'following')]:
+            with self.subTest(preview=preview):
+                self.follower = self.make(pursuit_lookahead_seconds=preview)
+                for _ in range(3):
+                    offset = 1.9 * self.follower.step
+                    reply = self.observe(speed=8., center=(offset, 0., 0.), cross_track_units=offset)
+                    self.now += .1
+                self.assertEqual(reply['phase'], expected)
+                if preview is None:
+                    self.assertEqual(reply['reason'], 'vehicle_heading_outside_pursuit_cone')
+                else:
+                    self.assertLess(reply['steering'], 0)
+        for invalid in (True, .24, 1.51, float('nan')):
+            with self.assertRaisesRegex(ValueError, 'vehicle_lookahead_invalid'):
+                self.make(pursuit_lookahead_seconds=invalid)
+
     def test_current_pnp_and_hud_votes_survive_single_soft_misses_without_blind_input(self):
         results = []
         for index in range(5):
