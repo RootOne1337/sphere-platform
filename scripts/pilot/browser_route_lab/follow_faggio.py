@@ -35,13 +35,20 @@ from scripts.pilot.browser_route_lab.follow_world import (
 from scripts.pilot.route_replay_snapshot import snapshot
 
 
+def browser_clock_origin(page, clock=time.perf_counter):
+    """Return a lower bound on the host time of the browser clock origin."""
+    before = clock()
+    return before - page.evaluate('performance.now()') / 1000
+
+
 class RecordedSpeed:
-    def __init__(self, steps, *, offset=0., finish=None):
+    def __init__(self, steps, *, offset=0., finish=None, smooth=False):
         import numpy as np
 
         self.np = np
         self.offset = offset
         self.finish = finish
+        self.smooth = smooth
         self.seconds = np.array([row['seconds'] for row in steps], float)
         self.kmh = np.array([row['speed'] * 3.6 for row in steps], float)
         if (len(steps) < 2 or not np.isfinite(self.seconds).all() or (np.diff(self.seconds) <= 0).any()
@@ -50,7 +57,13 @@ class RecordedSpeed:
 
     def sample(self, ticks):
         at = self.offset + ticks / 90000
-        speed = float(self.np.interp(at, self.seconds, self.kmh))
+        if self.smooth and self.seconds[0] < at < self.seconds[-1]:
+            # Sample in time so jitter in the teaching tick does not weight
+            # individual pedal taps. A sustained slowdown still sets the pace.
+            times = at + self.np.linspace(-.45, .45, 7)
+            speed = float(self.np.median(self.np.interp(times, self.seconds, self.kmh)))
+        else:
+            speed = float(self.np.interp(at, self.seconds, self.kmh))
         if self.finish is not None and self.finish - at < 3.:
             # The parent capture may end at road speed. Approach the last
             # visual position at a crawl and let the arrival gate stop it.
@@ -197,7 +210,7 @@ class DriveCapture:
 
 def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, lookahead=None, steering_gain=1.,
            parent_record=None, observation_hz=5, record_drive=False, end_handbrake=False, analog_pedals=False,
-           following_jobs=(), coast_first=False):
+           following_jobs=(), coast_first=False, smooth_recorded_speed=False):
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
 
     initialize_route_cpu_runtime()
@@ -249,7 +262,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             raise ValueError('Full drive requires every shared window to pass its geometry audit')
         overlaps = checked['comparisons']
     reference = RecordedSpeed(steps if reference_end is None or following_jobs else [
-        row for row in steps if row['seconds'] <= reference_end])
+        row for row in steps if row['seconds'] <= reference_end], smooth=smooth_recorded_speed)
     output.mkdir(parents=True, exist_ok=False)
     (output / 'frames').mkdir()
     targets = [output / 'jobs' / secrets.token_hex(16) for _ in jobs]
@@ -298,6 +311,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             job=str(job), secondsLimit=seconds, speedCapKmh=speed_cap,
             observationHz=observation_hz,
             referenceSpeedSha256=speed_sha,
+            referenceSpeedFilter='median_900ms' if smooth_recorded_speed else 'none',
             sourceHashes=proof['sourceHashes'], sourceUnchanged=hashes_unchanged(job, proof['sourceHashes']),
             runtimeHashes=runtime_hashes, runtimeUnchanged=hashes_unchanged(REPO, runtime_hashes),
             conditions=scene, poseInput='live canvas JPEG', speedInput='viewer native speed only',
@@ -367,7 +381,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             start_seconds = sliced['firstTimestampUs'] / 1e6 if sliced else 0.
             finish = reference_duration if index == len(targets) - 1 else None
             window.update(tracker=tracker, views=views, start=start_seconds,
-                          reference=RecordedSpeed(steps, offset=start_seconds, finish=finish) if index else reference,
+                          reference=RecordedSpeed(steps, offset=start_seconds, finish=finish,
+                                                  smooth=smooth_recorded_speed) if index else reference,
                           gate=FaggioHandoff(overlaps[index]) if index < len(overlaps) else None)
         with sync_playwright() as playwright, ThreadPoolExecutor(max_workers=1) as pool:
             browser = playwright.chromium.launch(channel='chrome', headless=True)
@@ -385,6 +400,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             capture = DriveCapture(page, output, seconds) if record_drive else None
             page.evaluate(OBSERVER)
             page.wait_for_function('sphereLiveObserver.status().sequence >= 2', timeout=6000)
+            browser_origin = browser_clock_origin(page)
             lease = BrowserInputLease(page, allow_handbrake=end_handbrake)
             add_input(lease.apply(set()))
             if analog:
@@ -420,7 +436,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         break
                     if observed := sample.get('frame'):
                         sequence = observed['sequence']
-                        received_at = tick - observed['ageAtReadMs'] / 1000
+                        # RPC jitter belongs in the separate freshness check.
+                        # Derive pose order from the actual capture clock.
+                        received_at = browser_origin + observed['observedAtMs'] / 1000
                         raw = base64.b64decode(observed['jpeg'], validate=True)
                         if not 100 <= len(raw) <= 384 * 1024:
                             raise ValueError('Browser JPEG outside live observation bounds')
@@ -571,6 +589,7 @@ def main():
     parser.add_argument('--end-handbrake', action='store_true', help='use the native parking brake at a zero speed target')
     parser.add_argument('--analog-pedals', action='store_true', help='regulate speed through the native analog triggers')
     parser.add_argument('--coast-first', action='store_true', help='test a coast band before braking')
+    parser.add_argument('--smooth-recorded-speed', action='store_true', help='test a median-filtered speed reference')
     parser.add_argument('--report-roads', type=Path, help='generate reports with this inspected road graph')
     parser.add_argument('--report-teacher', type=Path, help='include this native road reference in the reports')
     args = parser.parse_args()
@@ -592,7 +611,7 @@ def main():
            steering_gain=args.steering_gain, parent_record=args.parent_record.resolve() if args.parent_record else None,
            observation_hz=args.observation_hz, record_drive=args.record_drive, end_handbrake=args.end_handbrake,
            analog_pedals=args.analog_pedals, following_jobs=tuple(path.resolve() for path in args.next_job),
-           coast_first=args.coast_first)
+           coast_first=args.coast_first, smooth_recorded_speed=args.smooth_recorded_speed)
     if args.report_roads:
         from scripts.pilot.browser_route_lab.plot_faggio import generate
 

@@ -13,6 +13,7 @@ from scripts.pilot.browser_route_lab.follow_faggio import (
     ANALOG_STEERING,
     RecordedSpeed,
     StationaryPitchProbe,
+    browser_clock_origin,
     motion_keys,
     reference_source,
 )
@@ -45,6 +46,30 @@ def test_speed_reference_is_interpolated_in_source_time():
     assert ending.sample(360000) == 4.
     with pytest.raises(ValueError, match='Invalid recorded Faggio speed'):
         RecordedSpeed([dict(seconds=1, speed=0), dict(seconds=1, speed=0)])
+
+
+def test_speed_filter_removes_a_short_dip_but_keeps_a_sustained_stop():
+    steps = [dict(seconds=i / 10, speed=0 if i >= 22 else 1 if i == 10 else 5) for i in range(34)]
+    raw = RecordedSpeed(steps)
+    filtered = RecordedSpeed(steps, smooth=True)
+    assert raw.sample(90000) == pytest.approx(3.6)
+    assert filtered.sample(90000) == pytest.approx(18)
+    assert filtered.preview(72000, 45000) == pytest.approx(18)
+    assert filtered.preview(180000, 45000) == 0
+    assert filtered.sample(297000) == 0
+
+
+def test_capture_order_does_not_depend_on_rpc_latency():
+    from motor_worker.route_confirmation import ConfirmationEvidence
+
+    page = SimpleNamespace(evaluate=lambda _: 8000.)
+    origin = browser_clock_origin(page, clock=lambda: 18.)
+    first_host_tick, second_host_tick = 18.04, 18.16
+    assert second_host_tick - .14 < first_host_tick - .001  # The former RPC-based estimate regresses.
+    votes = ConfirmationEvidence()
+    for sequence, observed_ms in ((3, 8020.), (9, 8140.)):
+        votes.prepare('same-stream', sequence, origin + observed_ms / 1000)
+    assert votes.last_received == pytest.approx(18.14)
 
 
 def test_steering_changes_do_not_require_dropping_the_accelerator():
