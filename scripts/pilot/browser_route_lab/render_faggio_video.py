@@ -313,6 +313,8 @@ def render(folder, output, *, roads=None, teacher=None):
                 numeric(canvas, str(len(pixels)) if len(pixels) else '-', (1230, 550), GREEN, .72)
                 control_bar(canvas, 1034, 591, actual.get('requestedAnalogSteering'), TEAL)
                 pedal = actual.get('appliedAnalogPedal')
+                if pedal is None:
+                    pedal = 1. if 'KeyW' in actual['keys'] else -1. if {'KeyS', 'Space'}.intersection(actual['keys']) else 0.
                 control_bar(canvas, 1230, 591, pedal, ORANGE if (pedal or 0.) < 0 else GREEN)
             else:
                 progress = 0.

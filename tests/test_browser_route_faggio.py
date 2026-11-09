@@ -15,6 +15,7 @@ from scripts.pilot.browser_route_lab.follow_faggio import (
     RecordedSpeed,
     StationaryPitchProbe,
     browser_clock_origin,
+    full_throttle_keys,
     motion_keys,
     reference_source,
 )
@@ -141,6 +142,12 @@ def test_steering_changes_do_not_require_dropping_the_accelerator():
     assert motion_keys(dict(pedal='coast', steering=.04)) == set()
     assert motion_keys(dict(pedal='brake', steering=0, targetSpeedKmh=0), end_handbrake=True) == {'Space'}
     assert motion_keys(dict(pedal='brake', steering=0, targetSpeedKmh=8), end_handbrake=True) == {'KeyS'}
+
+
+def test_highway_stress_requests_native_full_gas_only_for_a_qualified_moving_plan():
+    assert full_throttle_keys({'KeyS', 'KeyD'}, 19., qualified=True) == {'KeyW', 'KeyD'}
+    assert full_throttle_keys({'Space'}, 0., qualified=True) == {'Space'}
+    assert full_throttle_keys(set(), None, qualified=False) == set()
 
 
 def test_teacher_saves_a_real_boolean_at_the_end_of_a_numpy_lane(tmp_path, monkeypatch):

@@ -84,6 +84,11 @@ def motion_keys(plan, *, end_handbrake=False):
     return keys
 
 
+def full_throttle_keys(keys, target_pace, *, qualified):
+    """Maximum native gas for the solo-browser stress pass."""
+    return (keys - {'KeyW', 'KeyS'}) | ({'KeyW'} if qualified and target_pace > .25 else set())
+
+
 def reference_source(record, parent_record):
     """A first-window replay uses its verified parent only for setup and speed."""
     receipt = json.loads((record / 'capture.json').read_bytes())
@@ -212,7 +217,7 @@ class DriveCapture:
 def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, lookahead=None, steering_gain=1.,
            parent_record=None, observation_hz=5, record_drive=False, end_handbrake=False, analog_pedals=False,
            following_jobs=(), coast_first=False, smooth_recorded_speed=False, visual_pace_limit=None,
-           refresh_headroom=False):
+           refresh_headroom=False, full_throttle_stress=False):
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
 
     initialize_route_cpu_runtime()
@@ -250,6 +255,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     visual_only = visual_pace_limit is not None
     if visual_only and (following_jobs or parent_record or not (analog and analog_pedals and end_handbrake)):
         raise ValueError('Visual pace requires one complete map and the analog input adapter')
+    if full_throttle_stress and (not visual_only or coast_first):
+        raise ValueError('Full throttle stress requires visual pace and a separate run from coast-first')
     manifest = json.loads((job / 'input/manifest.json').read_bytes())
     scenario = receipt['scenario']
     desired = scenario['conditions']
@@ -292,6 +299,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         pedal_policy = 'analog_coast_first' if coast_first else 'analog_speed_feedback'
     if visual_only:
         pedal_policy = 'analog_visual_coast_first' if coast_first else 'analog_visual_pace'
+    if full_throttle_stress:
+        pedal_policy = 'keyboard_visual_full_throttle_stress'
     phase, failure, scene = 'setup', None, None
     speed_sha = None if visual_only else file_sha(speed_path)
     runtime_hashes = {name: file_sha(REPO / name) for name in (
@@ -508,7 +517,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         target_pace = plan.get('targetVisualPace') if visual_only else plan['targetSpeedKmh']
                         measured_pace = plan.get('observedVisualPace') if visual_only else sample['kmh']
                         neutral_pedals = not qualified or target_pace <= .25
-                        if analog_pedals:
+                        if full_throttle_stress:
+                            keys = full_throttle_keys(keys, target_pace, qualified=qualified)
+                        elif analog_pedals:
                             demand = pedals.demand(target_pace, measured_pace, tick, qualified=qualified)
                             keys.difference_update({'KeyW', 'KeyS'})
                         if analog:
@@ -562,8 +573,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                          sourceBrowserMs=observed['observedAtMs'],
                                          decisionBrowserMs=applied['nowMs'],
                                          requestedAnalogSteering=steering if analog else None,
-                                         requestedAnalogPedal=demand if analog_pedals else None,
-                                         appliedAnalogPedal=sample['pedal'] if analog_pedals else None,
+                                         requestedAnalogPedal=demand if analog_pedals and not full_throttle_stress else None,
+                                         appliedAnalogPedal=sample['pedal'] if analog_pedals and not full_throttle_stress
+                                         else None,
                                          at=position['at'][:2] if position else None))
                         if len(rows) % 25 == 0:
                             save_live()
@@ -630,6 +642,8 @@ def main():
                         help='single-map experiment with camera-relative pace units and no speed telemetry in control')
     parser.add_argument('--refresh-headroom', action='store_true',
                         help='request the next frame earlier near the descriptor refresh boundary')
+    parser.add_argument('--full-throttle-stress', action='store_true',
+                        help='request full native gas on each qualified moving plan in the solo browser')
     parser.add_argument('--report-roads', type=Path, help='generate reports with this inspected road graph')
     parser.add_argument('--report-teacher', type=Path, help='include this native road reference in the reports')
     args = parser.parse_args()
@@ -652,7 +666,8 @@ def main():
            observation_hz=args.observation_hz, record_drive=args.record_drive, end_handbrake=args.end_handbrake,
            analog_pedals=args.analog_pedals, following_jobs=tuple(path.resolve() for path in args.next_job),
            coast_first=args.coast_first, smooth_recorded_speed=args.smooth_recorded_speed,
-           visual_pace_limit=args.visual_pace_limit, refresh_headroom=args.refresh_headroom)
+           visual_pace_limit=args.visual_pace_limit, refresh_headroom=args.refresh_headroom,
+           full_throttle_stress=args.full_throttle_stress)
     if args.report_roads:
         from scripts.pilot.browser_route_lab.plot_faggio import generate
 
