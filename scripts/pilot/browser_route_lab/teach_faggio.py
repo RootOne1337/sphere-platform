@@ -5,7 +5,6 @@ Only the recorded pixels are fed into reconstruction and subsequent localization
 """
 
 import argparse
-import json
 import math
 import sys
 from pathlib import Path
@@ -111,8 +110,8 @@ def teacher(output, *, road_plan=None):
                     goal_speed = 4.5 if abs(turn) > .2 or abs(ahead) > .28 else 9.
                 stationary_since = now if speed < .5 and stationary_since is None else (
                     stationary_since if speed < .5 else None)
-                stopped = (progress >= arc[-1] - 6 or errors[nearest] >= 9 or
-                           stationary_since is not None and now - stationary_since >= 8)
+                stopped = bool(progress >= arc[-1] - 6 or errors[nearest] >= 9 or
+                               stationary_since is not None and now - stationary_since >= 8)
                 wanted = set()
                 if now - start > 1.25 and not stopped:
                     if abs(turn) > .10 and (speed > 1 or abs(turn) < .7):

@@ -56,6 +56,25 @@ def test_steering_changes_do_not_require_dropping_the_accelerator():
     assert motion_keys(dict(pedal='brake', steering=0, targetSpeedKmh=8), end_handbrake=True) == {'KeyS'}
 
 
+def test_teacher_saves_a_real_boolean_at_the_end_of_a_numpy_lane(tmp_path, monkeypatch):
+    import json
+    from itertools import count
+
+    from scripts.pilot.browser_route_lab import teach_faggio
+
+    clock = count(0, 500)
+    vehicle = dict(health=1000, kmh=0, heading=0.)
+    page = SimpleNamespace(url='local',
+                           evaluate=lambda script: next(clock) if script == 'performance.now()' else vehicle,
+                           keyboard=SimpleNamespace(down=lambda key: None, up=lambda key: None),
+                           wait_for_timeout=lambda timeout: None)
+    monkeypatch.setattr(teach_faggio.lab, 'read_share', lambda url: dict(at=[0, 0], to=[1, 0]))
+    teach = teach_faggio.teacher(tmp_path, road_plan=(np.array([[0., 0.], [5., 0.]]), [1, 2]))
+    teach(page, dict(stages=[dict(seconds=8.)]), 0)
+    receipt = json.loads((tmp_path / 'teacher-progress.json').read_bytes())
+    assert receipt['steps'][-1]['stopped'] is True
+
+
 def test_analog_pedals_coast_before_cap_and_brake_above_it():
     pedals = AnalogPedals(25)
     assert pedals.demand(25, 18, 0., qualified=True) > 0
