@@ -53,8 +53,9 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
     taught = positions(teacher_steps)
     minutes, seconds = divmod(round(teacher_steps[-1]['seconds']), 60)
     reference = read(Path(drive['reference']) / 'teacher-progress.json')['steps']
-    if drive.get('referenceEndSeconds') is not None:
-        reference = [row for row in reference if row['seconds'] <= drive['referenceEndSeconds']]
+    window_end = drive.get('referenceEndSeconds')
+    if window_end is not None:
+        reference = [row for row in reference if row['seconds'] <= window_end]
     visual = positions(reference)
     actual = positions(rows)
     actual_xy = actual[np.isfinite(actual).all(axis=1)]
@@ -87,10 +88,15 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
 
     apply(plt)
     fig = plt.figure(figsize=(18, 12), facecolor=colors['background'])
-    heading(fig, '01', 'Faggio  /  контрольный заезд в ясный полдень',
-            '12:00 · ясная погода · фара выключена · положение по видео, скорость из симулятора')
+    subtitle = '12:00 · ясно · фара выключена · положение по видео, скорость из симулятора'
+    if window_end is not None:
+        subtitle += f' · окно записи 0–{window_end:.1f} с'
+    heading(fig, '01', 'Faggio  /  контрольный заезд в ясный полдень', subtitle)
     state_color = colors['actual'] if successful else colors['stop']
-    fig.text(.945, .936, 'МАРШРУТ ЗАВЕРШЁН' if successful else ('ЧАСТИЧНЫЙ ПРОХОД' if started else 'ГАЗ НЕ ПОДАН'),
+    status = 'ЧАСТИЧНЫЙ ПРОХОД' if started else 'ГАЗ НЕ ПОДАН'
+    if successful:
+        status = 'ОКНО ЗАПИСИ ПРОЙДЕНО' if window_end is not None else 'МАРШРУТ ЗАВЕРШЁН'
+    fig.text(.945, .936, status,
              ha='right', color=state_color, fontsize=12, weight='bold')
     fig.text(.945, .909, f'{np.count_nonzero(localized)} / {len(rows)} поз  ·  p95 кадра {np.percentile(age, 95):.0f} мс',
              ha='right', color=colors['muted'], fontsize=11)
@@ -116,7 +122,8 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
     def map_panel(ax, bounds, *, detail=False):
         lo, hi = bounds
         mask = ((links.max(axis=1) >= lo) & (links.min(axis=1) <= hi)).all(axis=1)
-        ax.add_collection(LineCollection(links[mask], colors=colors['road'], alpha=.49, linewidths=.85))
+        ax.add_collection(LineCollection(links[mask], colors=colors['road'], alpha=.49, linewidths=.85,
+                                         label='Дорожный граф GTA SA'))
         nodes = graph.xyz[:, :2]
         show = ((nodes >= lo) & (nodes <= hi)).all(axis=1)
         ax.scatter(*nodes[show].T, c=colors['road'], alpha=.47, s=4, linewidths=0, zorder=2)
@@ -167,9 +174,9 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
                           bbox=dict(boxstyle='circle,pad=.21', fc=colors['actual'], ec=colors['background']),
                           arrowprops=dict(arrowstyle='-', color=colors['actual'], lw=.7, shrinkA=1, shrinkB=1))
     if markers:
-        key.text(0, .74, 'КАДРЫ ИЗ ОТЧЁТА 02', color=colors['teacher'], fontsize=9, weight='bold')
+        key.text(0, .66, 'КАДРЫ ИЗ ОТЧЁТА 02', color=colors['teacher'], fontsize=9, weight='bold')
         for index, label, _ in markers:
-            key.text(0, .74 - index * .054, f'{index:02}   {label}', color=colors['ink'], fontsize=9)
+            key.text(0, .66 - index * .054, f'{index:02}   {label}', color=colors['ink'], fontsize=9)
     finish = actual_xy[-1]
     detail = panel(grid[2, 0], '02    Место завершения заезда')
     map_panel(detail,
@@ -178,6 +185,9 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
                     textcoords='offset points', color=state_color, fontsize=10, weight='bold')
 
     ax = panel(grid[0, 1], '03    Скорость и команды')
+    timeouts = sum(event['reason'] == 'reply_timeout' for event in drive['inputs'])
+    ax.text(1, 1.07, f'Отпускания по таймауту · {timeouts}', transform=ax.transAxes,
+            ha='right', va='bottom', color=colors['stop'] if timeouts else colors['muted'], fontsize=9)
     ax.plot(time, target, color=colors['teacher'], lw=1.3, ls='--', label='Цель')
     ax.plot(time, speed, color=colors['actual'], lw=1.6, label='Измерено')
     gas = [row['seconds'] for row in rows if 'KeyW' in row['keys']]
@@ -220,6 +230,7 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
     reason = {'damage_or_vehicle_lost': 'Сработала защита по состоянию скутера',
               'vehicle_relocalization_timeout': 'Контроллер остановился после ожидания позиции',
               'time_limit': 'Истёк лимит времени', 'startup_confirmation_timeout': 'Поза для старта не подтвердилась',
+              'vehicle_motion_without_route_progress': 'Защита сработала при движении без прогресса',
               'vehicle_camera_trace_end_confirmed': 'Конец записи подтверждён'}
     fig.text(.055, .052, f'Дорожный граф · {len(graph.xyz):,} узлов · {len(graph.to):,} направленных связей',
              color=colors['muted'], fontsize=10)
@@ -247,18 +258,19 @@ def report_frames(rows):
             selected.setdefault(row['sequence'], (label, row['seconds']))
 
     confirmed = [row for row in archived if row['pose']['state'] == 'localized']
-    offer('Подтверждение старта', confirmed[0] if confirmed else None)
+    first = next((row for row in rows if row['pose']['state'] == 'localized'), None)
+    if confirmed:
+        offer('Первое подтверждение позы' if confirmed[0] is first else 'Первая сохранённая поза', confirmed[0])
     late = next((row for row in archived if row['sourceAgeMs'] >= 250), None)
     offer('Кадр старше порога', late)
     if late:
-        offer('После паузы', next((row for row in confirmed if row['sequence'] > late['sequence']), None))
+        offer('После пропуска кадра', next((row for row in confirmed if row['sequence'] > late['sequence']), None))
     advancing = [row for row in confirmed if row['plan']['progressFraction'] is not None]
     if advancing:
-        final = max(advancing, key=lambda row: row['plan']['progressFraction'])
-        end = final['plan']['progressFraction']
+        end = max(row['plan']['progressFraction'] for row in advancing)
         for fraction in (.25, .55):
             offer('На маршруте', min(advancing, key=lambda row: abs(row['plan']['progressFraction'] - end*fraction)))
-        offer('Последняя сохранённая поза', final)
+        offer('Последняя сохранённая поза', advancing[-1])
     elif archived:
         offer('Первый кадр', archived[0])
         offer('Последний сохранённый кадр', archived[-1])

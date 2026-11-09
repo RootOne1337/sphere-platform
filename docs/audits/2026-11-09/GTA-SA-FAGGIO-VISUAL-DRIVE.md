@@ -51,6 +51,16 @@ The region report uses polygons marked during review and counts the features det
 
 The tested map already has few tracks on the left facade. Compact export further thins out the sign, the palm and the region behind the fence. The arch region still has compact landmarks but yields few descriptor pairs. Most pairs already established on the arches pass PnP, so lowering the pose threshold would leave the main deficit unresolved. The next comparison needs to measure whether a different export distribution improves support and pose continuity on independent frames without raising matching latency or false starts.
 
+## First window of the five-minute reference
+
+The first bitstream window spans 0–69.973 s and contains 1,674 frames. The initial work on `C:` stopped at the disk-space guard. The reconstruction and sparse export now measure the volume that actually holds their output. The host-wide physical-memory and commit checks still apply. A CPU-only retry on `D:` restored 139/230 cameras and missed the first 30.103 s. Learned recovery could not create hard links on that exFAT volume. The same input on the NTFS volume `G:` restored 230/230 selected cameras and 15,655 native points with a mean reprojection error of 0.703 px. The prepared localization map contains 4,096 landmarks. Its state is ready for camera-trace localization and carries `executionQualified: false`.
+
+The 5 Hz closed-loop replay `faggio-visual-road-segment01-v1` used that map and ended with `vehicle_camera_trace_end_confirmed`. The first confirmed pose and first held throttle appear at 2.29 s. The run travelled 527.47 map units in 161.84 s, reached 99.94% geometric progress and ended with 0 km/h and health 1,000. Its last measured location was `(2734,-1892)`, two map units from the last sampled reference location. There were 783 confirmed poses in 807 observations, with a p95 source age of 205 ms, 5 observations at or over 250 ms, and a p95 deviation from the trace of 1.00 map unit. The browser logged 80 input releases on reply timeout. The report files were generated directly by the replay runner. Four sampled panels displayed the original solver's inlier coordinates from the live run. The rejected opening frame used a separate recheck and displayed 159 verified matches.
+
+The 8 Hz repeat used the same map, renderer, weather, speed cap, steering gain, lookahead and freshness limit. It reached 99.90% progress after 177.17 s and stopped sending input with `vehicle_motion_without_route_progress`. The last measured position was `(2732,-1892)` with health 1,000 and a reported speed of 7 km/h, so the run did not meet the arrival condition. It confirmed 1,308 of 1,328 poses. Source-age p95 was 196 ms, the browser-side interval between applied decisions had a p95 of 263 ms, and p95 deviation was again 1.00 map unit. Reply-timeout releases fell from 80 to 53 while ordinary throttle releases rose from 109 to 184. These runs do not support making 8 Hz the default.
+
+Near the end of the repeat, the requested brake stayed active as displayed speed fell from 10 to 1 km/h and climbed back to 9. The reported position subsequently moved back along the route and the controller raised the target from 0 to 25 km/h. The viewer exposes rounded absolute speed, and its `KeyS` input also feeds negative longitudinal demand. Signed speed was not recorded in this run. Reversal and endpoint re-entry are a specific hypothesis to verify before changing the arrival policy.
+
 ## Reproduce in the isolated browser lab
 
 Use a Python environment with Playwright, OpenCV matching the prepared map, and the local Sphere runtime dependencies. Run the plotter with Matplotlib. Keep the inspected vendor assets, recording, reconstruction and results in the ignored local pilot directory.
@@ -66,4 +76,4 @@ python -m scripts.pilot.browser_route_lab.follow_faggio --job $job --record $rec
   --report-roads "$lab/roads-3e5bee197f05.bin" --report-teacher "$lab/runs/faggio-road-graph-day-5min-v1"
 ```
 
-`--parent-record` allows the first hash-bound slice to reuse its parent's spawn and speed timeline, restricted to that slice. Moving between maps and validating a single uninterrupted five-minute replay remain open.
+`--parent-record` allows the first hash-bound slice to reuse its parent's spawn and speed timeline, restricted to that slice. `--observation-hz 8` selects the faster request cadence for controlled comparisons. Moving between maps and validating a single uninterrupted five-minute replay remain open.

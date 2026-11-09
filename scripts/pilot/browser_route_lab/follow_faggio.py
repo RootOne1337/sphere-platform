@@ -129,7 +129,7 @@ def pitch(page, dy):
 
 
 def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, lookahead=None, steering_gain=1.,
-           parent_record=None):
+           parent_record=None, observation_hz=5):
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
 
     initialize_route_cpu_runtime()
@@ -185,6 +185,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             schema='sphere-browser-faggio-closed-loop-v1', phase=phase, failure=failure,
             reference=str(speed_record), cameraReference=str(record), referenceEndSeconds=reference_end,
             job=str(job), secondsLimit=seconds, speedCapKmh=speed_cap,
+            observationHz=observation_hz,
             referenceSpeedSha256=speed_sha,
             sourceHashes=proof['sourceHashes'], sourceUnchanged=hashes_unchanged(job, proof['sourceHashes']),
             runtimeHashes=runtime_hashes, runtimeUnchanged=hashes_unchanged(REPO, runtime_hashes),
@@ -238,6 +239,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             sequence = archived = diagnostic_frames = 0
             last_bucket = 0
             last_diagnostic_at = -1.
+            archived_first_qualified = False
             try:
                 while (tick := time.perf_counter()) - started < seconds:
                     sample = page.evaluate('''async sequence => {
@@ -293,12 +295,14 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         pixels = None
                         bucket = int(29 * (plan['progressFraction'] or 0.))
                         diagnostic = not qualified and diagnostic_frames < 10 and tick - started - last_diagnostic_at >= .8
-                        if archived < 48 and (len(rows) < 8 or diagnostic or bucket > last_bucket):
+                        first_qualified = qualified and not archived_first_qualified
+                        if archived < 48 and (len(rows) < 8 or first_qualified or diagnostic or bucket > last_bucket):
                             frame_name = f'frames/{sequence:06}.jpg'
                             (output / frame_name).write_bytes(raw)
                             if pose.state in {'localized', 'confirming'} and tracker.current_pixels is not None:
                                 pixels = tracker.current_pixels.tolist()
                             archived += 1
+                            archived_first_qualified |= qualified
                             last_bucket = max(last_bucket, bucket)
                             if diagnostic:
                                 diagnostic_frames += 1
@@ -307,6 +311,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                          sourceAgeMs=age, kmh=sample.get('kmh'), health=sample['health'],
                                          diagnostic=tracker.last_diagnostic, keys=applied['held'], frame=frame_name,
                                          currentInlierPixels=pixels,
+                                         decisionBrowserMs=applied['nowMs'],
                                          requestedAnalogSteering=steering if analog else None,
                                          at=position['at'][:2] if position else None))
                         if len(rows) % 25 == 0:
@@ -317,7 +322,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         if not driver.started and tick - started >= 18:
                             phase = 'startup_confirmation_timeout'
                             break
-                    time.sleep(max(0., .2 - (time.perf_counter() - tick)))
+                    time.sleep(max(0., 1 / observation_hz - (time.perf_counter() - tick)))
                 else:
                     phase = 'time_limit'
             finally:
@@ -348,6 +353,8 @@ def main():
     parser.add_argument('--analog', action='store_true', help='use the native gamepad steering axis')
     parser.add_argument('--lookahead', type=float, help='recorded seconds used for the pursuit target')
     parser.add_argument('--steering-gain', type=float, default=1., help='calibrate the native steering axis')
+    parser.add_argument('--observation-hz', type=int, choices=(5, 8), default=5,
+                        help='compare fixed request cadences under the same 250 ms freshness checks')
     parser.add_argument('--report-roads', type=Path, help='generate reports with this inspected road graph')
     parser.add_argument('--report-teacher', type=Path, help='include this native road reference in the reports')
     args = parser.parse_args()
@@ -360,7 +367,8 @@ def main():
         parser.error('Use a local pilot output, 60–360 seconds, 1–25 km/h and analog steering gain 1–2.8')
     follow(args.job.resolve(), args.record.resolve(), args.renderer.resolve(), output,
            seconds=args.seconds, speed_cap=args.speed_cap, analog=args.analog, lookahead=args.lookahead,
-           steering_gain=args.steering_gain, parent_record=args.parent_record.resolve() if args.parent_record else None)
+           steering_gain=args.steering_gain, parent_record=args.parent_record.resolve() if args.parent_record else None,
+           observation_hz=args.observation_hz)
     if args.report_roads:
         from scripts.pilot.browser_route_lab.plot_faggio import generate
 
