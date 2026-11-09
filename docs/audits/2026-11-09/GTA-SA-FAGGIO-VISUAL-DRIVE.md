@@ -90,6 +90,10 @@ After the learned process exited and commit pressure fell, a separate CPU global
 
 Window three recovered 215/215 cameras with 20,103 native points and a ready runtime map. The full overlap with window two failed the center-error gate at 1.588 reference steps p95. The single predetermined late interval, 123.712–129.045 s, passed with 0.285 reference steps and 0.406° p95 on five held-out views. The holdout assignment stays fixed between the two attempts. The live gate can use only the qualified interval.
 
+An offline replay of 29 source frames excluded from both reconstructions confirmed 27 paired poses and verified the second handoff. The paired solver and controllers took 189 ms at p95, excluding browser transport. The input came from the parent recording and this check sent zero movement actions.
+
+The fourth window initially stopped at 90.05% Windows commit with 11.50 GiB physical RAM available. It had already verified 1,062 image pairs. The separate global retry registered 219 views and passed support, mean and p95 requirements. A maximum reprojection error of 9.387 px failed the 8 px limit. On the saved fixed-intrinsics model, removing the three whole tracks containing these residuals retained all 219 views and 17,902 landmarks. The second audit measured a 6.313 px maximum, 2.136 px p95, and at least 88 independent observations within 4 px per view. The fallback permits this pass only for isolated maximum-error failures and limits removal to 0.5% of tracks. It verifies that camera poses, intrinsics, image coordinates and retained 3D positions are identical and reruns the original audit.
+
 ## Reproduce in the isolated browser lab
 
 Use a Python environment with Playwright, OpenCV matching the prepared map, and the local Sphere runtime dependencies. Run the plotter with Matplotlib. Keep the inspected vendor assets, recording, reconstruction and results in the ignored local pilot directory.

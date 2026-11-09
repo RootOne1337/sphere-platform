@@ -168,6 +168,31 @@ def test_existing_global_intent_cannot_repeat_native_work(tmp_path, monkeypatch)
     assert len(calls) == 1
 
 
+@pytest.mark.parametrize('can_prune', [False, True])
+def test_maximum_only_failure_can_remove_a_bounded_whole_track(monkeypatch, can_prune):
+    from scripts.pilot import route_native_track_policy as policy
+    from tests.test_route_native_track_policy import model
+
+    reconstruction = model()
+    reconstruction.update_point_3d_errors = lambda: None
+    reconstruction.images[1].points2D[0].xy[0] += 9
+    before = policy.measurement_signature(reconstruction)
+    if not can_prune:
+        with pytest.raises(policy.NativeTrackMeasuredSupportError):
+            global_recovery._audit_with_track_pruning(reconstruction, lambda: None)
+        assert policy.measurement_signature(reconstruction) == before
+        return
+
+    # Permit exactly one track out of this small fixture.
+    monkeypatch.setattr(global_recovery, 'MAX_OUTLIER_TRACK_FRACTION', .05)
+    audit, removed = global_recovery._audit_with_track_pruning(reconstruction, lambda: None)
+    assert removed == [1]
+    assert audit['minimum_camera_support_4px'] == 19
+    assert audit['actual_reprojection_px']['maximum'] < 1e-10
+    del before['xyz'][1]
+    assert policy.measurement_signature(reconstruction) == before
+
+
 @pytest.mark.parametrize('kind', ['audit_failure', 'intrinsics_changed', 'pixels_changed', 'success'])
 def test_qualification_runs_fixed_k_child_and_strict_native_audit(tmp_path, monkeypatch, kind):
     from scripts.pilot import route_native_track_policy as policy

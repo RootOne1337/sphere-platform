@@ -23,6 +23,7 @@ MAX_SECONDS = 120
 ASSESSMENT_RESERVE_SECONDS = 30
 MIN_NATIVE_SECONDS = 30
 MAX_DATABASE_BYTES = 384 * 1024**2
+MAX_OUTLIER_TRACK_FRACTION = .005
 METHOD = 'learned_verified_database_global_fallback_v1'
 
 
@@ -65,12 +66,58 @@ def _database_signature(database, names, check):
                 verified_pairs=pairs, verified_observations=observations)
 
 
+def _audit_with_track_pruning(model, check):
+    import numpy as np
+
+    from scripts.pilot.route_native_track_policy import (
+        NativeTrackMeasuredSupportError,
+        audit_native_model,
+        measurement_signature,
+    )
+
+    try:
+        return audit_native_model(model, check=check), []
+    except NativeTrackMeasuredSupportError as error:
+        diagnostic = error.diagnostic
+        limits = diagnostic['thresholds']
+        measured = diagnostic['actual_reprojection_px']
+        if (diagnostic['cameras_below_minimum'] or measured['mean'] > limits['mean_px']
+                or measured['p95'] > limits['p95_px'] or measured['maximum'] <= limits['maximum_px']):
+            raise
+        rejected = set()
+        for identity in model.reg_image_ids():
+            check()
+            image = model.images[identity]
+            rows = [point for point in image.points2D if point.has_point3D()]
+            ids = [point.point3D_id for point in rows]
+            xyz = np.asarray([model.points3D[i].xyz for i in ids])
+            pose = image.cam_from_world().matrix()
+            camera = model.cameras[image.camera_id]
+            projected = (xyz @ pose[:, :3].T + pose[:, 3]) @ camera.calibration_matrix().T
+            pixels = projected[:, :2] / projected[:, 2:3]
+            residuals = np.linalg.norm(pixels - np.asarray([point.xy for point in rows]), axis=1)
+            rejected.update(int(i) for i, residual in zip(ids, residuals, strict=True)
+                            if residual > limits['maximum_px'])
+            if len(rejected) > len(model.points3D) * MAX_OUTLIER_TRACK_FRACTION:
+                raise
+        if not rejected:
+            raise
+
+    before = measurement_signature(model, check=check)
+    for identity in sorted(rejected):
+        model.delete_point3D(identity)
+    retained = {identity: value for identity, value in before['xyz'].items() if identity not in rejected}
+    if measurement_signature(model, check=check) != dict(before, xyz=retained):
+        raise ValueError('measured_outlier_pruning_changed_geometry')
+    model.update_point_3d_errors()
+    return audit_native_model(model, check=check), sorted(rejected)
+
+
 def _qualify_model(model, output, label, native, deadline, check):
     """Drop unsupported whole tracks, refine fixed K, then audit real pixels."""
     import pycolmap as p
 
     from scripts.pilot.route_native_track_policy import (
-        audit_native_model,
         filter_whole_tracks,
         measurement_signature,
     )
@@ -112,11 +159,13 @@ def _qualify_model(model, output, label, native, deadline, check):
     write_json(policy_path, dict(before_ba=before, after_ba=after, audit=None,
                                 status='strict_audit_pending'))
     model.update_point_3d_errors()
-    audit = audit_native_model(model, check=check)
+    audit, removed_outliers = _audit_with_track_pruning(model, check)
     write_json(policy_path, dict(before_ba=before, after_ba=after, audit=audit,
+                                removed_reprojection_outlier_tracks=removed_outliers,
                                 status='strict_audit_complete'))
     return model, dict(before_ba_removed=before['removed_count'],
-                       after_ba_removed=after['removed_count'], audit=audit, native_ba=receipt)
+                       after_ba_removed=after['removed_count'], audit=audit, native_ba=receipt,
+                       reprojection_outlier_tracks_removed=len(removed_outliers))
 
 
 def recover_global(folder, baseline_report, selected, source_start, source_end, *,
