@@ -15,11 +15,14 @@ from PIL import Image, ImageDraw, ImageFont
 
 from scripts.pilot.atomic_json import write_json
 from scripts.pilot.browser_route_lab.follow_world import file_sha
+from scripts.pilot.browser_route_lab.road_graph import ROAD_GRAPH_SHA256, RoadGraph
 
 WIDTH, HEIGHT = 1440, 810
 VIEW = (28, 112)
 TEAL, GREEN, ORANGE = (233, 207, 60), (142, 232, 86), (119, 184, 255)
 WHITE, MUTED, GRID = (246, 240, 230), (185, 169, 147), (61, 48, 36)
+FLOW_GREEN = (123, 166, 99)
+ROAD = (104, 81, 60)
 CLOCK = Fraction(1, 90000)
 
 
@@ -44,6 +47,15 @@ def numeric(canvas, value, point, color=WHITE, size=.67):
 def line(canvas, xy, color, width):
     if len(xy) >= 2:
         cv.polylines(canvas, [np.rint(xy).astype(np.int32)], False, color, width, cv.LINE_AA)
+
+
+def control_bar(canvas, x, y, value, color):
+    value = float(np.clip(value or 0., -1., 1.))
+    cv.rectangle(canvas, (x, y), (x + 134, y + 5), GRID, -1)
+    center, end = x + 67, x + 67 + round(66 * value)
+    if end != center:
+        cv.rectangle(canvas, (min(center, end), y), (max(center, end), y + 5), color, -1)
+    cv.line(canvas, (center, y - 2), (center, y + 7), MUTED, 1)
 
 
 def nearest(times, query):
@@ -86,6 +98,27 @@ def map_layout(route, poses):
         return (((np.asarray(xyz) - origin) @ horizontal) - (low + high) / 2) * [scale, -scale] + [1208, 325]
 
     return place(trace), place(route['points']), [None if pose is None else place(pose) for pose in poses]
+
+
+def road_map_layout(drive, rows, graph, teacher):
+    receipt = teacher / 'capture.json'
+    if file_sha(receipt) != file_sha(Path(drive['reference']) / 'capture.json'):
+        raise ValueError('The road report must use the recording bound to this drive')
+    steps = teacher / 'teacher-progress.json'
+    trace = np.asarray([row['at'][:2] for row in read(steps)['steps']], float)
+    if len(trace) < 2 or not np.isfinite(trace).all():
+        raise ValueError('The road report requires a finite reference trace')
+    low, high = trace.min(axis=0), trace.max(axis=0)
+    scale = min(310 / max(high[0] - low[0], 1.), 222 / max(high[1] - low[1], 1.))
+
+    def place(xy):
+        return (np.asarray(xy) - (low + high) / 2) * [scale, -scale] + [1211, 326]
+
+    start = np.repeat(np.arange(len(graph.xyz)), np.diff(graph.first))
+    links = np.unique(np.sort(np.column_stack((start, graph.to)), axis=1), axis=0)
+    projected = np.rint(place(graph.xyz[:, :2])).astype(int)
+    edges = projected[links]
+    return place(trace), edges, [None if row['at'] is None else place(row['at']) for row in rows]
 
 
 def source_map(job, hashes):
@@ -133,7 +166,7 @@ def drive_map(drive, rows):
     return dict(camera_trace=np.concatenate(traces), points=np.concatenate(clouds)), poses
 
 
-def render(folder, output):
+def render(folder, output, *, roads=None, teacher=None):
     cv.setNumThreads(2)
     drive = read(folder / 'progress.json')
     capture = read(folder / 'live-drive-capture.json')
@@ -155,8 +188,16 @@ def render(folder, output):
     sampled_frames = {int(anchor): row for anchor, row in zip(anchors, rows) if row['frame']}
     alignment_errors = []
     finish = drive['phase'] == 'vehicle_camera_trace_end_confirmed'
+    visual_only = drive.get('controlInputs', {}).get('videoOnly', False)
+    feedback = 'положение и темп из видео' if visual_only else 'положение из видео · скорость из симулятора'
+    if (roads is None) != (teacher is None):
+        raise ValueError('Supply both report roads and the matching reference folder')
     route, poses = drive_map(drive, rows)
-    route_xy, cloud_xy, positions = map_layout(route, poses)
+    road_edges = None
+    if roads is not None:
+        route_xy, road_edges, positions = road_map_layout(drive, rows, RoadGraph(roads), teacher)
+    else:
+        route_xy, cloud_xy, positions = map_layout(route, poses)
     base = np.full((HEIGHT, WIDTH, 3), (31, 19, 12), np.uint8)
     cv.rectangle(base, (1012, 111), (1410, 652), (43, 29, 20), -1)
     cv.rectangle(base, (1030, 190), (1392, 461), (37, 24, 16), -1)
@@ -164,9 +205,15 @@ def render(folder, output):
         cv.line(base, (x, 190), (x, 460), GRID, 1)
     for y in range(201, 461, 28):
         cv.line(base, (1031, y), (1391, y), GRID, 1)
-    for x, y in cloud_xy[::2].astype(int):
-        if 1034 <= x <= 1388 and 194 <= y <= 456:
-            cv.circle(base, (x, y), 1, (95, 71, 56), -1)
+    if road_edges is None:
+        for x, y in cloud_xy[::2].astype(int):
+            if 1034 <= x <= 1388 and 194 <= y <= 456:
+                cv.circle(base, (x, y), 1, (95, 71, 56), -1)
+    else:
+        for first, last in road_edges:
+            visible, first, last = cv.clipLine((1031, 191, 361, 270), tuple(first), tuple(last))
+            if visible:
+                cv.line(base, first, last, ROAD, 1, cv.LINE_AA)
     line(base, route_xy, TEAL, 3)
     cv.circle(base, tuple(route_xy[0].astype(int)), 5, WHITE, 1, cv.LINE_AA)
     cv.drawMarker(base, tuple(route_xy[-1].astype(int)), WHITE, cv.MARKER_TILTED_CROSS, 12, 2, cv.LINE_AA)
@@ -174,18 +221,25 @@ def render(folder, output):
     span = f'ПЕРВОЕ ОКНО · 0–{window:.0f} С' if window is not None else 'ПОЛНОЕ ОКНО ЗАПИСИ'
     if duration := drive.get('referenceDurationSeconds'):
         span = f'ВЕСЬ МАРШРУТ · {duration:.0f} С'
+    if visual_only:
+        span = 'УПРАВЛЕНИЕ ПО ВИДЕО'
+    road_legend = [] if road_edges is None else [(1320, 476, 'Дороги', 17, MUTED)]
+    speed_legend = [] if not visual_only else [(1034, 676, 'Замер симулятора', 15, MUTED)]
     base = labels(base, [
         (28, 17, 'SPHERE LAB     /     GTA SAN ANDREAS · EAST BEACH', 17, TEAL),
         (28, 42, 'Faggio · живой автономный заезд', 37, WHITE),
         (1100, 51, span, 19, MUTED),
         (1033, 129, 'Маршрут и положение', 25, WHITE),
-        (1034, 163, 'Проекция 3D-карты · условные единицы', 15, MUTED),
+        (1034, 163, 'Дорожный граф GTA SA · данные отчёта' if roads is not None
+         else 'Проекция 3D-карты · условные единицы', 15, MUTED),
         (1034, 476, 'Эталон', 17, TEAL), (1175, 476, 'Ход бота', 17, GREEN),
-        (1034, 539, 'Скорость симулятора', 15, MUTED), (1230, 539, 'Опоры в кадре', 15, MUTED),
-        (28, 677, 'Опоры из 3D-карты', 18, GREEN), (260, 677, 'Проекция пути вперёд', 18, TEAL),
-        (605, 678, 'Точки между замерами ведёт оптический поток', 16, MUTED),
-        (28, 775, 'Запись игрового экрана · 1× · положение по видео, скорость из симулятора', 15, MUTED),
-    ])
+        (1034, 514, 'Темп / цель · отн. ед.' if visual_only else 'Скорость симулятора', 15, MUTED),
+        (1230, 514, 'Опоры в кадре', 15, MUTED),
+        (1034, 563, 'Руль', 14, MUTED), (1230, 563, 'Тормоз / газ', 14, MUTED),
+        (28, 677, 'Измеренные опоры', 17, GREEN), (248, 677, 'Опоры между замерами', 17, FLOW_GREEN),
+        (517, 677, 'Проекция пути вперёд', 17, TEAL),
+        (28, 775, f'Запись игрового экрана · 1× · {feedback}', 15, MUTED),
+    ] + road_legend + speed_legend)
     statuses = {}
     for name, caption, color in [('live', 'ПОЗА ПОДТВЕРЖДЕНА', GREEN), ('wait', 'ПОЗА ОЖИДАЕТСЯ', ORANGE),
                                  ('done', 'ФИНИШ ПОДТВЕРЖДЁН', GREEN), ('stop', 'ПРОГОН ОСТАНОВЛЕН', ORANGE)]:
@@ -222,7 +276,7 @@ def render(folder, output):
             for x, y in np.rint(pixels).astype(int):
                 if 2 <= x < 958 and 2 <= y < 538:
                     cv.circle(frame, (x, y), 4, (30, 26, 15), -1, cv.LINE_AA)
-                    cv.circle(frame, (x, y), 2, GREEN, -1, cv.LINE_AA)
+                    cv.circle(frame, (x, y), 2, GREEN if index == anchor else FLOW_GREEN, -1, cv.LINE_AA)
             if len(path) >= 2:
                 line(frame, path, (43, 34, 13), 8)
                 line(frame, path, TEAL, 4)
@@ -238,16 +292,28 @@ def render(folder, output):
             upto = int(np.searchsorted(decisions, capture_times[index], side='right')) - 1
             if upto >= 0:
                 actual = rows[upto]
-                if positions[upto] is not None and actual['pose']['state'] == 'localized':
+                show_position = positions[upto] is not None and (roads is not None
+                                                               or actual['pose']['state'] == 'localized')
+                if show_position:
                     point = tuple(positions[upto].astype(int))
-                    if not evidence or np.linalg.norm(np.subtract(point, evidence[-1])) >= 2:
-                        evidence.append(point)
+                    if 1034 <= point[0] <= 1388 and 194 <= point[1] <= 456:
+                        if not evidence or np.linalg.norm(np.subtract(point, evidence[-1])) >= 2:
+                            evidence.append(point)
+                        cv.circle(canvas, point, 7, GREEN, -1, cv.LINE_AA)
                 line(canvas, evidence, GREEN, 3)
-                if positions[upto] is not None and actual['pose']['state'] == 'localized':
-                    cv.circle(canvas, tuple(positions[upto].astype(int)), 7, GREEN, -1, cv.LINE_AA)
                 progress = actual.get('referenceProgressFraction', actual['plan']['progressFraction']) or 0.
-                numeric(canvas, f'{actual["kmh"]:02} km/h', (1034, 574), size=.76)
-                numeric(canvas, str(len(pixels)) if len(pixels) else '-', (1230, 574), GREEN, .76)
+                if visual_only:
+                    values = (actual['plan'].get(key) for key in ('observedVisualPace', 'targetVisualPace'))
+                    metric = ' / '.join('-' if value is None else f'{value:.1f}' for value in values)
+                    if actual.get('kmh') is not None:
+                        numeric(canvas, f'{actual["kmh"]:02} km/h', (1200, 692))
+                else:
+                    metric = '-' if actual['kmh'] is None else f'{actual["kmh"]:02} km/h'
+                numeric(canvas, metric, (1034, 550), size=.72)
+                numeric(canvas, str(len(pixels)) if len(pixels) else '-', (1230, 550), GREEN, .72)
+                control_bar(canvas, 1034, 591, actual.get('requestedAnalogSteering'), TEAL)
+                pedal = actual.get('appliedAnalogPedal')
+                control_bar(canvas, 1230, 591, pedal, ORANGE if (pedal or 0.) < 0 else GREEN)
             else:
                 progress = 0.
             closed = capture_times[index] >= decisions[-1] or index == len(frames) - 1
@@ -294,6 +360,8 @@ def render(folder, output):
     write_json(output.with_suffix('.json'), dict(phase=drive['phase'], captureFrames=count,
                durationSeconds=float(times[-1] / 1000), sourceVideoSha256=capture['videoSha256'],
                annotatedVideoSha256=file_sha(output), maxCaptureGapMs=float(np.diff(times).max()),
+               roadGraphSha256=ROAD_GRAPH_SHA256 if roads is not None else None,
+               roadReferenceSha256=file_sha(teacher / 'teacher-progress.json') if teacher is not None else None,
                synchronizedJpegChecks=len(alignment_errors),
                alignmentMeanAbsoluteLumaP95=float(np.percentile(alignment_errors, 95)) if alignment_errors else None,
                **stats))
@@ -303,8 +371,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--report-roads', type=Path)
+    parser.add_argument('--report-teacher', type=Path)
     args = parser.parse_args()
-    render(args.run, args.output)
+    render(args.run, args.output, roads=args.report_roads, teacher=args.report_teacher)
 
 
 if __name__ == '__main__':

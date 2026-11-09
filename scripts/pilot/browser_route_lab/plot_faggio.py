@@ -14,6 +14,7 @@ from matplotlib.ticker import MaxNLocator
 
 from scripts.pilot.browser_route_lab.faggio_report_style import COLORS as colors
 from scripts.pilot.browser_route_lab.faggio_report_style import apply, heading
+from scripts.pilot.browser_route_lab.follow_world import file_sha
 from scripts.pilot.browser_route_lab.road_graph import RoadGraph
 
 
@@ -49,10 +50,13 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
     rows = drive['observations']
     if not rows:
         raise ValueError('The drive has no measured observations to plot')
+    visual_only = drive.get('controlInputs', {}).get('videoOnly', False)
+    if visual_only and file_sha(teacher_folder / 'capture.json') != file_sha(Path(drive['reference']) / 'capture.json'):
+        raise ValueError('The road report must use the recording bound to this drive')
     teacher_steps = read(teacher_folder / 'teacher-progress.json')['steps']
     taught = positions(teacher_steps)
     minutes, seconds = divmod(round(teacher_steps[-1]['seconds']), 60)
-    reference = read(Path(drive['reference']) / 'teacher-progress.json')['steps']
+    reference = teacher_steps if visual_only else read(Path(drive['reference']) / 'teacher-progress.json')['steps']
     window_end = drive.get('referenceEndSeconds')
     if window_end is not None:
         reference = [row for row in reference if row['seconds'] <= window_end]
@@ -66,13 +70,14 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
     links = graph.xyz[pairs, :2]
     time = np.array([row['seconds'] for row in rows])
     age = np.array([row['sourceAgeMs'] for row in rows])
-    speed = np.array([row['kmh'] for row in rows], float)
-    target = np.array([row['plan']['targetSpeedKmh'] for row in rows], float)
+    speed = np.array([row['plan'].get('observedVisualPace') if visual_only else row['kmh'] for row in rows], float)
+    target = np.array([row['plan'].get('targetVisualPace' if visual_only else 'targetSpeedKmh')
+                       for row in rows], float)
     supports = np.array([row['pose']['inliers'] for row in rows])
     localized = np.array([row['pose']['state'] == 'localized' for row in rows])
     deviation = nearest_distances(actual, visual)
     progress = np.array([row.get('referenceProgressFraction', row['plan']['progressFraction']) for row in rows], float)
-    analog_pedals = drive.get('pedalPolicy') in {'analog_speed_feedback', 'analog_coast_first'}
+    analog_pedals = drive.get('pedalPolicy', '').startswith('analog_')
     gas = [row['seconds'] for row in rows if 'KeyW' in row['keys'] or (row.get('appliedAnalogPedal') or 0) > 0]
     started = bool(gas) or any(event['action'] == 'down' and event['key'] == 'KeyW' for event in drive['inputs'])
     successful = drive['phase'] == 'vehicle_camera_trace_end_confirmed'
@@ -97,7 +102,8 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
 
     apply(plt)
     fig = plt.figure(figsize=(18, 12), facecolor=colors['background'])
-    subtitle = '12:00 · ясно · фара выключена · положение по видео, скорость из симулятора'
+    feedback = 'положение и темп по видео' if visual_only else 'положение по видео, скорость из симулятора'
+    subtitle = f'12:00 · ясно · фара выключена · {feedback}'
     if window_end is not None:
         subtitle += f' · окно записи 0–{window_end:.1f} с'
     heading(fig, '01', 'Faggio  /  контрольный заезд в ясный полдень', subtitle)
@@ -195,7 +201,7 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
     detail.annotate('Финиш подтверждён' if successful else 'Остановка', finish, xytext=(12, 11),
                     textcoords='offset points', color=state_color, fontsize=10, weight='bold')
 
-    ax = panel(grid[0, 1], '03    Скорость и команды')
+    ax = panel(grid[0, 1], '03    Темп и команды' if visual_only else '03    Скорость и команды')
     timeouts = sum(event['reason'] == 'reply_timeout' for event in drive['inputs'])
     label = f'Отпускания клавиш по таймауту · {timeouts}'
     if analog_pedals:
@@ -208,7 +214,7 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
     ax.plot(time, speed, color=colors['actual'], lw=1.6, label='Измерено')
     if not analog_pedals:
         ax.plot(gas, np.zeros(len(gas)), '|', color=colors['actual'], label='Газ удерживается')
-    ax.set(ylabel='км/ч', ylim=(-1, None))
+    ax.set(ylabel='Темп · отн. ед.' if visual_only else 'км/ч', ylim=(-1, None))
     handles, labels = ax.get_legend_handles_labels()
     if drive.get('steeringPolicy', '').startswith('analog_'):
         twin = ax.twinx()
