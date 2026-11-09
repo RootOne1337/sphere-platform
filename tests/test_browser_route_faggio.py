@@ -67,6 +67,20 @@ def test_analog_pedals_coast_before_cap_and_brake_above_it():
     assert pedals.demand(25, 24, 1.2, qualified=True) > 0.
 
 
+def test_coast_first_waits_for_persistent_minor_overspeed_and_brakes_for_a_turn():
+    pedals = AnalogPedals(25, coast_first=True)
+    assert pedals.demand(25, 21, 0., qualified=True) > 0.
+    assert pedals.demand(25, 26, .2, qualified=True) == 0.
+    assert pedals.demand(25, 26, .4, qualified=True) == 0.
+    assert pedals.demand(25, 26, .6, qualified=True) < 0.
+    assert pedals.demand(25, 26, .8, qualified=False) == 0.
+    assert pedals.demand(25, 26, 1., qualified=True) == 0.
+    assert pedals.demand(25, 28, 1.2, qualified=True) < 0.
+    assert pedals.demand(18, 23, 1.4, qualified=True) < 0.
+    assert pedals.demand(18, 20, 1.6, qualified=True) < 0.
+    assert pedals.demand(18, 19, 1.8, qualified=True) == 0.
+
+
 def test_overlap_descriptors_are_reused_only_in_one_tick():
     shared = FrameDescriptors()
     points = object()

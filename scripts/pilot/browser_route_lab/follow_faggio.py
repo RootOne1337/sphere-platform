@@ -197,7 +197,7 @@ class DriveCapture:
 
 def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, lookahead=None, steering_gain=1.,
            parent_record=None, observation_hz=5, record_drive=False, end_handbrake=False, analog_pedals=False,
-           following_jobs=()):
+           following_jobs=(), coast_first=False):
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
 
     initialize_route_cpu_runtime()
@@ -266,7 +266,10 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     reference_duration = receipt['frames'][-1]['timestampUs'] / 1e6 if following_jobs else None
     rows, inputs, camera_probes = [], [], []
     probe = StationaryPitchProbe()
-    pedals = AnalogPedals(speed_cap)
+    pedals = AnalogPedals(speed_cap, coast_first=coast_first)
+    pedal_policy = 'keyboard_vehicle_plan'
+    if analog_pedals:
+        pedal_policy = 'analog_coast_first' if coast_first else 'analog_speed_feedback'
     phase, failure, scene = 'setup', None, None
     speed_sha = file_sha(speed_path)
     runtime_hashes = {name: file_sha(REPO / name) for name in (
@@ -300,7 +303,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             conditions=scene, poseInput='live canvas JPEG', speedInput='viewer native speed only',
             localizationPolicy='experimental_sparse_anchored_3of5_verified_subpixel',
             steeringPolicy='analog_vehicle_plan' if analog else 'keyboard_vehicle_plan',
-            pedalPolicy='analog_speed_feedback' if analog_pedals else 'keyboard_vehicle_plan',
+            pedalPolicy=pedal_policy,
             terminalBrakeInput='Space' if end_handbrake else 'KeyS',
             pursuitLookaheadSeconds=lookahead, nativeSteeringGain=steering_gain if analog else None,
             coordinatesUsedForControl=False, diagnosticCoordinates='rounded viewer URL',
@@ -553,6 +556,7 @@ def main():
     parser.add_argument('--record-drive', action='store_true', help='archive continuous live canvas footage')
     parser.add_argument('--end-handbrake', action='store_true', help='use the native parking brake at a zero speed target')
     parser.add_argument('--analog-pedals', action='store_true', help='regulate speed through the native analog triggers')
+    parser.add_argument('--coast-first', action='store_true', help='test a coast band before braking')
     parser.add_argument('--report-roads', type=Path, help='generate reports with this inspected road graph')
     parser.add_argument('--report-teacher', type=Path, help='include this native road reference in the reports')
     args = parser.parse_args()
@@ -560,6 +564,8 @@ def main():
         parser.error('Supply both report inputs to generate reports after the drive')
     if args.analog_pedals and not (args.analog and args.end_handbrake):
         parser.error('Analog pedals require analog steering and a terminal handbrake')
+    if args.coast_first and not args.analog_pedals:
+        parser.error('Coast-first testing requires analog pedals')
     if args.next_job and (not args.parent_record or not args.analog_pedals or len(args.next_job) > 7):
         parser.error('Windowed replays need the parent recording, analog pedals and at most eight maps')
     output = args.output.resolve()
@@ -571,7 +577,8 @@ def main():
            seconds=args.seconds, speed_cap=args.speed_cap, analog=args.analog, lookahead=args.lookahead,
            steering_gain=args.steering_gain, parent_record=args.parent_record.resolve() if args.parent_record else None,
            observation_hz=args.observation_hz, record_drive=args.record_drive, end_handbrake=args.end_handbrake,
-           analog_pedals=args.analog_pedals, following_jobs=tuple(path.resolve() for path in args.next_job))
+           analog_pedals=args.analog_pedals, following_jobs=tuple(path.resolve() for path in args.next_job),
+           coast_first=args.coast_first)
     if args.report_roads:
         from scripts.pilot.browser_route_lab.plot_faggio import generate
 
