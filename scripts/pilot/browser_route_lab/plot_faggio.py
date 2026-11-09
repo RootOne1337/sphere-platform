@@ -72,12 +72,10 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
     localized = np.array([row['pose']['state'] == 'localized' for row in rows])
     deviation = nearest_distances(actual, visual)
     progress = np.array([row.get('referenceProgressFraction', row['plan']['progressFraction']) for row in rows], float)
-    analog_pedals = drive.get('pedalPolicy') == 'analog_speed_feedback'
+    analog_pedals = drive.get('pedalPolicy') in {'analog_speed_feedback', 'analog_coast_first'}
     gas = [row['seconds'] for row in rows if 'KeyW' in row['keys'] or (row.get('appliedAnalogPedal') or 0) > 0]
     started = bool(gas) or any(event['action'] == 'down' and event['key'] == 'KeyW' for event in drive['inputs'])
     successful = drive['phase'] == 'vehicle_camera_trace_end_confirmed'
-    if successful:
-        progress[-1] = 1.
     distance = float(np.nansum(np.linalg.norm(np.diff(actual, axis=0), axis=1)))
     markers = []
     if landmarks is not None:
@@ -112,7 +110,7 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
     fig.text(.945, .909, f'{np.count_nonzero(localized)} / {len(rows)} поз  ·  p95 кадра {np.percentile(age, 95):.0f} мс',
              ha='right', color=colors['muted'], fontsize=11)
     for index, (value, label) in enumerate((
-        (f'{np.nanmax(np.r_[0, progress])*100:.2f}%', 'ПРОГРЕСС ПО ЗАПИСИ'),
+        (f'{np.nanmax(np.r_[0, progress])*100:.2f}%', 'МАКС. ПРОГРЕСС ПО ЗАПИСИ'),
         (f'{distance:.1f} ед.', 'ДЛИНА ФАКТИЧЕСКОГО ХОДА'),
         (f'{time[-1]:.1f} с', 'ВРЕМЯ ДО ОСТАНОВКИ'),
         (f'{np.nanpercentile(deviation, 95):.2f} ед.', 'ОТКЛОНЕНИЕ ОТ ЗАПИСИ · P95'),
@@ -139,7 +137,8 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
         show = ((nodes >= lo) & (nodes <= hi)).all(axis=1)
         ax.scatter(*nodes[show].T, c=colors['road'], alpha=.47, s=4, linewidths=0, zorder=2)
         ax.plot(*lane.T, color=colors['lane'], lw=1, linestyle=':', label='Полоса дорожного графа', zorder=3)
-        ax.plot(*taught.T, color=colors['teacher'], lw=1.2, alpha=.78, label=f'Эталон {minutes}:{seconds:02}', zorder=4)
+        ax.plot(*taught.T, color=colors['teacher'], lw=1.2, alpha=.78,
+                label=f'Эталон · {minutes} мин {seconds:02} с', zorder=4)
         ax.plot(*visual.T, color=colors['visual'], lw=1.6, linestyle='--', label='Запись для локализации', zorder=5)
         ax.plot(*actual.T, color=colors['actual'], lw=2.5, label='Ход бота', zorder=6)
         ax.scatter(*actual_xy[0], c=colors['actual'], ec=colors['background'], s=68, zorder=7, marker='o')
@@ -200,7 +199,9 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
     timeouts = sum(event['reason'] == 'reply_timeout' for event in drive['inputs'])
     label = f'Отпускания клавиш по таймауту · {timeouts}'
     if analog_pedals:
-        label = f'Выше {drive["speedCapKmh"]} км/ч · {np.count_nonzero(speed > drive["speedCapKmh"])} замеров'
+        decision_ms = np.array([row.get('decisionBrowserMs', np.nan) for row in rows], float)
+        timeouts = np.count_nonzero(np.diff(decision_ms) >= 250)
+        label = f'Интервалы между командами ≥250 мс · {timeouts}'
     ax.text(1, 1.07, label, transform=ax.transAxes,
             ha='right', va='bottom', color=colors['stop'] if timeouts else colors['muted'], fontsize=9)
     ax.plot(time, target, color=colors['teacher'], lw=1.3, ls='--', label='Цель')

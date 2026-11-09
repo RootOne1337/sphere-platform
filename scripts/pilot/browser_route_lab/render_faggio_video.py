@@ -246,8 +246,6 @@ def render(folder, output):
                 if positions[upto] is not None and actual['pose']['state'] == 'localized':
                     cv.circle(canvas, tuple(positions[upto].astype(int)), 7, GREEN, -1, cv.LINE_AA)
                 progress = actual.get('referenceProgressFraction', actual['plan']['progressFraction']) or 0.
-                if finish and upto == len(rows) - 1:
-                    progress = 1.
                 numeric(canvas, f'{actual["kmh"]:02} km/h', (1034, 574), size=.76)
                 numeric(canvas, str(len(pixels)) if len(pixels) else '-', (1230, 574), GREEN, .76)
             else:
