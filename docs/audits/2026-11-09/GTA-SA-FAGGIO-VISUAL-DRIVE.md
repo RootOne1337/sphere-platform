@@ -106,6 +106,12 @@ The direct handoff between the replacement slices failed at 26.39 reference step
 
 The revised edge check extends a sparse edge only until it contains nine identical views and spans at least five seconds, capped at nine seconds. This qualified the earlier handoff to the intermediate slice using nine views over 6.584 s, including three held-out views. The p95 errors were 0.018 reference steps and 0.105°. With that interval, all six handoffs qualified for live testing over the original 303.044 s recording.
 
+### Completed five-minute reference
+
+The browser replay `faggio-visual-road-full-day-v4` completed all seven maps in a single drive, confirming six live handoffs at source times 60.216, 124.938, 183.799, 196.776, 212.110 and 238.283 s. It reached the visually confirmed final interval at 302.877/303.044 s and stopped at 0 km/h after 461.755 s. Final health was 1000. The observed end was one map unit from the last sampled teaching position. Distance from the recorded path was one unit at p95 and two at maximum, calculated from rounded coordinates after the commands. No coordinates entered the decisions.
+
+The solver confirmed 2,251 of 2,289 live observations. Frame age p95 was 206 ms. Median observed speed was 19 km/h and peak speed was 30 km/h. The coast-first controller measured 258 samples over the 25 km/h target cap and 44 positive-target following samples at or below 1 km/h after the first 30 seconds. Source footage and all seven prepared maps retained their original hashes. The full raw video contains 11,100 frames. This result covers the clear-noon browser scenario and the declared simulator speed feeds.
+
 ## Reproduce in the isolated browser lab
 
 Use a Python environment with Playwright, OpenCV matching the prepared map, and the local Sphere runtime dependencies. Run the plotter with Matplotlib. Keep the inspected vendor assets, recording, reconstruction and results in the ignored local pilot directory.
