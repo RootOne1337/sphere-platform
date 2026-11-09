@@ -78,13 +78,16 @@ def compare(before, after, frames):
     held = np.arange(len(ids)) % 3 == 1
     full = fit_interval(before, after, ai, bi, seconds, held)
     if full['reason'] == 'overlap_alignment_disagrees':
-        # Try one predetermined late interval and retain the original holdout
-        # partition. A handoff then uses only the audited part of the overlap.
-        cut = int(np.searchsorted(seconds, seconds[-1] - 5.5))
-        if cut:
-            late = fit_interval(before, after, ai[cut:], bi[cut:], seconds[cut:], held[cut:])
-            if late['passed']:
-                return dict(late, qualificationInterval='late_overlap', fullOverlap=full)
+        # Test the two fixed edges of the overlap with the same original holdout
+        # partition. Keep a later transition when both edges qualify.
+        late = int(np.searchsorted(seconds, seconds[-1] - 5.5))
+        early = int(np.searchsorted(seconds, seconds[0] + 5.5, side='right'))
+        for label, region in (('late_overlap', slice(late, None)), ('early_overlap', slice(0, early))):
+            if len(seconds[region]) == len(seconds):
+                continue
+            edge = fit_interval(before, after, ai[region], bi[region], seconds[region], held[region])
+            if edge['passed']:
+                return dict(edge, qualificationInterval=label, fullOverlap=full)
     return dict(full, qualificationInterval='full_overlap')
 
 
