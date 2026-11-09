@@ -4,9 +4,10 @@ import math
 
 
 class AnalogPedals:
-    def __init__(self, speed_cap, *, coast_first=False):
+    def __init__(self, speed_cap, *, coast_first=False, visual_pace=False):
         self.speed_cap = speed_cap
         self.coast_first = coast_first
+        self.visual_coast = coast_first and visual_pace
         self.reset()
 
     def reset(self):
@@ -16,6 +17,8 @@ class AnalogPedals:
         self.acceleration = 0.
         self.cap_exceeded_since = None
         self.braking = False
+        self.brake_started_at = None
+        self.brake_ready_at = 0.
 
     def demand(self, target, speed, now, *, qualified):
         if not qualified or target is None or not math.isfinite(target) or target <= .25:
@@ -31,6 +34,8 @@ class AnalogPedals:
         else:
             self.acceleration = 0.
         self.previous_time, self.previous_speed = now, speed
+        if self.visual_coast:
+            return self._visual_demand(target, speed, elapsed, now)
         predicted = speed + .22 * max(0., self.acceleration)
         throttle_scale = 1.
         if self.coast_first:
@@ -61,3 +66,32 @@ class AnalogPedals:
         feedforward = .13 + .009 * target
         demand = max(0., min(1., feedforward + .052 * error + self.integral))
         return throttle_scale * demand if not self.coast_first or error > -1. else 0.
+
+    def _visual_demand(self, target, pace, elapsed, now):
+        target = min(target, self.speed_cap)
+        predicted = max(0., pace + .5 * self.acceleration)
+        excess = min(pace, predicted) - target
+        if excess < max(4., .22 * target):
+            self.cap_exceeded_since = None
+        elif self.cap_exceeded_since is None or elapsed > .4:
+            self.cap_exceeded_since = now
+        # The pose-based pace estimate trails actual deceleration. Brake for
+        # a short interval, then let the next observations settle on coast.
+        if self.brake_started_at is not None:
+            if excess > 2. and now - self.brake_started_at < .22 and elapsed <= .4:
+                return -.16
+            self.brake_started_at = None
+            self.brake_ready_at = now + .45
+        if (self.cap_exceeded_since is not None and now >= self.brake_ready_at
+                and (now - self.cap_exceeded_since >= .32 or excess >= 8.)):
+            self.integral = 0.
+            self.brake_started_at = now
+            return -.16
+        trim = max(0., min(1., (target + 2. - predicted) / 4.))
+        elapsed = min(.25, max(0., elapsed))
+        if trim < .4:
+            self.integral *= 1. - 2. * elapsed
+        else:
+            self.integral = max(-.12, min(.18, self.integral + .012 * (target - predicted) * elapsed))
+        demand = .18 + .009 * target + .055 * (target - predicted) + self.integral
+        return trim * max(0., min(1., demand))

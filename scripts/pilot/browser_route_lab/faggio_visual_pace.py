@@ -1,0 +1,84 @@
+"""Scale-free longitudinal feedback for the isolated browser experiment."""
+
+import math
+from collections import deque
+
+from motor_worker.vehicle_route import VehicleRouteFollower
+
+
+class VisualPace:
+    """Use one map scale for the recorded and current camera displacements."""
+
+    UNITS_PER_REFERENCE_MEDIAN = 20.
+
+    def __init__(self, route):
+        import numpy as np
+
+        self.np = np
+        self.times = np.asarray(route.source_seconds, float)
+        trace = np.asarray(route.camera_trace, float)
+        rates = np.linalg.norm(np.diff(trace, axis=0), axis=1) / np.diff(self.times)
+        moving = rates[rates > max(1e-9, .12 * np.percentile(rates, 90))]
+        if not len(moving) or not np.isfinite(rates).all():
+            raise ValueError('Visual pace requires a moving camera trace')
+        self.scale = self.UNITS_PER_REFERENCE_MEDIAN / float(np.median(moving))
+        self.reference = rates * self.scale
+        self.midpoints = (self.times[:-1] + self.times[1:]) * .5
+        self.samples = deque(maxlen=6)
+
+    def sample(self, ticks):
+        at = ticks / 90000
+        if at >= self.times[-1]:
+            return 0.
+        # A median of neighbouring reference rates absorbs one short SfM step
+        # without moving the confirmed endpoint or importing a speed reading.
+        times = at + self.np.linspace(-.45, .45, 7)
+        rates = self.np.interp(times, self.midpoints, self.reference)
+        return float(self.np.clip(self.np.median(rates), 0., 100.))
+
+    def preview(self, ticks, horizon_ticks):
+        return min(self.sample(ticks + horizon_ticks * index / 4) for index in range(1, 5))
+
+    def observe(self, pose, now):
+        if (pose.reason == 'route_repeated_rgb_not_independent'
+                and self.samples and 0 <= now - self.samples[-1][0] <= .55):
+            # Identical images cannot vote for a pose or update velocity.
+            # Preserve the short history across this stationary duplicate.
+            return None
+        if (pose.state not in {'confirming', 'localized'} or pose.center is None
+                or pose.inliers < 24 or not 0 <= now - pose.received_at <= .25):
+            self.samples.clear()
+            return None
+        at = pose.received_at
+        if self.samples and not 0 < at - self.samples[-1][0] <= .45:
+            self.samples.clear()
+        self.samples.append((at, pose.center))
+        while at - self.samples[0][0] > .75:
+            self.samples.popleft()
+        if len(self.samples) < 3 or at - self.samples[0][0] < .24:
+            return None
+        times = self.np.array([stamp - at for stamp, _ in self.samples])
+        centers = self.np.array([center for _, center in self.samples])
+        times -= times.mean()
+        velocity = times @ (centers - centers[-1]) / (times @ times)
+        return float(self.np.linalg.norm(velocity) * self.scale)
+
+
+class VisualPaceFollower(VehicleRouteFollower):
+    """Reuse the pursuit and freshness gates with relative units at the boundary."""
+
+    def __init__(self, route, reference, *, pace_cap, **options):
+        super().__init__(route, reference, max_speed_kmh=pace_cap, **options)
+
+    @staticmethod
+    def _speed(sample):
+        value = sample.get('visual_pace') if sample else None
+        return value if type(value) is float and math.isfinite(value) and 0 <= value <= 100 else None
+
+    def _reply(self, *args, **kwargs):
+        plan = super()._reply(*args, **kwargs)
+        plan['schema'] = 'sphere-browser-visual-pace-plan-v1'
+        for field, name in (('maxSpeedKmh', 'maxVisualPace'), ('targetSpeedKmh', 'targetVisualPace'),
+                            ('observedSpeedKmh', 'observedVisualPace')):
+            plan[name] = plan.pop(field)
+        return plan

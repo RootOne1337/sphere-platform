@@ -1,4 +1,4 @@
-"""Drive the solo browser Faggio using Sphere poses and native speed readings."""
+"""Drive the solo browser Faggio using Sphere poses and explicit pace sources."""
 
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ class RecordedSpeed:
 
 def motion_keys(plan, *, end_handbrake=False):
     keys = {'throttle': {'KeyW'}, 'brake': {'KeyS'}, 'coast': set()}[plan['pedal']]
-    if end_handbrake and plan['targetSpeedKmh'] == 0 and plan['pedal'] == 'brake':
+    if end_handbrake and plan.get('targetSpeedKmh', plan.get('targetVisualPace')) == 0 and plan['pedal'] == 'brake':
         keys = {'Space'}
     steering = plan['steering']
     if abs(steering) >= .07:
@@ -113,21 +113,22 @@ class StationaryPitchProbe:
 
     OFFSETS = (3, 6, 9, 12, 9, 6, 3, 0, -3, -6, -9, -12, -9, -6, -3, 0)
 
-    def __init__(self):
+    def __init__(self, *, sweeps=1):
         self.steps = 0
         self.offset = 0
+        self.sweeps = sweeps
 
     def next(self, *, moving, waiting, fresh):
-        if moving or not waiting or not fresh or self.steps >= len(self.OFFSETS):
+        if moving or not waiting or not fresh or self.steps >= len(self.OFFSETS) * self.sweeps:
             return 0
-        wanted = self.OFFSETS[self.steps]
+        wanted = self.OFFSETS[self.steps % len(self.OFFSETS)]
         self.steps += 1
         delta = wanted - self.offset
         self.offset = wanted
         return delta
 
 
-ANALOG_STEERING = r"""() => {
+ANALOG_STEERING = r"""(releaseBrakePromptly = false) => {
     let axis = 0, deadline = 0;
     let demand = 0, pedal = 0, lastPoll = performance.now();
     const neutral = {pressed:false, touched:false, value:0};
@@ -158,7 +159,7 @@ ANALOG_STEERING = r"""() => {
     window.sphereFaggioPedals = (value, reset) => {
         if (!Number.isFinite(value) || Math.abs(value) > 1) throw new Error('Invalid lab pedal demand');
         demand = reset ? 0 : value;
-        if (reset) pedal = 0;
+        if (reset || (releaseBrakePromptly && pedal < 0 && demand >= 0)) pedal = 0;
     };
     window.sphereFaggioPedalState = () => fresh(performance.now()) && Math.abs(pedal) >= .09 ? pedal : 0;
     window.dispatchEvent(new Event('gamepadconnected'));
@@ -210,7 +211,8 @@ class DriveCapture:
 
 def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, lookahead=None, steering_gain=1.,
            parent_record=None, observation_hz=5, record_drive=False, end_handbrake=False, analog_pedals=False,
-           following_jobs=(), coast_first=False, smooth_recorded_speed=False):
+           following_jobs=(), coast_first=False, smooth_recorded_speed=False, visual_pace_limit=None,
+           refresh_headroom=False):
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
 
     initialize_route_cpu_runtime()
@@ -223,6 +225,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     from motor_worker.route_reference_view import reference_rotations
     from motor_worker.route_tracking import AnchoredRouteLocalizer
     from motor_worker.vehicle_route import VehicleRouteFollower
+    from scripts.pilot.browser_route_lab.faggio_visual_pace import VisualPace, VisualPaceFollower
     from scripts.pilot.route_workspace import RouteWorkspaces
 
     class FaggioLocalizer(_BoundedConfirmationMixin, AnchoredRouteLocalizer):
@@ -244,6 +247,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             return solved
 
     receipt, speed_record, reference_end = reference_source(record, parent_record)
+    visual_only = visual_pace_limit is not None
+    if visual_only and (following_jobs or parent_record or not (analog and analog_pedals and end_handbrake)):
+        raise ValueError('Visual pace requires one complete map and the analog input adapter')
     manifest = json.loads((job / 'input/manifest.json').read_bytes())
     scenario = receipt['scenario']
     desired = scenario['conditions']
@@ -251,7 +257,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             or manifest['diagnosticSource']['captureReceiptSha256'] != file_sha(record / 'capture.json')):
         raise ValueError('Expected a bound daylight Faggio recording')
     speed_path = speed_record / 'teacher-progress.json'
-    steps = json.loads(speed_path.read_bytes())['steps']
+    steps = [] if visual_only else json.loads(speed_path.read_bytes())['steps']
     jobs = (job, *following_jobs)
     overlaps = []
     if following_jobs:
@@ -261,7 +267,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         if not checked['allOverlapsPassed'] or not checked['completeRecording']:
             raise ValueError('Full drive requires every shared window to pass its geometry audit')
         overlaps = checked['comparisons']
-    reference = RecordedSpeed(steps if reference_end is None or following_jobs else [
+    reference = None if visual_only else RecordedSpeed(steps if reference_end is None or following_jobs else [
         row for row in steps if row['seconds'] <= reference_end], smooth=smooth_recorded_speed)
     output.mkdir(parents=True, exist_ok=False)
     (output / 'frames').mkdir()
@@ -278,16 +284,20 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     windows, handoffs = [], []
     reference_duration = receipt['frames'][-1]['timestampUs'] / 1e6 if following_jobs else None
     rows, inputs, camera_probes = [], [], []
-    probe = StationaryPitchProbe()
-    pedals = AnalogPedals(speed_cap, coast_first=coast_first)
+    probe = StationaryPitchProbe(sweeps=3 if visual_only else 1)
+    pedals = AnalogPedals(visual_pace_limit if visual_only else speed_cap, coast_first=coast_first,
+                         visual_pace=visual_only)
     pedal_policy = 'keyboard_vehicle_plan'
     if analog_pedals:
         pedal_policy = 'analog_coast_first' if coast_first else 'analog_speed_feedback'
+    if visual_only:
+        pedal_policy = 'analog_visual_coast_first' if coast_first else 'analog_visual_pace'
     phase, failure, scene = 'setup', None, None
-    speed_sha = file_sha(speed_path)
+    speed_sha = None if visual_only else file_sha(speed_path)
     runtime_hashes = {name: file_sha(REPO / name) for name in (
         *RUNTIME_FILES, 'motor_worker/vehicle_route.py', 'motor_worker/route_confirmation.py',
         'scripts/pilot/browser_route_lab/faggio_pedals.py',
+        'scripts/pilot/browser_route_lab/faggio_visual_pace.py',
         'scripts/pilot/browser_route_lab/faggio_handoff.py',
         'scripts/pilot/browser_route_lab/follow_faggio.py',
     )}
@@ -308,21 +318,23 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             reference=str(speed_record), cameraReference=str(record),
             referenceEndSeconds=reference_end if not following_jobs else None,
             referenceDurationSeconds=reference_duration, mapOverlaps=overlaps,
-            job=str(job), secondsLimit=seconds, speedCapKmh=speed_cap,
-            observationHz=observation_hz,
+            job=str(job), secondsLimit=seconds, speedCapKmh=None if visual_only else speed_cap,
+            visualPaceLimit=visual_pace_limit, observationHz=observation_hz, refreshHeadroom=refresh_headroom,
             referenceSpeedSha256=speed_sha,
-            referenceSpeedFilter='median_900ms' if smooth_recorded_speed else 'none',
+            referenceSpeedFilter='visual_median_900ms' if visual_only else (
+                'median_900ms' if smooth_recorded_speed else 'none'),
             sourceHashes=proof['sourceHashes'], sourceUnchanged=hashes_unchanged(job, proof['sourceHashes']),
             runtimeHashes=runtime_hashes, runtimeUnchanged=hashes_unchanged(REPO, runtime_hashes),
-            conditions=scene, poseInput='live canvas JPEG', speedInput='viewer native speed only',
+            conditions=scene, poseInput='live canvas JPEG',
+            speedInput='visual camera displacement' if visual_only else 'viewer native speed only',
             controlInputs=dict(
                 pose='live canvas JPEG and reconstructed 3D landmarks',
                 path='reconstructed camera poses',
-                targetSpeed='native speed sampled during reference recording',
-                observedSpeed='viewer native vehicle speed',
+                targetSpeed='recorded camera trace displacement' if visual_only else 'native speed from recording',
+                observedSpeed='live camera displacement' if visual_only else 'viewer native vehicle speed',
                 coordinates='spawn and post-decision diagnostics',
-                vehicleHealth='emergency stop',
-                minimap=False, hud=False, videoOnly=False,
+                vehicleHealth='post-decision diagnostics' if visual_only else 'emergency stop',
+                minimap=False, hud=False, videoOnly=visual_only,
             ),
             localizationPolicy='experimental_sparse_anchored_3of5_verified_subpixel',
             steeringPolicy='analog_vehicle_plan' if analog else 'keyboard_vehicle_plan',
@@ -330,7 +342,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             terminalBrakeInput='Space' if end_handbrake else 'KeyS',
             pursuitLookaheadSeconds=lookahead, nativeSteeringGain=steering_gain if analog else None,
             coordinatesUsedForControl=False, diagnosticCoordinates='rounded viewer URL',
-            nativeHealthIsAbortOnly=True, androidActions=0,
+            nativeHealthIsAbortOnly=not visual_only, androidActions=0,
             observations=rows, inputs=inputs, stationaryCameraProbes=camera_probes,
             handoffs=handoffs, windowMaps=[dict(job=str(source), sourceHashes=item['sourceHashes'],
                                                sourceUnchanged=hashes_unchanged(source, item['sourceHashes']))
@@ -361,6 +373,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         speed = dict(epoch=pose.capture_epoch, sequence=sequence, received_at=received_at,
                      source_rgb_sha256=pose.source_rgb_sha256, status='accepted',
                      speed_kmh=speed_kmh, confidence=100)
+        if visual_only:
+            speed.pop('speed_kmh')
+            speed['visual_pace'] = window['reference'].observe(pose, time.perf_counter())
         plan = window['driver'].observe(pose, speed, motion_active=moving)
         return pose, plan
 
@@ -377,6 +392,11 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                       capture_epoch=live['epoch'], episode_id=live['episode'],
                                       goal_revision=live['goal'], clock=time.perf_counter)
             views = reference_rotations(live['geometry_path'], tracker.route, live['geometry_sha256'])
+            if visual_only:
+                if (tracker.route.source_frame_indices[0] != 0
+                        or tracker.route.source_frame_indices[-1] != len(receipt['frames']) - 1):
+                    raise ValueError('Visual pace requires the original first and last source frames')
+                reference = VisualPace(tracker.route)
             sliced = json.loads((target / 'input/manifest.json').read_bytes())['diagnosticSource'].get('captureSlice')
             start_seconds = sliced['firstTimestampUs'] / 1e6 if sliced else 0.
             finish = reference_duration if index == len(targets) - 1 else None
@@ -404,13 +424,15 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             lease = BrowserInputLease(page, allow_handbrake=end_handbrake)
             add_input(lease.apply(set()))
             if analog:
-                page.evaluate(ANALOG_STEERING)
+                page.evaluate(ANALOG_STEERING, visual_only and coast_first)
             started = time.perf_counter()
             def make_driver(window, *, first=False):
-                return VehicleRouteFollower(window['tracker'].route, window['reference'], clock=time.perf_counter,
-                                            reference_rotations=window['views'], max_seconds=seconds,
-                                            max_speed_kmh=speed_cap, pursuit_lookahead_seconds=lookahead,
-                                            start_mode='beginning' if first else 'recognized_route')
+                args = (window['tracker'].route, window['reference'])
+                options = dict(clock=time.perf_counter, reference_rotations=window['views'], max_seconds=seconds,
+                               pursuit_lookahead_seconds=lookahead, start_mode='beginning' if first else 'recognized_route')
+                if visual_only:
+                    return VisualPaceFollower(*args, pace_cap=visual_pace_limit, **options)
+                return VehicleRouteFollower(*args, max_speed_kmh=speed_cap, **options)
 
             active = 0
             windows[0]['driver'] = make_driver(windows[0], first=True)
@@ -421,17 +443,18 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             last_bucket = 0
             last_diagnostic_at = -1.
             archived_first_qualified = False
+            period = 1 / observation_hz
             try:
                 while (tick := time.perf_counter()) - started < seconds:
-                    sample = page.evaluate('''async sequence => {
+                    sample = page.evaluate('''async ([sequence, visualOnly]) => {
                         const state = sphereFlightLease.poll();
-                        const car = window.__world.state(0).car;
+                        const car = visualOnly ? null : window.__world.state(0).car;
                         return {state, kmh:car?.kmh, health:car?.health,
                                 pedal:window.sphereFaggioPedalState?.() ?? 0,
                                 frame:await sphereLiveObserver.jpeg(sequence)};
-                    }''', sequence)
+                    }''', [sequence, visual_only])
                     add_input(sample['state'])
-                    if sample.get('health') != 1000:
+                    if not visual_only and sample.get('health') != 1000:
                         phase = 'damage_or_vehicle_lost'
                         break
                     if observed := sample.get('frame'):
@@ -482,23 +505,29 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         keys = motion_keys(plan, end_handbrake=end_handbrake) if qualified else set()
                         steering = plan['steering'] if qualified else 0.
                         demand = 0.
-                        neutral_pedals = not qualified or plan['targetSpeedKmh'] <= .25
+                        target_pace = plan.get('targetVisualPace') if visual_only else plan['targetSpeedKmh']
+                        measured_pace = plan.get('observedVisualPace') if visual_only else sample['kmh']
+                        neutral_pedals = not qualified or target_pace <= .25
                         if analog_pedals:
-                            demand = pedals.demand(plan['targetSpeedKmh'], sample['kmh'], tick, qualified=qualified)
+                            demand = pedals.demand(target_pace, measured_pace, tick, qualified=qualified)
                             keys.difference_update({'KeyW', 'KeyS'})
                         if analog:
                             steering *= steering_gain
                             keys.difference_update({'KeyA', 'KeyD'})
-                            applied = page.evaluate('''([keys, steer, pedal, reset]) => {
-                                const state = sphereFlightLease.apply(keys);
-                                sphereFaggioSteering(steer);
-                                sphereFaggioPedals(pedal, reset);
-                                return state;
-                            }''', [sorted(keys), steering, demand, neutral_pedals])
+                            applied = page.evaluate('''([keys, steer, pedal, reset, observedAt, diagnostics]) => {
+                                const age = performance.now() - observedAt;
+                                const fresh = age >= 0 && age < 250;
+                                const state = sphereFlightLease.apply(fresh ? keys : []);
+                                sphereFaggioSteering(fresh ? steer : 0);
+                                sphereFaggioPedals(fresh ? pedal : 0, !fresh || reset);
+                                const car = diagnostics ? window.__world.state(0).car : null;
+                                return {...state, kmh:car?.kmh, health:car?.health, rejectedLate:!fresh};
+                            }''', [sorted(keys), steering, demand, neutral_pedals, observed['observedAtMs'], visual_only])
                         else:
                             applied = lease.apply(keys)
                         add_input(applied)
-                        dy = probe.next(moving=sample.get('kmh') != 0 or bool(applied['held']) or abs(demand) >= .09,
+                        dy = probe.next(moving=(driver.started if measured_pace is None else measured_pace > .5)
+                                        or bool(applied['held']) or abs(demand) >= .09,
                                         waiting=plan['phase'] == 'waiting', fresh=0 <= age < 250)
                         if dy:
                             camera_probes.append(dict(seconds=tick - started, dy=dy, applied=pitch(page, dy)))
@@ -525,7 +554,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                             pixels = tracker.current_pixels.tolist()
                         rows.append(dict(seconds=tick - started, sequence=sequence, pose=asdict(pose), plan=plan,
                                          window=active, referenceSeconds=recorded_at, referenceProgressFraction=fraction,
-                                         sourceAgeMs=age, kmh=sample.get('kmh'), health=sample['health'],
+                                         sourceAgeMs=age, kmh=(applied if visual_only else sample).get('kmh'),
+                                         health=(applied if visual_only else sample).get('health'),
+                                         rejectedLate=applied.get('rejectedLate', False),
                                          diagnostic=tracker.last_diagnostic, keys=applied['held'], frame=frame_name,
                                          currentInlierPixels=pixels,
                                          sourceBrowserMs=observed['observedAtMs'],
@@ -547,7 +578,12 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                             break
                     if capture and time.perf_counter() - capture.last_drain >= 7:
                         capture.drain()
-                    time.sleep(max(0., 1 / observation_hz - (time.perf_counter() - tick)))
+                    interval = period
+                    if refresh_headroom:
+                        descriptor_at = windows[active]['tracker']._descriptor_at
+                        if descriptor_at is not None and time.perf_counter() - descriptor_at >= .50:
+                            interval = min(period, .070)
+                    time.sleep(max(0., interval - (time.perf_counter() - tick)))
                 else:
                     phase = 'time_limit'
             finally:
@@ -590,6 +626,10 @@ def main():
     parser.add_argument('--analog-pedals', action='store_true', help='regulate speed through the native analog triggers')
     parser.add_argument('--coast-first', action='store_true', help='test a coast band before braking')
     parser.add_argument('--smooth-recorded-speed', action='store_true', help='test a median-filtered speed reference')
+    parser.add_argument('--visual-pace-limit', type=int, choices=range(10, 31),
+                        help='single-map experiment with camera-relative pace units and no speed telemetry in control')
+    parser.add_argument('--refresh-headroom', action='store_true',
+                        help='request the next frame earlier near the descriptor refresh boundary')
     parser.add_argument('--report-roads', type=Path, help='generate reports with this inspected road graph')
     parser.add_argument('--report-teacher', type=Path, help='include this native road reference in the reports')
     args = parser.parse_args()
@@ -611,7 +651,8 @@ def main():
            steering_gain=args.steering_gain, parent_record=args.parent_record.resolve() if args.parent_record else None,
            observation_hz=args.observation_hz, record_drive=args.record_drive, end_handbrake=args.end_handbrake,
            analog_pedals=args.analog_pedals, following_jobs=tuple(path.resolve() for path in args.next_job),
-           coast_first=args.coast_first, smooth_recorded_speed=args.smooth_recorded_speed)
+           coast_first=args.coast_first, smooth_recorded_speed=args.smooth_recorded_speed,
+           visual_pace_limit=args.visual_pace_limit, refresh_headroom=args.refresh_headroom)
     if args.report_roads:
         from scripts.pilot.browser_route_lab.plot_faggio import generate
 

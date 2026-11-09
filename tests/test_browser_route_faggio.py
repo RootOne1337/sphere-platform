@@ -9,6 +9,7 @@ import pytest
 from scripts.pilot.browser_route_lab.audit_window_overlap import Window, compare
 from scripts.pilot.browser_route_lab.faggio_handoff import FaggioHandoff, FrameDescriptors
 from scripts.pilot.browser_route_lab.faggio_pedals import AnalogPedals
+from scripts.pilot.browser_route_lab.faggio_visual_pace import VisualPace, VisualPaceFollower
 from scripts.pilot.browser_route_lab.follow_faggio import (
     ANALOG_STEERING,
     RecordedSpeed,
@@ -30,6 +31,15 @@ def test_stationary_probe_is_bounded_and_leaves_moving_vehicle_alone():
         offset += probe.next(moving=False, waiting=True, fresh=True)
         assert abs(offset) <= 12
     assert offset == 0
+    assert probe.next(moving=False, waiting=True, fresh=True) == 0
+
+
+def test_visual_start_can_retry_stationary_probe_without_camera_drift():
+    probe = StationaryPitchProbe(sweeps=3)
+    for _ in range(3):
+        deltas = [probe.next(moving=False, waiting=True, fresh=True) for _ in probe.OFFSETS]
+        assert max(abs(np.cumsum(deltas))) == 12
+        assert sum(deltas) == 0
     assert probe.next(moving=False, waiting=True, fresh=True) == 0
 
 
@@ -57,6 +67,58 @@ def test_speed_filter_removes_a_short_dip_but_keeps_a_sustained_stop():
     assert filtered.preview(72000, 45000) == pytest.approx(18)
     assert filtered.preview(180000, 45000) == 0
     assert filtered.sample(297000) == 0
+
+
+def test_visual_pace_preserves_recent_distinct_poses_and_ignores_map_scale():
+    for scale in (.1, 10.):
+        route = SimpleNamespace(source_seconds=(0., 1., 2., 3.),
+                                camera_trace=[(scale * second, 0., 0.) for second in range(4)])
+        pace = VisualPace(route)
+        assert pace.sample(90000) == pytest.approx(20.)
+        assert pace.sample(270000) == 0.
+
+        def pose(at):
+            return SimpleNamespace(state='localized', reason='', inliers=30,
+                                   received_at=at, center=(scale * at, 0., 0.))
+
+        assert pace.observe(pose(0.), .08) is None
+        assert pace.observe(pose(.12), .2) is None
+        repeated = SimpleNamespace(reason='route_repeated_rgb_not_independent')
+        assert pace.observe(repeated, .27) is None
+        assert pace.observe(pose(.3), .38) == pytest.approx(20.)
+        assert pace.observe(pose(.4), .75) is None
+        assert pace.observe(pose(.8), .88) is None
+
+
+def test_visual_feedback_accepts_only_relative_pace():
+    assert VisualPaceFollower._speed({'status': 'accepted', 'speed_kmh': 23}) is None
+    assert VisualPaceFollower._speed({'visual_pace': 23.}) == 23.
+    assert VisualPaceFollower._speed({'visual_pace': float('nan')}) is None
+    assert motion_keys(dict(pedal='brake', steering=0, targetVisualPace=0), end_handbrake=True) == {'Space'}
+
+
+def test_road_overlay_uses_the_same_capture_and_report_coordinate_frame(tmp_path):
+    pytest.importorskip('av')
+    from scripts.pilot.browser_route_lab.render_faggio_video import road_map_layout
+
+    teacher = tmp_path / 'teacher'
+    source = tmp_path / 'source'
+    teacher.mkdir()
+    source.mkdir()
+    for directory in (teacher, source):
+        (directory / 'capture.json').write_text('{"videoSha256":"capture"}')
+    (teacher / 'teacher-progress.json').write_text('{"steps":[{"at":[0,0]},{"at":[0,12]}]}')
+    graph = SimpleNamespace(xyz=np.array([[0., 0., 0.], [0., 12., 0.]]),
+                            first=np.array([0, 1, 2]), to=np.array([1, 0]))
+    drive = {'reference': str(source)}
+    route, edges, positions = road_map_layout(drive, [{'at': [0, 12]}, {'at': None}], graph, teacher)
+    assert route[0, 1] > route[1, 1]
+    np.testing.assert_array_equal(edges, [route])
+    np.testing.assert_array_equal(positions[0], route[1])
+    assert positions[1] is None
+    (teacher / 'capture.json').write_text('{"videoSha256":"wrong"}')
+    with pytest.raises(ValueError, match='recording bound to this drive'):
+        road_map_layout(drive, [], graph, teacher)
 
 
 def test_capture_order_does_not_depend_on_rpc_latency():
@@ -125,6 +187,19 @@ def test_coast_first_waits_for_persistent_minor_overspeed_and_brakes_for_a_turn(
     assert pedals.demand(18, 19, 1.8, qualified=True) == 0.
 
 
+def test_visual_coast_brakes_briefly_and_waits_for_new_pace_evidence():
+    pedals = AnalogPedals(28, coast_first=True, visual_pace=True)
+    assert pedals.demand(24, 24, 0., qualified=True) > .09
+    assert 0. <= pedals.demand(24, 27, .2, qualified=True) < .09
+    assert pedals.demand(18, 27, .3, qualified=True) == -.16
+    assert pedals.demand(18, 27, .46, qualified=True) == -.16
+    assert pedals.demand(18, 27, .54, qualified=True) == 0.
+    assert pedals.demand(18, 27, .75, qualified=True) == 0.
+    assert pedals.demand(18, 17, .9, qualified=True) > .09
+    assert pedals.demand(18, 27, 1., qualified=False) == 0.
+    assert pedals.demand(0, 27, 1.2, qualified=True) == 0.  # Terminal handbrake is separate.
+
+
 def test_overlap_descriptors_are_reused_only_in_one_tick():
     shared = FrameDescriptors()
     points = object()
@@ -141,7 +216,7 @@ def test_native_analog_axis_neutralizes_on_expiry_stale_frames_and_pointer_unloc
     script = r'''
 const assert = require('node:assert/strict');
 let now=0, age=0;
-globalThis.navigator={};
+Object.defineProperty(globalThis, 'navigator', {value:{}, configurable:true, writable:true});
 globalThis.window={dispatchEvent(){}};
 globalThis.document={pointerLockElement:{}};
 globalThis.performance={now:()=>now};
@@ -176,6 +251,14 @@ now+=40;
 assert.ok(triggers()[0] > 0);
 assert.equal(triggers()[1],0);
 now=500;
+assert.deepEqual(triggers(),[0,0]);
+globalThis.navigator={};
+(''' + ANALOG_STEERING + r''')(true);
+window.sphereFaggioSteering(0);
+window.sphereFaggioPedals(-.16, false);
+now+=50;
+assert.ok(triggers()[0] > 0);
+window.sphereFaggioPedals(0, false);
 assert.deepEqual(triggers(),[0,0]);
 '''
     result = subprocess.run([node, '-e', script], capture_output=True, text=True)
