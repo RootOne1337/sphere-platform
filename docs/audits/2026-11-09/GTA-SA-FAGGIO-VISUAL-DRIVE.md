@@ -104,6 +104,8 @@ Rebuilding the fourth window with that fallback passed the reprojection audit, t
 
 The direct handoff between the replacement slices failed at 26.39 reference steps and 21.47° p95. The intermediate slice from 194.968 to 227.955 s registered all 186 cameras with 17,286 landmarks. It passed the handoff to the later replacement at 0.77 steps and 0.48°, while its handoff from the original first replacement failed. Both attempts stopped before browser movement. After a full-overlap geometry disagreement, the audit can now consider the first or last fixed 5.5 seconds. Each candidate must still pass the original frame-count, duration, error and held-out checks. The two fixed edge checks also rejected the direct handoff between the first replacement slices.
 
+The revised edge check extends a sparse edge only until it contains nine identical views and spans at least five seconds, capped at nine seconds. This qualified the earlier handoff to the intermediate slice using nine views over 6.584 s, including three held-out views. The p95 errors were 0.018 reference steps and 0.105°. With that interval, all six handoffs qualified for live testing over the original 303.044 s recording.
+
 ## Reproduce in the isolated browser lab
 
 Use a Python environment with Playwright, OpenCV matching the prepared map, and the local Sphere runtime dependencies. Run the plotter with Matplotlib. Keep the inspected vendor assets, recording, reconstruction and results in the ignored local pilot directory.

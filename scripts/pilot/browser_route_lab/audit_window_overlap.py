@@ -82,6 +82,12 @@ def compare(before, after, frames):
         # partition. Keep a later transition when both edges qualify.
         late = int(np.searchsorted(seconds, seconds[-1] - 5.5))
         early = int(np.searchsorted(seconds, seconds[0] + 5.5, side='right'))
+        # With sparse exact matches, extend an edge only to satisfy the original
+        # count and span requirements. Cap that extension at nine seconds.
+        late = max(int(np.searchsorted(seconds, seconds[-1] - 9.)),
+                   min(late, len(seconds) - 9, int(np.searchsorted(seconds, seconds[-1] - 5., side='right')) - 1))
+        early = min(int(np.searchsorted(seconds, seconds[0] + 9., side='right')),
+                    max(early, 9, int(np.searchsorted(seconds, seconds[0] + 5.)) + 1))
         for label, region in (('late_overlap', slice(late, None)), ('early_overlap', slice(0, early))):
             if len(seconds[region]) == len(seconds):
                 continue

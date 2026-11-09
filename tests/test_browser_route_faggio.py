@@ -201,8 +201,8 @@ def test_overlap_checks_held_out_views_and_handoff_checks_live_frames(tmp_path):
     assert compare(previous, upcoming, frames)['reason'] == 'overlap_alignment_disagrees'
 
 
-@pytest.mark.parametrize('deformed', ['beginning', 'end'])
-def test_handoff_can_restrict_an_inconsistent_overlap_to_a_verified_edge(tmp_path, deformed):
+@pytest.mark.parametrize(('deformed', 'sample_us'), [('beginning', 500_000), ('end', 500_000), ('end', 800_000)])
+def test_handoff_can_restrict_an_inconsistent_overlap_to_a_verified_edge(tmp_path, deformed, sample_us):
     def window(name, first, last, centers):
         hashes = list(range(first, last + 1))
         route = SimpleNamespace(camera_trace=centers, reference_rgb_sha256=hashes)
@@ -216,10 +216,11 @@ def test_handoff_can_restrict_an_inconsistent_overlap_to_a_verified_edge(tmp_pat
         interval, bounds = 'late_overlap', (9., 14.5)
     else:
         shifted[17:, 2] = 10.
-        interval, bounds = 'early_overlap', (2.5, 8.)
+        interval = 'early_overlap'
+        bounds = (2.5, 8.) if sample_us == 500_000 else (4., 10.4)
     previous = window('a', 0, 29, trace[:30])
     upcoming = window('b', 5, 35, shifted)
-    frames = [{'timestampUs': i * 500_000} for i in range(len(trace))]
+    frames = [{'timestampUs': i * sample_us} for i in range(len(trace))]
     overlap = compare(previous, upcoming, frames)
     assert overlap['passed'] and overlap['qualificationInterval'] == interval
     assert (overlap['firstSharedSeconds'], overlap['lastSharedSeconds']) == bounds
