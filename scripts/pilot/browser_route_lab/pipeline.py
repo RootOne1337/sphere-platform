@@ -145,6 +145,11 @@ def prepare(job):
                                          scope='isolated-browser-reconstruction', physicalActions=0))
     invoke('scripts.pilot.reconstruct_route', ('--job', job, '--mask', 'none', '--steps', 5000, '--route-only'),
            job / 'reconstruction.log')
+    return prepare_navigation(job)
+
+
+def prepare_navigation(job):
+    """Build a runtime map from a sealed sparse result."""
     attempt = uuid4().hex
     navigation = job / 'navigation'
     directory = navigation / attempt
