@@ -13,6 +13,8 @@ INSPECTED_CLIENTS = {
     'e895186a966c528a0c6ee2d62e8e8906267f1a09cdfa50bd68249c8af94eb159': '8621.4c4746d6cd23d538.js',
     'afae06183d9fe8fd66e3698b15c2b2b48e785f39a3d62e1c8c021c8180be54b4': '4858.86faa776867e1362.js',
     '5a8a7fa71560badc0d9353e88deaa164323544d47a5d4c20e6a92d04c1c78c36': '9737.c81ad6ccfd85b371.js',
+    '0922c4c26d77b0c8076b2dfb0ec7ca46b56fdab8c1e33ebb5d87877af0387a41': '3370.ab1c6b1dbe2802ae.js',
+    '625f9654a78c78c0cee66e1fac2e1f53bc6702dac7cb3bbae195109748cef31a': '3317.e2814b5ce71361e9.js',
 }
 READ_CONDITIONS = """() => {
   const state = window.__world.state(0);
@@ -53,8 +55,7 @@ def patch_client(source):
     return source
 
 
-def install(page, source_path, value):
-    desired = validate_conditions(value)
+def inspected_client(source_path):
     if source_path.stat().st_size > 4 * 1024**2:
         raise ValueError('Renderer source exceeds its size limit')
     raw = source_path.read_bytes()
@@ -62,22 +63,38 @@ def install(page, source_path, value):
     client = INSPECTED_CLIENTS.get(digest)
     if len(raw) > 4 * 1024**2 or client is None:
         raise ValueError('Renderer source differs from the inspected version')
-    text = raw.decode('utf-8')
-    modified = patch_client(text).encode('utf-8')
-    delivered = []
+    modified = patch_client(raw.decode('utf-8')).encode('utf-8')
+    return (dict(client=client, originalSha256=digest,
+                 patchedSha256=hashlib.sha256(modified).hexdigest()), modified)
+
+
+def install(page, source_path, value, *, fallback=()):
+    import json
+
+    desired = validate_conditions(value)
+    clients = {}
+    for path in (source_path, *fallback):
+        identity, modified = inspected_client(path)
+        url = f'https://samp.directory/_next/static/chunks/{identity["client"]}'
+        if url in clients:
+            raise ValueError('Duplicate inspected renderer')
+        clients[url] = (identity, modified)
+    receipt = dict(policy='isolated-renderer-native-timecycle-v1', requested=value,
+                   delivered=[], registeredClients=[identity['client'] for identity, _ in clients.values()],
+                   modified='day/weather getters and read-only headlight diagnostic only',
+                   cameraGeometryModified=False, physicsModified=False)
+    receipt.update(next(iter(clients.values()))[0])
 
     def route(request):
+        identity, modified = clients[request.request.url]
         request.fulfill(status=200, content_type='application/javascript; charset=utf-8', body=modified)
-        delivered.append(request.request.url)
+        receipt.update(identity)
+        receipt['delivered'].append(request.request.url)
 
-    page.route(f'https://samp.directory/_next/static/chunks/{client}', route)
-    import json
+    for url in clients:
+        page.route(url, route)
     page.add_init_script('globalThis.sphereLabConditions=Object.seal(' + json.dumps(desired) + ');')
-    return dict(policy='isolated-renderer-native-timecycle-v1', requested=value,
-                client=client, originalSha256=digest,
-                patchedSha256=hashlib.sha256(modified).hexdigest(), delivered=delivered,
-                modified='day/weather getters and read-only headlight diagnostic only',
-                cameraGeometryModified=False, physicsModified=False)
+    return receipt
 
 
 def read(page):

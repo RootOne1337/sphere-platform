@@ -1,13 +1,17 @@
-import pytest
+import hashlib
 from types import SimpleNamespace
+
+import pytest
 
 from scripts.pilot.browser_route_lab.conditions import patch_client, validate_conditions, verify
 
+SOURCE = ('siteNow:()=>Date.now(),dayNow:()=>null!==tv?tv:(null===ti?Date.now():tj())+tg,'
+          'weatherSet:()=>ty,ran(e){},lights:()=>ln&&se.setLights(!se.lights),'
+          'car:la?{id:null!=(ej=s1.id)?ej:null,heading:xI(se.car.quaternion)}:null')
+
 
 def test_native_environment_patch_does_not_modify_pose_or_clock():
-    source = ('siteNow:()=>Date.now(),dayNow:()=>null!==tv?tv:(null===ti?Date.now():tj())+tg,'
-              'weatherSet:()=>ty,ran(e){},lights:()=>ln&&se.setLights(!se.lights),'
-              'car:la?{id:null!=(ej=s1.id)?ej:null,heading:xI(se.car.quaternion)}:null')
+    source = SOURCE
     patched = patch_client(source)
     assert 'siteNow:()=>Date.now()' in patched
     assert 'dayNow:()=>globalThis.sphereLabConditions.minute*1000' in patched
@@ -19,6 +23,32 @@ def test_native_environment_patch_does_not_modify_pose_or_clock():
         patch_client(source.replace('weatherSet', 'weatherRead'))
     with pytest.raises(ValueError, match='changed'):
         patch_client(source + source)
+
+
+def test_renderer_fallback_records_the_served_pin_and_rejects_multiple_deliveries(tmp_path, monkeypatch):
+    from scripts.pilot.browser_route_lab import conditions
+
+    primary, alternate = tmp_path / 'primary.js', tmp_path / 'alternate.js'
+    primary.write_bytes(SOURCE.encode())
+    alternate.write_bytes((SOURCE + '\n').encode())
+    pins = {hashlib.sha256(path.read_bytes()).hexdigest(): path.name for path in (primary, alternate)}
+    monkeypatch.setattr(conditions, 'INSPECTED_CLIENTS', pins)
+    routes = {}
+    delivered = []
+    page = SimpleNamespace(route=routes.__setitem__, add_init_script=lambda _: None)
+    desired = dict(hour=12, weatherId=0, headlights=False)
+    receipt = conditions.install(page, primary, desired, fallback=(alternate,))
+    for expected in (alternate, primary):
+        url = f'https://samp.directory/_next/static/chunks/{expected.name}'
+        routes[url](SimpleNamespace(request=SimpleNamespace(url=url), fulfill=lambda **kw: delivered.append(kw)))
+        assert receipt['client'] == expected.name
+        assert receipt['originalSha256'] == hashlib.sha256(expected.read_bytes()).hexdigest()
+        assert receipt['patchedSha256'] == hashlib.sha256(delivered[-1]['body']).hexdigest()
+    with pytest.raises(ValueError, match='observed 2'):
+        conditions.settle(page, receipt, vehicle=True)
+    alternate.write_bytes(b'changed')
+    with pytest.raises(ValueError, match='differs from the inspected version'):
+        conditions.install(page, primary, desired, fallback=(alternate,))
 
 
 def test_environment_requires_verified_fog_and_headlight_state():
