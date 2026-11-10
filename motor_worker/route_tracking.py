@@ -29,6 +29,7 @@ class AnchoredRouteLocalizer(RouteLocalizer):
 
     MAX_DESCRIPTOR_AGE = .8
     MAX_ANCHORS = 256
+    MIN_FLOW_INLIERS = 20
 
     def __init__(self, *args, recovery_candidate_limit=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -131,6 +132,9 @@ class AnchoredRouteLocalizer(RouteLocalizer):
         solved = self._flow() if may_track else None
         if may_track:
             self.last_diagnostic['flowPnPMs'] = (time.perf_counter()-began)*1000
+        if solved is not None and solved[2] < self.MIN_FLOW_INLIERS:
+            self.last_diagnostic['flowBelowRequiredInliers'] = solved[2]
+            solved = None
         if solved is not None:
             self.last_diagnostic["method"] = "map_anchored_flow"
         else:

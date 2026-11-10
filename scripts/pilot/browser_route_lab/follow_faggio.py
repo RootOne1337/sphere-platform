@@ -217,7 +217,8 @@ class DriveCapture:
 def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, lookahead=None, steering_gain=1.,
            parent_record=None, observation_hz=5, record_drive=False, end_handbrake=False, analog_pedals=False,
            following_jobs=(), coast_first=False, smooth_recorded_speed=False, visual_pace_limit=None,
-           refresh_headroom=False, full_throttle_stress=False, strict_descriptor_ratio=False, heading_preview=False):
+           refresh_headroom=False, full_throttle_stress=False, strict_descriptor_ratio=False, heading_preview=False,
+           renderer_fallback=()):
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
 
     initialize_route_cpu_runtime()
@@ -237,10 +238,15 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     )
     from scripts.pilot.route_workspace import RouteWorkspaces
 
+    visual_only = visual_pace_limit is not None
+    require_vehicle = full_throttle_stress or bool(visual_only and following_jobs)
+
     class FaggioLocalizer(_BoundedConfirmationMixin, AnchoredRouteLocalizer):
         """Exercise the existing measured confirmation policy on a legacy sparse map."""
 
         DESCRIPTOR_MATCH_RATIO = .68 if strict_descriptor_ratio else AnchoredRouteLocalizer.DESCRIPTOR_MATCH_RATIO
+        MIN_FLOW_INLIERS = (VehicleRouteFollower.MIN_POSE_INLIERS if visual_only
+                            else AnchoredRouteLocalizer.MIN_FLOW_INLIERS)
         current_pixels = None
         shared_descriptors = None
 
@@ -257,16 +263,14 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             return solved
 
     receipt, speed_record, reference_end = reference_source(record, parent_record)
-    visual_only = visual_pace_limit is not None
-    if visual_only and ((parent_record and not full_throttle_stress)
-                        or not (analog and analog_pedals and end_handbrake)):
-        raise ValueError('Visual pace requires the analog input adapter; slices require full-throttle stress')
+    if visual_only and not (analog and analog_pedals and end_handbrake):
+        raise ValueError('Visual pace requires the analog input adapter')
     if full_throttle_stress and (not visual_only or coast_first):
         raise ValueError('Full throttle stress requires visual pace and a separate run from coast-first')
-    if strict_descriptor_ratio and not full_throttle_stress:
-        raise ValueError('Strict descriptor ratio is an isolated full-throttle experiment')
-    if heading_preview and not (full_throttle_stress and analog):
-        raise ValueError('Recorded heading preview requires the analog full-throttle experiment')
+    if strict_descriptor_ratio and not visual_only:
+        raise ValueError('Strict descriptor ratio requires the visual-pace experiment')
+    if heading_preview and not visual_only:
+        raise ValueError('Recorded heading preview requires the visual-pace experiment')
     manifest = json.loads((job / 'input/manifest.json').read_bytes())
     scenario = receipt['scenario']
     desired = scenario['conditions']
@@ -355,15 +359,18 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                 observedSpeed='live camera displacement' if visual_only else 'viewer native vehicle speed',
                 coordinates='spawn and post-decision diagnostics',
                 vehicleHealth='post-decision diagnostics' if visual_only else 'emergency stop',
-                vehiclePresence='laboratory emergency stop' if full_throttle_stress else None,
+                vehiclePresence='laboratory emergency stop' if require_vehicle else None,
                 minimap=False, hud=False, videoOnly=visual_only,
             ),
             localizationPolicy='experimental_sparse_anchored_3of5_verified_subpixel',
             descriptorMatchRatio=FaggioLocalizer.DESCRIPTOR_MATCH_RATIO,
+            minimumFlowInliers=FaggioLocalizer.MIN_FLOW_INLIERS,
             steeringPolicy='analog_vehicle_plan' if analog else 'keyboard_vehicle_plan',
             pedalPolicy=pedal_policy,
             terminalBrakeInput='Space' if end_handbrake else 'KeyS',
             pursuitLookaheadSeconds=lookahead, nativeSteeringGain=steering_gain if analog else None,
+            maxForwardCoastSeconds=(VisualPaceFollower.FULL_THROTTLE_FORWARD_COAST_SECONDS if full_throttle_stress
+                                    else VehicleRouteFollower.MAX_FORWARD_COAST_SECONDS),
             recordedHeadingPreview=heading_preview,
             coordinatesUsedForControl=False, diagnosticCoordinates='rounded viewer URL',
             nativeHealthIsAbortOnly=not visual_only, androidActions=0,
@@ -439,7 +446,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         with sync_playwright() as playwright, ThreadPoolExecutor(max_workers=1) as pool:
             browser = playwright.chromium.launch(channel='chrome', headless=True)
             page = browser.new_page(viewport={'width': 1280, 'height': 720}, device_scale_factor=1)
-            scene = conditions.install(page, renderer, desired)
+            scene = conditions.install(page, renderer, desired, fallback=renderer_fallback)
             page.goto(url, wait_until='domcontentloaded', timeout=45000)
             page.wait_for_function(f'() => ({lab.DETAIL_STATE})().ready', timeout=90000)
             resume = page.get_by_role('button', name='Продолжить', exact=True)
@@ -463,7 +470,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                 options = dict(clock=time.perf_counter, reference_rotations=window['views'], max_seconds=seconds,
                                pursuit_lookahead_seconds=lookahead, start_mode='beginning' if first else 'recognized_route')
                 if visual_only:
-                    return VisualPaceFollower(*args, pace_cap=visual_pace_limit, **options)
+                    return VisualPaceFollower(*args, pace_cap=visual_pace_limit,
+                                              full_throttle_stress=full_throttle_stress, **options)
                 return VehicleRouteFollower(*args, max_speed_kmh=speed_cap, **options)
 
             active = 0
@@ -511,7 +519,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         descriptors = None
                         # Warm the next tracker before the first eligible paired vote.
                         # The handoff still takes place strictly inside the audited overlap.
-                        overlap_headroom = 1. if full_throttle_stress else 0.
+                        overlap_headroom = 1. if visual_only else 0.
                         if gate and last_source_time is not None and last_source_time >= gate.first - overlap_headroom:
                             upcoming = windows[active + 1]
                             if 'driver' not in upcoming or upcoming['driver'].terminal:
@@ -526,7 +534,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                             incoming_at = source_time(upcoming['driver'], incoming_pose, upcoming['start'])
                             transition = dict(state=incoming_pose.state, inliers=incoming_pose.inliers,
                                               referenceSeconds=incoming_at, reason=incoming_plan['reason'])
-                            hold_for_transition = full_throttle_stress and gate.hold_for_transition(
+                            hold_for_transition = visual_only and gate.hold_for_transition(
                                 plan, recorded_at, tick)
                             handoff = gate.observe(pose, incoming_pose, recorded_at, incoming_at,
                                 source_age_upper_bound(observed, tick, time.perf_counter()), incoming_plan)
@@ -554,11 +562,11 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         neutral_pedals = not qualified or target_pace <= .25
                         if full_throttle_stress:
                             keys = full_throttle_keys(keys, target_pace, qualified=qualified)
-                            if heading_preview and 'KeyW' in keys and recorded_at is not None:
-                                anticipation = window['heading_preview'].sample(recorded_at - window['start'])
                         elif analog_pedals:
                             demand = pedals.demand(target_pace, measured_pace, tick, qualified=qualified)
                             keys.difference_update({'KeyW', 'KeyS'})
+                        if heading_preview and not neutral_pedals and recorded_at is not None:
+                            anticipation = window['heading_preview'].sample(recorded_at - window['start'])
                         if analog:
                             steering = float(np.clip(steering * steering_gain + anticipation, -1., 1.))
                             keys.difference_update({'KeyA', 'KeyD'})
@@ -573,7 +581,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                 sphereFaggioPedals(apply ? pedal : 0, !apply || reset);
                                 return {...state, kmh:car?.kmh, health:car?.health, rejectedLate:!fresh, vehicleLost};
                             }''', [sorted(keys), steering, demand, neutral_pedals, observed['observedAtMs'], visual_only,
-                                   full_throttle_stress])
+                                   require_vehicle])
                         else:
                             applied = lease.apply(keys)
                         add_input(applied)
@@ -669,6 +677,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('job', 'record', 'renderer', 'output'):
         parser.add_argument(f'--{name}', required=True, type=Path)
+    parser.add_argument('--renderer-fallback', type=Path, action='append', default=[],
+                        help='also register this inspected renderer if the external viewer serves a different chunk')
     parser.add_argument('--parent-record', type=Path, help='bound original reference for its first video slice')
     parser.add_argument('--next-job', type=Path, action='append', default=[],
                         help='consecutive map for the same original recording, in playback order')
@@ -685,7 +695,7 @@ def main():
     parser.add_argument('--coast-first', action='store_true', help='test a coast band before braking')
     parser.add_argument('--smooth-recorded-speed', action='store_true', help='test a median-filtered speed reference')
     parser.add_argument('--visual-pace-limit', type=int, choices=range(10, 31),
-                        help='single-map experiment with camera-relative pace units and no speed telemetry in control')
+                        help='use camera-relative pace units and exclude speed telemetry from control')
     parser.add_argument('--refresh-headroom', action='store_true',
                         help='request the next frame earlier near the descriptor refresh boundary')
     parser.add_argument('--full-throttle-stress', action='store_true',
@@ -705,6 +715,8 @@ def main():
         parser.error('Coast-first testing requires analog pedals')
     if args.next_job and (not args.parent_record or not args.analog_pedals or len(args.next_job) > 7):
         parser.error('Windowed replays need the parent recording, analog pedals and at most eight maps')
+    if len(args.renderer_fallback) > 2:
+        parser.error('Register at most two fallback renderer files')
     output = args.output.resolve()
     if (not output.is_relative_to(REPO / '.local-pilot') or not 60 <= args.seconds <= (660 if args.next_job else 360)
             or not 1 <= args.speed_cap <= 25 or not 1. <= args.steering_gain <= 2.8
@@ -718,7 +730,7 @@ def main():
            coast_first=args.coast_first, smooth_recorded_speed=args.smooth_recorded_speed,
            visual_pace_limit=args.visual_pace_limit, refresh_headroom=args.refresh_headroom,
            full_throttle_stress=args.full_throttle_stress, strict_descriptor_ratio=args.strict_descriptor_ratio,
-           heading_preview=args.heading_preview)
+           heading_preview=args.heading_preview, renderer_fallback=tuple(path.resolve() for path in args.renderer_fallback))
     if args.report_roads:
         from scripts.pilot.browser_route_lab.plot_faggio import generate
 

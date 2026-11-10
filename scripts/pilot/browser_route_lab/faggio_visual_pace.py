@@ -3,6 +3,7 @@
 import math
 from collections import deque
 
+from motor_worker.route_confirmation import SOFT_VISUAL_MISSES
 from motor_worker.vehicle_route import VehicleRouteFollower
 
 
@@ -34,6 +35,7 @@ class VisualPace:
     """Use one map scale for the recorded and current camera displacements."""
 
     UNITS_PER_REFERENCE_MEDIAN = 20.
+    MAX_SAMPLE_INTERVAL = .45
 
     def __init__(self, route):
         import numpy as np
@@ -69,12 +71,19 @@ class VisualPace:
             # Identical images cannot vote for a pose or update velocity.
             # Preserve the short history across this stationary duplicate.
             return None
-        if (pose.state not in {'confirming', 'localized'} or pose.center is None
-                or pose.inliers < 24 or not 0 <= now - pose.received_at <= .25):
+        fresh = 0 <= now - pose.received_at <= .25
+        measured = pose.state in {'confirming', 'localized'} and pose.center is not None
+        if not fresh or not measured or pose.inliers < VehicleRouteFollower.MIN_POSE_INLIERS:
+            soft = measured or (pose.state == 'unknown' and pose.reason in SOFT_VISUAL_MISSES)
+            if (fresh and soft and self.samples
+                    and 0 < pose.received_at - self.samples[-1][0] < self.MAX_SAMPLE_INTERVAL):
+                # No speed for this observation. Keep recent measured centres
+                # so the next verified pose can recover without a full reset.
+                return None
             self.samples.clear()
             return None
         at = pose.received_at
-        if self.samples and not 0 < at - self.samples[-1][0] <= .45:
+        if self.samples and not 0 < at - self.samples[-1][0] <= self.MAX_SAMPLE_INTERVAL:
             self.samples.clear()
         self.samples.append((at, pose.center))
         while at - self.samples[0][0] > .75:
@@ -91,8 +100,14 @@ class VisualPace:
 class VisualPaceFollower(VehicleRouteFollower):
     """Reuse the pursuit and freshness gates with relative units at the boundary."""
 
-    def __init__(self, route, reference, *, pace_cap, **options):
+    FULL_THROTTLE_FORWARD_COAST_SECONDS = 4.
+
+    def __init__(self, route, reference, *, pace_cap, full_throttle_stress=False, **options):
         super().__init__(route, reference, max_speed_kmh=pace_cap, **options)
+        if full_throttle_stress:
+            # Keep the measured distance and fresh-vote gates. A high-speed
+            # vehicle can still be coasting when visual confirmation returns.
+            self.MAX_FORWARD_COAST_SECONDS = self.FULL_THROTTLE_FORWARD_COAST_SECONDS
 
     @staticmethod
     def _speed(sample):

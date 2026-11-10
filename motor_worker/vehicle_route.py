@@ -82,6 +82,7 @@ class VehicleRouteFollower:
     # permission while the browser has already released both native contacts.
     MAX_RELOCALIZE_SECONDS = 15.
     MAX_FORWARD_COAST_SECONDS = 2.
+    MIN_POSE_INLIERS = 24
     CONTROL_CORRIDOR_STEPS = 3.
     LOCALIZED_CORRIDOR_STEPS = 5.
 
@@ -263,7 +264,7 @@ class VehicleRouteFollower:
         self.last_at, self.sequence = pose.received_at, pose.receiver_sequence
         if now - pose.received_at > .25 or dt > .5:
             return self._wait('vehicle_fresh_pose_required', now)
-        if pose.state not in {'localized', 'confirming'} or pose.inliers < 24:
+        if pose.state not in {'localized', 'confirming'} or pose.inliers < self.MIN_POSE_INLIERS:
             soft = pose.state == 'unknown' and pose.reason in SOFT_VISUAL_MISSES
             if soft:
                 self._confirmation.prepare(binding, pose.receiver_sequence, pose.received_at)

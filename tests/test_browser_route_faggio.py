@@ -110,6 +110,31 @@ def test_visual_feedback_accepts_only_relative_pace():
     assert motion_keys(dict(pedal='brake', steering=0, targetVisualPace=0), end_handbrake=True) == {'Space'}
 
 
+@pytest.mark.parametrize('reason,inliers,age,recovered', [
+    ('route_pose_not_verified', 0, .05, 20.),
+    ('relative_camera_pose_not_clearance_or_arrival', 23, .05, 20.),
+    ('route_pose_discontinuity', 0, .05, None),
+    ('route_pose_not_verified', 0, .27, None),
+])
+def test_visual_pace_uses_only_verified_centres_across_a_short_miss(reason, inliers, age, recovered):
+    route = SimpleNamespace(source_seconds=(0., 1., 2.), camera_trace=[(0., 0., t) for t in range(3)])
+    pace = VisualPace(route)
+
+    def sample(at, support=30, state='localized', reason='', center=None):
+        return SimpleNamespace(state=state, reason=reason, inliers=support, received_at=at,
+                               center=(0., 0., at) if center is None else center)
+
+    pace.observe(sample(0.), .05)
+    pace.observe(sample(.125), .175)
+    state = 'localized' if inliers else 'unknown'
+    assert pace.observe(sample(.25, inliers, state, reason, (5., 0., 5.)), .25 + age) is None
+    actual = pace.observe(sample(.375), .425)
+    if recovered is None:
+        assert actual is None
+    else:
+        assert actual == pytest.approx(recovered)
+
+
 def test_road_overlay_uses_the_same_capture_and_report_coordinate_frame(tmp_path):
     pytest.importorskip('av')
     from scripts.pilot.browser_route_lab.render_faggio_video import road_map_layout

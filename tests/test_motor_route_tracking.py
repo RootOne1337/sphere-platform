@@ -169,6 +169,19 @@ class AnchoredTrackingTests(unittest.TestCase):
         self.assertIsNone(self.tracker._anchors)
         self.assertIsNone(self.tracker._descriptor_at)
 
+    def test_consumer_flow_floor_tries_current_descriptors(self):
+        from unittest.mock import patch
+
+        self.confirm()
+        self.tracker.MIN_FLOW_INLIERS = 24
+        weak = (None, None, 23)
+        with patch.object(self.tracker, '_flow', return_value=weak):
+            pose, _ = self.observe()
+        self.assertEqual(pose.state, 'localized')
+        self.assertGreaterEqual(pose.inliers, 24)
+        self.assertEqual(self.tracker.last_diagnostic['method'], 'descriptor_pnp')
+        self.assertEqual(self.tracker.last_diagnostic['flowBelowRequiredInliers'], 23)
+
     def test_full_occlusion_clears_anchors_and_needs_global_reconfirmation(self):
         self.confirm()
         old_extract = self.tracker._extract
