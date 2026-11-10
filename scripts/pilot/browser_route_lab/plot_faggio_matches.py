@@ -60,7 +60,7 @@ def make_report(drive_path, output, requested, regions=None):
     fig = plt.figure(figsize=(18, 4.1 * ((len(chosen) + 1) // 2) + 2.3), facecolor=COLORS['background'])
     heading(fig, '02', 'Какие ориентиры видит Sphere',
             'Кадры живого заезда · соответствия 2D↔3D в карте записи · координаты GTA не использовались')
-    grid = fig.add_gridspec((len(chosen) + 1) // 2, 2, left=.055, right=.945, bottom=.09, top=.817,
+    grid = fig.add_gridspec((len(chosen) + 1) // 2, 2, left=.055, right=.945, bottom=.14, top=.817,
                             wspace=.08, hspace=.36)
     report = []
     region_views = []
@@ -112,7 +112,8 @@ def make_report(drive_path, output, requested, regions=None):
         late = row['sourceAgeMs'] >= 250
         ax.text(0, -.065, f'Живой заезд · {state} · {original["inliers"]} опор', transform=ax.transAxes,
                 color=COLORS['stop'] if late else COLORS['ink'], fontsize=10, va='top')
-        caption = 'Точки из заезда' if evidence == 'live' else 'Повторная сверка'
+        caption = ('Точки из заезда' if evidence == 'live'
+                   else f'Повторная сверка · порог {ReviewLocalizer.DESCRIPTOR_MATCH_RATIO:.2f}')
         ax.text(1, -.136, f'{caption}  {len(pixels)}', transform=ax.transAxes,
                 color=COLORS['actual'], fontsize=10, ha='right', va='top')
         ax.text(0, -.136, f'Возраст к решению · {row["sourceAgeMs"]:.0f} мс', transform=ax.transAxes,
@@ -133,7 +134,9 @@ def make_report(drive_path, output, requested, regions=None):
     fig.savefig(output, dpi=150, facecolor=fig.get_facecolor())
     plt.close(fig)
     write_json(output.with_suffix('.json'), dict(schema='sphere-lab-frame-correspondence-report-v1',
-               sourceMapSha256=drive['sourceHashes'][map_name], observations=report))
+               sourceMapSha256=drive['sourceHashes'][map_name],
+               liveDescriptorRatio=drive.get('descriptorMatchRatio'),
+               reviewDescriptorRatio=ReviewLocalizer.DESCRIPTOR_MATCH_RATIO, observations=report))
     if region_views:
         draw_regions(plt, np, region_views, output.with_stem(output.stem + '-regions'))
 
