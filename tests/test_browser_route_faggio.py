@@ -9,7 +9,11 @@ import pytest
 from scripts.pilot.browser_route_lab.audit_window_overlap import Window, compare
 from scripts.pilot.browser_route_lab.faggio_handoff import FaggioHandoff, FrameDescriptors
 from scripts.pilot.browser_route_lab.faggio_pedals import AnalogPedals
-from scripts.pilot.browser_route_lab.faggio_visual_pace import VisualPace, VisualPaceFollower
+from scripts.pilot.browser_route_lab.faggio_visual_pace import (
+    RecordedHeadingPreview,
+    VisualPace,
+    VisualPaceFollower,
+)
 from scripts.pilot.browser_route_lab.follow_faggio import (
     ANALOG_STEERING,
     RecordedSpeed,
@@ -68,6 +72,14 @@ def test_speed_filter_removes_a_short_dip_but_keeps_a_sustained_stop():
     assert filtered.preview(72000, 45000) == pytest.approx(18)
     assert filtered.preview(180000, 45000) == 0
     assert filtered.sample(297000) == 0
+
+
+@pytest.mark.parametrize(('yaw', 'expected'), [(0., 0.), (.06, .132), (-.06, -.132), (.16, .20), (.4, 0.)])
+def test_recorded_heading_preview_uses_signed_bounded_turns(yaw, expected):
+    c, s = np.cos(yaw), np.sin(yaw)
+    preview = RecordedHeadingPreview([0., 1.], [np.eye(3), [[c, 0., -s], [0., 1., 0.], [s, 0., c]]], 1.)
+    assert preview.sample(0.) == pytest.approx(expected)
+    assert preview.sample(1.) == pytest.approx(0.)
 
 
 def test_visual_pace_preserves_recent_distinct_poses_and_ignores_map_scale():
@@ -214,6 +226,20 @@ def test_overlap_descriptors_are_reused_only_in_one_tick():
     assert shared.get(lambda: pytest.fail('same frame was extracted twice')) == (points, True)
     next_frame = object()
     assert FrameDescriptors().get(lambda: next_frame) == (next_frame, False)
+
+
+def test_handoff_can_wait_briefly_for_independent_confirmation_after_discontinuity():
+    gate = FaggioHandoff(dict(passed=True, firstSharedSeconds=20., lastSharedSeconds=30.,
+                             nextToPrevious=dict(rotation=np.eye(3), translation=[0., 0., 0.], scale=1.),
+                             previousReferenceStep=.5))
+    stopped = dict(phase='stopped', reason='vehicle_progress_discontinuity')
+    assert not gate.hold_for_transition(stopped, None, 1.)
+    assert not gate.hold_for_transition(stopped, 20.25, 2.)
+    assert not gate.hold_for_transition(dict(stopped, reason='vehicle_time_limit'), 25., 3.)
+    assert gate.hold_for_transition(stopped, 25., 4.)
+    assert gate.hold_for_transition(stopped, None, 4.5)
+    assert not gate.hold_for_transition(stopped, 25., 4.75)
+    assert not gate.hold_for_transition(stopped, 25., 5.)
 
 
 def test_native_analog_axis_neutralizes_on_expiry_stale_frames_and_pointer_unlock():

@@ -217,7 +217,7 @@ class DriveCapture:
 def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, lookahead=None, steering_gain=1.,
            parent_record=None, observation_hz=5, record_drive=False, end_handbrake=False, analog_pedals=False,
            following_jobs=(), coast_first=False, smooth_recorded_speed=False, visual_pace_limit=None,
-           refresh_headroom=False, full_throttle_stress=False, strict_descriptor_ratio=False):
+           refresh_headroom=False, full_throttle_stress=False, strict_descriptor_ratio=False, heading_preview=False):
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
 
     initialize_route_cpu_runtime()
@@ -230,7 +230,11 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     from motor_worker.route_reference_view import reference_rotations
     from motor_worker.route_tracking import AnchoredRouteLocalizer
     from motor_worker.vehicle_route import VehicleRouteFollower
-    from scripts.pilot.browser_route_lab.faggio_visual_pace import VisualPace, VisualPaceFollower
+    from scripts.pilot.browser_route_lab.faggio_visual_pace import (
+        RecordedHeadingPreview,
+        VisualPace,
+        VisualPaceFollower,
+    )
     from scripts.pilot.route_workspace import RouteWorkspaces
 
     class FaggioLocalizer(_BoundedConfirmationMixin, AnchoredRouteLocalizer):
@@ -254,13 +258,15 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
 
     receipt, speed_record, reference_end = reference_source(record, parent_record)
     visual_only = visual_pace_limit is not None
-    if visual_only and (following_jobs or (parent_record and not full_throttle_stress)
+    if visual_only and ((parent_record and not full_throttle_stress)
                         or not (analog and analog_pedals and end_handbrake)):
-        raise ValueError('Visual pace requires one complete map and the analog input adapter')
+        raise ValueError('Visual pace requires the analog input adapter; slices require full-throttle stress')
     if full_throttle_stress and (not visual_only or coast_first):
         raise ValueError('Full throttle stress requires visual pace and a separate run from coast-first')
     if strict_descriptor_ratio and not full_throttle_stress:
         raise ValueError('Strict descriptor ratio is an isolated full-throttle experiment')
+    if heading_preview and not (full_throttle_stress and analog):
+        raise ValueError('Recorded heading preview requires the analog full-throttle experiment')
     manifest = json.loads((job / 'input/manifest.json').read_bytes())
     scenario = receipt['scenario']
     desired = scenario['conditions']
@@ -274,6 +280,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     if following_jobs:
         from scripts.pilot.browser_route_lab.audit_window_overlap import audit
 
+        if parent_record is None:
+            raise ValueError('Window handoffs require the original recording')
         checked = audit(parent_record, jobs)
         if not checked['allOverlapsPassed'] or not checked['completeRecording']:
             raise ValueError('Full drive requires every shared window to pass its geometry audit')
@@ -356,6 +364,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             pedalPolicy=pedal_policy,
             terminalBrakeInput='Space' if end_handbrake else 'KeyS',
             pursuitLookaheadSeconds=lookahead, nativeSteeringGain=steering_gain if analog else None,
+            recordedHeadingPreview=heading_preview,
             coordinatesUsedForControl=False, diagnosticCoordinates='rounded viewer URL',
             nativeHealthIsAbortOnly=not visual_only, androidActions=0,
             observations=rows, inputs=inputs, stationaryCameraProbes=camera_probes,
@@ -408,18 +417,25 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                       goal_revision=live['goal'], clock=time.perf_counter)
             views = reference_rotations(live['geometry_path'], tracker.route, live['geometry_sha256'])
             window_manifest = json.loads((target / 'input/manifest.json').read_bytes())
+            sliced = window_manifest['diagnosticSource'].get('captureSlice')
+            start_seconds = sliced['firstTimestampUs'] / 1e6 if sliced else 0.
+            finish = reference_duration if index == len(targets) - 1 else None
             if visual_only:
                 if (tracker.route.source_frame_indices[0] != 0
                         or tracker.route.source_frame_indices[-1] != window_manifest['frames'] - 1):
                     raise ValueError('Visual pace requires the first and last frames of the prepared capture')
-                reference = VisualPace(tracker.route)
-            sliced = window_manifest['diagnosticSource'].get('captureSlice')
-            start_seconds = sliced['firstTimestampUs'] / 1e6 if sliced else 0.
-            finish = reference_duration if index == len(targets) - 1 else None
-            window.update(tracker=tracker, views=views, start=start_seconds,
-                          reference=RecordedSpeed(steps, offset=start_seconds, finish=finish,
-                                                  smooth=smooth_recorded_speed) if index else reference,
+                window_reference = VisualPace(tracker.route)
+            elif index:
+                window_reference = RecordedSpeed(steps, offset=start_seconds, finish=finish,
+                                                 smooth=smooth_recorded_speed)
+            else:
+                window_reference = reference
+            window.update(tracker=tracker, views=views, start=start_seconds, reference=window_reference,
                           gate=FaggioHandoff(overlaps[index]) if index < len(overlaps) else None)
+            if heading_preview:
+                if views is None:
+                    raise ValueError('Recorded heading preview requires verified camera orientations')
+                window['heading_preview'] = RecordedHeadingPreview(tracker.route.source_seconds, views, lookahead or 1.25)
         with sync_playwright() as playwright, ThreadPoolExecutor(max_workers=1) as pool:
             browser = playwright.chromium.launch(channel='chrome', headless=True)
             page = browser.new_page(viewport={'width': 1280, 'height': 720}, device_scale_factor=1)
@@ -490,8 +506,13 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         args = (sample.get('kmh'), sequence, received_at, rgb,
                                 bool(sample['state']['held'] or sample['pedal']))
                         next_pose = None
+                        transition = None
+                        hold_for_transition = False
                         descriptors = None
-                        if gate and last_source_time is not None and last_source_time >= gate.first:
+                        # Warm the next tracker before the first eligible paired vote.
+                        # The handoff still takes place strictly inside the audited overlap.
+                        overlap_headroom = 1. if full_throttle_stress else 0.
+                        if gate and last_source_time is not None and last_source_time >= gate.first - overlap_headroom:
                             upcoming = windows[active + 1]
                             if 'driver' not in upcoming or upcoming['driver'].terminal:
                                 upcoming['driver'] = make_driver(upcoming)
@@ -503,14 +524,20 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         if next_pose:
                             incoming_pose, incoming_plan = next_pose.result()
                             incoming_at = source_time(upcoming['driver'], incoming_pose, upcoming['start'])
+                            transition = dict(state=incoming_pose.state, inliers=incoming_pose.inliers,
+                                              referenceSeconds=incoming_at, reason=incoming_plan['reason'])
+                            hold_for_transition = full_throttle_stress and gate.hold_for_transition(
+                                plan, recorded_at, tick)
                             handoff = gate.observe(pose, incoming_pose, recorded_at, incoming_at,
                                 source_age_upper_bound(observed, tick, time.perf_counter()), incoming_plan)
-                            if handoff and plan['phase'] == 'following':
+                            if handoff and (plan['phase'] == 'following' or hold_for_transition):
                                 handoffs.append(dict(seconds=tick - started, sequence=sequence, window=active + 1,
+                                                     recoveredFromDiscontinuity=hold_for_transition,
                                                      **handoff))
                                 active += 1
                                 window, gate = upcoming, upcoming['gate']
                                 pose, plan, recorded_at = incoming_pose, incoming_plan, incoming_at
+                                hold_for_transition = False
                         last_source_time = recorded_at if recorded_at is not None else last_source_time
                         tracker, driver = window['tracker'], window['driver']
                         overlap_exhausted = gate is not None and (plan['phase'] == 'arrived'
@@ -520,17 +547,20 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                      and plan['phase'] == 'following' and plan['speedAccepted'])
                         keys = motion_keys(plan, end_handbrake=end_handbrake) if qualified else set()
                         steering = plan['steering'] if qualified else 0.
+                        anticipation = 0.
                         demand = 0.
                         target_pace = plan.get('targetVisualPace') if visual_only else plan['targetSpeedKmh']
                         measured_pace = plan.get('observedVisualPace') if visual_only else sample['kmh']
                         neutral_pedals = not qualified or target_pace <= .25
                         if full_throttle_stress:
                             keys = full_throttle_keys(keys, target_pace, qualified=qualified)
+                            if heading_preview and 'KeyW' in keys and recorded_at is not None:
+                                anticipation = window['heading_preview'].sample(recorded_at - window['start'])
                         elif analog_pedals:
                             demand = pedals.demand(target_pace, measured_pace, tick, qualified=qualified)
                             keys.difference_update({'KeyW', 'KeyS'})
                         if analog:
-                            steering *= steering_gain
+                            steering = float(np.clip(steering * steering_gain + anticipation, -1., 1.))
                             keys.difference_update({'KeyA', 'KeyD'})
                             applied = page.evaluate('''([keys, steer, pedal, reset, observedAt, diagnostics, requireCar]) => {
                                 const age = performance.now() - observedAt;
@@ -579,11 +609,13 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                          health=(applied if visual_only else sample).get('health'),
                                          rejectedLate=applied.get('rejectedLate', False),
                                          vehicleLost=applied.get('vehicleLost', False),
+                                         incomingWindow=transition,
                                          diagnostic=tracker.last_diagnostic, keys=applied['held'], frame=frame_name,
                                          currentInlierPixels=pixels,
                                          sourceBrowserMs=observed['observedAtMs'],
                                          decisionBrowserMs=applied['nowMs'],
                                          requestedAnalogSteering=steering if analog else None,
+                                         recordedHeadingSteering=anticipation if heading_preview else None,
                                          requestedAnalogPedal=demand if analog_pedals and not full_throttle_stress else None,
                                          appliedAnalogPedal=sample['pedal'] if analog_pedals and not full_throttle_stress
                                          else None,
@@ -596,7 +628,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         if overlap_exhausted:
                             phase = 'next_window_handoff_unconfirmed'
                             break
-                        if plan['phase'] in {'arrived', 'stopped'}:
+                        if plan['phase'] in {'arrived', 'stopped'} and not hold_for_transition:
                             phase = plan['reason']
                             break
                         if not driver.started and tick - started >= 18:
@@ -660,6 +692,8 @@ def main():
                         help='request full native gas on each qualified moving plan in the solo browser')
     parser.add_argument('--strict-descriptor-ratio', action='store_true',
                         help='compare a tighter descriptor ratio while keeping all geometry gates')
+    parser.add_argument('--heading-preview', action='store_true',
+                        help='compare steering with a bounded preview of recorded camera headings')
     parser.add_argument('--report-roads', type=Path, help='generate reports with this inspected road graph')
     parser.add_argument('--report-teacher', type=Path, help='include this native road reference in the reports')
     args = parser.parse_args()
@@ -683,7 +717,8 @@ def main():
            analog_pedals=args.analog_pedals, following_jobs=tuple(path.resolve() for path in args.next_job),
            coast_first=args.coast_first, smooth_recorded_speed=args.smooth_recorded_speed,
            visual_pace_limit=args.visual_pace_limit, refresh_headroom=args.refresh_headroom,
-           full_throttle_stress=args.full_throttle_stress, strict_descriptor_ratio=args.strict_descriptor_ratio)
+           full_throttle_stress=args.full_throttle_stress, strict_descriptor_ratio=args.strict_descriptor_ratio,
+           heading_preview=args.heading_preview)
     if args.report_roads:
         from scripts.pilot.browser_route_lab.plot_faggio import generate
 

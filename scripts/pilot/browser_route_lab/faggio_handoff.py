@@ -28,6 +28,8 @@ def source_time(driver, pose, start_seconds):
 class FaggioHandoff:
     """Require two fresh common frames after both visual controllers confirm."""
 
+    MAX_TERMINAL_HOLD_SECONDS = .75
+
     def __init__(self, overlap):
         import numpy as np
 
@@ -40,6 +42,17 @@ class FaggioHandoff:
         self.scale = mapping['scale']
         self.max_distance = 2. * overlap['previousReferenceStep']
         self.previous = None
+        self.terminal_hold_at = None
+
+    def hold_for_transition(self, plan, source_seconds, now):
+        """Allow a short neutral wait for a second map to confirm a recovered pose."""
+        if self.terminal_hold_at is None:
+            if (plan['phase'] != 'stopped'
+                    or plan['reason'] not in {'vehicle_progress_discontinuity', 'vehicle_pose_discontinuity'}
+                    or source_seconds is None or not self.first + .5 <= source_seconds <= self.last - .5):
+                return False
+            self.terminal_hold_at = now
+        return 0 <= now - self.terminal_hold_at < self.MAX_TERMINAL_HOLD_SECONDS
 
     def observe(self, before, after, before_time, after_time, age_ms, next_plan):
         import numpy as np

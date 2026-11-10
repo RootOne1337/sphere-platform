@@ -6,6 +6,30 @@ from collections import deque
 from motor_worker.vehicle_route import VehicleRouteFollower
 
 
+class RecordedHeadingPreview:
+    """Estimate a bounded steering correction from the next recorded headings."""
+
+    def __init__(self, times, rotations, horizon):
+        import numpy as np
+
+        self.np = np
+        self.times = np.asarray(times, dtype=float)
+        views = np.asarray(rotations, dtype=float)
+        forward = views[:, 2]
+        ahead = np.column_stack([
+            np.interp(self.times + horizon, self.times, axis) for axis in forward.T
+        ])
+        right = np.sum(views[:, 0] * ahead, axis=1)
+        along = np.sum(forward * ahead, axis=1)
+        # A large change can be a cut or a free-camera move. It does not
+        # qualify for anticipatory steering.
+        yaw = np.arctan2(right, along)
+        self.correction = np.where(np.abs(yaw) <= .22, np.clip(2.2 * yaw, -.20, .20), 0.)
+
+    def sample(self, local_seconds):
+        return float(self.np.interp(local_seconds, self.times, self.correction))
+
+
 class VisualPace:
     """Use one map scale for the recorded and current camera displacements."""
 
