@@ -217,7 +217,7 @@ class DriveCapture:
 def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, lookahead=None, steering_gain=1.,
            parent_record=None, observation_hz=5, record_drive=False, end_handbrake=False, analog_pedals=False,
            following_jobs=(), coast_first=False, smooth_recorded_speed=False, visual_pace_limit=None,
-           refresh_headroom=False, full_throttle_stress=False):
+           refresh_headroom=False, full_throttle_stress=False, strict_descriptor_ratio=False):
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
 
     initialize_route_cpu_runtime()
@@ -236,6 +236,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     class FaggioLocalizer(_BoundedConfirmationMixin, AnchoredRouteLocalizer):
         """Exercise the existing measured confirmation policy on a legacy sparse map."""
 
+        DESCRIPTOR_MATCH_RATIO = .68 if strict_descriptor_ratio else AnchoredRouteLocalizer.DESCRIPTOR_MATCH_RATIO
         current_pixels = None
         shared_descriptors = None
 
@@ -253,10 +254,13 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
 
     receipt, speed_record, reference_end = reference_source(record, parent_record)
     visual_only = visual_pace_limit is not None
-    if visual_only and (following_jobs or parent_record or not (analog and analog_pedals and end_handbrake)):
+    if visual_only and (following_jobs or (parent_record and not full_throttle_stress)
+                        or not (analog and analog_pedals and end_handbrake)):
         raise ValueError('Visual pace requires one complete map and the analog input adapter')
     if full_throttle_stress and (not visual_only or coast_first):
         raise ValueError('Full throttle stress requires visual pace and a separate run from coast-first')
+    if strict_descriptor_ratio and not full_throttle_stress:
+        raise ValueError('Strict descriptor ratio is an isolated full-throttle experiment')
     manifest = json.loads((job / 'input/manifest.json').read_bytes())
     scenario = receipt['scenario']
     desired = scenario['conditions']
@@ -343,9 +347,11 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                 observedSpeed='live camera displacement' if visual_only else 'viewer native vehicle speed',
                 coordinates='spawn and post-decision diagnostics',
                 vehicleHealth='post-decision diagnostics' if visual_only else 'emergency stop',
+                vehiclePresence='laboratory emergency stop' if full_throttle_stress else None,
                 minimap=False, hud=False, videoOnly=visual_only,
             ),
             localizationPolicy='experimental_sparse_anchored_3of5_verified_subpixel',
+            descriptorMatchRatio=FaggioLocalizer.DESCRIPTOR_MATCH_RATIO,
             steeringPolicy='analog_vehicle_plan' if analog else 'keyboard_vehicle_plan',
             pedalPolicy=pedal_policy,
             terminalBrakeInput='Space' if end_handbrake else 'KeyS',
@@ -401,12 +407,13 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                       capture_epoch=live['epoch'], episode_id=live['episode'],
                                       goal_revision=live['goal'], clock=time.perf_counter)
             views = reference_rotations(live['geometry_path'], tracker.route, live['geometry_sha256'])
+            window_manifest = json.loads((target / 'input/manifest.json').read_bytes())
             if visual_only:
                 if (tracker.route.source_frame_indices[0] != 0
-                        or tracker.route.source_frame_indices[-1] != len(receipt['frames']) - 1):
-                    raise ValueError('Visual pace requires the original first and last source frames')
+                        or tracker.route.source_frame_indices[-1] != window_manifest['frames'] - 1):
+                    raise ValueError('Visual pace requires the first and last frames of the prepared capture')
                 reference = VisualPace(tracker.route)
-            sliced = json.loads((target / 'input/manifest.json').read_bytes())['diagnosticSource'].get('captureSlice')
+            sliced = window_manifest['diagnosticSource'].get('captureSlice')
             start_seconds = sliced['firstTimestampUs'] / 1e6 if sliced else 0.
             finish = reference_duration if index == len(targets) - 1 else None
             window.update(tracker=tracker, views=views, start=start_seconds,
@@ -525,15 +532,18 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         if analog:
                             steering *= steering_gain
                             keys.difference_update({'KeyA', 'KeyD'})
-                            applied = page.evaluate('''([keys, steer, pedal, reset, observedAt, diagnostics]) => {
+                            applied = page.evaluate('''([keys, steer, pedal, reset, observedAt, diagnostics, requireCar]) => {
                                 const age = performance.now() - observedAt;
                                 const fresh = age >= 0 && age < 250;
-                                const state = sphereFlightLease.apply(fresh ? keys : []);
-                                sphereFaggioSteering(fresh ? steer : 0);
-                                sphereFaggioPedals(fresh ? pedal : 0, !fresh || reset);
                                 const car = diagnostics ? window.__world.state(0).car : null;
-                                return {...state, kmh:car?.kmh, health:car?.health, rejectedLate:!fresh};
-                            }''', [sorted(keys), steering, demand, neutral_pedals, observed['observedAtMs'], visual_only])
+                                const vehicleLost = requireCar && !car;
+                                const apply = fresh && !vehicleLost;
+                                const state = sphereFlightLease.apply(apply ? keys : []);
+                                sphereFaggioSteering(apply ? steer : 0);
+                                sphereFaggioPedals(apply ? pedal : 0, !apply || reset);
+                                return {...state, kmh:car?.kmh, health:car?.health, rejectedLate:!fresh, vehicleLost};
+                            }''', [sorted(keys), steering, demand, neutral_pedals, observed['observedAtMs'], visual_only,
+                                   full_throttle_stress])
                         else:
                             applied = lease.apply(keys)
                         add_input(applied)
@@ -568,6 +578,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                          sourceAgeMs=age, kmh=(applied if visual_only else sample).get('kmh'),
                                          health=(applied if visual_only else sample).get('health'),
                                          rejectedLate=applied.get('rejectedLate', False),
+                                         vehicleLost=applied.get('vehicleLost', False),
                                          diagnostic=tracker.last_diagnostic, keys=applied['held'], frame=frame_name,
                                          currentInlierPixels=pixels,
                                          sourceBrowserMs=observed['observedAtMs'],
@@ -579,6 +590,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                          at=position['at'][:2] if position else None))
                         if len(rows) % 25 == 0:
                             save_live()
+                        if applied.get('vehicleLost', False):
+                            phase = 'damage_or_vehicle_lost'
+                            break
                         if overlap_exhausted:
                             phase = 'next_window_handoff_unconfirmed'
                             break
@@ -644,6 +658,8 @@ def main():
                         help='request the next frame earlier near the descriptor refresh boundary')
     parser.add_argument('--full-throttle-stress', action='store_true',
                         help='request full native gas on each qualified moving plan in the solo browser')
+    parser.add_argument('--strict-descriptor-ratio', action='store_true',
+                        help='compare a tighter descriptor ratio while keeping all geometry gates')
     parser.add_argument('--report-roads', type=Path, help='generate reports with this inspected road graph')
     parser.add_argument('--report-teacher', type=Path, help='include this native road reference in the reports')
     args = parser.parse_args()
@@ -667,7 +683,7 @@ def main():
            analog_pedals=args.analog_pedals, following_jobs=tuple(path.resolve() for path in args.next_job),
            coast_first=args.coast_first, smooth_recorded_speed=args.smooth_recorded_speed,
            visual_pace_limit=args.visual_pace_limit, refresh_headroom=args.refresh_headroom,
-           full_throttle_stress=args.full_throttle_stress)
+           full_throttle_stress=args.full_throttle_stress, strict_descriptor_ratio=args.strict_descriptor_ratio)
     if args.report_roads:
         from scripts.pilot.browser_route_lab.plot_faggio import generate
 

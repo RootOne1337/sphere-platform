@@ -243,6 +243,7 @@ class SparseLocalizationTests(unittest.TestCase):
         self.assertGreaterEqual(len({int(x//240) for x in strip_xy[:,0]}),4)
         self.assertFalse(inlier_spatial_support(strip_xy))
         self.assertIsNone(self.localizer._verify_correspondences(one_strip,strip_xy))
+        self.assertEqual(self.localizer.last_diagnostic['geometryRejectCounts'], {'image_support_degenerate': 1})
         spread,spread_xy=pose_points(20,520)
         self.assertTrue(inlier_spatial_support(spread_xy))
         self.assertIsNotNone(self.localizer._verify_correspondences(spread,spread_xy))

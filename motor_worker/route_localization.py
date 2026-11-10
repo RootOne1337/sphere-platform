@@ -328,6 +328,8 @@ class RouteLocalizer:
     Real-world aliases and map quality still need independent qualification.
     """
 
+    DESCRIPTOR_MATCH_RATIO = .75
+
     def __init__(self, route, *, capture_epoch, episode_id, goal_revision, clock=time.monotonic,
                  diagnostic_partial_map=False, candidate_limit=3):
         import cv2 as cv
@@ -510,7 +512,7 @@ class RouteLocalizer:
             return None
         pairs = cv.BFMatcher(cv.NORM_L2).knnMatch(descriptors, self.descriptors[indices], k=2)
         matches = [a for pair in pairs if len(pair) == 2 for a, b in [pair]
-                   if a.distance < .75*b.distance and a.distance < .7]
+                   if a.distance < self.DESCRIPTOR_MATCH_RATIO*b.distance and a.distance < .7]
         matches = list({m.trainIdx: m for m in sorted(matches, key=lambda m: m.distance, reverse=True)}.values())
         self.last_diagnostic['descriptorBestMatches'] = max(
             self.last_diagnostic.get('descriptorBestMatches', 0), len(matches))
@@ -527,15 +529,20 @@ class RouteLocalizer:
         # diagnostic may track these, but must run the same PnP checks again.
         return center, rotation, count, error, ids[mask], image[mask]
 
+    def _record_geometry_rejection(self, reason):
+        counts = self.last_diagnostic.setdefault('geometryRejectCounts', {})
+        counts[reason] = counts.get(reason, 0) + 1
+        return None
+
     def _verify_correspondences(self, world, image):
         cv, np = self.cv, self.np
         if len(world) < 24 or len(world) != len(image):
-            return None
+            return self._record_geometry_rejection('correspondence_count')
         if not np.isfinite(world).all() or not np.isfinite(image).all():
-            return None
+            return self._record_geometry_rejection('correspondence_nonfinite')
         singular = np.linalg.svd(world-world.mean(axis=0), compute_uv=False)
         if singular[0] <= 0 or singular[2]/singular[0] < 1e-4:
-            return None  # Repeated/planar structure is insufficient for this experiment.
+            return self._record_geometry_rejection('world_support_degenerate')
         # AP3P generates the minimal RANSAC hypotheses. All-map consensus,
         # nonlinear refinement and the geometric/temporal admission gates
         # below still decide whether a current-image pose is usable.
@@ -545,7 +552,7 @@ class RouteLocalizer:
             self.last_diagnostic['descriptorBestRansacInliers'] = max(
                 self.last_diagnostic['descriptorBestRansacInliers'], len(inliers))
         if not ok or inliers is None or len(inliers) < 20:
-            return None
+            return self._record_geometry_rejection('ransac_support')
         keep = inliers[:, 0]
         rvec, tvec = cv.solvePnPRefineLM(world[keep], image[keep], self.K, None, rvec, tvec)
         rotation = cv.Rodrigues(rvec)[0]
@@ -554,11 +561,17 @@ class RouteLocalizer:
         error = np.linalg.norm(projected-image, axis=1)
         depth = (world@rotation.T+tvec.reshape(3))[:, 2]
         mask = (error <= 3) & (depth > 1e-5)
-        if (not np.isfinite(center).all() or not np.isfinite(rotation).all()
-                or int(mask.sum()) < 20 or mask.mean() < .5 or not inlier_spatial_support(image[mask])
-                or float(np.median(error[mask])) > 2):
-            return None
-        return center, rotation, int(mask.sum()), float(np.median(error[mask])), mask
+        if not np.isfinite(center).all() or not np.isfinite(rotation).all():
+            return self._record_geometry_rejection('pose_nonfinite')
+        count = int(mask.sum())
+        if count < 20 or mask.mean() < .5:
+            return self._record_geometry_rejection('refined_support')
+        if not inlier_spatial_support(image[mask]):
+            return self._record_geometry_rejection('image_support_degenerate')
+        median_error = float(np.median(error[mask]))
+        if median_error > 2:
+            return self._record_geometry_rejection('refined_reprojection')
+        return center, rotation, count, median_error, mask
 
     def _nearest(self, center):
         np = self.np
