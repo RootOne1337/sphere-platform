@@ -189,6 +189,7 @@ def render(folder, output, *, roads=None, teacher=None):
     alignment_errors = []
     finish = drive['phase'] == 'vehicle_camera_trace_end_confirmed'
     visual_only = drive.get('controlInputs', {}).get('videoOnly', False)
+    full_throttle = drive.get('pedalPolicy') == 'keyboard_visual_full_throttle_stress'
     feedback = 'положение и темп из видео' if visual_only else 'положение из видео · скорость из симулятора'
     if (roads is None) != (teacher is None):
         raise ValueError('Supply both report roads and the matching reference folder')
@@ -223,8 +224,10 @@ def render(folder, output, *, roads=None, teacher=None):
         span = f'ВЕСЬ МАРШРУТ · {duration:.0f} С'
     if visual_only:
         span = 'УПРАВЛЕНИЕ ПО ВИДЕО'
+    if full_throttle:
+        span = 'ПОЛНЫЙ ГАЗ · ПО ВИДЕО'
     road_legend = [] if road_edges is None else [(1320, 476, 'Дороги', 17, MUTED)]
-    speed_legend = [] if not visual_only else [(1034, 676, 'Замер симулятора', 15, MUTED)]
+    speed_legend = [(1034, 676, 'Замер симулятора', 15, MUTED)] if visual_only and not full_throttle else []
     base = labels(base, [
         (28, 17, 'SPHERE LAB     /     GTA SAN ANDREAS · EAST BEACH', 17, TEAL),
         (28, 42, 'Faggio · живой автономный заезд', 37, WHITE),
@@ -233,7 +236,8 @@ def render(folder, output, *, roads=None, teacher=None):
         (1034, 163, 'Дорожный граф GTA SA · данные отчёта' if roads is not None
          else 'Проекция 3D-карты · условные единицы', 15, MUTED),
         (1034, 476, 'Эталон', 17, TEAL), (1175, 476, 'Ход бота', 17, GREEN),
-        (1034, 514, 'Темп / цель · отн. ед.' if visual_only else 'Скорость симулятора', 15, MUTED),
+        (1034, 514, 'Темп / цель · отн. ед.' if visual_only and not full_throttle
+         else 'Скорость симулятора', 15, MUTED),
         (1230, 514, 'Опоры в кадре', 15, MUTED),
         (1034, 563, 'Руль', 14, MUTED), (1230, 563, 'Тормоз / газ', 14, MUTED),
         (28, 677, 'Измеренные опоры', 17, GREEN), (248, 677, 'Опоры между замерами', 17, FLOW_GREEN),
@@ -302,7 +306,7 @@ def render(folder, output, *, roads=None, teacher=None):
                         cv.circle(canvas, point, 7, GREEN, -1, cv.LINE_AA)
                 line(canvas, evidence, GREEN, 3)
                 progress = actual.get('referenceProgressFraction', actual['plan']['progressFraction']) or 0.
-                if visual_only:
+                if visual_only and not full_throttle:
                     values = (actual['plan'].get(key) for key in ('observedVisualPace', 'targetVisualPace'))
                     metric = ' / '.join('-' if value is None else f'{value:.1f}' for value in values)
                     if actual.get('kmh') is not None:
