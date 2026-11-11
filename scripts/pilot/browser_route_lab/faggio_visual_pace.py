@@ -10,6 +10,8 @@ from motor_worker.vehicle_route import VehicleRouteFollower
 class RecordedHeadingPreview:
     """Estimate a bounded steering correction from the next recorded headings."""
 
+    MAX_CORRECTION = .20
+
     def __init__(self, times, rotations, horizon):
         import numpy as np
 
@@ -25,10 +27,16 @@ class RecordedHeadingPreview:
         # A large change can be a cut or a free-camera move. It does not
         # qualify for anticipatory steering.
         yaw = np.arctan2(right, along)
-        self.correction = np.where(np.abs(yaw) <= .22, np.clip(2.2 * yaw, -.20, .20), 0.)
+        self.correction = np.where(
+            np.abs(yaw) <= .22, np.clip(2.2 * yaw, -self.MAX_CORRECTION, self.MAX_CORRECTION), 0.)
 
-    def sample(self, local_seconds):
-        return float(self.np.interp(local_seconds, self.times, self.correction))
+    def sample(self, local_seconds, *, pursuit=0.):
+        # Hand authority back continuously as measured pursuit grows. Above
+        # half the preview limit, anticipation cannot reverse a live correction.
+        correction = float(self.np.interp(local_seconds, self.times, self.correction))
+        if pursuit * correction < 0.:
+            correction *= max(0., 1. - abs(pursuit) / self.MAX_CORRECTION)
+        return correction
 
 
 class VisualPace:
@@ -118,6 +126,12 @@ class VisualPaceFollower(VehicleRouteFollower):
         if full_throttle_stress:
             return cls.FULL_THROTTLE_FORWARD_COAST_SECONDS
         return VehicleRouteFollower.MAX_FORWARD_COAST_SECONDS
+
+    @classmethod
+    def throttle_limit(cls, inliers):
+        """Leave acceleration headroom when a fresh pose barely qualifies."""
+        reserve = max(0., min(1., (inliers - cls.MIN_POSE_INLIERS) / cls.MIN_POSE_INLIERS))
+        return .30 + .70 * reserve
 
     @staticmethod
     def _speed(sample):

@@ -97,6 +97,26 @@ def test_recorded_heading_preview_uses_signed_bounded_turns(yaw, expected):
     assert preview.sample(1.) == pytest.approx(0.)
 
 
+@pytest.mark.parametrize('direction', [-1., 1.])
+def test_recorded_heading_preview_cannot_reverse_live_pursuit(direction):
+    yaw = -direction * .16
+    c, s = np.cos(yaw), np.sin(yaw)
+    preview = RecordedHeadingPreview([0., 1.], [np.eye(3), [[c, 0., -s], [0., 1., 0.], [s, 0., c]]], 1.)
+    assert preview.sample(0.) == pytest.approx(-direction * .20)
+    assert preview.sample(0., pursuit=direction * .10) == pytest.approx(-direction * .10)
+    assert direction * (direction * .14 + preview.sample(0., pursuit=direction * .14)) >= .08 - 1e-9
+    assert preview.sample(0., pursuit=direction * .21) == 0.
+    assert preview.sample(0., pursuit=-direction * .21) == pytest.approx(-direction * .20)
+
+
+def test_visual_throttle_reserve_limits_power_on_weak_qualified_poses():
+    floor = VisualPaceFollower.MIN_POSE_INLIERS
+    assert VisualPaceFollower.throttle_limit(floor) == pytest.approx(.30)
+    assert VisualPaceFollower.throttle_limit(floor + floor // 2) == pytest.approx(.65)
+    assert VisualPaceFollower.throttle_limit(floor * 2) == pytest.approx(1.)
+    assert VisualPaceFollower.throttle_limit(floor * 4) == pytest.approx(1.)
+
+
 def test_visual_pace_preserves_recent_distinct_poses_and_ignores_map_scale():
     for scale in (.1, 10.):
         route = SimpleNamespace(source_seconds=(0., 1., 2., 3.),

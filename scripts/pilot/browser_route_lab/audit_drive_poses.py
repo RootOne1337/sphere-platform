@@ -151,6 +151,9 @@ def audit(teacher, drive_receipt, budget):
     if (len(native) != len(drive.get('referenceLKMaps', []))
             or not native.keys() <= {row['job'] for row in windows}):
         raise ValueError('Unexpected native map references')
+    recovery = set(drive.get('referenceRecoveryJobs', []))
+    if not recovery <= native.keys():
+        raise ValueError('Recovery requires a bound native reference')
     observations = defaultdict(list)
     previous = 0
     for row in drive['observations']:
@@ -164,6 +167,12 @@ def audit(teacher, drive_receipt, budget):
         if not observations[index]:
             continue
         binding, digest, source_frames = map_source(item, capture, capture_sha, native.get(item['job']))
+        recovery_digest = None
+        if item['job'] in recovery:
+            # Validate the alternate source above, then score the canonical
+            # sparse identity used by the driver before and after recovery.
+            recovery_digest = digest
+            binding, digest, source_frames = map_source(item, capture, capture_sha, None)
         viewer = [read_share(row['shareUrl']) for row in source_frames]
         if any(sample is None for sample in viewer):
             raise ValueError('Missing independent position on a source camera frame')
@@ -171,7 +180,8 @@ def audit(teacher, drive_receipt, budget):
                                                              [sample['at'] for sample in viewer])
         rows = score_window(observations[index], binding, linear, translation)
         localized = sum(row['pose']['state'] == 'localized' for row in observations[index])
-        results.append(dict(window=index, mapSha256=digest, observations=len(observations[index]),
+        results.append(dict(window=index, mapSha256=digest, recoveryMapSha256=recovery_digest,
+                            observations=len(observations[index]),
                             localized=localized, missingViewerPosition=localized - len(rows),
                             calibration=alignment, calibrationWithinBudget=alignment['p95MapUnits'] <= budget,
                             localizedPositions=positions_summary(rows, budget),

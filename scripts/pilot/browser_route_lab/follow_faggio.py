@@ -11,7 +11,7 @@ import time
 from collections import Counter, deque
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -267,7 +267,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
            refresh_headroom=False, full_throttle_stress=False, strict_descriptor_ratio=False, heading_preview=False,
            renderer_fallback=(), reference_lk_maps=(),
            descriptor_refresh_seconds=.8, reference_neighborhood=False, reference_temporal=False,
-           reference_refresh_seconds=.8, reference_distinct_support=False, reference_loss_context=False):
+           reference_refresh_seconds=.8, reference_distinct_support=False, reference_loss_context=False,
+           reference_recovery_jobs=()):
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
 
     initialize_route_cpu_runtime()
@@ -369,6 +370,10 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     native_maps = {source: (path, digest) for source, path, digest in reference_lk_maps}
     if len(native_maps) != len(reference_lk_maps) or not native_maps.keys() <= set(jobs):
         raise ValueError('Reference LK maps must name distinct jobs in the drive')
+    recovery_jobs = set(reference_recovery_jobs)
+    if (len(recovery_jobs) != len(reference_recovery_jobs) or not recovery_jobs <= native_maps.keys()
+            or (recovery_jobs and not (visual_only and reference_temporal))):
+        raise ValueError('Reference recovery requires distinct, bound temporal LK maps and visual pace')
     if (reference_neighborhood or reference_temporal) and not native_maps:
         raise ValueError('Reference neighborhoods require a bound Reference LK map')
     overlaps = []
@@ -395,7 +400,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                     or hashes['geometry.json'] != overlap[side + 'GeometrySha256']):
                 raise ValueError('Prepared route changed after its overlap audit')
     proof = proofs[0]
-    windows, handoffs, native_proofs = [], [], []
+    windows, handoffs, native_proofs, recoveries = [], [], [], []
     reference_duration = receipt['frames'][-1]['timestampUs'] / 1e6 if following_jobs else None
     rows, inputs, camera_probes = [], [], []
     # Keep the actual receiver images for a complete 15 s loss at 8 Hz.
@@ -475,6 +480,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             referenceRefreshSeconds=reference_refresh_seconds if reference_temporal else None,
             referenceDistinctSupport=reference_distinct_support,
             referenceLossContext=reference_loss_context,
+            referenceRecoveryJobs=[str(source) for source in jobs if source in recovery_jobs],
+            referenceRecoverySwitches=recoveries,
             referenceLKMaps=[dict(job=str(source), route=str(path), sha256=digest)
                              for source, (path, digest) in native_maps.items()],
             referenceLKProofs=[dict(route=str(path), sourceHashes=hashes,
@@ -487,6 +494,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             maxForwardCoastSeconds=(VisualPaceFollower.coast_limit(bool(following_jobs), full_throttle_stress) if visual_only
                                     else VehicleRouteFollower.MAX_FORWARD_COAST_SECONDS),
             recordedHeadingPreview=heading_preview,
+            visualThrottleSupportReserve=bool(visual_only and following_jobs and analog_pedals
+                                              and not full_throttle_stress),
             coordinatesUsedForControl=False, diagnosticCoordinates='rounded viewer URL',
             nativeHealthIsAbortOnly=not visual_only, androidActions=0,
             observations=rows, inputs=inputs, stationaryCameraProbes=camera_probes,
@@ -502,7 +511,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     params = {name: ','.join(map(str, scenario[name])) for name in ('at', 'to')}
     url = f'{lab.WORLD}?{urlencode(dict(params, m="f", car="462.52.39.0.", probe="1"), safe=",")}'
 
-    def observe(window, speed_kmh, sequence, received_at, rgb, moving, descriptors=None):
+    def observe(window, speed_kmh, sequence, received_at, rgb, moving, descriptors=None, *, allow_recovery=False):
         tracker = window['tracker']
         first_query = window.setdefault('firstQueryAt', received_at)
         # Competing global PnP proposals are still required. Try the usual
@@ -518,6 +527,14 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         finally:
             if isinstance(tracker, AnchoredRouteLocalizer):
                 tracker.shared_descriptors = None
+        if isinstance(tracker, FaggioReferenceLocalizer) and window['job'] in recovery_jobs:
+            # activate() verified that both solvers use identical measured
+            # coordinates and source views. Keep the established driver binding.
+            control_route = window['driver'].route
+            pose = replace(pose, route_id=control_route.id, world_revision=control_route.world_revision)
+        if allow_recovery and window.get('recoveryTracker') is not None:
+            missed = window['driver'].started and pose.reason == 'route_pose_not_verified'
+            window['recoveryMisses'] = window.get('recoveryMisses', 0) + 1 if missed else 0
         speed = dict(epoch=pose.capture_epoch, sequence=sequence, received_at=received_at,
                      source_rgb_sha256=pose.source_rgb_sha256, status='accepted',
                      speed_kmh=speed_kmh, confidence=100)
@@ -525,7 +542,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             speed.pop('speed_kmh')
             speed['visual_pace'] = window['reference'].observe(pose, time.perf_counter())
         plan = window['driver'].observe(pose, speed, motion_active=moving)
-        return pose, plan
+        return pose, plan, tracker
 
     def activate(window):
         if window.get('nativeActivated') or window.get('nativeSpec') is None:
@@ -534,7 +551,10 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         with closing(ReferenceLKRoute.load(path, sha256=digest)) as native:
             require_same_reference(native, window['tracker'].route, window['geometrySha'])
             tracker = FaggioReferenceLocalizer(native, **window['trackerArgs'])
-            window['tracker'] = tracker
+            if window['job'] in recovery_jobs:
+                window['recoveryTracker'] = tracker
+            else:
+                window['tracker'] = tracker
         window['nativeActivated'] = True
 
     try:
@@ -544,7 +564,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                            width=960, height=540, sceneConfirmed=True)
             workspace.start_live(target, binding, observation_only=False)
             live = workspace.live
-            window = dict(workspace=workspace, target=target, binding=binding)
+            window = dict(workspace=workspace, target=target, binding=binding, job=jobs[index])
             windows.append(window)
             sparse = live['tracker'].route
             tracker_args = dict(capture_epoch=live['epoch'], episode_id=live['episode'],
@@ -669,14 +689,14 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                     and np.array_equal(window['tracker'].mask, upcoming['tracker'].mask)):
                                 descriptors = FrameDescriptors()
                             next_pose = pool.submit(observe, upcoming, *args, descriptors)
-                        pose, plan = observe(window, *args, descriptors)
+                        pose, plan, tracker = observe(window, *args, descriptors, allow_recovery=True)
                         recorded_at = source_time(window['driver'], pose, window['start'])
                         if next_pose:
-                            incoming_pose, incoming_plan = next_pose.result()
+                            incoming_pose, incoming_plan, incoming_tracker = next_pose.result()
                             incoming_at = source_time(upcoming['driver'], incoming_pose, upcoming['start'])
                             transition = dict(window=active + 1, state=incoming_pose.state, inliers=incoming_pose.inliers,
                                               referenceSeconds=incoming_at, reason=incoming_plan['reason'],
-                                              diagnostic=dict(upcoming['tracker'].last_diagnostic))
+                                              diagnostic=dict(incoming_tracker.last_diagnostic))
                             hold_for_transition = visual_only and gate.hold_for_transition(
                                 plan, recorded_at, tick)
                             handoff = gate.observe(pose, incoming_pose, recorded_at, incoming_at,
@@ -689,13 +709,15 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                 active += 1
                                 if isinstance(window['tracker'], FaggioReferenceLocalizer):
                                     window['tracker'].close()
+                                if recovery := window.pop('recoveryTracker', None):
+                                    recovery.close()
                                 window, gate = upcoming, upcoming['gate']
                                 if gate:
                                     window['nextActivation'] = pool.submit(activate, windows[active + 1])
-                                pose, plan, recorded_at = incoming_pose, incoming_plan, incoming_at
+                                pose, plan, tracker, recorded_at = incoming_pose, incoming_plan, incoming_tracker, incoming_at
                                 hold_for_transition = False
                         last_source_time = recorded_at if recorded_at is not None else last_source_time
-                        tracker, driver = window['tracker'], window['driver']
+                        driver = window['driver']
                         overlap_exhausted = gate is not None and (plan['phase'] == 'arrived'
                             or last_source_time is not None and last_source_time >= gate.last - .5)
                         age = source_age_upper_bound(observed, tick, time.perf_counter())
@@ -712,11 +734,15 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                             keys = full_throttle_keys(keys, target_pace, qualified=qualified)
                         elif analog_pedals:
                             demand = pedals.demand(target_pace, measured_pace, tick, qualified=qualified)
+                            if visual_only and following_jobs and demand > 0.:
+                                demand = min(demand, driver.throttle_limit(pose.inliers))
                             keys.difference_update({'KeyW', 'KeyS'})
-                        if heading_preview and not neutral_pedals and recorded_at is not None:
-                            anticipation = window['heading_preview'].sample(recorded_at - window['start'])
                         if analog:
-                            steering = float(np.clip(steering * steering_gain + anticipation, -1., 1.))
+                            pursuit = steering * steering_gain
+                            if heading_preview and not neutral_pedals and recorded_at is not None:
+                                anticipation = window['heading_preview'].sample(
+                                    recorded_at - window['start'], pursuit=pursuit)
+                            steering = float(np.clip(pursuit + anticipation, -1., 1.))
                             keys.difference_update({'KeyA', 'KeyD'})
                             applied = page.evaluate('''([keys, steer, pedal, reset, observedAt, diagnostics, requireCar]) => {
                                 const age = performance.now() - observedAt;
@@ -742,7 +768,17 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         moving = driver.started if measured_pace is None else measured_pace > .5
                         if visual_only and driver.started:
                             moving = not recover_at_rest
-                        dy = probe.next(moving=moving or pedal_active, waiting=waiting, fresh=fresh)
+                        switched_recovery = (recover_at_rest and 'recoveryTracker' in window
+                                             and window.get('recoveryMisses', 0) >= 2)
+                        if switched_recovery:
+                            # Use the next fresh image and an independent
+                            # confirmation history with the driver's progress intact.
+                            window['tracker'] = window.pop('recoveryTracker')
+                            recoveries.append(dict(job=str(window['job']), afterSequence=sequence,
+                                                   sourceReason=pose.reason))
+                            stationary.reset()
+                        dy = 0 if switched_recovery else probe.next(
+                            moving=moving or pedal_active, waiting=waiting, fresh=fresh)
                         if dy:
                             camera_probes.append(dict(seconds=tick - started, dy=dy, applied=pitch(page, dy),
                                                       recovery=bool(recover_at_rest)))
@@ -840,6 +876,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             tracker = window.get('tracker')
             if isinstance(tracker, FaggioReferenceLocalizer):
                 tracker.close()
+            if recovery := window.pop('recoveryTracker', None):
+                recovery.close()
             window['workspace'].stop_live(window['target'], {'id': window['binding']['id']})
         save()
 
@@ -877,6 +915,8 @@ def main():
                         help='compare refresh intervals while verifying current map-anchor PnP on every frame')
     parser.add_argument('--reference-lk', nargs=3, metavar=('JOB', 'ROUTE', 'SHA256'),
                         action='append', default=[], help='use source-bound measured Reference LK for one job')
+    parser.add_argument('--reference-lk-on-loss', type=Path, metavar='JOB', action='append', default=[],
+                        help='start that bound job with the sparse tracker and switch to native LK on loss')
     parser.add_argument('--reference-neighborhood', action='store_true',
                         help='also test nearby views after this localizer confirms its own current pose')
     parser.add_argument('--reference-temporal', action='store_true',
@@ -922,6 +962,7 @@ def main():
            reference_refresh_seconds=args.reference_refresh_seconds,
            reference_distinct_support=args.reference_distinct_support,
            reference_loss_context=args.reference_loss_context,
+           reference_recovery_jobs=tuple(path.resolve() for path in args.reference_lk_on_loss),
            reference_lk_maps=tuple((Path(job).resolve(), Path(path).resolve(), sha)
                                    for job, path, sha in args.reference_lk))
     if args.report_roads:

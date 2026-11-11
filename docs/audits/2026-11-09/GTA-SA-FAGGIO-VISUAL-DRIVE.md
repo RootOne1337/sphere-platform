@@ -439,6 +439,87 @@ A matched comparison under the same workload used the filtered native cache for 
 
 At ten streams the native variant produced 2.95 fresh localized positions per second per stream on average. At twenty it produced 0.30. Its largest observed position error was 3.40 map units, compared with the same post-run viewer positions after independent alignment. On the 18 observations accepted by both variants at one stream, the median native-minus-sparse error was −0.02 map units and the maximum increase was 1.14. There were two comparable accepts at each higher load. The single-stream result trades three confirmations for faster responses in this sample. The trial changes both the localization family and its refresh policy. It leaves sustained multi-route capacity and end-to-end latency unverified. Use `city-v9-native-proxy-capacity-20261111-v1.py` with `sparse` or `native` and compare the corresponding JSON files.
 
+## Highway steering and recovery checks
+
+The v43 receipt contains nine following observations where the scaled live pursuit
+requested at least 0.10 steering in one direction and the addition of the
+recorded heading preview reversed the command. At sequence 2254 the scaled
+pursuit was +0.140 and the preview was −0.158. The lab now reduces opposing
+preview continuously as live pursuit grows, with full preview retained for
+aligned corrections. The v45 windowed experiment also limits positive analog
+pedal demand from 0.30 at the 24-inlier floor to 1.0 at 48 inliers. Input still
+requires a fresh, accepted pose and speed plan. The cap leaves braking unchanged.
+
+| Run | Maximum input-authorizing source position | Terminal state | Browser age p95 |
+| --- | ---: | --- | ---: |
+| v43 | 24.889 s | Relocalization timed out on the bridge | 214 ms |
+| v44 | 19.978 s | Relocalization timed out on the coastal curve | 240 ms |
+| v45 | 24.741 s | Progress discontinuity after loss on the bridge | 212 ms |
+| v47 | 22.468 s | Relocalization timed out on the coastal curve | 190 ms |
+
+The recordings used the same pinned renderer at 12:00 with clear weather and
+headlights off. V44 first tested attenuation of both aligned and opposing
+preview. V45 tested attenuation of opposing preview and the positive pedal cap.
+Neither receipt contained a reversal of a live pursuit request of magnitude
+0.10 or higher. The v45 terminal pose reported 27.589 s, with the actual scooter
+closest to source 24.744 s at a 1.69-unit lateral distance. Its inferred XY
+position was off by 80.29 map units. The controller rejected the jump before
+input. All 17 v45 bridge poses that authorized following exceeded the 5-unit
+audit budget, with a p95 error of 13.72 units.
+
+At the v44 stop, the measured Reference-LK index on the same coastal-curve
+geometry confirmed 76/76 exact archived images in a continuous replay, with
+73 within the XY budget. Cold replays beginning at sequences 1163 and 1172
+reached three votes after 0.346 and 0.359 s, at 1.98 and 3.66 units of XY error.
+Adding the original descriptor solver's full age to the new solve missed the
+250 ms budget. The lab can prewarm an explicitly bound Reference-LK cache and
+give it the next fresh observation after repeated geometry misses and a
+stationary image check. Each solver acquires its own confirmation history.
+The controller preserves its progress and canonical source binding across the
+switch. V46 exposed a binding error in the first implementation and was
+excluded from comparison because the lab source changed during the run.
+V47 switched after sequence 972 and resumed movement at sequence 988. It
+produced 75 localized observations after the switch and 41 following plans
+before the next loss. The independent audit accepted 28 of those 41 positions
+within 5 map units. Their p95 error was 14.41 units. This confirms a live
+recovery of input and leaves localization accuracy and continuous completion
+unresolved. Replaying the original sparse solver on 64 distinct v47 images
+after the switch produced zero poses within the audit budget. The live
+Reference-LK path qualified six of those same frames. Neither qualified any
+of the 24 distinct frames sampled from the tail. Switching back to the
+original solver does not resolve the observed final loss.
+
+On the bridge, an image-only offline sweep split exact descriptor matches into
+three folds before PnP. It ranked focal candidates by withheld reprojection
+support. Post-run viewer coordinates scored the selected estimate. The 5-unit
+budget passed on 8/8 v41 frames, 7/8 v43 frames and 12/12 later v45 frames.
+The seven v44 curve frames produced zero within-budget poses in this sweep.
+Three of four independent city control images qualified with the original
+focal length, and eight highway images tested on the city map produced no
+accepted hypotheses. The wider sweep took 338–370 ms at p95 on the sampled v41
+and v43 bridge frames. It remains an offline diagnostic.
+
+A source-video check withheld 45 original frames that were absent from the
+reconstruction, across the first and later parts of the bridge, the curve and
+the city control. All four groups independently selected the original focal
+length by withheld reprojection support. A fixed change at map preparation
+would therefore conflict with the source observations. The bridge candidate
+needs to be estimated from live pixels and qualified against fresh support.
+Reducing the focal sweep to a fixed factor and three candidates lowered p95
+to 211–231 ms before browser overhead. At the 24-inlier and 5-unit thresholds,
+the strongest tested fixed options covered 3/8 v41, 8/8 v43 and 7/12 v45.
+No one fixed setting matched the wider offline comparison.
+
+Receipts and recipes are in `G:/SphereRouteLab/gta-sa-faggio`. The focal
+comparisons are `highway-v43-query-focal-holdout-v1.json`,
+`highway-v45-query-focal-holdout-v1.json` and
+`highway-bridge-focal-holdout-v1.png`. The preparation and latency checks
+are `highway-source-video-focal-check-v1.json` and
+`highway-bridge-fixed-query-focal-latency-v1.json`. The fallback comparison is
+`highway-v47-curve-sparse-counterfactual-v1.json`. The v44, v45 and v47 pose
+audits and continuous browser videos are retained. The 120.078-second route
+still requires arrival in the final window with an independent trace check.
+
 ## Reproduce in the isolated browser lab
 
 Use a Python environment with Playwright, OpenCV matching the prepared map, and the local Sphere runtime dependencies. Run the plotter with Matplotlib. Keep the inspected vendor assets, recording, reconstruction and results in the ignored local pilot directory.
