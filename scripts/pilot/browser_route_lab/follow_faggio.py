@@ -572,6 +572,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                 plan, recorded_at, tick)
                             handoff = gate.observe(pose, incoming_pose, recorded_at, incoming_at,
                                 source_age_upper_bound(observed, tick, time.perf_counter()), incoming_plan)
+                            transition['geometry'] = gate.last_geometry
                             if handoff and (plan['phase'] == 'following' or hold_for_transition):
                                 handoffs.append(dict(seconds=tick - started, sequence=sequence, window=active + 1,
                                                      recoveredFromDiscontinuity=hold_for_transition,

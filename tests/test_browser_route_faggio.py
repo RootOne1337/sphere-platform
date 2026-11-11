@@ -380,12 +380,12 @@ def test_overlap_checks_held_out_views_and_handoff_checks_live_frames(tmp_path):
     gate = FaggioHandoff(overlap)
     plan = dict(phase='following', speedAccepted=True)
 
-    def observe(seq, now, age=150, digest=None, center=shifted[3]):
+    def observe(seq, now, age=150, digest=None, center=shifted[3], source_seconds=3.5, next_plan=plan):
         a = SimpleNamespace(center=trace[7], rotation=np.eye(3), receiver_sequence=seq,
                             received_at=now, source_rgb_sha256=str(seq))
         b = SimpleNamespace(center=center, rotation=rotation, receiver_sequence=seq,
                             source_rgb_sha256=digest or str(seq))
-        return gate.observe(a, b, 3.5, 3.5, age, plan)
+        return gate.observe(a, b, source_seconds, source_seconds, age, next_plan)
 
     assert observe(1, 1.) is None
     assert observe(1, 1.1) is None
@@ -396,6 +396,14 @@ def test_overlap_checks_held_out_views_and_handoff_checks_live_frames(tmp_path):
     assert observe(6, 2., center=shifted[3] + [30, 0, 0]) is None
     assert observe(7, 2.2) is None
     assert observe(8, 2.4)['positionDifference'] < 1e-8
+    assert observe(9, 2.6, source_seconds=overlap['firstSharedSeconds'] - .01) is None
+    assert observe(10, 2.8, source_seconds=overlap['firstSharedSeconds']) is None
+    assert observe(11, 3., source_seconds=overlap['firstSharedSeconds'] + .1)
+    waiting = dict(phase='waiting', speedAccepted=False)
+    assert observe(12, 3.2, age=250) is None
+    assert observe(13, 3.4, next_plan=waiting) is None
+    assert observe(14, 3.6, next_plan=waiting) is None
+    assert observe(15, 3.8)['positionDifference'] < 1e-8
 
     shifted[1] += [30, 0, 0]
     assert compare(previous, upcoming, frames)['reason'] == 'overlap_alignment_disagrees'

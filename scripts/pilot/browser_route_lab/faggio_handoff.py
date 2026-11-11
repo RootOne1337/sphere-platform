@@ -26,7 +26,7 @@ def source_time(driver, pose, start_seconds):
 
 
 class FaggioHandoff:
-    """Require two fresh common frames after both visual controllers confirm."""
+    """Require two fresh geometric votes and a ready incoming controller."""
 
     MAX_TERMINAL_HOLD_SECONDS = .75
 
@@ -42,6 +42,7 @@ class FaggioHandoff:
         self.scale = mapping['scale']
         self.max_distance = 2. * overlap['previousReferenceStep']
         self.previous = None
+        self.last_geometry = None
         self.terminal_hold_at = None
 
     def hold_for_transition(self, plan, source_seconds, now):
@@ -57,13 +58,13 @@ class FaggioHandoff:
     def observe(self, before, after, before_time, after_time, age_ms, next_plan):
         import numpy as np
 
+        self.last_geometry = None
         if (not 0 <= age_ms < 250 or before_time is None or after_time is None
-                or not self.first + .5 <= before_time <= self.last - .5
+                or not self.first <= before_time <= self.last - .5
                 or not self.first <= after_time <= self.last
                 or abs(before_time - after_time) > .45
                 or before.receiver_sequence != after.receiver_sequence
-                or before.source_rgb_sha256 != after.source_rgb_sha256
-                or next_plan['phase'] != 'following' or not next_plan['speedAccepted']):
+                or before.source_rgb_sha256 != after.source_rgb_sha256):
             self.previous = None
             return None
 
@@ -73,7 +74,9 @@ class FaggioHandoff:
         previous_view = np.asarray(before.rotation).reshape(3, 3)
         next_view = np.asarray(after.rotation).reshape(3, 3) @ self.rotation.T
         angle = math.degrees(math.acos(np.clip((np.trace(previous_view.T @ next_view) - 1) / 2, -1, 1)))
-        if not distance <= self.max_distance or not angle <= 8.:
+        agreed = distance <= self.max_distance and angle <= 8.
+        self.last_geometry = dict(positionDifference=distance, orientationDifferenceDegrees=angle, agreed=agreed)
+        if not agreed:
             self.previous = None
             return None
         previous = self.previous
@@ -81,7 +84,8 @@ class FaggioHandoff:
         if previous and current[1] == previous[1]:
             return None
         self.previous = current
-        if previous and 0 < current[0] - previous[0] <= .5:
+        if (previous and 0 < current[0] - previous[0] <= .5
+                and next_plan['phase'] == 'following' and next_plan['speedAccepted']):
             return dict(positionDifference=distance, orientationDifferenceDegrees=angle,
                         previousSourceSeconds=before_time, nextSourceSeconds=after_time)
         return None
