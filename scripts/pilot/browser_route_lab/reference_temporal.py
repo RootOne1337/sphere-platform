@@ -5,6 +5,7 @@ XYZ. Flow never renews the last reference check, bypasses a failed mandatory
 refresh, or publishes a prior pose through missing/rejected observations.
 """
 
+import hashlib
 import time
 
 from motor_worker.route_confirmation import _BoundedConfirmationMixin
@@ -13,6 +14,7 @@ from motor_worker.route_tracking import AnchoredRouteLocalizer
 from scripts.pilot.browser_route_lab.reference_neighborhood import _ReferenceNeighborhoodSolve
 
 REFERENCE_TEMPORAL_POLICY = "lab_native_reference_current_rgb_anchors512_periodic_refresh_v1"
+DISTINCT_SUPPORT_POLICY = "lab_reacquisition_exact_xyz_pixel_dedup_v1"
 
 
 class _ReferenceTemporalSolve(_ReferenceNeighborhoodSolve):
@@ -82,11 +84,49 @@ class ReferenceTemporalLocalizer(_BoundedConfirmationMixin, _ReferenceTemporalSo
     """One current RGB, one PnP winner and one bounded confirmation owner."""
 
     verification_policy = _BoundedConfirmationMixin.verification_policy + ':' + REFERENCE_TEMPORAL_POLICY
+    REQUIRE_DISTINCT_SUPPORT = False
+
+    def __init__(self, *args, **kwargs):
+        self._support_by_sequence = {}
+        self._current_support = None
+        super().__init__(*args, **kwargs)
+        if self.REQUIRE_DISTINCT_SUPPORT:
+            self.verification_policy += ':' + DISTINCT_SUPPORT_POLICY
+
+    def _solve(self, *args):
+        solved = super()._solve(*args)
+        if not self.REQUIRE_DISTINCT_SUPPORT or solved is None:
+            return solved
+        for proposal, world, pixels in self._verified_current:
+            if proposal[0] is solved[0] and proposal[1] is solved[1]:
+                pairs = self.np.column_stack((world, pixels)).astype('<f8', copy=False)
+                pairs[pairs == 0] = 0  # Canonicalize signed zero before hashing.
+                ordered = pairs[self.np.lexsort(pairs.T[::-1])]
+                self._current_support = hashlib.sha256(ordered.tobytes()).digest()
+                break
+        duplicate = self._current_support is not None and any(
+            self._support_by_sequence.get(slot[1]) == self._current_support for slot in self._confirmation.votes)
+        waiting = self.confirmations < 3
+        withheld = waiting and (duplicate or self._current_support is None)
+        self.last_diagnostic.update(distinctSupportPolicy=DISTINCT_SUPPORT_POLICY,
+                                    exactSupportSha256=(self._current_support.hex()
+                                                        if self._current_support is not None else None),
+                                    exactSupportRepeated=duplicate, exactSupportVoteWithheld=withheld)
+        # A changed image can retain the exact same matched measurements. Keep
+        # it neutral during acquisition instead of giving it a new pose vote.
+        return None if withheld else solved
 
     def observe(self, frame, *, episode_id, goal_revision, scene):
         self._temporal_frame, self._staged_anchors = frame, None
+        self._current_support = None
         try:
             pose = super().observe(frame, episode_id=episode_id, goal_revision=goal_revision, scene=scene)
+            if self.REQUIRE_DISTINCT_SUPPORT:
+                if pose.state in {'confirming', 'localized'} and self._current_support is not None:
+                    self._support_by_sequence[frame.receiver_sequence] = self._current_support
+                self._support_by_sequence = {slot[1]: self._support_by_sequence[slot[1]]
+                                             for slot in self._confirmation.votes
+                                             if slot[1] in self._support_by_sequence}
             fresh = self._fresh(frame) and not self.retired and scene == 'active'
             if pose.state in {'confirming', 'localized'} and fresh and self._staged_anchors is not None:
                 world, pixels, gray, reference_refresh = self._staged_anchors
@@ -110,6 +150,12 @@ class ReferenceTemporalLocalizer(_BoundedConfirmationMixin, _ReferenceTemporalSo
         except BaseException:
             self._clear_anchors()
             self._reference_hint = None
+            self._support_by_sequence.clear()
             raise
         finally:
             self._temporal_frame = self._staged_anchors = self._gray = None
+            self._current_support = None
+
+    def close(self):
+        self._support_by_sequence.clear()
+        super().close()

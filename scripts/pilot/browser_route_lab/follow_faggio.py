@@ -267,7 +267,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
            refresh_headroom=False, full_throttle_stress=False, strict_descriptor_ratio=False, heading_preview=False,
            renderer_fallback=(), reference_lk_maps=(),
            descriptor_refresh_seconds=.8, reference_neighborhood=False, reference_temporal=False,
-           reference_refresh_seconds=.8):
+           reference_refresh_seconds=.8, reference_distinct_support=False):
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
 
     initialize_route_cpu_runtime()
@@ -319,6 +319,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     reference_solver = ReferenceLKConfirmationLocalizer
     if reference_refresh_seconds not in (.8, 1.6) or (reference_refresh_seconds != .8 and not reference_temporal):
         raise ValueError('The native reference refresh comparison requires temporal reference tracking')
+    if reference_distinct_support and not reference_temporal:
+        raise ValueError('The distinct support experiment requires temporal reference tracking')
     if reference_temporal:
         from scripts.pilot.browser_route_lab.reference_temporal import ReferenceTemporalLocalizer
 
@@ -334,6 +336,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         current_pixels = None
         DESCRIPTOR_MATCH_RATIO = FaggioLocalizer.DESCRIPTOR_MATCH_RATIO
         MAX_REFERENCE_AGE = reference_refresh_seconds
+        REQUIRE_DISTINCT_SUPPORT = reference_distinct_support
 
         def _solve(self, *args):
             solved = super()._solve(*args)
@@ -467,6 +470,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             referenceNeighborhood=reference_neighborhood or reference_temporal,
             referenceTemporal=reference_temporal,
             referenceRefreshSeconds=reference_refresh_seconds if reference_temporal else None,
+            referenceDistinctSupport=reference_distinct_support,
             referenceLKMaps=[dict(job=str(source), route=str(path), sha256=digest)
                              for source, (path, digest) in native_maps.items()],
             referenceLKProofs=[dict(route=str(path), sourceHashes=hashes,
@@ -875,6 +879,8 @@ def main():
                         help='track verified native landmarks on adjacent live images between reference checks')
     parser.add_argument('--reference-refresh-seconds', type=float, choices=(.8, 1.6), default=.8,
                         help='compare the independent native reference refresh interval during temporal tracking')
+    parser.add_argument('--reference-distinct-support', action='store_true',
+                        help='withhold repeated exact native landmark measurements during reacquisition')
     parser.add_argument('--heading-preview', action='store_true',
                         help='compare steering with a bounded preview of recorded camera headings')
     parser.add_argument('--report-roads', type=Path, help='generate reports with this inspected road graph')
@@ -908,6 +914,7 @@ def main():
            reference_neighborhood=args.reference_neighborhood,
            reference_temporal=args.reference_temporal,
            reference_refresh_seconds=args.reference_refresh_seconds,
+           reference_distinct_support=args.reference_distinct_support,
            reference_lk_maps=tuple((Path(job).resolve(), Path(path).resolve(), sha)
                                    for job, path, sha in args.reference_lk))
     if args.report_roads:

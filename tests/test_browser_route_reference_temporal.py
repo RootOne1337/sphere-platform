@@ -49,6 +49,35 @@ def confirm(tracker, now):
         now[0] += .1
 
 
+def test_distinct_rgb_with_the_same_measured_pairs_does_not_reconfirm(source, monkeypatch):
+    tracker, now, world, pixels, _ = source
+    tracker.REQUIRE_DISTINCT_SUPPORT = True
+
+    def measure(owner, gray, at):
+        if at != 0:
+            return 0, None
+        sample = int(gray[0, 0])
+        ids = slice(None, None, -1) if sample == 2 else slice(None, 41 - sample)
+        return 40, owner._verify_correspondences(world[ids], pixels[ids])
+
+    monkeypatch.setattr(neighborhood, 'evaluate_reference', measure)
+    assert observe(tracker, now, 1).state == 'confirming'
+    now[0] += .1
+    duplicate = observe(tracker, now, 2)
+    assert duplicate.state == 'unknown' and duplicate.reason == 'route_pose_not_verified'
+    assert tracker.last_diagnostic['exactSupportVoteWithheld']
+    assert tracker.last_diagnostic['confirmationValidCount'] == 1
+    assert tracker._anchors is None
+    now[0] += .1
+    assert observe(tracker, now, 3).state == 'confirming'
+    now[0] += .1
+    assert observe(tracker, now, 4).state == 'localized'
+    assert tracker.last_diagnostic['confirmationValidCount'] == 3
+    now[0] += .1
+    assert observe(tracker, now, 5, scene='menu').state == 'unknown'
+    assert tracker._support_by_sequence == {}
+
+
 def stationary_lk(monkeypatch, tracker):
     pairs = []
 
