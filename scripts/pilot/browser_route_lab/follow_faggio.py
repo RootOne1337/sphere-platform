@@ -365,7 +365,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
            warm_primary_at_handoff=False, refresh_weak_flow=False, rescue_spatial_support=False,
            camera_diagnostic=False, full_frame_reserve=None, retry_primary_after_native_loss=False,
            lab_start_frame=None, stationary_acquisition=False, corridor_correction=False,
-           bounded_reference_refresh=False):
+           bounded_reference_refresh=False, replenish_reference_anchors=False, startup_reference_ambiguity_check=False):
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
 
     initialize_route_cpu_runtime()
@@ -398,6 +398,10 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         raise ValueError('Corridor correction requires visual pace and analog pedals and steering')
     if bounded_reference_refresh and not (visual_only and reference_temporal):
         raise ValueError('Bounded refresh requires visual pace and temporal reference tracking')
+    if replenish_reference_anchors and not (visual_only and reference_temporal):
+        raise ValueError('Reference replenishment requires visual pace and temporal reference tracking')
+    if startup_reference_ambiguity_check and not (visual_only and (reference_neighborhood or reference_temporal)):
+        raise ValueError('Startup ambiguity check requires visual pace and native neighborhood search')
     if corridor_correction:
         from scripts.pilot.browser_route_lab.faggio_corridor import adjust_corridor_control
 
@@ -452,7 +456,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         MAX_REFERENCE_AGE = reference_refresh_seconds
         REQUIRE_DISTINCT_SUPPORT = reference_distinct_support
         CHECK_LOSS_REFERENCE = reference_loss_context
+        CHECK_START_AMBIGUITY = startup_reference_ambiguity_check
         ALLOW_REFRESH_BRIDGE = bounded_reference_refresh
+        ALLOW_SEEDED_REFRESH = replenish_reference_anchors
 
         def _solve(self, *args):
             solved = super()._solve(*args)
@@ -588,6 +594,10 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     if reference_temporal:
         name = 'scripts/pilot/browser_route_lab/reference_temporal.py'
         runtime_hashes[name] = file_sha(REPO / name)
+    if replenish_reference_anchors:
+        for name in ('reference_seeded_refresh.py', 'focal_recovery.py'):
+            path = 'scripts/pilot/browser_route_lab/' + name
+            runtime_hashes[path] = file_sha(REPO / path)
     if corridor_correction:
         name = 'scripts/pilot/browser_route_lab/faggio_corridor.py'
         runtime_hashes[name] = file_sha(REPO / name)
@@ -647,7 +657,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             referenceTemporal=reference_temporal,
             referenceRefreshSeconds=reference_refresh_seconds if reference_temporal else None,
             boundedReferenceRefresh=bounded_reference_refresh,
+            replenishReferenceAnchors=replenish_reference_anchors,
             stationaryAcquisition=stationary_acquisition,
+            startupReferenceAmbiguityCheck=startup_reference_ambiguity_check,
             corridorCorrection=corridor_correction,
             referenceDistinctSupport=reference_distinct_support,
             referenceLossContext=reference_loss_context,
@@ -1272,6 +1284,8 @@ def main():
                         help='compare the independent native reference refresh interval during temporal tracking')
     parser.add_argument('--bounded-reference-refresh', action='store_true',
                         help='compare bounded current-image tracking after a missed reference refresh')
+    parser.add_argument('--replenish-reference-anchors', action='store_true',
+                        help='test two nearby measured reference views while current anchored tracking is still valid')
     parser.add_argument('--reference-distinct-support', action='store_true',
                         help='withhold repeated exact native landmark measurements during reacquisition')
     parser.add_argument('--reference-loss-context', action='store_true',
@@ -1280,6 +1294,8 @@ def main():
                         help='compare steering with a bounded preview of recorded camera headings')
     parser.add_argument('--stationary-acquisition', action='store_true',
                         help='collect distinct startup pose votes while visual pace is being measured')
+    parser.add_argument('--startup-reference-ambiguity-check', action='store_true',
+                        help='check more native reference views when startup support is spatially narrow')
     parser.add_argument('--corridor-correction', action='store_true',
                         help='compare steering correction for lateral departure from the recorded camera path')
     parser.add_argument('--constrain-pose-candidates', action='store_true',
@@ -1325,6 +1341,7 @@ def main():
            reference_temporal=args.reference_temporal,
            reference_refresh_seconds=args.reference_refresh_seconds,
            bounded_reference_refresh=args.bounded_reference_refresh,
+           replenish_reference_anchors=args.replenish_reference_anchors,
            reference_distinct_support=args.reference_distinct_support,
            reference_loss_context=args.reference_loss_context,
            reference_recovery_jobs=tuple(path.resolve() for path in args.reference_lk_on_loss),
@@ -1332,6 +1349,7 @@ def main():
            warm_primary_at_handoff=args.warm_primary_at_handoff, refresh_weak_flow=args.refresh_weak_flow,
            retry_primary_after_native_loss=args.retry_primary_after_native_loss,
            lab_start_frame=args.lab_start_frame, stationary_acquisition=args.stationary_acquisition,
+           startup_reference_ambiguity_check=args.startup_reference_ambiguity_check,
            corridor_correction=args.corridor_correction,
            rescue_spatial_support=args.rescue_spatial_support, camera_diagnostic=args.camera_diagnostic,
            full_frame_reserve=tuple(Path(value).resolve() if i not in (4, 6) else value

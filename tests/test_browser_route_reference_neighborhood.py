@@ -118,6 +118,34 @@ def test_competing_global_geometry_is_not_hidden_by_a_local_hint(source, monkeyp
     assert not tracker._winner_current_verified
 
 
+@pytest.mark.parametrize('narrow', [False, True])
+def test_narrow_start_support_checks_bounded_alternatives(source, monkeypatch, narrow):
+    tracker, _, world, pixels = source
+    tracker.CHECK_START_AMBIGUITY = True
+    tracker.STARTUP_NARROW_SPAN_FRACTION = 1. if narrow else .01
+    tracker._tiny = np.arange(12, dtype=np.float32)[:, None]
+    tracker._gray = np.zeros((540, 960), np.uint8)
+    tracker._thumbnail = lambda gray: np.zeros(1, np.float32)
+    checked = []
+
+    def evaluate(owner, gray, at):
+        checked.append(at)
+        if at not in (0, 7):
+            return 0, None
+        shift = [3., 0., 0.] if at == 7 else [0., 0., 0.]
+        return 40, owner._verify_correspondences(world + shift, pixels)
+
+    monkeypatch.setattr(neighborhood, 'evaluate_reference', evaluate)
+    solved = tracker._solve()
+    if narrow:
+        assert checked == list(range(8))
+        assert solved is None and not tracker._winner_current_verified
+        assert tracker.last_diagnostic['startupAlternativeReferenceIndices'] == list(range(3, 8))
+    else:
+        assert checked == [0, 1, 2]
+        assert solved is not None and tracker._winner_current_verified
+
+
 @pytest.mark.parametrize(('age', 'confirmations', 'hint', 'context', 'checks_context', 'conflict'), [
     (3.5, 0, 6, 'different', True, True),
     (5., 2, 6, 'same', True, False),

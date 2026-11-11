@@ -15,14 +15,17 @@ from scripts.pilot.browser_route_lab.reference_neighborhood import _ReferenceNei
 
 REFERENCE_TEMPORAL_POLICY = "lab_native_reference_current_rgb_anchors512_periodic_refresh_v1"
 REFRESH_BRIDGE_POLICY = "lab_native_reference_single_adjacent_miss_bridge_v1"
+SEEDED_REFRESH_POLICY = "lab_native_novel_reference_replenishment_v1"
 DISTINCT_SUPPORT_POLICY = "lab_reacquisition_exact_xyz_pixel_dedup_v1"
 
 
 class _ReferenceTemporalSolve(_ReferenceNeighborhoodSolve):
     MAX_REFERENCE_AGE = .8
     MAX_ADJACENT_AGE = .25
+    MAX_SEEDED_AGE = .8
     MAX_ANCHORS = 512
     ALLOW_REFRESH_BRIDGE = False
+    ALLOW_SEEDED_REFRESH = False
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -30,6 +33,8 @@ class _ReferenceTemporalSolve(_ReferenceNeighborhoodSolve):
         self._anchor_localized = False
         self._anchor_received = self._reference_at = None
         self._refresh_bridge_used = False
+        self._seeded_refresh_attempted = False
+        self._seeded_at = self._reference_world = None
         self._temporal_frame = self._staged_anchors = None
 
     def _clear_anchors(self):
@@ -37,6 +42,8 @@ class _ReferenceTemporalSolve(_ReferenceNeighborhoodSolve):
         self._anchor_localized = False
         self._anchor_received = self._reference_at = None
         self._refresh_bridge_used = False
+        self._seeded_refresh_attempted = False
+        self._seeded_at = self._reference_world = None
 
     def _stage_solution(self, solved, *, reference_refresh):
         if solved is None or solved[2] < 24:
@@ -53,6 +60,29 @@ class _ReferenceTemporalSolve(_ReferenceNeighborhoodSolve):
         self.last_diagnostic['flowPnPMs'] = (time.perf_counter() - began) * 1000
         return solved
 
+    def _replenish_anchors(self, flow):
+        from scripts.pilot.browser_route_lab.reference_seeded_refresh import (
+            measure_seeded_reference_refresh,
+        )
+
+        self._seeded_refresh_attempted = True
+        began = time.perf_counter()
+        result = measure_seeded_reference_refresh(
+            self, self._gray, self.xyz[flow[4]], flow[5], excluded_world=self._reference_world,
+            fresh=lambda: self._fresh(self._temporal_frame),
+        )
+        self.last_diagnostic.update(seededRefreshAttempted=True, seededRefreshMs=(time.perf_counter() - began) * 1000)
+        if result is None or result.solution[2] <= flow[2]:
+            return None
+        solved = self._verify_correspondences(result.world, result.pixels)
+        if solved is None or solved[2] <= flow[2] or not self._stage_solution(solved, reference_refresh=False):
+            return None
+        self.last_diagnostic.update(method='native_reference_seeded_refresh', verifiedCandidateCount=1,
+                                    seededReferenceIndices=result.reference_indices,
+                                    seededNovelInliers=result.novel_inliers, seededFlowHeldOut=result.seed_held,
+                                    seededReferenceHeldOut=result.reference_held)
+        return solved[:4]
+
     def _solve(self, *_unused):
         at = self._temporal_frame.received_at
         reference_age = None if self._reference_at is None else at - self._reference_at
@@ -60,7 +90,9 @@ class _ReferenceTemporalSolve(_ReferenceNeighborhoodSolve):
         adjacent = (self._anchors is not None and self._anchor_localized
                     and dt is not None and 0 < dt <= self.MAX_ADJACENT_AGE
                     and reference_age is not None and reference_age > 0)
-        may_track = adjacent and reference_age < self.MAX_REFERENCE_AGE
+        seeded_age = None if self._seeded_at is None else at - self._seeded_at
+        recent_seeded = seeded_age is not None and 0 < seeded_age < self.MAX_SEEDED_AGE
+        may_track = adjacent and (reference_age < self.MAX_REFERENCE_AGE or recent_seeded)
         self.last_diagnostic.update(
             temporalPolicy=REFERENCE_TEMPORAL_POLICY, queryFamily=FAMILY,
             temporalAnchorCount=0 if self.xyz is None else len(self.xyz),
@@ -72,6 +104,12 @@ class _ReferenceTemporalSolve(_ReferenceNeighborhoodSolve):
         if may_track:
             solved = self._measure_flow()
             if solved is not None and solved[2] >= 24:
+                if (self.ALLOW_SEEDED_REFRESH and not self._seeded_refresh_attempted
+                        and solved[2] >= 32
+                        and (solved[2] < 48 or reference_age >= .75 * self.MAX_REFERENCE_AGE)):
+                    refreshed = self._replenish_anchors(solved)
+                    if refreshed is not None:
+                        return refreshed
                 self.last_diagnostic.update(method='native_reference_temporal_flow', verifiedCandidateCount=1)
                 self._stage_solution(solved, reference_refresh=False)
                 return solved[:4]
@@ -116,6 +154,8 @@ class ReferenceTemporalLocalizer(_BoundedConfirmationMixin, _ReferenceTemporalSo
             self.verification_policy += ':' + DISTINCT_SUPPORT_POLICY
         if self.ALLOW_REFRESH_BRIDGE:
             self.verification_policy += ':' + REFRESH_BRIDGE_POLICY
+        if self.ALLOW_SEEDED_REFRESH:
+            self.verification_policy += ':' + SEEDED_REFRESH_POLICY
 
     def _solve(self, *args):
         solved = super()._solve(*args)
@@ -164,6 +204,12 @@ class ReferenceTemporalLocalizer(_BoundedConfirmationMixin, _ReferenceTemporalSo
                 if reference_refresh:
                     self._reference_at = frame.received_at
                     self._refresh_bridge_used = False
+                    self._seeded_refresh_attempted = False
+                    self._seeded_at = None
+                    self._reference_world = world if self.ALLOW_SEEDED_REFRESH else None
+                if self.last_diagnostic.get('method') == 'native_reference_seeded_refresh':
+                    self._seeded_at = frame.received_at
+                    self.last_diagnostic['seededRefreshAccepted'] = True
                 if self.last_diagnostic.get('method') == 'native_reference_refresh_bridge':
                     self.last_diagnostic['referenceRefreshBridgeAccepted'] = True
             else:

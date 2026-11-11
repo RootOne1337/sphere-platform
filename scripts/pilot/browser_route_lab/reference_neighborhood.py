@@ -14,11 +14,14 @@ from scripts.pilot.route_epipolar_proposals import GradientRanks
 
 REFERENCE_NEIGHBORHOOD_POLICY = "lab_native_global3_neighbors5_rank4_gradient3_budget8_v3"
 LOSS_REFERENCE_POLICY = "lab_native_loss_reference_conflict_2to5s_v1"
+START_AMBIGUITY_POLICY = "lab_native_narrow_start_support_check_v1"
 
 
 class _ReferenceNeighborhoodSolve(ReferenceLKLocalizer):
     MAX_CANDIDATES = 8
     CHECK_LOSS_REFERENCE = False
+    CHECK_START_AMBIGUITY = False
+    STARTUP_NARROW_SPAN_FRACTION = .20
     NEIGHBOR_HINT_SECONDS = 2.
     LOSS_REFERENCE_SECONDS = 5.
 
@@ -27,6 +30,8 @@ class _ReferenceNeighborhoodSolve(ReferenceLKLocalizer):
         super().__init__(*args, **kwargs)
         if self.CHECK_LOSS_REFERENCE:
             self.verification_policy += ':' + LOSS_REFERENCE_POLICY
+        if self.CHECK_START_AMBIGUITY:
+            self.verification_policy += ':' + START_AMBIGUITY_POLICY
         try:
             self._gradient_ranks = GradientRanks(self._cache.arrays['grays'], self.mask)
         except BaseException:
@@ -45,7 +50,9 @@ class _ReferenceNeighborhoodSolve(ReferenceLKLocalizer):
     def _solve(self, *_unused):
         began = time.perf_counter()
         scores = self.np.mean((self._tiny - self._thumbnail(self._gray)) ** 2, axis=1)
-        ranked = list(map(int, self.np.argsort(scores, kind="stable")[:4]))
+        checking_start = self.CHECK_START_AMBIGUITY and self._reference_hint is None and self.confirmations < 3
+        rank_limit = self.MAX_CANDIDATES if checking_start else 4
+        ranked = list(map(int, self.np.argsort(scores, kind="stable")[:rank_limit]))
         global_candidates = ranked[:3]
         nearby, hint_age = self._local_candidates()
         candidates = list(dict.fromkeys([*global_candidates, *nearby]))
@@ -67,6 +74,18 @@ class _ReferenceNeighborhoodSolve(ReferenceLKLocalizer):
                     proposals.append(verified[:4])
 
         measure(candidates)
+        if checking_start and proposals and (leading := self._rank_proposals(proposals)) is not None:
+            pixels = next((points for proposal, _, points in self._verified_current
+                           if proposal[0] is leading[0] and proposal[1] is leading[1]), None)
+            if pixels is not None:
+                span = float(self.np.ptp(pixels[:, 0]) / self._gray.shape[1])
+                self.last_diagnostic['startupReferenceHorizontalSpan'] = span
+                if span < self.STARTUP_NARROW_SPAN_FRACTION:
+                    start_alternatives = [at for at in ranked if at not in candidates][
+                        :self.MAX_CANDIDATES - len(candidates)]
+                    candidates.extend(start_alternatives)
+                    measure(start_alternatives)
+                    self.last_diagnostic['startupAlternativeReferenceIndices'] = start_alternatives
         loss_reference, loss_conflict = None, False
         winner = None
         if (self.CHECK_LOSS_REFERENCE and self.confirmations < 3 and hint_age is not None
@@ -88,7 +107,7 @@ class _ReferenceNeighborhoodSolve(ReferenceLKLocalizer):
         # A miss can be a shortlist error even when the next reference has
         # enough geometry. Never retry through ambiguity between verified poses.
         retry = None
-        if not proposals and len(candidates) < self.MAX_CANDIDATES and len(ranked) == 4:
+        if not proposals and len(candidates) < self.MAX_CANDIDATES and len(ranked) >= 4:
             if ranked[3] not in candidates:
                 retry = ranked[3]
                 candidates.append(retry)

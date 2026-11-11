@@ -5,7 +5,7 @@ import uuid
 import numpy as np
 import pytest
 
-from scripts.pilot.browser_route_lab import reference_neighborhood
+from scripts.pilot.browser_route_lab import reference_neighborhood, reference_seeded_refresh
 from scripts.pilot.browser_route_lab.reference_temporal import (
     REFRESH_BRIDGE_POLICY,
     ReferenceTemporalLocalizer,
@@ -131,3 +131,38 @@ def test_bridge_must_pass_current_pose_continuity(bridge, monkeypatch):
     assert tracker.last_diagnostic['referenceRefreshBridgeAttempted']
     assert 'referenceRefreshBridgeAccepted' not in tracker.last_diagnostic
     assert tracker._anchors is tracker._reference_at is None
+
+
+def test_seeded_refresh_keeps_the_independent_stamp_and_expires(bridge, monkeypatch):
+    tracker, now, world, pixels, _ = bridge
+    tracker.ALLOW_SEEDED_REFRESH = True
+    tracker._reference_world = world
+    independent_at = tracker._reference_at
+    proposed_world = world.copy() + [.1, 0., 0.]
+    projected = proposed_world @ tracker.K.T
+    proposed_pixels = projected[:, :2] / projected[:, 2:]
+    attempts = []
+
+    def replenish(_owner, gray, current_world, current_pixels, *, excluded_world, fresh):
+        assert fresh() and excluded_world is world
+        attempts.append(int(gray[0, 0]))
+        return reference_seeded_refresh.SeededReferenceRefresh(
+            (None, None, 80, None, None), np.vstack((current_world, proposed_world)),
+            np.vstack((current_pixels, proposed_pixels)), (0, 1), (40, 40), (14, 20, 9), ((13, 19, 9), (13, 19, 9)),
+        )
+
+    monkeypatch.setattr(reference_seeded_refresh, 'measure_seeded_reference_refresh', replenish)
+    monkeypatch.setattr(reference_neighborhood, 'evaluate_reference', lambda *_args: (0, None))
+    now[0] = 10.95
+    pose = observe(tracker, now, 7)
+    assert pose.state == 'localized' and pose.inliers > len(pixels)
+    assert tracker.last_diagnostic['seededRefreshAccepted']
+    assert tracker._reference_at == independent_at
+
+    for sequence, instant in enumerate((11.14, 11.33, 11.52, 11.71), 8):
+        now[0] = instant
+        assert observe(tracker, now, sequence).state == 'localized'
+        assert tracker.last_diagnostic['method'] == 'native_reference_temporal_flow'
+    now[0] = 11.76
+    assert observe(tracker, now, 12).state == 'unknown'
+    assert attempts == [7]
