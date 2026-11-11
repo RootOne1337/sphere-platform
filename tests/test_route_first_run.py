@@ -56,13 +56,14 @@ def test_partial_capture_does_not_start_a_server_or_create_an_intent(tmp_path,mo
     assert not output.exists() and (source/'video.h264').read_bytes()==b'partial'
 
 
-def test_quality_rejection_is_preserved_instead_of_becoming_cancelled(tmp_path):
+@pytest.mark.parametrize('worker_exiting', [False, True])
+def test_quality_rejection_is_preserved_instead_of_becoming_cancelled(tmp_path, worker_exiting):
     from types import SimpleNamespace
     job=tmp_path/'job';job.mkdir();(job/'state.json').write_text('{"phase":"sparse_complete"}')
     navigation=job/'navigation';navigation.mkdir()
     state=b'{"phase":"rejected","error":"route_map_has_unobserved_sections"}'
     (navigation/'state.json').write_bytes(state)
-    jobs=SimpleNamespace(navigation=SimpleNamespace(current=lambda _:navigation,preparing=lambda _:False))
+    jobs=SimpleNamespace(navigation=SimpleNamespace(current=lambda _:navigation,preparing=lambda _:worker_exiting))
     first_run.stop_unfinished(jobs,job)
     assert not (job/'CANCEL').exists() and not (navigation/'CANCEL').exists()
     assert (navigation/'state.json').read_bytes()==state

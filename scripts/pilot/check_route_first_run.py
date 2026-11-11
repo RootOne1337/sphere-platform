@@ -22,6 +22,7 @@ from scripts.pilot.reconstruction_service import BoundedServer, Jobs, LIMITS, RO
 from scripts.pilot.resource_guard import collect
 from scripts.pilot.route_motion_audit import audit
 from scripts.pilot.route_reconstruction_resources import findings as resource_findings, profile as resource_profile
+from scripts.pilot.route_workspace import TERMINAL as NAVIGATION_TERMINAL
 from scripts.pilot.sparse_scene_receipt import verify_sparse_receipt
 
 FILES=('manifest.json','frames.jsonl','inputs.jsonl','video.h264','COMPLETE')
@@ -66,7 +67,9 @@ def stop_unfinished(jobs, job):
     if phase not in TERMINAL:(job/'CANCEL').touch(exist_ok=True)
     navigation=jobs.navigation.current(job)
     if navigation is not None and jobs.navigation.preparing(job):
-        (navigation/'CANCEL').touch(exist_ok=True)
+        status = navigation / 'state.json'
+        if not status.is_file() or json.loads(status.read_bytes())['phase'] not in NAVIGATION_TERMINAL:
+            (navigation / 'CANCEL').touch(exist_ok=True)
 
 
 def preparation_failed(status):
