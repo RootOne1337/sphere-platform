@@ -16,12 +16,14 @@ from scripts.pilot.browser_route_lab.faggio_visual_pace import (
 )
 from scripts.pilot.browser_route_lab.follow_faggio import (
     ANALOG_STEERING,
+    APPLY_ANALOG_CONTROL,
     RecoveryObservationWindow,
     RecordedSpeed,
     StationaryImageEvidence,
     StationaryPitchProbe,
     browser_clock_origin,
     full_throttle_keys,
+    input_blocked_by,
     motion_keys,
     reference_source,
 )
@@ -353,6 +355,74 @@ def test_handoff_can_wait_briefly_for_independent_confirmation_after_discontinui
     assert gate.hold_for_transition(stopped, None, 4.5)
     assert not gate.hold_for_transition(stopped, 25., 4.75)
     assert not gate.hold_for_transition(stopped, 25., 5.)
+
+
+@pytest.mark.parametrize(('age_ms', 'pose', 'phase', 'speed_ok', 'overlap_exhausted', 'expected'), [
+    (250, 'lost', 'stopped', False, True, 'overlap_exhausted'),
+    (250, 'localized', 'following', True, False, 'source_age'),
+    (-1, 'localized', 'following', True, False, 'source_age'),
+    (float('nan'), 'localized', 'following', True, False, 'source_age'),
+    (0, 'confirming', 'following', True, False, 'pose'),
+    (0, 'localized', 'stopped', True, False, 'plan'),
+    (0, 'localized', 'following', False, False, 'speed'),
+    (249.9, 'localized', 'following', True, False, None),
+])
+def test_host_input_gate_reports_first_blocker(age_ms, pose, phase, speed_ok, overlap_exhausted, expected):
+    plan = dict(phase=phase, speedAccepted=speed_ok)
+    assert input_blocked_by(SimpleNamespace(state=pose), plan, age_ms, overlap_exhausted=overlap_exhausted) == expected
+
+
+def test_browser_analog_ack_distinguishes_source_age_lease_and_engine_poll():
+    node = shutil.which('node')
+    if node is None:
+        pytest.skip('Node is needed to execute the native axis adapter')
+    script = r'''
+const assert = require('node:assert/strict');
+let now = 140;
+let car = {kmh:2, health:1000};
+globalThis.window = globalThis;
+globalThis.dispatchEvent = () => {};
+globalThis.document = {pointerLockElement:{}};
+globalThis.performance = {now:() => now};
+globalThis.sphereLiveObserver = {status:() => ({ageMs:5})};
+globalThis.__world = {state:() => ({car})};
+globalThis.sphereFlightLease = {apply:keys => ({held:keys, events:[], nowMs:now})};
+Object.defineProperty(globalThis, 'navigator', {value:{}, configurable:true, writable:true});
+(''' + ANALOG_STEERING + r''')();
+const apply = (''' + APPLY_ANALOG_CONTROL + r''');
+const sourceAt = 100;
+const input = ['KeyW'];
+const accepted = apply([input, .5, .7, false, sourceAt, true, true]);
+const status = accepted.analogAcknowledgement;
+assert.deepEqual(accepted.held, input);
+assert.equal(status.checkedAtMs, 140);
+assert.equal(status.acknowledgedAtMs, 140);
+assert.equal(status.sourceAgeMs, 40);
+assert.equal(status.blockedBy, null);
+assert.equal(status.latestSourceAgeMs, 5);
+assert.equal(status.pointerLocked, true);
+assert.equal(status.leaseDeadlineMs, 390);
+assert.ok(status.leaseDeadlineMs > sourceAt + 250);
+assert.equal(status.latchedPedalDemand, .7);
+assert.equal(status.smoothedPedalState, 0);
+assert.equal(sphereFaggioPedalState(), 0);
+
+now = 350;
+const late = apply([input, .5, .7, false, sourceAt, true, true]);
+assert.deepEqual(late.held, []);
+assert.equal(late.rejectedLate, true);
+assert.equal(late.analogAcknowledgement.blockedBy, 'source_age');
+assert.equal(late.analogAcknowledgement.latchedPedalDemand, 0);
+now = 360;
+car = null;
+const lost = apply([input, .5, .7, false, 350, true, true]);
+assert.deepEqual(lost.held, []);
+assert.equal(lost.vehicleLost, true);
+assert.equal(lost.analogAcknowledgement.blockedBy, 'vehicle_missing');
+assert.equal(lost.analogAcknowledgement.latchedSteeringAxis, 0);
+'''
+    result = subprocess.run([node, '-e', script], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
 
 
 def test_native_analog_axis_neutralizes_on_expiry_stale_frames_and_pointer_unlock():

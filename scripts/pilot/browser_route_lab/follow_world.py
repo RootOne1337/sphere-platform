@@ -127,7 +127,8 @@ INPUT_LEASE = r"""(allowHandbrake = false) => {
       return expire('source_stale');
     timer = setTimeout(check, Math.max(1, Math.min(25, deadline-now, 250-age)));
   };
-  const state = () => ({held:[...held],events:events.splice(0),nowMs:performance.now()});
+  const state = () => ({held:[...held],events:events.splice(0),nowMs:performance.now(),
+                        leaseDeadlineMs:held.size ? deadline : null});
   window.sphereFlightLease = {
     poll() { return state(); },
     apply(keys) {

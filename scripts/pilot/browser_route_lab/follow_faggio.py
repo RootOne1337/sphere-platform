@@ -85,6 +85,21 @@ def motion_keys(plan, *, end_handbrake=False):
     return keys
 
 
+def input_blocked_by(pose, plan, age_ms, *, overlap_exhausted):
+    """Return the first failed host input gate in decision order."""
+    if overlap_exhausted:
+        return 'overlap_exhausted'
+    if not 0 <= age_ms < 250:
+        return 'source_age'
+    if pose.state != 'localized':
+        return 'pose'
+    if plan['phase'] != 'following':
+        return 'plan'
+    if not plan['speedAccepted']:
+        return 'speed'
+    return None
+
+
 def full_throttle_keys(keys, target_pace, *, qualified):
     """Maximum native gas for the solo-browser stress pass."""
     return (keys - {'KeyW', 'KeyS'}) | ({'KeyW'} if qualified and target_pace > .25 else set())
@@ -226,7 +241,29 @@ ANALOG_STEERING = r"""(releaseBrakePromptly = false) => {
         if (reset || (releaseBrakePromptly && pedal < 0 && demand >= 0)) pedal = 0;
     };
     window.sphereFaggioPedalState = () => fresh(performance.now()) && Math.abs(pedal) >= .09 ? pedal : 0;
+    window.sphereFaggioAnalogStatus = () => ({
+        acknowledgedAtMs:performance.now(), leaseDeadlineMs:deadline,
+        pointerLocked:!!document.pointerLockElement, latestSourceAgeMs:sphereLiveObserver.status().ageMs,
+        latchedSteeringAxis:axis, latchedPedalDemand:demand, smoothedPedalState:pedal,
+    });
     window.dispatchEvent(new Event('gamepadconnected'));
+}"""
+
+
+APPLY_ANALOG_CONTROL = r"""([keys, steer, pedal, reset, observedAt, diagnostics, requireCar]) => {
+    const checkedAtMs = performance.now();
+    const age = checkedAtMs - observedAt;
+    const fresh = age >= 0 && age < 250;
+    const car = diagnostics ? window.__world.state(0).car : null;
+    const vehicleLost = requireCar && !car;
+    const apply = fresh && !vehicleLost;
+    const state = sphereFlightLease.apply(apply ? keys : []);
+    sphereFaggioSteering(apply ? steer : 0);
+    sphereFaggioPedals(apply ? pedal : 0, !apply || reset);
+    const status = window.sphereFaggioAnalogStatus();
+    return {...state, kmh:car?.kmh, health:car?.health, rejectedLate:!fresh, vehicleLost,
+            analogAcknowledgement:{checkedAtMs, sourceAgeMs:age,
+                blockedBy:!fresh ? 'source_age' : vehicleLost ? 'vehicle_missing' : null, ...status}};
 }"""
 
 
@@ -430,6 +467,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                 raise ValueError('Prepared route changed after its overlap audit')
     proof = proofs[0]
     windows, handoffs, native_proofs, recoveries = [], [], [], []
+    polls_without_frame = skipped_observer_frames = 0
     reference_duration = receipt['frames'][-1]['timestampUs'] / 1e6 if following_jobs else None
     rows, inputs, camera_probes = [], [], []
     # Keep the actual receiver images for a complete 15 s loss at 8 Hz.
@@ -470,10 +508,12 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         # 250 ms input lease on a long route. Publish a bounded status instead.
         row = rows[-1] if rows else None
         latest = None if row is None else {key: row[key] for key in (
-            'seconds', 'window', 'referenceSeconds', 'referenceProgressFraction', 'sourceAgeMs', 'kmh', 'health')}
+            'seconds', 'window', 'referenceSeconds', 'referenceProgressFraction', 'sourceAgeMs', 'kmh', 'health',
+            'timing', 'controlDecision', 'preDecisionInput', 'browserAcknowledgement')}
         write_json(output / 'progress.json', dict(
             schema='sphere-browser-faggio-closed-loop-v1', phase=phase, completeEvidence=False,
-            observationCount=len(rows), inputEventCount=len(inputs), latest=latest, handoffs=handoffs))
+            observationCount=len(rows), inputEventCount=len(inputs), latest=latest, handoffs=handoffs,
+            pollsWithoutNewObserverFrame=polls_without_frame, observerFramesSkipped=skipped_observer_frames))
 
     def save():
         write_json(output / 'progress.json', dict(
@@ -529,6 +569,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             coordinatesUsedForControl=False, diagnosticCoordinates='rounded viewer URL',
             nativeHealthIsAbortOnly=not visual_only, androidActions=0,
             observations=rows, inputs=inputs, stationaryCameraProbes=camera_probes,
+            pollsWithoutNewObserverFrame=polls_without_frame, observerFramesSkipped=skipped_observer_frames,
             handoffs=handoffs, windowMaps=[dict(job=str(source), sourceHashes=item['sourceHashes'],
                                                sourceUnchanged=hashes_unchanged(source, item['sourceHashes']))
                                            for source, item in zip(jobs, proofs, strict=True)],
@@ -553,12 +594,14 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             tracker.recovery_candidate_limit = tracker.candidate_limit if quick_acquisition else 8
             tracker.shared_descriptors = descriptors
         tracker.current_pixels = None
+        localization_started = time.perf_counter()
         try:
             pose = tracker.observe(PolicyFrame(tracker.epoch, sequence, received_at, 960, 540, rgb),
                                    episode_id=tracker.episode, goal_revision=tracker.goal, scene='active')
         finally:
             if isinstance(tracker, AnchoredRouteLocalizer):
                 tracker.shared_descriptors = None
+        localization_done = time.perf_counter()
         if isinstance(tracker, FaggioReferenceLocalizer) and window['job'] in recovery_jobs:
             # activate() verified that both solvers use identical measured
             # coordinates and source views. Keep the established driver binding.
@@ -567,11 +610,16 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         speed = dict(epoch=pose.capture_epoch, sequence=sequence, received_at=received_at,
                      source_rgb_sha256=pose.source_rgb_sha256, status='accepted',
                      speed_kmh=speed_kmh, confidence=100)
+        pace_started = time.perf_counter()
         if visual_only:
             speed.pop('speed_kmh')
             speed['visual_pace'] = window['reference'].observe(pose, time.perf_counter())
+        follower_started = time.perf_counter()
         plan = window['driver'].observe(pose, speed, motion_active=moving)
-        return pose, plan, tracker
+        timing = dict(localizationMs=(localization_done - localization_started) * 1000,
+                      visualPaceMs=(follower_started - pace_started) * 1000 if visual_only else None,
+                      followerMs=(time.perf_counter() - follower_started) * 1000)
+        return pose, plan, tracker, timing
 
     def activate(window):
         if window.get('nativeActivated') or window.get('nativeSpec') is None:
@@ -678,19 +726,24 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                     sample = page.evaluate('''async ([sequence, visualOnly]) => {
                         const state = sphereFlightLease.poll();
                         const car = visualOnly ? null : window.__world.state(0).car;
-                        return {state, kmh:car?.kmh, health:car?.health,
-                                pedal:window.sphereFaggioPedalState?.() ?? 0,
+                        const pedal = window.sphereFaggioPedalState?.() ?? 0;
+                        return {state, kmh:car?.kmh, health:car?.health, pedal,
+                                pedalSampledAtMs:performance.now(),
                                 frame:await sphereLiveObserver.jpeg(sequence)};
                     }''', [sequence, visual_only])
+                    fetched_at = time.perf_counter()
                     add_input(sample['state'])
                     if not visual_only and sample.get('health') != 1000:
                         phase = 'damage_or_vehicle_lost'
                         break
                     if observed := sample.get('frame'):
+                        if sequence:
+                            skipped_observer_frames += observed['sequence'] - sequence - 1
                         sequence = observed['sequence']
                         # RPC jitter belongs in the separate freshness check.
                         # Derive pose order from the actual capture clock.
                         received_at = browser_origin + observed['observedAtMs'] / 1000
+                        decode_started = time.perf_counter()
                         raw = base64.b64decode(observed['jpeg'], validate=True)
                         if not 100 <= len(raw) <= 384 * 1024:
                             raise ValueError('Browser JPEG outside live observation bounds')
@@ -698,12 +751,15 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         if image is None or image.shape != (540, 960, 3):
                             raise ValueError('Unexpected live JPEG geometry')
                         rgb = cv.cvtColor(image, cv.COLOR_BGR2RGB).tobytes()
+                        decode_done = time.perf_counter()
                         window = windows[active]
+                        observed_window = active
                         gate = window['gate']
                         args = (sample.get('kmh'), sequence, received_at, rgb,
                                 bool(sample['state']['held'] or sample['pedal']))
                         next_pose = None
                         transition = None
+                        next_activation_wait_ms = next_observation_wait_ms = None
                         hold_for_transition = False
                         descriptors = None
                         # Warm the next tracker before the first eligible paired vote.
@@ -711,7 +767,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         overlap_headroom = 1. if visual_only else 0.
                         if gate and last_source_time is not None and last_source_time >= gate.first - overlap_headroom:
                             upcoming = windows[active + 1]
+                            wait_started = time.perf_counter()
                             window['nextActivation'].result()
+                            next_activation_wait_ms = (time.perf_counter() - wait_started) * 1000
                             if 'driver' not in upcoming or upcoming['driver'].terminal:
                                 upcoming['driver'] = make_driver(upcoming)
                             if (isinstance(window['tracker'], AnchoredRouteLocalizer)
@@ -719,14 +777,16 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                     and np.array_equal(window['tracker'].mask, upcoming['tracker'].mask)):
                                 descriptors = FrameDescriptors()
                             next_pose = pool.submit(observe, upcoming, *args, descriptors)
-                        pose, plan, tracker = observe(window, *args, descriptors, allow_recovery=True)
+                        pose, plan, tracker, observation_timing = observe(window, *args, descriptors, allow_recovery=True)
                         recorded_at = source_time(window['driver'], pose, window['start'])
                         if next_pose:
-                            incoming_pose, incoming_plan, incoming_tracker = next_pose.result()
+                            wait_started = time.perf_counter()
+                            incoming_pose, incoming_plan, incoming_tracker, incoming_timing = next_pose.result()
+                            next_observation_wait_ms = (time.perf_counter() - wait_started) * 1000
                             incoming_at = source_time(upcoming['driver'], incoming_pose, upcoming['start'])
                             transition = dict(window=active + 1, state=incoming_pose.state, inliers=incoming_pose.inliers,
                                               referenceSeconds=incoming_at, reason=incoming_plan['reason'],
-                                              diagnostic=dict(incoming_tracker.last_diagnostic))
+                                              diagnostic=dict(incoming_tracker.last_diagnostic), timing=incoming_timing)
                             hold_for_transition = visual_only and gate.hold_for_transition(
                                 plan, recorded_at, tick)
                             handoff = gate.observe(pose, incoming_pose, recorded_at, incoming_at,
@@ -751,9 +811,10 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         driver = window['driver']
                         overlap_exhausted = gate is not None and (plan['phase'] == 'arrived'
                             or last_source_time is not None and last_source_time >= gate.last - .5)
-                        age = source_age_upper_bound(observed, tick, time.perf_counter())
-                        qualified = (not overlap_exhausted and 0 <= age < 250 and pose.state == 'localized'
-                                     and plan['phase'] == 'following' and plan['speedAccepted'])
+                        decided_at = time.perf_counter()
+                        age = source_age_upper_bound(observed, tick, decided_at)
+                        blocked_by = input_blocked_by(pose, plan, age, overlap_exhausted=overlap_exhausted)
+                        qualified = blocked_by is None
                         keys = motion_keys(plan, end_handbrake=end_handbrake) if qualified else set()
                         steering = plan['steering'] if qualified else 0.
                         anticipation = 0.
@@ -775,20 +836,15 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                     recorded_at - window['start'], pursuit=pursuit)
                             steering = float(np.clip(pursuit + anticipation, -1., 1.))
                             keys.difference_update({'KeyA', 'KeyD'})
-                            applied = page.evaluate('''([keys, steer, pedal, reset, observedAt, diagnostics, requireCar]) => {
-                                const age = performance.now() - observedAt;
-                                const fresh = age >= 0 && age < 250;
-                                const car = diagnostics ? window.__world.state(0).car : null;
-                                const vehicleLost = requireCar && !car;
-                                const apply = fresh && !vehicleLost;
-                                const state = sphereFlightLease.apply(apply ? keys : []);
-                                sphereFaggioSteering(apply ? steer : 0);
-                                sphereFaggioPedals(apply ? pedal : 0, !apply || reset);
-                                return {...state, kmh:car?.kmh, health:car?.health, rejectedLate:!fresh, vehicleLost};
-                            }''', [sorted(keys), steering, demand, neutral_pedals, observed['observedAtMs'], visual_only,
-                                   require_vehicle])
+                        apply_started = time.perf_counter()
+                        if analog:
+                            applied = page.evaluate(APPLY_ANALOG_CONTROL, [
+                                sorted(keys), steering, demand, neutral_pedals, observed['observedAtMs'],
+                                visual_only, require_vehicle,
+                            ])
                         else:
                             applied = lease.apply(keys)
+                        apply_done = time.perf_counter()
                         add_input(applied)
                         waiting = plan['phase'] == 'waiting'
                         fresh = 0 <= age < 250 and not applied.get('rejectedLate', False)
@@ -838,6 +894,24 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         if ((frame_name or capture) and pose.state in {'localized', 'confirming'}
                                 and tracker.current_pixels is not None):
                             pixels = tracker.current_pixels.tolist()
+                        timing = dict(
+                            frameTimestampUs=observed['frameTimestampUs'], browserAgeAtReadMs=observed['ageAtReadMs'],
+                            browserAgeAfterJpegMs=observed['ageMs'], frameFetchRpcMs=(fetched_at - tick) * 1000,
+                            jpegDecodeMs=(decode_done - decode_started) * 1000,
+                            activeObservation=dict(window=observed_window, **observation_timing),
+                            nextActivationWaitMs=next_activation_wait_ms, nextObservationWaitMs=next_observation_wait_ms,
+                            frameToHostDecisionMs=age, prepareInputMs=(apply_started - decided_at) * 1000,
+                            browserApplyRpcMs=(apply_done - apply_started) * 1000,
+                        )
+                        control_decision = dict(eligible=qualified, blockedBy=blocked_by,
+                                                sourceFrameExpiresAtMs=observed['observedAtMs'] + 250)
+                        pre_decision_input = dict(keyboardHeldKeys=sample['state']['held'],
+                                                  keyboardSampledAtMs=sample['state']['nowMs'],
+                                                  pedalFeedback=sample['pedal'] if analog else None,
+                                                  pedalSampledAtMs=sample['pedalSampledAtMs'] if analog else None)
+                        browser_ack = dict(keyboardHeldKeys=applied['held'], keyboardSnapshotAtMs=applied['nowMs'],
+                                           keyboardLeaseDeadlineMs=applied.get('leaseDeadlineMs'),
+                                           analog=applied.get('analogAcknowledgement'))
                         rows.append(dict(seconds=tick - started, sequence=sequence, pose=asdict(pose), plan=plan,
                                          window=active, referenceSeconds=recorded_at, referenceProgressFraction=fraction,
                                          sourceAgeMs=age, kmh=(applied if visual_only else sample).get('kmh'),
@@ -850,6 +924,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                          currentInlierPixels=pixels,
                                          sourceBrowserMs=observed['observedAtMs'],
                                          decisionBrowserMs=applied['nowMs'],
+                                         timing=timing, controlDecision=control_decision, preDecisionInput=pre_decision_input,
+                                         browserAcknowledgement=browser_ack,
                                          requestedAnalogSteering=steering if analog else None,
                                          recordedHeadingSteering=anticipation if heading_preview else None,
                                          requestedAnalogPedal=demand if analog_pedals and not full_throttle_stress else None,
@@ -874,6 +950,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         if not driver.started and tick - started >= 18:
                             phase = 'startup_confirmation_timeout'
                             break
+                    else:
+                        polls_without_frame += 1
                     if capture and time.perf_counter() - capture.last_drain >= 7:
                         capture.drain()
                     interval = period

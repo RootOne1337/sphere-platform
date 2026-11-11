@@ -1,0 +1,51 @@
+import pytest
+
+from scripts.pilot.browser_route_lab.audit_control_timeline import summary
+
+
+def observation(sequence, *, phase='following', pose='localized', age=80, reference=1.):
+    return dict(sequence=sequence, seconds=sequence / 10, window=0, referenceSeconds=reference,
+                pose=dict(state=pose, reason='route_pose_not_verified'),
+                plan=dict(phase=phase, speedAccepted=phase == 'following', reason='arrival'),
+                sourceAgeMs=age, health=1000, kmh=0)
+
+
+def receipt(*rows, phase='vehicle_relocalization_timeout', complete=True):
+    return dict(schema='sphere-browser-faggio-closed-loop-v1', completeEvidence=complete, phase=phase,
+                observations=list(rows), referenceDurationSeconds=12., sourceUnchanged=True,
+                runtimeUnchanged=True, controlInputs=dict(videoOnly=True))
+
+
+def test_legacy_route_loss_excludes_stale_and_unlocalized_progress():
+    report = summary(receipt(observation(1, reference=2.), observation(2, age=250, reference=9.),
+                             observation(3, pose='unknown', reference=8.)))
+    assert report['reachedReferenceSeconds'] == 2.
+    assert report['finalLossOfAuthority'] == dict(sequence=2, seconds=.2, stage='host_source_age', reason='host_source_age')
+    assert report['stageBlocks'] == dict(host_source_age=1, pose=1)
+    assert report['blockReasons'] == dict(host_source_age=1, route_pose_not_verified=1)
+    assert report['timing']['browserSourceAge']['samples'] == 0
+    assert not report['videoOnlyFinishWithUnchangedInputs']
+
+
+def test_browser_rejection_excludes_host_authorization_and_keeps_both_clocks():
+    row = observation(1)
+    row['controlDecision'] = dict(eligible=True, blockedBy=None)
+    row['browserAcknowledgement'] = dict(analog=dict(blockedBy='source_age', sourceAgeMs=263))
+    report = summary(receipt(row, phase='vehicle_camera_trace_end_confirmed'))
+    assert report['stageBlocks'] == {'browser_source_age': 1}
+    assert report['reachedReferenceSeconds'] is None
+    assert report['timing']['hostSourceAge']['p95Ms'] == 80
+    assert report['timing']['browserSourceAge']['p95Ms'] == 263
+    assert not report['controllerConfirmedFinish']
+
+
+def test_confirmed_finish_requires_a_finished_receipt_and_tracks_input_integrity():
+    rows = (observation(1), observation(2, phase='arrived'))
+    with pytest.raises(ValueError, match='finished'):
+        summary(receipt(*rows, complete=False))
+    run = receipt(*rows, phase='vehicle_camera_trace_end_confirmed')
+    assert summary(run)['videoOnlyFinishWithUnchangedInputs']
+    assert summary(run)['finalLossOfAuthority'] is None
+    run['runtimeUnchanged'] = False
+    assert summary(run)['controllerConfirmedFinish']
+    assert not summary(run)['videoOnlyFinishWithUnchangedInputs']
