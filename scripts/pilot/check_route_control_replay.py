@@ -17,12 +17,13 @@ import time
 from collections import Counter
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
-from urllib.request import Request,urlopen
+from urllib.request import Request, urlopen
 
 from scripts.pilot.atomic_json import write_json
-from scripts.pilot.reconstruction_service import BoundedServer,Jobs,ROOT,handler
-from scripts.pilot.resource_guard import collect,evaluate
-from scripts.pilot.route_replay_snapshot import snapshot, discard_snapshot
+from scripts.pilot.check_route_full_replay import query_provenance
+from scripts.pilot.reconstruction_service import ROOT, BoundedServer, Jobs, handler
+from scripts.pilot.resource_guard import collect, evaluate
+from scripts.pilot.route_replay_snapshot import discard_snapshot, snapshot
 
 
 def digest(path):
@@ -32,7 +33,8 @@ def digest(path):
 def run(source_job,query_input,output,*,cases=('baseline','freeze','gap','late_reply'),seconds=55,fault_after=2):
     import cv2 as cv
     import numpy as np
-    from motor_worker.browser_teach import decoded_browser,validate_browser
+
+    from motor_worker.browser_teach import decoded_browser, validate_browser
     from motor_worker.route_localization import SparseRoute
 
     source_job,query_input,output=(Path(p).resolve() for p in (source_job,query_input,output))
@@ -45,18 +47,31 @@ def run(source_job,query_input,output,*,cases=('baseline','freeze','gap','late_r
             or type(fault_after) not in (int,float) or not .5<=fault_after<=10):
         raise ValueError('control_replay_scope_or_quota')
     if evaluate(collect(ROOT),min_ram_gib=6,min_disk_gib=1):raise RuntimeError('resource_guard')
-    capture=validate_browser(query_input);query_sha=digest(query_input/'manifest.json')
+    reference=validate_browser(source_job/'input')
+    capture=reference if query_input==reference.root else validate_browser(query_input)
     active=json.loads((source_job/'navigation/active.json').read_bytes())['id']
     nav=source_job/'navigation'/active;receipt=json.loads((nav/'receipt.json').read_bytes())
     route=SparseRoute.load(nav/'route.json',sha256=receipt['sha256'])
     if json.loads((nav/'state.json').read_bytes())['phase']!='ready':raise ValueError('control_replay_requires_ready_map')
-    excluded=set(route.source_frame_indices) if query_sha==route.source_capture_sha256 else set()
+    if hashlib.sha256(reference.originals['manifest.json']).hexdigest()!=route.source_capture_sha256:
+        raise ValueError('control_replay_source_changed')
+    provenance,excluded=query_provenance(reference,capture,route.source_frame_indices)
+    query_sha=provenance['queryManifestSha256']
+    if hashlib.sha256(capture.originals['manifest.json']).hexdigest()!=query_sha:
+        raise ValueError('control_replay_query_changed')
+    query_hashes={'manifest.json':query_sha,'video.h264':provenance['queryVideoSha256']}
+    reference_video=reference.root/'video.h264'
     originals={str(p.relative_to(source_job)):digest(p) for p in
-        [source_job/'geometry.json',*source_job.glob('input/*'),nav/'route.json',nav/'receipt.json'] if p.is_file()}
-    recipe={name:digest(ROOT/name) for name in ('scripts/pilot/check_route_control_replay.py','scripts/pilot/route_workspace.py',
+        [source_job/'geometry.json',*reference.root.iterdir(),nav/'route.json',nav/'receipt.json']
+        if p.is_file() and p!=reference_video}
+    originals[str(reference_video.relative_to(source_job))]=provenance['referenceVideoSha256']
+    recipe={name:digest(ROOT/name) for name in ('scripts/pilot/check_route_control_replay.py',
+        'scripts/pilot/check_route_full_replay.py','scripts/pilot/route_workspace.py',
         'scripts/pilot/reconstruction_service.py','motor_worker/route_localization.py','motor_worker/route_tracking.py','motor_worker/walk_route.py')}
-    output.mkdir();write_json(output/'intent.json',dict(scope='RECORDED_HTTP_PLAN_ONLY',queryManifestSha=query_sha,
-        sourceHashes=originals,cases=list(cases),recipeSourceHashes=recipe,faultAfterSeconds=fault_after,physicalActions=0))
+    output.mkdir()
+    write_json(output/'intent.json',dict(scope='RECORDED_HTTP_PLAN_ONLY',queryManifestSha=query_sha,
+        query=provenance,sourceHashes=originals,cases=list(cases),recipeSourceHashes=recipe,
+        faultAfterSeconds=fault_after,physicalActions=0))
     # Copy only the bounded files read by localization; a fresh capability
     # exists only in memory. Video, SfM databases and old models stay at source.
     identity,key=secrets.token_hex(16),secrets.token_hex(32)
@@ -151,9 +166,12 @@ def run(source_job,query_input,output,*,cases=('baseline','freeze','gap','late_r
         if not thread.is_alive():discard_snapshot(job,output/'fixture-receipt.json')
     if (any(digest(source_job/name)!=sha for name,sha in originals.items())
             or any(digest(ROOT/name)!=sha for name,sha in recipe.items())):raise RuntimeError('control_replay_source_changed')
+    if query_input!=reference.root and any(digest(query_input/name)!=sha for name,sha in query_hashes.items()):
+        raise RuntimeError('control_replay_query_changed')
     result=dict(schema='sphere-recorded-control-replay-v1',cases=reports,physicalActions=0,sourceUnchanged=True,
         independentPositiveCapture=False,closedLoop=False,arrivalProven=False,referenceSourceFramesExcluded=len(excluded),
-        routeSha256=receipt['sha256'],queryManifestSha256=query_sha,queryTimesSentToLocalizer=False,recipeSourceHashes=recipe,
+        routeSha256=receipt['sha256'],queryManifestSha256=query_sha,query=provenance,
+        queryTimesSentToLocalizer=False,recipeSourceHashes=recipe,
         afterStop='diagnostic_localization_continues_planner_remains_terminal',nativeInputClientPresent=False)
     write_json(output/'result.json',result);return result
 
