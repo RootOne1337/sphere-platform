@@ -65,7 +65,7 @@ def open_window(job, parent, parent_hash):
     return Window(job, route, rotations, camera_by_frame, first, last, receipt['sha256'], receipt['geometry_sha256'])
 
 
-def compare(before, after, frames):
+def compare(before, after, frames, *, prefer_early=False):
     if not before.first < after.first <= before.last < after.last:
         raise ValueError('Expected consecutive windows with forward overlap')
     ids = sorted(before.frames.keys() & after.frames.keys())
@@ -78,8 +78,7 @@ def compare(before, after, frames):
     held = np.arange(len(ids)) % 3 == 1
     full = fit_interval(before, after, ai, bi, seconds, held)
     if full['reason'] == 'overlap_alignment_disagrees':
-        # Test the two fixed edges of the overlap with the same original holdout
-        # partition. Keep a later transition when both edges qualify.
+        # Test the two fixed edges with the same original holdout partition.
         late = int(np.searchsorted(seconds, seconds[-1] - 5.5))
         early = int(np.searchsorted(seconds, seconds[0] + 5.5, side='right'))
         # With sparse exact matches, extend an edge only to satisfy the original
@@ -88,7 +87,10 @@ def compare(before, after, frames):
                    min(late, len(seconds) - 9, int(np.searchsorted(seconds, seconds[-1] - 5., side='right')) - 1))
         early = min(int(np.searchsorted(seconds, seconds[0] + 9., side='right')),
                     max(early, 9, int(np.searchsorted(seconds, seconds[0] + 5.)) + 1))
-        for label, region in (('late_overlap', slice(late, None)), ('early_overlap', slice(0, early))):
+        edges = [('late_overlap', slice(late, None)), ('early_overlap', slice(0, early))]
+        if prefer_early:
+            edges.reverse()
+        for label, region in edges:
             if len(seconds[region]) == len(seconds):
                 continue
             edge = fit_interval(before, after, ai[region], bi[region], seconds[region], held[region])
@@ -133,14 +135,14 @@ def fit_interval(before, after, ai, bi, seconds, held):
                 nextToPrevious=dict(scale=scale, rotation=rotation.tolist(), translation=translation.tolist()))
 
 
-def audit(parent_folder, jobs):
+def audit(parent_folder, jobs, *, prefer_early=False):
     parent_path = parent_folder / 'capture.json'
     parent = read(parent_path)
     parent_hash = file_sha(parent_path)
     if file_sha(parent_folder / 'video.h264') != parent['videoSha256']:
         raise ValueError('Original recording differs from its receipt')
     windows = [open_window(job, parent, parent_hash) for job in jobs]
-    comparisons = [compare(a, b, parent['frames']) for a, b in zip(windows, windows[1:])]
+    comparisons = [compare(a, b, parent['frames'], prefer_early=prefer_early) for a, b in zip(windows, windows[1:])]
     return dict(schema='sphere-browser-route-overlap-audit-v1', sourceCaptureSha256=parent_hash,
                 sourceVideoSha256=parent['videoSha256'], comparisons=comparisons,
                 completeRecording=windows[0].first == 0 and windows[-1].last == len(parent['frames']) - 1,
@@ -152,10 +154,11 @@ def main():
     parser.add_argument('--parent', required=True, type=Path)
     parser.add_argument('--job', required=True, action='append', type=Path)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--prefer-early-overlap', action='store_true', help='when both edges qualify, select the earlier one')
     args = parser.parse_args()
     if not 2 <= len(args.job) <= 8 or args.output.exists():
         parser.error('Supply two to eight consecutive prepared jobs and a new output path')
-    write_json(args.output, audit(args.parent, args.job))
+    write_json(args.output, audit(args.parent, args.job, prefer_early=args.prefer_early_overlap))
 
 
 if __name__ == '__main__':

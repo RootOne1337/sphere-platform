@@ -38,6 +38,37 @@ def gate(row):
     return None
 
 
+def handoff_summary(receipt):
+    """Explain overlap outcomes using only the facts recorded for each tick."""
+    overlaps = receipt.get('mapOverlaps', [])
+    successful = {(row['sequence'], row['window']) for row in receipt.get('handoffs', [])}
+    transitions = {}
+    for row in receipt['observations']:
+        incoming = row.get('incomingWindow')
+        if not incoming:
+            continue
+        target = incoming['window']
+        overlap = overlaps[target - 1]
+        low, high = overlap['firstSharedSeconds'], overlap['lastSharedSeconds']
+        outgoing_time, incoming_time = row['referenceSeconds'], incoming['referenceSeconds']
+        result = transitions.setdefault(target, Counter())
+        result['observations'] += 1
+        result['incomingLocalized'] += incoming['state'] == 'localized'
+        if (row['sequence'], target) in successful:
+            state = 'handoff'
+        elif outgoing_time is None or incoming_time is None:
+            state = ('neither_localized' if outgoing_time is None and incoming_time is None else
+                     'outgoing_not_localized' if outgoing_time is None else 'incoming_not_localized')
+        elif not (low <= outgoing_time <= high and low <= incoming_time <= high):
+            state = 'outside_shared_interval'
+        elif (geometry := incoming.get('geometry')) is not None:
+            state = 'geometry_agreed' if geometry['agreed'] else 'geometry_disagreed'
+        else:
+            state = 'no_recorded_geometric_comparison'
+        result[state] += 1
+    return {target: dict(counts) for target, counts in transitions.items()}
+
+
 def summary(receipt):
     if (receipt.get('schema') != 'sphere-browser-faggio-closed-loop-v1'
             or receipt.get('completeEvidence') is not True):
@@ -92,7 +123,7 @@ def summary(receipt):
         routeDurationSeconds=receipt.get('referenceDurationSeconds'),
         finalLossOfAuthority=None if controller_finish else final_loss,
         stageBlocks=dict(failures.most_common()), blockReasons=dict(failure_reasons.most_common()),
-        windowObservations=by_window,
+        windowObservations=by_window, handoffObservations=handoff_summary(receipt),
         telemetryCoverage=dict(
             detailedDecisions=sum(row.get('controlDecision') is not None for row in rows),
             browserAnalogAcknowledgements=sum(value is not None for value in acknowledgements),

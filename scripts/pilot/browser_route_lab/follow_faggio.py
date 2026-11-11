@@ -331,7 +331,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
            renderer_fallback=(), reference_lk_maps=(),
            descriptor_refresh_seconds=.8, reference_neighborhood=False, reference_temporal=False,
            reference_refresh_seconds=.8, reference_distinct_support=False, reference_loss_context=False,
-           reference_recovery_jobs=(), constrain_pose_candidates=False):
+           reference_recovery_jobs=(), constrain_pose_candidates=False, prefer_early_overlap=False):
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
 
     initialize_route_cpu_runtime()
@@ -448,7 +448,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
 
         if parent_record is None:
             raise ValueError('Window handoffs require the original recording')
-        checked = audit(parent_record, jobs)
+        checked = audit(parent_record, jobs, prefer_early=prefer_early_overlap)
         if not checked['allOverlapsPassed'] or not checked['completeRecording']:
             raise ValueError('Full drive requires every shared window to pass its geometry audit')
         overlaps = checked['comparisons']
@@ -502,6 +502,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     if reference_temporal:
         name = 'scripts/pilot/browser_route_lab/reference_temporal.py'
         runtime_hashes[name] = file_sha(REPO / name)
+    if following_jobs:
+        name = 'scripts/pilot/browser_route_lab/audit_window_overlap.py'
+        runtime_hashes[name] = file_sha(REPO / name)
 
     def save_live():
         # Re-encoding the entire run on the input thread can exceed the
@@ -520,7 +523,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             schema='sphere-browser-faggio-closed-loop-v1', phase=phase, failure=failure, completeEvidence=True,
             reference=str(speed_record), cameraReference=str(record),
             referenceEndSeconds=reference_end if not following_jobs else None,
-            referenceDurationSeconds=reference_duration, mapOverlaps=overlaps,
+            referenceDurationSeconds=reference_duration, mapOverlaps=overlaps, preferEarlyOverlap=prefer_early_overlap,
             job=str(job), secondsLimit=seconds, speedCapKmh=None if visual_only else speed_cap,
             visualPaceLimit=visual_pace_limit, observationHz=observation_hz, refreshHeadroom=refresh_headroom,
             referenceSpeedSha256=speed_sha,
@@ -1044,6 +1047,8 @@ def main():
                         help='compare steering with a bounded preview of recorded camera headings')
     parser.add_argument('--constrain-pose-candidates', action='store_true',
                         help='reject unreachable pose candidates before confirmation')
+    parser.add_argument('--prefer-early-overlap', action='store_true',
+                        help='use the first verified edge when a complete overlap fails and both edges qualify')
     parser.add_argument('--report-roads', type=Path, help='generate reports with this inspected road graph')
     parser.add_argument('--report-teacher', type=Path, help='include this native road reference in the reports')
     args = parser.parse_args()
@@ -1055,6 +1060,8 @@ def main():
         parser.error('Coast-first testing requires analog pedals')
     if args.next_job and (not args.parent_record or not args.analog_pedals or len(args.next_job) > 7):
         parser.error('Windowed replays need the parent recording, analog pedals and at most eight maps')
+    if args.prefer_early_overlap and not args.next_job:
+        parser.error('Early overlap selection requires multiple maps')
     if len(args.renderer_fallback) > 2:
         parser.error('Register at most two fallback renderer files')
     output = args.output.resolve()
@@ -1078,7 +1085,7 @@ def main():
            reference_distinct_support=args.reference_distinct_support,
            reference_loss_context=args.reference_loss_context,
            reference_recovery_jobs=tuple(path.resolve() for path in args.reference_lk_on_loss),
-           constrain_pose_candidates=args.constrain_pose_candidates,
+           constrain_pose_candidates=args.constrain_pose_candidates, prefer_early_overlap=args.prefer_early_overlap,
            reference_lk_maps=tuple((Path(job).resolve(), Path(path).resolve(), sha)
                                    for job, path, sha in args.reference_lk))
     if args.report_roads:

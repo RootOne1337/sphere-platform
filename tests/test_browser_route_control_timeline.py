@@ -49,3 +49,19 @@ def test_confirmed_finish_requires_a_finished_receipt_and_tracks_input_integrity
     run['runtimeUnchanged'] = False
     assert summary(run)['controllerConfirmedFinish']
     assert not summary(run)['videoOnlyFinishWithUnchangedInputs']
+
+
+def test_incoming_localization_after_outgoing_loss_is_not_a_handoff():
+    waiting = observation(1, pose='unknown', reference=None)
+    waiting['incomingWindow'] = dict(window=1, state='localized', referenceSeconds=24.1)
+    outside = observation(2, reference=23.95)
+    outside['incomingWindow'] = dict(window=1, state='localized', referenceSeconds=24.2)
+    accepted = observation(3, reference=24.3)
+    accepted['incomingWindow'] = dict(window=1, state='localized', referenceSeconds=24.3)
+    run = receipt(waiting, outside, accepted)
+    run['mapOverlaps'] = [dict(firstSharedSeconds=24, lastSharedSeconds=31.75)]
+    run['handoffs'] = [dict(sequence=3, window=1)]
+    assert summary(run)['handoffObservations'] == {
+        1: dict(observations=3, incomingLocalized=3, outgoing_not_localized=1,
+                outside_shared_interval=1, handoff=1),
+    }

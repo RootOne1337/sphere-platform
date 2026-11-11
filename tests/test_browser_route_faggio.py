@@ -576,3 +576,25 @@ def test_handoff_can_restrict_an_inconsistent_overlap_to_a_verified_edge(tmp_pat
     assert overlap['passed'] and overlap['qualificationInterval'] == interval
     assert (overlap['firstSharedSeconds'], overlap['lastSharedSeconds']) == bounds
     assert not overlap['fullOverlap']['passed']
+
+
+def test_can_choose_the_earlier_verified_edge_before_a_bad_middle(tmp_path):
+    def window(name, first, last, centers):
+        ids = list(range(first, last + 1))
+        route = SimpleNamespace(camera_trace=centers, reference_rgb_sha256=ids)
+        rotations = np.repeat(np.eye(3)[None], len(ids), axis=0)
+        return Window(tmp_path / name, route, rotations, {i: i - first for i in ids}, first, last, name)
+
+    trace = np.array([(float(i), 0., 0.) for i in range(51)])
+    shifted = trace[5:].copy()
+    shifted[13:21, 2] = 20.
+    outgoing = window('outgoing', 0, 39, trace[:40])
+    incoming = window('incoming', 5, 50, shifted)
+    frames = [{'timestampUs': i * 500_000} for i in range(len(trace))]
+
+    late = compare(outgoing, incoming, frames)
+    early = compare(outgoing, incoming, frames, prefer_early=True)
+    assert late['passed'] and late['qualificationInterval'] == 'late_overlap'
+    assert early['passed'] and early['qualificationInterval'] == 'early_overlap'
+    assert early['lastSharedSeconds'] < late['firstSharedSeconds']
+    assert early['fullOverlap'] == late['fullOverlap'] and not early['fullOverlap']['passed']
