@@ -17,6 +17,7 @@ from scripts.pilot.browser_route_lab.faggio_visual_pace import (
 from scripts.pilot.browser_route_lab.follow_faggio import (
     ANALOG_STEERING,
     RecordedSpeed,
+    StationaryImageEvidence,
     StationaryPitchProbe,
     browser_clock_origin,
     full_throttle_keys,
@@ -46,6 +47,20 @@ def test_visual_start_can_retry_stationary_probe_without_camera_drift():
         assert max(abs(np.cumsum(deltas))) == 12
         assert sum(deltas) == 0
     assert probe.next(moving=False, waiting=True, fresh=True) == 0
+
+
+def test_recovery_probe_needs_sustained_fresh_background_stability():
+    stationary = StationaryImageEvidence()
+    image = np.full((540, 960, 3), 110, np.uint8)
+    changed = np.full_like(image, 125)
+    for index, frame in enumerate((image, changed, image, changed)):
+        assert not stationary.observe(frame, .5 * index, eligible=True)
+    assert not stationary.observe(changed, 1.7, eligible=True)
+    assert not stationary.observe(changed, 2., eligible=True)
+    assert stationary.observe(changed, 2.5, eligible=True)
+    assert not stationary.observe(changed, 2.6, eligible=False)
+    assert not stationary.observe(changed, 3., eligible=True)
+    assert not stationary.observe(changed, 4., eligible=True)
 
 
 def test_speed_reference_is_interpolated_in_source_time():

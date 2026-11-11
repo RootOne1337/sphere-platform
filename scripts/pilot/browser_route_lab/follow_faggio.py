@@ -133,6 +133,38 @@ class StationaryPitchProbe:
         return delta
 
 
+class StationaryImageEvidence:
+    """Bounded background-change check for the camera probe during recovery."""
+
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.at, self.image, self.stable_intervals = None, None, 0
+
+    def observe(self, image, at, *, eligible):
+        if not eligible:
+            self.reset()
+            return False
+        if self.at is not None and 0 < at - self.at < .45:
+            return False
+        import cv2 as cv
+        import numpy as np
+
+        gray = cv.cvtColor(cv.resize(image, (240, 135), interpolation=cv.INTER_AREA), cv.COLOR_BGR2GRAY)
+        # Drop screen margins and require low change across most tiles,
+        # leaving room for local motion in the scene.
+        center = gray[21:121, 20:220]
+        if self.at is None or not .45 <= at - self.at <= .75:
+            self.stable_intervals = 0
+        else:
+            tiles = cv.absdiff(center, self.image).reshape(5, 20, 5, 40)
+            change = float(np.percentile(tiles.mean(axis=(1, 3)), 80))
+            self.stable_intervals = self.stable_intervals + 1 if change < 2. else 0
+        self.at, self.image = at, center
+        return self.stable_intervals >= 2
+
+
 ANALOG_STEERING = r"""(releaseBrakePromptly = false) => {
     let axis = 0, deadline = 0;
     let demand = 0, pedal = 0, lastPoll = performance.now();
@@ -308,6 +340,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     reference_duration = receipt['frames'][-1]['timestampUs'] / 1e6 if following_jobs else None
     rows, inputs, camera_probes = [], [], []
     probe = StationaryPitchProbe(sweeps=3 if visual_only else 1)
+    stationary = StationaryImageEvidence()
     pedals = AnalogPedals(visual_pace_limit if visual_only else speed_cap, coast_first=coast_first,
                          visual_pace=visual_only)
     pedal_policy = 'keyboard_vehicle_plan'
@@ -369,7 +402,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             pedalPolicy=pedal_policy,
             terminalBrakeInput='Space' if end_handbrake else 'KeyS',
             pursuitLookaheadSeconds=lookahead, nativeSteeringGain=steering_gain if analog else None,
-            maxForwardCoastSeconds=(VisualPaceFollower.FULL_THROTTLE_FORWARD_COAST_SECONDS if full_throttle_stress
+            maxForwardCoastSeconds=(VisualPaceFollower.coast_limit(bool(following_jobs), full_throttle_stress) if visual_only
                                     else VehicleRouteFollower.MAX_FORWARD_COAST_SECONDS),
             recordedHeadingPreview=heading_preview,
             coordinatesUsedForControl=False, diagnosticCoordinates='rounded viewer URL',
@@ -471,7 +504,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                pursuit_lookahead_seconds=lookahead, start_mode='beginning' if first else 'recognized_route')
                 if visual_only:
                     return VisualPaceFollower(*args, pace_cap=visual_pace_limit,
-                                              full_throttle_stress=full_throttle_stress, **options)
+                                              full_throttle_stress=full_throttle_stress,
+                                              windowed=bool(following_jobs), **options)
                 return VehicleRouteFollower(*args, max_speed_kmh=speed_cap, **options)
 
             active = 0
@@ -585,11 +619,20 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         else:
                             applied = lease.apply(keys)
                         add_input(applied)
-                        dy = probe.next(moving=(driver.started if measured_pace is None else measured_pace > .5)
-                                        or bool(applied['held']) or abs(demand) >= .09,
-                                        waiting=plan['phase'] == 'waiting', fresh=0 <= age < 250)
+                        waiting = plan['phase'] == 'waiting'
+                        fresh = 0 <= age < 250 and not applied.get('rejectedLate', False)
+                        pedal_active = bool(applied['held']) or abs(sample['pedal']) >= .09 or abs(demand) >= .09
+                        recover_at_rest = visual_only and driver.started and stationary.observe(
+                            image, received_at, eligible=waiting and fresh and not pedal_active
+                            and pose.state != 'localized')
+                        moving = driver.started if measured_pace is None else measured_pace > .5
+                        if visual_only and driver.started:
+                            moving = not recover_at_rest
+                        dy = probe.next(moving=moving or pedal_active, waiting=waiting, fresh=fresh)
                         if dy:
-                            camera_probes.append(dict(seconds=tick - started, dy=dy, applied=pitch(page, dy)))
+                            camera_probes.append(dict(seconds=tick - started, dy=dy, applied=pitch(page, dy),
+                                                      recovery=bool(recover_at_rest)))
+                            stationary.reset()
                         # The rounded map position is sampled after the input decision.
                         position = lab.read_share(page.url)
                         frame_name = None
