@@ -15,6 +15,7 @@ INSPECTED_CLIENTS = {
     '5a8a7fa71560badc0d9353e88deaa164323544d47a5d4c20e6a92d04c1c78c36': '9737.c81ad6ccfd85b371.js',
     '0922c4c26d77b0c8076b2dfb0ec7ca46b56fdab8c1e33ebb5d87877af0387a41': '3370.ab1c6b1dbe2802ae.js',
     '625f9654a78c78c0cee66e1fac2e1f53bc6702dac7cb3bbae195109748cef31a': '3317.e2814b5ce71361e9.js',
+    '7fa5c3c8615e894662e21e6f55a64616e070931bd4ed2556f0a0af39deb75be0': '2989.6de03664fa990c16.js',
 }
 READ_CONDITIONS = """() => {
   const state = window.__world.state(0);

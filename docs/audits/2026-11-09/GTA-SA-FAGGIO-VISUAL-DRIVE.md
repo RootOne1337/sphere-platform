@@ -375,6 +375,46 @@ The replay `highway-v41-city-v9-bounded-loss-reference-observe-ab-v1.json` exerc
 
 For the later exact nine-frame highway sequence, the old reference had expired. The previous deduplication option retained the same result, zero localized poses with the two options together versus four in the baseline. The city control used 40 exact JPEGs and a deliberately aged 3.5-second hint. It exercised 16 added checks and reproduced the same states and poses on all 40 frames. Original city hint ages were below one second. The replays fix the observation clock and establish no live deadline or traversal result. Both options remain lab switches.
 
+### New browser drive with both recovery checks
+
+Run v42 stopped before input after the public viewer replaced its renderer. The
+verified replacement `2989.6de03664fa990c16.js` has SHA-256
+`7fa5c3c8615e894662e21e6f55a64616e070931bd4ed2556f0a0af39deb75be0`.
+The local browser patch retained the existing lighting getters and read-only
+headlight diagnostic. Run v43 confirmed 12:00, clear weather and headlights off.
+Its command used the v41 map chain and visual pace cap with both
+`--reference-distinct-support` and `--reference-loss-context` enabled.
+
+The scooter switched to the bridge map at 91.69 s of drive time and reached
+24.889 s of the 120.078 s recording. It stopped on relocalization timeout at
+109.23 s, at 0 km/h and health 1000. Source-age p95 was 214 ms. The receipt
+binds the source video and runtime. Browser coordinates were recorded after each
+decision for evaluation. The controller estimated position and pace from video.
+
+On the bridge all 17 poses that allowed motion exceeded the five-unit XY audit
+budget. Their p95 was 14.00 map units. The v41 comparison was 32.02 units across
+19 such poses. Run v43 drove a different trajectory with a newer renderer. Its
+older-reference conflict check ran zero times and its duplicate-support check
+withheld zero votes. These results do not attribute the observed difference to
+either experimental check. The opening and curve map alignments still had
+held-out p95 errors above five units.
+
+An exhaustive offline sweep used eight hash-verified worker JPEGs spanning the
+last confirmed bridge pose, the loss and the stop. Across all 82 native reference
+views, the last confirmed image (sequence 2254) reproduced 34 inliers on its
+existing reference. Each of the next seven images produced zero verified poses.
+The compact RootSIFT map produced 46–75 inliers on those same eight images across
+descriptor ratios 0.62, 0.68 and 0.74, with 6.13–8.84 map units of XY error after
+alignment. This fallback has usable correspondences but still misses the audit
+budget. It was evaluated offline and did not send input. Candidate expansion or
+descriptor ratio alone has not recovered a qualified bridge pose in this sample.
+
+Evidence under `G:/SphereRouteLab/gta-sa-faggio` includes
+`highway-v43-absolute-pose-audit-v1.json`, `highway-v41-v43-pose-comparison-v1.png`,
+`highway-v43-exact-loss-reference-sweep-v1.json` and
+`highway-v43-exact-loss-rootsift-v1.json`. The original continuous video and
+receipt are in `faggio-east-coast-paced-chain-replay-v43`.
+
 ### Capacity screen at 5 observations per second per stream
 
 The city v9 live receipt contains 785 successful map-anchored flow calls. The recorded median for flow and PnP is 3.33 ms across 790 attempts. There are 143 descriptor passes. Their SIFT extraction takes 70.21 ms at median and 91.56 ms at p95, and candidate matching and PnP take 14.37 ms at median. These are wall times in the original single-browser run.
