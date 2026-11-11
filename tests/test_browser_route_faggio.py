@@ -72,6 +72,33 @@ def test_map_coverage_distinguishes_many_landmarks_in_a_narrow_strip():
     assert image_spread(np.empty((0, 2)))['trimmedSpanPx'] is None
 
 
+def test_reserve_pose_preserves_the_received_image_and_projects_onto_the_primary_route():
+    from motor_worker.route_confirmation import ConfirmationEvidence
+    from motor_worker.route_localization import RoutePose
+    from scripts.pilot.browser_route_lab.faggio_reserve import FullFrameReserve
+
+    reserve = object.__new__(FullFrameReserve)
+    reserve._confirmation = ConfirmationEvidence()
+    reserve._verified_current = []
+    reserve.rotation = np.array([[0., -1., 0.], [1., 0., 0.], [0., 0., 1.]])
+    reserve.translation = np.array([4., -1., 0.])
+    reserve.scale = 2.
+    reserve.primary = SimpleNamespace(
+        route=SimpleNamespace(id='canonical', world_revision='primary-world'),
+        _nearest=lambda center: (3, float(center[1]), abs(float(center[0]))),
+        _project=lambda center, rotation, segment: ((float(center[0]), float(segment)),),
+    )
+    source = RoutePose('localized', 'verified', 'alternate', 'alternate-world', 'epoch', 7, 1., 1.1,
+                       'sha', (960, 540), (2., 1., 0.), tuple(np.eye(3).ravel()), 17, 20., .8, 40)
+    mapped = reserve.canonical_pose(source)
+    assert (mapped.route_id, mapped.world_revision) == ('canonical', 'primary-world')
+    assert (mapped.receiver_sequence, mapped.received_at, mapped.source_rgb_sha256) == (7, 1., 'sha')
+    assert (mapped.segment, mapped.progress_units, mapped.cross_track_units) == (3, 3., 2.)
+    assert mapped.center == (2., 3., 0.)
+    assert mapped.polyline_px == ((2., 3.),)
+    np.testing.assert_array_equal(np.reshape(mapped.rotation, (3, 3)), reserve.rotation.T)
+
+
 def test_stationary_probe_is_bounded_and_leaves_moving_vehicle_alone():
     probe = StationaryPitchProbe()
     for moving, waiting, fresh in [(True, True, True), (False, False, True), (False, True, False)]:
@@ -449,7 +476,12 @@ assert.equal(status.latchedPedalDemand, .7);
 assert.equal(status.smoothedPedalState, 0);
 assert.equal(sphereFaggioPedalState(), 0);
 
+const reserve = apply([[], .5, .7, false, sourceAt, true, true, true]);
+assert.equal(reserve.analogAcknowledgement.leaseDeadlineMs, 350);
+now = 349;
+assert.notEqual(navigator.getGamepads()[0].axes[0], 0);
 now = 350;
+assert.equal(navigator.getGamepads()[0].axes[0], 0);
 const late = apply([input, .5, .7, false, sourceAt, true, true]);
 assert.deepEqual(late.held, []);
 assert.equal(late.rejectedLate, true);

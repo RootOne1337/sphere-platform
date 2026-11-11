@@ -49,7 +49,7 @@ def orientation(gray, mask):
     return hist.reshape(-1)
 
 
-def evaluate_reference(localizer, gray, at, *, initial_pixels=None, point_indices=None):
+def evaluate_reference(localizer, gray, at, *, initial_pixels=None, point_indices=None, verify=None):
     arrays, mask = localizer._cache.arrays, localizer.mask
     start, end = map(int, arrays["offsets"][at:at + 2])
     indices = slice(None) if point_indices is None else point_indices
@@ -80,8 +80,8 @@ def evaluate_reference(localizer, gray, at, *, initial_pixels=None, point_indice
     count = int(keep.sum())
     if count < 24:
         return count, None
-    verified = localizer._verify_correspondences(arrays["xyz"][start:end][indices][keep],
-                                                 pixels[keep].astype(np.float64))
+    verify = localizer._verify_correspondences if verify is None else verify
+    verified = verify(arrays["xyz"][start:end][indices][keep], pixels[keep].astype(np.float64))
     return count, verified
 
 

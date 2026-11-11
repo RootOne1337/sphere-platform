@@ -229,11 +229,11 @@ ANALOG_STEERING = r"""(releaseBrakePromptly = false) => {
         pad.buttons[6] = trigger(-pedal);
         return [pad];
     }});
-    window.sphereFaggioSteering = value => {
+    window.sphereFaggioSteering = (value, sourceDeadline) => {
         if (!Number.isFinite(value) || Math.abs(value) > 1) throw new Error('Invalid lab steering');
         // The native viewer applies a radial .16 dead zone before steering.
         axis = value === 0 ? 0 : .84 * value + .16 * Math.sign(value);
-        deadline = performance.now() + 250;
+        deadline = Math.min(performance.now() + 250, sourceDeadline ?? Infinity);
     };
     window.sphereFaggioPedals = (value, reset) => {
         if (!Number.isFinite(value) || Math.abs(value) > 1) throw new Error('Invalid lab pedal demand');
@@ -250,7 +250,7 @@ ANALOG_STEERING = r"""(releaseBrakePromptly = false) => {
 }"""
 
 
-APPLY_ANALOG_CONTROL = r"""([keys, steer, pedal, reset, observedAt, diagnostics, requireCar]) => {
+APPLY_ANALOG_CONTROL = r"""([keys, steer, pedal, reset, observedAt, diagnostics, requireCar, bindLeaseToFrame]) => {
     const checkedAtMs = performance.now();
     const age = checkedAtMs - observedAt;
     const fresh = age >= 0 && age < 250;
@@ -258,7 +258,7 @@ APPLY_ANALOG_CONTROL = r"""([keys, steer, pedal, reset, observedAt, diagnostics,
     const vehicleLost = requireCar && !car;
     const apply = fresh && !vehicleLost;
     const state = sphereFlightLease.apply(apply ? keys : []);
-    sphereFaggioSteering(apply ? steer : 0);
+    sphereFaggioSteering(apply ? steer : 0, bindLeaseToFrame ? observedAt + 250 : undefined);
     sphereFaggioPedals(apply ? pedal : 0, !apply || reset);
     const status = window.sphereFaggioAnalogStatus();
     return {...state, kmh:car?.kmh, health:car?.health, rejectedLate:!fresh, vehicleLost,
@@ -334,7 +334,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
            reference_refresh_seconds=.8, reference_distinct_support=False, reference_loss_context=False,
            reference_recovery_jobs=(), constrain_pose_candidates=False, prefer_early_overlap=False,
            warm_primary_at_handoff=False, refresh_weak_flow=False, rescue_spatial_support=False,
-           camera_diagnostic=False):
+           camera_diagnostic=False, full_frame_reserve=None, retry_primary_after_native_loss=False):
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
 
     initialize_route_cpu_runtime()
@@ -446,15 +446,36 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     speed_path = speed_record / 'teacher-progress.json'
     steps = [] if visual_only else json.loads(speed_path.read_bytes())['steps']
     jobs = (job, *following_jobs)
+    if full_frame_reserve is not None:
+        from scripts.pilot.browser_route_lab.faggio_reserve import FullFrameReserve, load_alignment
+
+        reserve_job, alternate_job, alternate_record, native_path, native_sha, alignment_path, alignment_sha = (
+            full_frame_reserve)
+        if (not visual_only or reserve_job not in jobs[1:] or fit_source is not None
+                or parent_record is None or reserve_job in reference_recovery_jobs):
+            raise ValueError('Full-frame reserve requires a distinct downstream crop window with visual pace')
+        alternate_receipt, _, _ = reference_source(alternate_record, None)
+        if (capture_geometry(alternate_receipt) != (width, height)
+                or alternate_receipt.get('canvasFraming') != 'fit'
+                or alternate_receipt['view'] != receipt['view']
+                or alternate_receipt['scenario']['conditions'] != desired):
+            raise ValueError('Reserve capture does not have matching fitted source conditions')
+        reserve_source = (alternate_receipt['sourceWidth'], alternate_receipt['sourceHeight'])
+    else:
+        reserve_source = None
     native_maps = {source: (path, digest) for source, path, digest in reference_lk_maps}
     if len(native_maps) != len(reference_lk_maps) or not native_maps.keys() <= set(jobs):
         raise ValueError('Reference LK maps must name distinct jobs in the drive')
+    if full_frame_reserve and reserve_job in native_maps:
+        raise ValueError('Full-frame reserve requires a sparse primary in that window')
     recovery_jobs = set(reference_recovery_jobs)
     if (len(recovery_jobs) != len(reference_recovery_jobs) or not recovery_jobs <= native_maps.keys()
             or (recovery_jobs and not (visual_only and reference_temporal))):
         raise ValueError('Reference recovery requires distinct, bound temporal LK maps and visual pace')
     if warm_primary_at_handoff and not recovery_jobs.intersection(jobs[:-1]):
         raise ValueError('Primary handoff warmup requires a recovery map with an incoming window')
+    if retry_primary_after_native_loss and not recovery_jobs:
+        raise ValueError('Primary retries require a bound native recovery map')
     if (reference_neighborhood or reference_temporal) and not native_maps:
         raise ValueError('Reference neighborhoods require a bound Reference LK map')
     overlaps = []
@@ -484,7 +505,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     windows, handoffs, native_proofs, recoveries, primary_warmups = [], [], [], [], []
     polls_without_frame = skipped_observer_frames = 0
     reference_duration = receipt['frames'][-1]['timestampUs'] / 1e6 if following_jobs else None
-    rows, inputs, camera_probes = [], [], []
+    rows, inputs, camera_probes, reserve_switches, primary_retries = [], [], [], [], []
+    reserve_files = {}
     # Keep the actual receiver images for a complete 15 s loss at 8 Hz.
     # The separate continuous H.264 recording uses a different encoder.
     recent_frames, recent_qualified_frames = deque(maxlen=128), deque(maxlen=10)
@@ -522,6 +544,10 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     if following_jobs:
         name = 'scripts/pilot/browser_route_lab/audit_window_overlap.py'
         runtime_hashes[name] = file_sha(REPO / name)
+    if full_frame_reserve:
+        for name in ('browser_route_lab/faggio_reserve.py', 'browser_route_lab/focal_recovery.py',
+                     'check_route_coarse_retrieval.py', 'route_epipolar_proposals.py'):
+            runtime_hashes['scripts/pilot/' + name] = file_sha(REPO / 'scripts/pilot' / name)
 
     def save_live():
         # Re-encoding the entire run on the input thread can exceed the
@@ -573,6 +599,10 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             referenceLossContext=reference_loss_context,
             referenceRecoveryJobs=[str(source) for source in jobs if source in recovery_jobs],
             referenceRecoverySwitches=recoveries,
+            fullFrameReserveSwitches=reserve_switches,
+            retryPrimaryAfterNativeLoss=retry_primary_after_native_loss, primaryRetries=primary_retries,
+            fullFrameReserveFiles=[dict(path=str(path), sha256=digest, unchanged=file_sha(path) == digest)
+                                   for path, digest in reserve_files.items()],
             warmPrimaryAtHandoff=warm_primary_at_handoff, handoffPrimaryWarmups=primary_warmups,
             constrainPoseCandidates=constrain_pose_candidates,
             referenceLKMaps=[dict(job=str(source), route=str(path), sha256=digest)
@@ -605,8 +635,11 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     params = {name: ','.join(map(str, scenario[name])) for name in ('at', 'to')}
     url = f'{lab.WORLD}?{urlencode(dict(params, m="f", car="462.52.39.0.", probe="1"), safe=",")}'
 
-    def observe(window, speed_kmh, sequence, received_at, rgb, moving, descriptors=None, *, allow_recovery=False):
-        tracker = window['tracker']
+    def observe(window, speed_kmh, sequence, received_at, rgb, moving, descriptors=None, *, allow_recovery=False,
+                reserve_rgb=None):
+        tracker = window['tracker'] if reserve_rgb is None else window['reserveTracker']
+        if reserve_rgb is not None:
+            tracker.canonical_envelope = window['driver'].permits_pose_candidate
         if constrain_pose_candidates and allow_recovery and window['driver'].started:
             tracker.motion_envelope = window['driver'].permits_pose_candidate
         first_query = window.setdefault('firstQueryAt', received_at)
@@ -619,13 +652,16 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         tracker.current_pixels = None
         localization_started = time.perf_counter()
         try:
-            pose = tracker.observe(PolicyFrame(tracker.epoch, sequence, received_at, width, height, rgb),
+            pose = tracker.observe(PolicyFrame(tracker.epoch, sequence, received_at, width, height,
+                                               rgb if reserve_rgb is None else reserve_rgb),
                                    episode_id=tracker.episode, goal_revision=tracker.goal, scene='active')
         finally:
             if isinstance(tracker, AnchoredRouteLocalizer):
                 tracker.shared_descriptors = None
         localization_done = time.perf_counter()
-        if isinstance(tracker, FaggioReferenceLocalizer) and window['job'] in recovery_jobs:
+        if reserve_rgb is not None:
+            pose = tracker.canonical_pose(pose)
+        elif isinstance(tracker, FaggioReferenceLocalizer) and window['job'] in recovery_jobs:
             # activate() verified that both solvers use identical measured
             # coordinates and source views. Keep the established driver binding.
             control_route = window['driver'].route
@@ -697,6 +733,18 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                 window_reference = reference
             window.update(tracker=tracker, views=views, start=start_seconds, reference=window_reference,
                           gate=FaggioHandoff(overlaps[index]) if index < len(overlaps) else None)
+            if full_frame_reserve and jobs[index] == reserve_job:
+                alignment, reserve_bounds, alternate_sparse, bound_files = load_alignment(
+                    alignment_path, alignment_sha, proofs[index]['sourceHashes'],
+                    file_sha(parent_record / 'capture.json'), alternate_job, alternate_record)
+                with closing(ReferenceLKRoute.load(native_path, sha256=native_sha)) as native:
+                    require_same_reference(native, alternate_sparse, bound_files[alternate_job / 'geometry.json'])
+                    window['reserveTracker'] = FullFrameReserve(native, primary=tracker, alignment=alignment,
+                                                                bounds=reserve_bounds,
+                                                                **tracker_args)
+                    reserve_files.update(bound_files)
+                    reserve_files[native_path] = native_sha
+                    reserve_files[native_path.with_name('reference-lk.npz')] = native.cache_sha256
             if heading_preview:
                 if views is None:
                     raise ValueError('Recorded heading preview requires verified camera orientations')
@@ -720,7 +768,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             page.screenshot(path=str(output / 'first-browser.png'))
             capture = DriveCapture(page, output, seconds, fit_canvas=fit_source is not None) if record_drive else None
             page.evaluate(OBSERVER, dict(cameraDiagnostic=camera_diagnostic, width=width, height=height,
-                                         **({'fitSource': fit_source} if fit_source is not None else {})))
+                                         fitSource=fit_source, reserveSource=reserve_source))
             page.wait_for_function('sphereLiveObserver.status().sequence >= 2', timeout=6000)
             browser_origin = browser_clock_origin(page)
             lease = BrowserInputLease(page, allow_handbrake=end_handbrake)
@@ -747,17 +795,20 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             last_bucket = 0
             last_diagnostic_at = -1.
             archived_first_qualified = False
+            reserve_streak = 0
+            request_reserve = False
+            reserve_archive_count = 0
             period = 1 / observation_hz
             try:
                 while (tick := time.perf_counter()) - started < seconds:
-                    sample = page.evaluate('''async ([sequence, visualOnly]) => {
+                    sample = page.evaluate('''async ([sequence, visualOnly, needReserve]) => {
                         const state = sphereFlightLease.poll();
                         const car = visualOnly ? null : window.__world.state(0).car;
                         const pedal = window.sphereFaggioPedalState?.() ?? 0;
                         return {state, kmh:car?.kmh, health:car?.health, pedal,
                                 pedalSampledAtMs:performance.now(),
-                                frame:await sphereLiveObserver.jpeg(sequence)};
-                    }''', [sequence, visual_only])
+                                frame:await sphereLiveObserver.jpeg(sequence, needReserve)};
+                    }''', [sequence, visual_only, request_reserve])
                     fetched_at = time.perf_counter()
                     add_input(sample['state'])
                     if not visual_only and sample.get('health') != 1000:
@@ -778,6 +829,15 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         if image is None or image.shape != (height, width, 3):
                             raise ValueError('Unexpected live JPEG geometry')
                         rgb = cv.cvtColor(image, cv.COLOR_BGR2RGB).tobytes()
+                        reserve_raw = reserve_rgb = None
+                        if encoded := observed.get('reserveJpeg'):
+                            reserve_raw = base64.b64decode(encoded, validate=True)
+                            if not 100 <= len(reserve_raw) <= 384 * 1024:
+                                raise ValueError('Reserve JPEG outside live observation bounds')
+                            reserve_image = cv.imdecode(np.frombuffer(reserve_raw, np.uint8), cv.IMREAD_COLOR)
+                            if reserve_image is None or reserve_image.shape != image.shape:
+                                raise ValueError('Unexpected reserve JPEG geometry')
+                            reserve_rgb = cv.cvtColor(reserve_image, cv.COLOR_BGR2RGB).tobytes()
                         decode_done = time.perf_counter()
                         window = windows[active]
                         observed_window = active
@@ -787,8 +847,10 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                 and isinstance(window['tracker'], FaggioReferenceLocalizer)):
                             # The driver keeps its route and reachability state. The
                             # replacement needs its own votes from new live images.
-                            primary = FaggioLocalizer(window['driver'].route, recovery_candidate_limit=8,
-                                                      **window['trackerArgs'])
+                            primary = window.pop('recoveryPrimary', None)
+                            if primary is None:
+                                primary = FaggioLocalizer(window['driver'].route, recovery_candidate_limit=8,
+                                                          **window['trackerArgs'])
                             window['tracker'].close()
                             window['tracker'] = primary
                             gate.previous = None
@@ -818,7 +880,11 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                     and np.array_equal(window['tracker'].mask, upcoming['tracker'].mask)):
                                 descriptors = FrameDescriptors()
                             next_pose = pool.submit(observe, upcoming, *args, descriptors)
-                        pose, plan, tracker, observation_timing = observe(window, *args, descriptors, allow_recovery=True)
+                        pose, plan, tracker, observation_timing = observe(
+                            window, *args, descriptors, allow_recovery=True, reserve_rgb=reserve_rgb)
+                        observation_timing['fullFrameReserve'] = reserve_rgb is not None
+                        reserve_diagnostic = dict(tracker.last_diagnostic) if reserve_rgb is not None else None
+                        reserve_digest = pose.source_rgb_sha256 if reserve_rgb is not None else None
                         recorded_at = source_time(window['driver'], pose, window['start'])
                         if next_pose:
                             wait_started = time.perf_counter()
@@ -856,6 +922,24 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         age = source_age_upper_bound(observed, tick, decided_at)
                         blocked_by = input_blocked_by(pose, plan, age, overlap_exhausted=overlap_exhausted)
                         qualified = blocked_by is None
+                        if (window['driver'].started and last_source_time is not None
+                                and (reserve_tracker := window.get('reserveTracker')) is not None
+                                and reserve_tracker.covers(last_source_time - window['start'])):
+                            if reserve_rgb is not None and not qualified:
+                                reserve_streak += 1
+                            else:
+                                reserve_streak = 0
+                            next_reserve = (
+                                reserve_streak < 5 and (reserve_rgb is not None
+                                or (not qualified and pose.state == 'unknown' and pose.reason != 'route_observation_gap'
+                                    and 0 <= age < 250 and observed_window == active))
+                            )
+                        else:
+                            next_reserve = False
+                        if request_reserve != next_reserve:
+                            reserve_switches.append(dict(sequence=sequence, active=next_reserve,
+                                                         referenceSeconds=last_source_time, reason=pose.reason))
+                        request_reserve = next_reserve
                         keys = motion_keys(plan, end_handbrake=end_handbrake) if qualified else set()
                         steering = plan['steering'] if qualified else 0.
                         anticipation = 0.
@@ -881,7 +965,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         if analog:
                             applied = page.evaluate(APPLY_ANALOG_CONTROL, [
                                 sorted(keys), steering, demand, neutral_pedals, observed['observedAtMs'],
-                                visual_only, require_vehicle,
+                                visual_only, require_vehicle, reserve_rgb is not None,
                             ])
                         else:
                             applied = lease.apply(keys)
@@ -903,12 +987,32 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         if switched_recovery:
                             # Use the next fresh image and an independent
                             # confirmation history with the driver's progress intact.
+                            if retry_primary_after_native_loss:
+                                window['recoveryPrimary'] = window['tracker']
+                                window['nativeMisses'] = 0
                             window['tracker'] = window.pop('recoveryTracker')
                             del window['recoveryEvidence']
                             recoveries.append(dict(job=str(window['job']), afterSequence=sequence,
                                                    sourceReason=pose.reason, distinctObservations=recovery_count))
                             stationary.reset()
-                        dy = 0 if switched_recovery else probe.next(
+                        returned_to_primary = False
+                        if (not switched_recovery and (primary := window.get('recoveryPrimary')) is not None):
+                            # Consecutive unusable current solutions while the
+                            # native tracker owns this window. A delivery gap is
+                            # not a measured failure and never triggers a retry.
+                            misses = (window['nativeMisses'] + 1 if fresh and pose.state == 'unknown'
+                                      and pose.reason not in {'route_observation_gap',
+                                                              'route_repeated_rgb_not_independent'} else 0)
+                            window['nativeMisses'] = misses
+                            if misses >= 2:
+                                window['recoveryTracker'] = window['tracker']
+                                window['tracker'] = window.pop('recoveryPrimary')
+                                window['recoveryEvidence'] = RecoveryObservationWindow()
+                                primary_retries.append(dict(window=active, sequence=sequence,
+                                                            referenceSeconds=last_source_time, reason=pose.reason))
+                                stationary.reset()
+                                returned_to_primary = True
+                        dy = 0 if switched_recovery or returned_to_primary else probe.next(
                             moving=moving or pedal_active, waiting=waiting, fresh=fresh)
                         if dy:
                             camera_probes.append(dict(seconds=tick - started, dy=dy, applied=pitch(page, dy),
@@ -975,6 +1079,14 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                          at=position['at'][:2] if position else None))
                         if camera_diagnostic:
                             rows[-1]['renderCameraAtReceipt'] = observed.get('renderCameraAtReceipt')
+                        if reserve_diagnostic is not None:
+                            rows[-1]['reserveDiagnostic'] = reserve_diagnostic
+                            rows[-1]['reserveRgbSha256'] = reserve_digest
+                            if reserve_archive_count < 40:
+                                name = f'frames/{sequence:06}-fit.jpg'
+                                (output / name).write_bytes(reserve_raw)
+                                rows[-1]['reserveFrame'] = name
+                                reserve_archive_count += 1
                         if capture:
                             recent_frames.append((rows[-1], raw))
                             if qualified:
@@ -1034,6 +1146,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                 tracker.close()
             if recovery := window.pop('recoveryTracker', None):
                 recovery.close()
+            if reserve_tracker := window.pop('reserveTracker', None):
+                reserve_tracker.close()
             window['workspace'].stop_live(window['target'], {'id': window['binding']['id']})
         save()
 
@@ -1079,6 +1193,9 @@ def main():
                         action='append', default=[], help='use source-bound measured Reference LK for one job')
     parser.add_argument('--reference-lk-on-loss', type=Path, metavar='JOB', action='append', default=[],
                         help='start that bound job with the sparse tracker and switch to native LK on loss')
+    parser.add_argument('--full-frame-reserve', nargs=7,
+                        metavar=('PRIMARY_JOB', 'ALTERNATE_JOB', 'CAPTURE', 'LK_ROUTE', 'LK_SHA', 'ALIGNMENT', 'ALIGNMENT_SHA'),
+                        help='use a fitted native reserve after losing a pose in one aligned downstream window')
     parser.add_argument('--reference-neighborhood', action='store_true',
                         help='also test nearby views after this localizer confirms its own current pose')
     parser.add_argument('--reference-temporal', action='store_true',
@@ -1097,6 +1214,8 @@ def main():
                         help='use the first verified edge when a complete overlap fails and both edges qualify')
     parser.add_argument('--warm-primary-at-handoff', action='store_true',
                         help='reacquire with the primary descriptors before a verified seam after native recovery')
+    parser.add_argument('--retry-primary-after-native-loss', action='store_true',
+                        help='give the primary solver another chance after two fresh native misses')
     parser.add_argument('--report-roads', type=Path, help='generate reports with this inspected road graph')
     parser.add_argument('--report-teacher', type=Path, help='include this native road reference in the reports')
     args = parser.parse_args()
@@ -1136,7 +1255,10 @@ def main():
            reference_recovery_jobs=tuple(path.resolve() for path in args.reference_lk_on_loss),
            constrain_pose_candidates=args.constrain_pose_candidates, prefer_early_overlap=args.prefer_early_overlap,
            warm_primary_at_handoff=args.warm_primary_at_handoff, refresh_weak_flow=args.refresh_weak_flow,
+           retry_primary_after_native_loss=args.retry_primary_after_native_loss,
            rescue_spatial_support=args.rescue_spatial_support, camera_diagnostic=args.camera_diagnostic,
+           full_frame_reserve=tuple(Path(value).resolve() if i not in (4, 6) else value
+                                    for i, value in enumerate(args.full_frame_reserve)) if args.full_frame_reserve else None,
            reference_lk_maps=tuple((Path(job).resolve(), Path(path).resolve(), sha)
                                    for job, path, sha in args.reference_lk))
     if args.report_roads:

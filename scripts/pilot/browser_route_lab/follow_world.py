@@ -50,7 +50,7 @@ RECOVERY_CONFIRMATION_ONLY_STEPS = 4
 RECOVERY_MAX_PIXELS = (RECOVERY_ACQUISITION_STEPS * RECOVERY_TURN_STEP_PIXELS
                        + RECOVERY_CONFIRMATION_STEPS * ACQUISITION_STEP_PIXELS)
 END_CONFIRMATION_STEPS = 3
-OBSERVER = r"""({cameraDiagnostic = false, width = 960, height = 540, fitSource} = {}) => {
+OBSERVER = r"""({cameraDiagnostic = false, width = 960, height = 540, fitSource, reserveSource} = {}) => {
   const source = document.querySelector('canvas');
   if (fitSource && (source?.width !== fitSource[0] || source?.height !== fitSource[1]))
     throw Error('Live world canvas differs from the recorded uncropped source');
@@ -58,6 +58,24 @@ OBSERVER = r"""({cameraDiagnostic = false, width = 960, height = 540, fitSource}
   const reader = new MediaStreamTrackProcessor({track, maxBufferSize:1}).readable.getReader();
   const canvas = new OffscreenCanvas(width,height);
   const ctx = canvas.getContext('2d',{alpha:false});
+  const reserve = reserveSource ? new OffscreenCanvas(width,height) : null;
+  const reserveCtx = reserve?.getContext('2d',{alpha:false});
+  const drawFit = (context, frame, rect) => {
+    const scale = Math.min(width / rect.width, height / rect.height);
+    const w = rect.width * scale, h = rect.height * scale;
+    context.fillStyle = 'black';
+    context.fillRect(0, 0, width, height);
+    context.drawImage(frame, (width - w) / 2, (height - h) / 2, w, h);
+  };
+  const encode = async target => {
+    const blob = await target.convertToBlob({type:'image/jpeg',quality:.9});
+    return new Promise((resolve,reject) => {
+      const file = new FileReader();
+      file.onload = () => resolve(file.result.split(',')[1]);
+      file.onerror = reject;
+      file.readAsDataURL(blob);
+    });
+  };
   let latest, sequence = 0, stopped = false, error;
   const pump = (async () => {
     try {
@@ -80,33 +98,30 @@ OBSERVER = r"""({cameraDiagnostic = false, width = 960, height = 540, fitSource}
   })();
   window.sphereLiveObserver = {
     status() { return {sequence,error,ageMs:latest ? performance.now()-latest.observedAt : null}; },
-    async jpeg(lastSequence) {
+    async jpeg(lastSequence, needReserve = false) {
       if (!latest || latest.sequence === lastSequence) return null;
       const current = latest;
       const ageAtReadMs = performance.now()-current.observedAt;
       const frameTimestampUs = current.frame.timestamp;
       const rect = current.frame.visibleRect;
       if (fitSource) {
-        const scale = Math.min(width / rect.width, height / rect.height);
-        const w = rect.width * scale, h = rect.height * scale;
-        ctx.fillStyle = 'black';
-        ctx.fillRect(0, 0, width, height);
-        ctx.drawImage(current.frame, (width - w) / 2, (height - h) / 2, w, h);
+        drawFit(ctx, current.frame, rect);
       } else {
         const cropWidth = Math.min(rect.width,rect.height*width/height);
         const cropHeight = Math.min(rect.height,rect.width*height/width);
         ctx.drawImage(current.frame,(rect.width-cropWidth)/2,(rect.height-cropHeight)/2,
                       cropWidth,cropHeight,0,0,width,height);
       }
-      const blob = await canvas.convertToBlob({type:'image/jpeg',quality:.9});
-      const bytes = await new Promise((resolve,reject) => {
-        const file = new FileReader();
-        file.onload = () => resolve(file.result.split(',')[1]);
-        file.onerror = reject;
-        file.readAsDataURL(blob);
-      });
+      const dual = needReserve && reserveCtx &&
+        rect.width === reserveSource[0] && rect.height === reserveSource[1];
+      // Draw both representations before the pump can close this VideoFrame.
+      if (dual) drawFit(reserveCtx, current.frame, rect);
+      const [bytes, reserveJpeg] = dual
+        ? await Promise.all([encode(canvas), encode(reserve)])
+        : [await encode(canvas)];
       return {jpeg:bytes,sequence:current.sequence,frameTimestampUs,observedAtMs:current.observedAt,
               ageAtReadMs,ageMs:performance.now()-current.observedAt,
+              reserveJpeg,
               renderCameraAtReceipt:current.renderCameraAtReceipt};
     },
     async stop() {
