@@ -5,7 +5,7 @@
   "countsByRole": {
     "ADR": 6,
     "CURRENT_ENTRYPOINT": 8,
-    "DATED_EVIDENCE": 465,
+    "DATED_EVIDENCE": 467,
     "DESIGN_SPECIFICATION": 91,
     "OPERATING_GUIDE": 92,
     "PROJECT_POLICY": 7,
@@ -1998,6 +1998,14 @@
     },
     {
       "file": "docs/audits/2026-11-09/GTA-SA-FAGGIO-CONDITIONS.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "docs/audits/2026-11-09/GTA-SA-FAGGIO-VISUAL-DRIVE.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "docs/audits/2026-11-12/VISUAL-ROUTE-REPLAY-RESEARCH.md",
       "role": "DATED_EVIDENCE"
     },
     {
