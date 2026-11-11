@@ -125,6 +125,26 @@ def test_visual_feedback_accepts_only_relative_pace():
     assert motion_keys(dict(pedal='brake', steering=0, targetVisualPace=0), end_handbrake=True) == {'Space'}
 
 
+@pytest.mark.parametrize('changed', [
+    None, 'source_geometry_sha256', 'source_capture_sha256', 'profile', 'intrinsics',
+    'camera_trace', 'source_seconds', 'source_frame_indices', 'reference_rgb_sha256',
+])
+def test_native_reference_must_keep_the_same_source_geometry_and_views(changed):
+    from scripts.pilot.browser_route_lab.follow_faggio import require_same_reference
+
+    fields = dict(source_capture_sha256='capture', profile='mask', intrinsics=(500., 500., 480., 270.),
+                  camera_trace=((0., 0., 0.), (0., 0., 1.)), source_seconds=(0., 1.),
+                  source_frame_indices=(0, 24), reference_rgb_sha256=('first', 'last'))
+    native = SimpleNamespace(**fields, source_geometry_sha256='geometry')
+    sparse = SimpleNamespace(**fields)
+    if changed is None:
+        require_same_reference(native, sparse, 'geometry')
+    else:
+        setattr(native, changed, 'different')
+        with pytest.raises(ValueError, match='same measured source geometry'):
+            require_same_reference(native, sparse, 'geometry')
+
+
 @pytest.mark.parametrize('reason,inliers,age,recovered', [
     ('route_pose_not_verified', 0, .05, 20.),
     ('relative_camera_pose_not_clearance_or_arrival', 23, .05, 20.),

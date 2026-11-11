@@ -8,8 +8,9 @@ import json
 import secrets
 import sys
 import time
-from collections import Counter
+from collections import Counter, deque
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from dataclasses import asdict
 from pathlib import Path
 from urllib.parse import urlencode
@@ -246,11 +247,26 @@ class DriveCapture:
             **receipt, browserStartMs=self.started_ms, video=video.name, videoSha256=file_sha(video)))
 
 
+def require_same_reference(native, sparse, geometry_sha):
+    """Keep both solvers in the same measured source views and coordinates."""
+    if (native.source_geometry_sha256 != geometry_sha
+            or native.source_capture_sha256 != sparse.source_capture_sha256
+            or native.profile != sparse.profile
+            or native.intrinsics != sparse.intrinsics
+            or native.camera_trace != sparse.camera_trace
+            or native.source_seconds != sparse.source_seconds
+            or native.source_frame_indices != sparse.source_frame_indices
+            or native.reference_rgb_sha256 != sparse.reference_rgb_sha256):
+        raise ValueError("Reference LK must use the same measured source geometry and views")
+
+
+
 def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, lookahead=None, steering_gain=1.,
            parent_record=None, observation_hz=5, record_drive=False, end_handbrake=False, analog_pedals=False,
            following_jobs=(), coast_first=False, smooth_recorded_speed=False, visual_pace_limit=None,
            refresh_headroom=False, full_throttle_stress=False, strict_descriptor_ratio=False, heading_preview=False,
-           renderer_fallback=()):
+           renderer_fallback=(), reference_lk_maps=(),
+           descriptor_refresh_seconds=.8, reference_neighborhood=False):
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
 
     initialize_route_cpu_runtime()
@@ -259,7 +275,11 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     from playwright.sync_api import sync_playwright
 
     from motor_worker.policy import PolicyFrame
-    from motor_worker.route_confirmation import _BoundedConfirmationMixin
+    from motor_worker.route_confirmation import (
+        ReferenceLKConfirmationLocalizer,
+        _BoundedConfirmationMixin,
+    )
+    from motor_worker.route_reference_lk import ReferenceLKRoute
     from motor_worker.route_reference_view import reference_rotations
     from motor_worker.route_tracking import AnchoredRouteLocalizer
     from motor_worker.vehicle_route import VehicleRouteFollower
@@ -277,6 +297,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         """Exercise the existing measured confirmation policy on a legacy sparse map."""
 
         DESCRIPTOR_MATCH_RATIO = .68 if strict_descriptor_ratio else AnchoredRouteLocalizer.DESCRIPTOR_MATCH_RATIO
+        MAX_DESCRIPTOR_AGE = descriptor_refresh_seconds
         MIN_FLOW_INLIERS = (VehicleRouteFollower.MIN_POSE_INLIERS if visual_only
                             else AnchoredRouteLocalizer.MIN_FLOW_INLIERS)
         current_pixels = None
@@ -292,6 +313,25 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         def _solve(self, *args):
             solved = super()._solve(*args)
             self.current_pixels = None if solved is None else solved[5]
+            return solved
+
+    reference_solver = ReferenceLKConfirmationLocalizer
+    if reference_neighborhood:
+        from scripts.pilot.browser_route_lab.reference_neighborhood import (
+            ReferenceNeighborhoodLocalizer,
+        )
+
+        reference_solver = ReferenceNeighborhoodLocalizer
+
+    class FaggioReferenceLocalizer(reference_solver):
+        current_pixels = None
+        DESCRIPTOR_MATCH_RATIO = FaggioLocalizer.DESCRIPTOR_MATCH_RATIO
+
+        def _solve(self, *args):
+            solved = super()._solve(*args)
+            if solved is not None:
+                self.current_pixels = next((pixels for proposal, _, pixels in self._verified_current
+                    if proposal[0] is solved[0] and proposal[1] is solved[1]), None)
             return solved
 
     receipt, speed_record, reference_end = reference_source(record, parent_record)
@@ -312,6 +352,11 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     speed_path = speed_record / 'teacher-progress.json'
     steps = [] if visual_only else json.loads(speed_path.read_bytes())['steps']
     jobs = (job, *following_jobs)
+    native_maps = {source: (path, digest) for source, path, digest in reference_lk_maps}
+    if len(native_maps) != len(reference_lk_maps) or not native_maps.keys() <= set(jobs):
+        raise ValueError('Reference LK maps must name distinct jobs in the drive')
+    if reference_neighborhood and not native_maps:
+        raise ValueError('Reference neighborhoods require a bound Reference LK map')
     overlaps = []
     if following_jobs:
         from scripts.pilot.browser_route_lab.audit_window_overlap import audit
@@ -336,9 +381,10 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                     or hashes['geometry.json'] != overlap[side + 'GeometrySha256']):
                 raise ValueError('Prepared route changed after its overlap audit')
     proof = proofs[0]
-    windows, handoffs = [], []
+    windows, handoffs, native_proofs = [], [], []
     reference_duration = receipt['frames'][-1]['timestampUs'] / 1e6 if following_jobs else None
     rows, inputs, camera_probes = [], [], []
+    recent_frames, recent_qualified_frames = deque(maxlen=10), deque(maxlen=10)
     probe = StationaryPitchProbe(sweeps=3 if visual_only else 1)
     stationary = StationaryImageEvidence()
     pedals = AnalogPedals(visual_pace_limit if visual_only else speed_cap, coast_first=coast_first,
@@ -358,7 +404,12 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         'scripts/pilot/browser_route_lab/faggio_visual_pace.py',
         'scripts/pilot/browser_route_lab/faggio_handoff.py',
         'scripts/pilot/browser_route_lab/follow_faggio.py',
+        'motor_worker/route_reference_lk.py',
     )}
+    if reference_neighborhood:
+        for name in ('scripts/pilot/browser_route_lab/reference_neighborhood.py',
+                     'scripts/pilot/check_route_coarse_retrieval.py'):
+            runtime_hashes[name] = file_sha(REPO / name)
 
     def save_live():
         # Re-encoding the entire run on the input thread can exceed the
@@ -395,9 +446,16 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                 vehiclePresence='laboratory emergency stop' if require_vehicle else None,
                 minimap=False, hud=False, videoOnly=visual_only,
             ),
-            localizationPolicy='experimental_sparse_anchored_3of5_verified_subpixel',
+            localizationPolicy='experimental_3of5_verified_subpixel',
             descriptorMatchRatio=FaggioLocalizer.DESCRIPTOR_MATCH_RATIO,
             minimumFlowInliers=FaggioLocalizer.MIN_FLOW_INLIERS,
+            descriptorRefreshSeconds=descriptor_refresh_seconds,
+            referenceNeighborhood=reference_neighborhood,
+            referenceLKMaps=[dict(job=str(source), route=str(path), sha256=digest)
+                             for source, (path, digest) in native_maps.items()],
+            referenceLKProofs=[dict(route=str(path), sourceHashes=hashes,
+                                   sourceUnchanged=hashes_unchanged(path.parent, hashes))
+                               for path, hashes in native_proofs],
             steeringPolicy='analog_vehicle_plan' if analog else 'keyboard_vehicle_plan',
             pedalPolicy=pedal_policy,
             terminalBrakeInput='Space' if end_handbrake else 'KeyS',
@@ -425,15 +483,17 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         first_query = window.setdefault('firstQueryAt', received_at)
         # Competing global PnP proposals are still required. Try the usual
         # shortlist first so acquisition can complete on fresh frames under load.
-        quick_acquisition = not window['driver'].started and received_at - first_query < 6.
-        tracker.recovery_candidate_limit = tracker.candidate_limit if quick_acquisition else 8
+        if isinstance(tracker, AnchoredRouteLocalizer):
+            quick_acquisition = not window['driver'].started and received_at - first_query < 6.
+            tracker.recovery_candidate_limit = tracker.candidate_limit if quick_acquisition else 8
+            tracker.shared_descriptors = descriptors
         tracker.current_pixels = None
-        tracker.shared_descriptors = descriptors
         try:
             pose = tracker.observe(PolicyFrame(tracker.epoch, sequence, received_at, 960, 540, rgb),
                                    episode_id=tracker.episode, goal_revision=tracker.goal, scene='active')
         finally:
-            tracker.shared_descriptors = None
+            if isinstance(tracker, AnchoredRouteLocalizer):
+                tracker.shared_descriptors = None
         speed = dict(epoch=pose.capture_epoch, sequence=sequence, received_at=received_at,
                      source_rgb_sha256=pose.source_rgb_sha256, status='accepted',
                      speed_kmh=speed_kmh, confidence=100)
@@ -442,6 +502,16 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             speed['visual_pace'] = window['reference'].observe(pose, time.perf_counter())
         plan = window['driver'].observe(pose, speed, motion_active=moving)
         return pose, plan
+
+    def activate(window):
+        if window.get('nativeActivated') or window.get('nativeSpec') is None:
+            return
+        path, digest = window['nativeSpec']
+        with closing(ReferenceLKRoute.load(path, sha256=digest)) as native:
+            require_same_reference(native, window['tracker'].route, window['geometrySha'])
+            tracker = FaggioReferenceLocalizer(native, **window['trackerArgs'])
+            window['tracker'] = tracker
+        window['nativeActivated'] = True
 
     try:
         for index, target in enumerate(targets):
@@ -452,9 +522,17 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             live = workspace.live
             window = dict(workspace=workspace, target=target, binding=binding)
             windows.append(window)
-            tracker = FaggioLocalizer(live['tracker'].route, recovery_candidate_limit=8,
-                                      capture_epoch=live['epoch'], episode_id=live['episode'],
-                                      goal_revision=live['goal'], clock=time.perf_counter)
+            sparse = live['tracker'].route
+            tracker_args = dict(capture_epoch=live['epoch'], episode_id=live['episode'],
+                                goal_revision=live['goal'], clock=time.perf_counter)
+            if native_spec := native_maps.get(jobs[index]):
+                path, digest = native_spec
+                with closing(ReferenceLKRoute.load(path, sha256=digest)) as native:
+                    require_same_reference(native, sparse, live['geometry_sha256'])
+                    native_proofs.append((path, {path.name: digest, 'reference-lk.npz': native.cache_sha256}))
+            tracker = FaggioLocalizer(sparse, recovery_candidate_limit=8, **tracker_args)
+            window['tracker'] = tracker
+            window.update(nativeSpec=native_spec, trackerArgs=tracker_args, geometrySha=live['geometry_sha256'])
             views = reference_rotations(live['geometry_path'], tracker.route, live['geometry_sha256'])
             window_manifest = json.loads((target / 'input/manifest.json').read_bytes())
             sliced = window_manifest['diagnosticSource'].get('captureSlice')
@@ -476,7 +554,10 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                 if views is None:
                     raise ValueError('Recorded heading preview requires verified camera orientations')
                 window['heading_preview'] = RecordedHeadingPreview(tracker.route.source_seconds, views, lookahead or 1.25)
+        activate(windows[0])
         with sync_playwright() as playwright, ThreadPoolExecutor(max_workers=1) as pool:
+            if len(windows) > 1:
+                windows[0]['nextActivation'] = pool.submit(activate, windows[1])
             browser = playwright.chromium.launch(channel='chrome', headless=True)
             page = browser.new_page(viewport={'width': 1280, 'height': 720}, device_scale_factor=1)
             scene = conditions.install(page, renderer, desired, fallback=renderer_fallback)
@@ -556,9 +637,12 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         overlap_headroom = 1. if visual_only else 0.
                         if gate and last_source_time is not None and last_source_time >= gate.first - overlap_headroom:
                             upcoming = windows[active + 1]
+                            window['nextActivation'].result()
                             if 'driver' not in upcoming or upcoming['driver'].terminal:
                                 upcoming['driver'] = make_driver(upcoming)
-                            if np.array_equal(window['tracker'].mask, upcoming['tracker'].mask):
+                            if (isinstance(window['tracker'], AnchoredRouteLocalizer)
+                                    and isinstance(upcoming['tracker'], AnchoredRouteLocalizer)
+                                    and np.array_equal(window['tracker'].mask, upcoming['tracker'].mask)):
                                 descriptors = FrameDescriptors()
                             next_pose = pool.submit(observe, upcoming, *args, descriptors)
                         pose, plan = observe(window, *args, descriptors)
@@ -567,7 +651,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                             incoming_pose, incoming_plan = next_pose.result()
                             incoming_at = source_time(upcoming['driver'], incoming_pose, upcoming['start'])
                             transition = dict(state=incoming_pose.state, inliers=incoming_pose.inliers,
-                                              referenceSeconds=incoming_at, reason=incoming_plan['reason'])
+                                              referenceSeconds=incoming_at, reason=incoming_plan['reason'],
+                                              diagnostic=dict(upcoming['tracker'].last_diagnostic))
                             hold_for_transition = visual_only and gate.hold_for_transition(
                                 plan, recorded_at, tick)
                             handoff = gate.observe(pose, incoming_pose, recorded_at, incoming_at,
@@ -578,7 +663,11 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                                      recoveredFromDiscontinuity=hold_for_transition,
                                                      **handoff))
                                 active += 1
+                                if isinstance(window['tracker'], FaggioReferenceLocalizer):
+                                    window['tracker'].close()
                                 window, gate = upcoming, upcoming['gate']
+                                if gate:
+                                    window['nextActivation'] = pool.submit(activate, windows[active + 1])
                                 pose, plan, recorded_at = incoming_pose, incoming_plan, incoming_at
                                 hold_for_transition = False
                         last_source_time = recorded_at if recorded_at is not None else last_source_time
@@ -672,6 +761,10 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                          appliedAnalogPedal=sample['pedal'] if analog_pedals and not full_throttle_stress
                                          else None,
                                          at=position['at'][:2] if position else None))
+                        if capture:
+                            recent_frames.append((rows[-1], raw))
+                            if qualified:
+                                recent_qualified_frames.append((rows[-1], raw))
                         if len(rows) % 25 == 0:
                             save_live()
                         if applied.get('vehicleLost', False):
@@ -690,7 +783,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         capture.drain()
                     interval = period
                     if refresh_headroom:
-                        descriptor_at = windows[active]['tracker']._descriptor_at
+                        descriptor_at = getattr(windows[active]['tracker'], '_descriptor_at', None)
                         if descriptor_at is not None and time.perf_counter() - descriptor_at >= .50:
                             interval = min(period, .070)
                     time.sleep(max(0., interval - (time.perf_counter() - tick)))
@@ -704,6 +797,13 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                 if capture:
                     page.wait_for_timeout(850)
                     capture.finish()
+                    # Save the actual JPEGs after inputs have been released.
+                    # The early diagnostic budget may be exhausted before a late loss.
+                    for row, raw in (*recent_qualified_frames, *recent_frames):
+                        if row['frame'] is None:
+                            frame_name = f'frames/{row["sequence"]:06}.jpg'
+                            (output / frame_name).write_bytes(raw)
+                            row['frame'] = frame_name
                 scene['actualFinish'] = conditions.read(page)
                 conditions.verify(scene['actualFinish'], desired, vehicle=phase != 'damage_or_vehicle_lost')
                 page.screenshot(path=str(output / 'last-browser.png'))
@@ -713,6 +813,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         raise
     finally:
         for window in windows:
+            tracker = window.get('tracker')
+            if isinstance(tracker, FaggioReferenceLocalizer):
+                tracker.close()
             window['workspace'].stop_live(window['target'], {'id': window['binding']['id']})
         save()
 
@@ -746,6 +849,12 @@ def main():
                         help='request full native gas on each qualified moving plan in the solo browser')
     parser.add_argument('--strict-descriptor-ratio', action='store_true',
                         help='compare a tighter descriptor ratio while keeping all geometry gates')
+    parser.add_argument('--descriptor-refresh-seconds', type=float, choices=(.8, 1.6, 3.2), default=.8,
+                        help='compare refresh intervals while verifying current map-anchor PnP on every frame')
+    parser.add_argument('--reference-lk', nargs=3, metavar=('JOB', 'ROUTE', 'SHA256'),
+                        action='append', default=[], help='use source-bound measured Reference LK for one job')
+    parser.add_argument('--reference-neighborhood', action='store_true',
+                        help='also test nearby views after this localizer confirms its own current pose')
     parser.add_argument('--heading-preview', action='store_true',
                         help='compare steering with a bounded preview of recorded camera headings')
     parser.add_argument('--report-roads', type=Path, help='generate reports with this inspected road graph')
@@ -774,7 +883,11 @@ def main():
            coast_first=args.coast_first, smooth_recorded_speed=args.smooth_recorded_speed,
            visual_pace_limit=args.visual_pace_limit, refresh_headroom=args.refresh_headroom,
            full_throttle_stress=args.full_throttle_stress, strict_descriptor_ratio=args.strict_descriptor_ratio,
-           heading_preview=args.heading_preview, renderer_fallback=tuple(path.resolve() for path in args.renderer_fallback))
+           heading_preview=args.heading_preview, renderer_fallback=tuple(path.resolve() for path in args.renderer_fallback),
+           descriptor_refresh_seconds=args.descriptor_refresh_seconds,
+           reference_neighborhood=args.reference_neighborhood,
+           reference_lk_maps=tuple((Path(job).resolve(), Path(path).resolve(), sha)
+                                   for job, path, sha in args.reference_lk))
     if args.report_roads:
         from scripts.pilot.browser_route_lab.plot_faggio import generate
 
