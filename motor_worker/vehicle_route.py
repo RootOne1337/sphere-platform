@@ -202,6 +202,10 @@ class VehicleRouteFollower:
             return None
         return float(value)
 
+    @staticmethod
+    def _startup_speed_pending(speed):
+        return False
+
     def _at_arc(self, value):
         np = self.np
         moving = np.flatnonzero(self.steps >= MIN_TRACE_STEP_UNITS)
@@ -365,11 +369,18 @@ class VehicleRouteFollower:
             soft_hud_miss = (self.started and pose.state == 'localized' and target_valid
                              and current_speed is not None and current_speed.get('status') == 'glyph_ambiguous'
                              and current_speed.get('speed_kmh') is None)
-            if soft_hud_miss:
+            # A visual speed estimator may need several measured centres before
+            # it can produce a reading. The startup quorum can collect the same
+            # qualified poses while input remains neutral.
+            startup_vote = (not self.started and motion_active is False and target_valid
+                            and self._startup_speed_pending(current_speed))
+            if soft_hud_miss or startup_vote:
                 self._confirmation.prepare(binding, pose.receiver_sequence, pose.received_at)
-                self._confirmation.append(pose.source_rgb_sha256, valid=False)
+                self._confirmation.append(pose.source_rgb_sha256, valid=startup_vote,
+                                          payload=(center, progress) if startup_vote else None)
                 self.confirmations = len(self._confirmation.votes)
-            return self._wait('vehicle_speed_unconfirmed', now, preserve_confirmation=soft_hud_miss)
+            return self._wait('vehicle_speed_unconfirmed', now,
+                              preserve_confirmation=soft_hud_miss or startup_vote)
         # Preview slower source speeds before a corner, indexed by localized
         # progress. Never advance the recorded clock because live time passed.
         preview = getattr(self.speed_reference, 'preview', None)

@@ -122,6 +122,7 @@ class VisualPaceFollower(VehicleRouteFollower):
 
     FULL_THROTTLE_FORWARD_COAST_SECONDS = 4.
     WINDOWED_FORWARD_COAST_SECONDS = 7.
+    ALLOW_PENDING_SPEED_STARTUP = False
 
     def __init__(self, route, reference, *, pace_cap, full_throttle_stress=False,
                  windowed=False, **options):
@@ -149,6 +150,11 @@ class VisualPaceFollower(VehicleRouteFollower):
     def _speed(sample):
         value = sample.get('visual_pace') if sample else None
         return value if type(value) is float and math.isfinite(value) and 0 <= value <= 100 else None
+
+    @classmethod
+    def _startup_speed_pending(cls, sample):
+        return (cls.ALLOW_PENDING_SPEED_STARTUP and sample is not None and sample.get('status') == 'accepted'
+                and 'visual_pace' in sample and sample['visual_pace'] is None)
 
     def _reply(self, *args, **kwargs):
         plan = super()._reply(*args, **kwargs)

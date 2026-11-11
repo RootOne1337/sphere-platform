@@ -364,7 +364,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
            reference_recovery_jobs=(), constrain_pose_candidates=False, prefer_early_overlap=False,
            warm_primary_at_handoff=False, refresh_weak_flow=False, rescue_spatial_support=False,
            camera_diagnostic=False, full_frame_reserve=None, retry_primary_after_native_loss=False,
-           lab_start_frame=None):
+           lab_start_frame=None, stationary_acquisition=False, corridor_correction=False,
+           bounded_reference_refresh=False):
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
 
     initialize_route_cpu_runtime()
@@ -391,6 +392,17 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
 
     visual_only = visual_pace_limit is not None
     require_vehicle = full_throttle_stress or bool(visual_only and following_jobs)
+    if stationary_acquisition and not visual_only:
+        raise ValueError('Stationary acquisition requires visual pace')
+    if corridor_correction and not (visual_only and analog and analog_pedals and not full_throttle_stress):
+        raise ValueError('Corridor correction requires visual pace and analog pedals and steering')
+    if bounded_reference_refresh and not (visual_only and reference_temporal):
+        raise ValueError('Bounded refresh requires visual pace and temporal reference tracking')
+    if corridor_correction:
+        from scripts.pilot.browser_route_lab.faggio_corridor import adjust_corridor_control
+
+    class FaggioVisualPaceFollower(VisualPaceFollower):
+        ALLOW_PENDING_SPEED_STARTUP = stationary_acquisition
 
     class FaggioLocalizer(ReachablePoseCandidates, _BoundedConfirmationMixin, AnchoredRouteLocalizer):
         """Exercise the existing measured confirmation policy on a legacy sparse map."""
@@ -440,6 +452,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         MAX_REFERENCE_AGE = reference_refresh_seconds
         REQUIRE_DISTINCT_SUPPORT = reference_distinct_support
         CHECK_LOSS_REFERENCE = reference_loss_context
+        ALLOW_REFRESH_BRIDGE = bounded_reference_refresh
 
         def _solve(self, *args):
             solved = super()._solve(*args)
@@ -575,6 +588,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     if reference_temporal:
         name = 'scripts/pilot/browser_route_lab/reference_temporal.py'
         runtime_hashes[name] = file_sha(REPO / name)
+    if corridor_correction:
+        name = 'scripts/pilot/browser_route_lab/faggio_corridor.py'
+        runtime_hashes[name] = file_sha(REPO / name)
     if following_jobs:
         name = 'scripts/pilot/browser_route_lab/audit_window_overlap.py'
         runtime_hashes[name] = file_sha(REPO / name)
@@ -630,6 +646,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             referenceNeighborhood=reference_neighborhood or reference_temporal,
             referenceTemporal=reference_temporal,
             referenceRefreshSeconds=reference_refresh_seconds if reference_temporal else None,
+            boundedReferenceRefresh=bounded_reference_refresh,
+            stationaryAcquisition=stationary_acquisition,
+            corridorCorrection=corridor_correction,
             referenceDistinctSupport=reference_distinct_support,
             referenceLossContext=reference_loss_context,
             referenceRecoveryJobs=[str(source) for source in jobs if source in recovery_jobs],
@@ -820,9 +839,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                 options = dict(clock=time.perf_counter, reference_rotations=window['views'], max_seconds=seconds,
                                pursuit_lookahead_seconds=lookahead, start_mode='beginning' if first else 'recognized_route')
                 if visual_only:
-                    return VisualPaceFollower(*args, pace_cap=visual_pace_limit,
-                                              full_throttle_stress=full_throttle_stress,
-                                              windowed=bool(following_jobs), **options)
+                    return FaggioVisualPaceFollower(*args, pace_cap=visual_pace_limit,
+                                                    full_throttle_stress=full_throttle_stress,
+                                                    windowed=bool(following_jobs), **options)
                 return VehicleRouteFollower(*args, max_speed_kmh=speed_cap, **options)
 
             active = initial_window
@@ -981,20 +1000,31 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         target_pace = plan.get('targetVisualPace') if visual_only else plan['targetSpeedKmh']
                         measured_pace = plan.get('observedVisualPace') if visual_only else sample['kmh']
                         neutral_pedals = not qualified or target_pace <= .25
-                        if full_throttle_stress:
-                            keys = full_throttle_keys(keys, target_pace, qualified=qualified)
-                        elif analog_pedals:
-                            demand = pedals.demand(target_pace, measured_pace, tick, qualified=qualified)
-                            if visual_only and following_jobs and demand > 0.:
-                                demand = min(demand, driver.throttle_limit(pose.inliers))
-                            keys.difference_update({'KeyW', 'KeyS'})
+                        corridor = None
                         if analog:
                             pursuit = steering * steering_gain
                             if heading_preview and not neutral_pedals and recorded_at is not None:
                                 anticipation = window['heading_preview'].sample(
                                     recorded_at - window['start'], pursuit=pursuit)
                             steering = float(np.clip(pursuit + anticipation, -1., 1.))
+                            if corridor_correction and not neutral_pedals:
+                                corridor = adjust_corridor_control(driver, pose, pursuit=pursuit,
+                                                                   heading_preview=anticipation, target_pace=target_pace)
+                                steering = corridor.steering
+                                anticipation = corridor.heading_preview
                             keys.difference_update({'KeyA', 'KeyD'})
+                        if full_throttle_stress:
+                            keys = full_throttle_keys(keys, target_pace, qualified=qualified)
+                        elif analog_pedals:
+                            demand = pedals.demand(target_pace, measured_pace, tick, qualified=qualified)
+                            if demand > 0. and visual_only and following_jobs:
+                                demand = min(demand, driver.throttle_limit(pose.inliers))
+                            if demand > 0. and corridor is not None and corridor.target_pace < target_pace:
+                                if corridor.coast_only and measured_pace >= corridor.target_pace:
+                                    demand = 0.
+                                else:
+                                    demand *= corridor.target_pace / target_pace
+                            keys.difference_update({'KeyW', 'KeyS'})
                         apply_started = time.perf_counter()
                         if analog:
                             applied = page.evaluate(APPLY_ANALOG_CONTROL, [
@@ -1113,6 +1143,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                          at=position['at'][:2] if position else None))
                         if camera_diagnostic:
                             rows[-1]['renderCameraAtReceipt'] = observed.get('renderCameraAtReceipt')
+                        if corridor is not None:
+                            rows[-1]['corridorControl'] = asdict(corridor)
                         if reserve_diagnostic is not None:
                             rows[-1]['reserveDiagnostic'] = reserve_diagnostic
                             rows[-1]['reserveRgbSha256'] = reserve_digest
@@ -1238,12 +1270,18 @@ def main():
                         help='track verified native landmarks on adjacent live images between reference checks')
     parser.add_argument('--reference-refresh-seconds', type=float, choices=(.8, 1.6), default=.8,
                         help='compare the independent native reference refresh interval during temporal tracking')
+    parser.add_argument('--bounded-reference-refresh', action='store_true',
+                        help='compare bounded current-image tracking after a missed reference refresh')
     parser.add_argument('--reference-distinct-support', action='store_true',
                         help='withhold repeated exact native landmark measurements during reacquisition')
     parser.add_argument('--reference-loss-context', action='store_true',
                         help='check one prior reference for competing geometry during reacquisition')
     parser.add_argument('--heading-preview', action='store_true',
                         help='compare steering with a bounded preview of recorded camera headings')
+    parser.add_argument('--stationary-acquisition', action='store_true',
+                        help='collect distinct startup pose votes while visual pace is being measured')
+    parser.add_argument('--corridor-correction', action='store_true',
+                        help='compare steering correction for lateral departure from the recorded camera path')
     parser.add_argument('--constrain-pose-candidates', action='store_true',
                         help='reject unreachable pose candidates before confirmation')
     parser.add_argument('--prefer-early-overlap', action='store_true',
@@ -1286,13 +1324,15 @@ def main():
            reference_neighborhood=args.reference_neighborhood,
            reference_temporal=args.reference_temporal,
            reference_refresh_seconds=args.reference_refresh_seconds,
+           bounded_reference_refresh=args.bounded_reference_refresh,
            reference_distinct_support=args.reference_distinct_support,
            reference_loss_context=args.reference_loss_context,
            reference_recovery_jobs=tuple(path.resolve() for path in args.reference_lk_on_loss),
            constrain_pose_candidates=args.constrain_pose_candidates, prefer_early_overlap=args.prefer_early_overlap,
            warm_primary_at_handoff=args.warm_primary_at_handoff, refresh_weak_flow=args.refresh_weak_flow,
            retry_primary_after_native_loss=args.retry_primary_after_native_loss,
-            lab_start_frame=args.lab_start_frame,
+           lab_start_frame=args.lab_start_frame, stationary_acquisition=args.stationary_acquisition,
+           corridor_correction=args.corridor_correction,
            rescue_spatial_support=args.rescue_spatial_support, camera_diagnostic=args.camera_diagnostic,
            full_frame_reserve=tuple(Path(value).resolve() if i not in (4, 6) else value
                                     for i, value in enumerate(args.full_frame_reserve)) if args.full_frame_reserve else None,
