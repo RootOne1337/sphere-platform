@@ -27,6 +27,7 @@ from scripts.pilot.browser_route_lab.follow_faggio import (
     input_blocked_by,
     motion_keys,
     reference_source,
+    reserve_next_frame,
 )
 from scripts.pilot.browser_route_lab.follow_world import file_sha
 from scripts.pilot.browser_route_lab.teach_faggio import shift_lane_interval
@@ -97,6 +98,18 @@ def test_reserve_pose_preserves_the_received_image_and_projects_onto_the_primary
     assert mapped.center == (2., 3., 0.)
     assert mapped.polyline_px == ((2., 3.),)
     np.testing.assert_array_equal(np.reshape(mapped.rotation, (3, 3)), reserve.rotation.T)
+
+
+def test_reserve_yields_after_two_misses_and_a_primary_gap_does_not_rearm_it():
+    miss = SimpleNamespace(state='unknown', reason='route_pose_not_verified')
+    gap = SimpleNamespace(state='unknown', reason='route_observation_gap')
+    confirming = SimpleNamespace(state='confirming', reason='verified')
+    assert reserve_next_frame(miss, 100., used_reserve=False, burst=0, misses=0) == (True, 0, 0)
+    assert reserve_next_frame(miss, 100., used_reserve=True, burst=0, misses=0) == (True, 1, 1)
+    assert reserve_next_frame(miss, 100., used_reserve=True, burst=1, misses=1) == (False, 2, 2)
+    assert reserve_next_frame(gap, 100., used_reserve=False, burst=2, misses=2) == (False, 0, 0)
+    assert reserve_next_frame(confirming, 100., used_reserve=True, burst=1, misses=1) == (True, 2, 0)
+    assert reserve_next_frame(confirming, 100., used_reserve=True, burst=4, misses=0) == (False, 5, 0)
 
 
 def test_stationary_probe_is_bounded_and_leaves_moving_vehicle_alone():

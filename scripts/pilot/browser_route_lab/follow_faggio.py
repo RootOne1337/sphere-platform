@@ -100,6 +100,17 @@ def input_blocked_by(pose, plan, age_ms, *, overlap_exhausted):
     return None
 
 
+def reserve_next_frame(pose, age_ms, *, used_reserve, burst, misses):
+    """Return to primary promptly and leave room for an actual fresh solve."""
+    if used_reserve:
+        burst += 1
+        misses = misses + 1 if pose.state == 'unknown' else 0
+        return burst < 5 and misses < 2, burst, misses
+    retry = (0 <= age_ms < 250 and pose.state == 'unknown'
+             and pose.reason not in {'route_observation_gap', 'route_repeated_rgb_not_independent'})
+    return retry, 0, 0
+
+
 def full_throttle_keys(keys, target_pace, *, qualified):
     """Maximum native gas for the solo-browser stress pass."""
     return (keys - {'KeyW', 'KeyS'}) | ({'KeyW'} if qualified and target_pace > .25 else set())
@@ -795,7 +806,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             last_bucket = 0
             last_diagnostic_at = -1.
             archived_first_qualified = False
-            reserve_streak = 0
+            reserve_burst = reserve_misses = 0
             request_reserve = False
             reserve_archive_count = 0
             period = 1 / observation_hz
@@ -925,17 +936,12 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         if (window['driver'].started and last_source_time is not None
                                 and (reserve_tracker := window.get('reserveTracker')) is not None
                                 and reserve_tracker.covers(last_source_time - window['start'])):
-                            if reserve_rgb is not None and not qualified:
-                                reserve_streak += 1
-                            else:
-                                reserve_streak = 0
-                            next_reserve = (
-                                reserve_streak < 5 and (reserve_rgb is not None
-                                or (not qualified and pose.state == 'unknown' and pose.reason != 'route_observation_gap'
-                                    and 0 <= age < 250 and observed_window == active))
-                            )
+                            next_reserve, reserve_burst, reserve_misses = reserve_next_frame(
+                                pose, age, used_reserve=reserve_rgb is not None,
+                                burst=reserve_burst, misses=reserve_misses)
                         else:
                             next_reserve = False
+                            reserve_burst = reserve_misses = 0
                         if request_reserve != next_reserve:
                             reserve_switches.append(dict(sequence=sequence, active=next_reserve,
                                                          referenceSeconds=last_source_time, reason=pose.reason))
