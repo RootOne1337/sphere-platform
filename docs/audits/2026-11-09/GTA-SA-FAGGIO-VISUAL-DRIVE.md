@@ -520,6 +520,82 @@ are `highway-source-video-focal-check-v1.json` and
 audits and continuous browser videos are retained. The 120.078-second route
 still requires arrival in the final window with an independent trace check.
 
+### Reachable pose candidates and focal recovery
+
+Three consecutive v45 bridge images voted for the same wrong section. The
+candidate displacement was 2.9–3.1 times the forward-coast envelope from the
+last control-qualified pose. The browser lab now has an opt-in
+`--constrain-pose-candidates` check. It uses the existing controller envelope
+before ranking measured candidates or admitting confirmation votes. This check
+does not move the anchor or authorize input. A newly acquired overlap window
+still searches its map without the active window's progress constraint.
+
+The exact v45 JPEG replay reproduced all three false votes with the original
+policy. With the new check, all three were rejected before voting. The replay
+found no accurate candidate on those three images. The replay and decoded-frame
+hashes are in `highway-v45-motion-envelope-replay-v1.json`.
+
+| Live browser run | Last progress in the source | p95 frame age | Vehicle health | Outcome |
+| --- | ---: | ---: | ---: | --- |
+| v49 with the candidate check | 18.777 s | 219 ms | 1,000 | Localization timed out on the coastal curve |
+| v50 with the check and curve Reference-LK fallback configured | 14.034 s | 250 ms | 1,000 | Localization timed out before the fallback switched |
+
+Neither run reached the bridge or recorded a candidate rejection by the new
+check. They establish a separate failure before the bridge. The v50 log also
+contains 51 unconfirmed visual-speed plans in the curve window. Extending the
+history interval in a replay recovered some estimates and also admitted an
+unreliable estimate after a gap, so the live interval stays at its prior value.
+
+The v50 stop exposed a separate scheduling bug. A partial confirmation or a
+duplicate image reset the consecutive-miss counter. The original switch failed
+all three observed stationary checks even though the vehicle remained neutral.
+The revised switch retains up to eight distinct fresh loss or incomplete pose
+observations over 1.5 seconds of neutral waiting. A duplicate image cannot
+add evidence. Switching still requires measured stationarity, released controls
+and a fresh image. The alternate starts its own confirmation on the next frame.
+The eligibility replay passed all three recorded checks at sequences 965,
+1032 and 1134 (`highway-v50-recovery-eligibility-replay-v1.json`). It evaluates
+the switch condition using the existing capture and does not simulate movement.
+
+Live v51 switched after sequence 1129 and resumed at 1145. It produced 21
+following plans after the switch and reached 21.750 s of the 120.078 s source
+(18.11%). Its p95 frame age was 212 ms, vehicle health remained 1,000, and
+the source and runtime hashes were unchanged. The independent XY proxy put
+11 of the 21 following poses within 5 map units, with p95 error 14.41 units.
+The held-out alignment on this window has its own p95 error of 6.32 map units.
+After the last following plan, 97 of the next 120 observations produced no
+verified candidate. The vehicle remained near the recorded curve through the
+timeout. These results verify live switching and renewed input, while the
+position error and the second loss still prevent route acceptance.
+
+A replay that fit the live focal length and pose on one set of 2D–3D matches
+and checked reprojection on disjoint image tiles produced 8/8 v47 tail poses
+within 5 map units. Fixed-focal replays that added intermediate reference
+images produced 0/8. Using the estimated focal length as a prior on the next
+seven images, LK and a new absolute PnP solve passed 7/7 in 2.6–3.4 ms per
+image. This is the time for the subsequent tracking step on archived images.
+It excludes initial focal search, browser delivery and input. The scooter was
+stationary during these samples. The adaptive approach also passed 8/8 v41,
+7/7 post-loss v43 and 12/12 later v45 bridge images, and 0/12 v49 curve
+images. On four v44 controls the fixed-focal native tracker passed 4/4 and
+the adaptive approach passed 0/4. This supports evaluating both methods on
+fresh frames with separate evidence and preserving the original map geometry.
+The adaptive approach remains outside the live control path.
+
+On 17 saved v51 frames, the adaptive replay reached the 5-unit XY budget on
+11/17, including all five sampled while the scooter coasted after the last
+input. The same solver with fixed focal length reached the budget on 0/17.
+Its p95 compute time was 195 ms on two OpenCV threads, before browser transfer
+and input. This experiment has no timing or control admission authority.
+
+The comparisons are in `highway-query-focal-refine-disjoint-v6-1.0-2t.json`,
+`highway-v47-v44-adaptive-focal-flow-v1.json`,
+`highway-v49-query-focal-and-negative-v1.json`,
+`highway-visual-pace-replay-v1.json` and
+`highway-v51-tail-disjoint-adaptive-focal-v1.json`. The v49–v51 independent pose
+audits and command recipes and the v51 road graph are retained in the lab
+directory. The corresponding browser run folders retain their full captures.
+
 ## Reproduce in the isolated browser lab
 
 Use a Python environment with Playwright, OpenCV matching the prepared map, and the local Sphere runtime dependencies. Run the plotter with Matplotlib. Keep the inspected vendor assets, recording, reconstruction and results in the ignored local pilot directory.

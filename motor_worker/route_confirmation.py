@@ -227,9 +227,16 @@ class _BoundedConfirmationMixin:
                                         verifiedMedianErrorPx=float(solved[3]))
         return solved
 
+    def _allows_verified_center(self, center):
+        return True
+
     def _verify_correspondences(self, world, image):
         verified = super()._verify_correspondences(world, image)
-        if verified is not None and self._solving_current and len(self._verified_current) < 8:
+        if verified is None:
+            return None
+        if not self._allows_verified_center(verified[0]):
+            return self._record_geometry_rejection('outside_control_motion_envelope')
+        if self._solving_current and len(self._verified_current) < 8:
             keep = verified[4]
             self._verified_current.append((verified, self.np.asarray(world)[keep].copy(),
                                            self.np.asarray(image)[keep].copy()))

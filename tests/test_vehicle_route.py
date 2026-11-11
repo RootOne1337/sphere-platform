@@ -456,6 +456,19 @@ class VehicleRouteTests(unittest.TestCase):
         self.assertEqual((result['phase'], result['pedal']), ('following', 'throttle'))
         self.assertAlmostEqual(self.follower.high_water, 2.7)
 
+    def test_reachability_filter_keeps_verified_progress_while_reacquiring(self):
+        self._acquire_moving_dense_trace()
+        follower = self.follower
+        baseline = follower.high_water, follower.last_qualified_at, follower.waiting_since
+        for progress in (4., 10., 4.):
+            self.assertFalse(follower.permits_pose_candidate(self.np.array([0., 0., progress]), progress, self.now))
+        self.assertEqual((follower.high_water, follower.last_qualified_at, follower.waiting_since), baseline)
+        for index, progress in enumerate((2.4, 2.5, 2.6)):
+            self.assertTrue(follower.permits_pose_candidate(self.np.array([0., 0., progress]), progress, self.now))
+            reply = self.observe(progress, state='localized' if index == 2 else 'confirming')
+            self.assertEqual(reply['phase'], 'following' if index == 2 else 'waiting')
+            self.now += .1
+
     def test_forward_recovery_records_current_votes_with_a_lateral_offset(self):
         self._acquire_moving_dense_trace()
         for i in range(3):

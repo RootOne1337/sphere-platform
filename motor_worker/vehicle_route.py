@@ -233,6 +233,21 @@ class VehicleRouteFollower:
         center_displacement = float(self.np.linalg.norm(center - self.last_center))
         return max(progress - self.high_water, center_displacement) <= reach
 
+    def _pose_discontinuity(self, center, progress):
+        if progress < self.high_water - self.step * 2 or progress > self.high_water + self.step * 6:
+            return 'vehicle_progress_discontinuity'
+        if self.last_center is not None and self.np.linalg.norm(center - self.last_center) > self.step * 6:
+            return 'vehicle_pose_discontinuity'
+        return None
+
+    def permits_pose_candidate(self, center, progress, received_at):
+        """Evaluate measured geometry against the last control-qualified pose without changing it."""
+        if not self.started:
+            return True
+        if not self._forward_recovery and self._pose_discontinuity(center, progress) is None:
+            return True
+        return self._within_forward_coast(center, progress, received_at)
+
     def observe(self, pose, speed, *, motion_active=None):
         np, now = self.np, self.clock()
         if self.terminal:
@@ -294,11 +309,7 @@ class VehicleRouteFollower:
             return self._wait('vehicle_outside_control_corridor', now)
         within_forward_coast = False
         if self.started:
-            discontinuity = None
-            if progress < self.high_water - self.step * 2 or progress > self.high_water + self.step * 6:
-                discontinuity = 'vehicle_progress_discontinuity'
-            elif self.last_center is not None and np.linalg.norm(center - self.last_center) > self.step * 6:
-                discontinuity = 'vehicle_pose_discontinuity'
+            discontinuity = self._pose_discontinuity(center, progress)
             if discontinuity or self._forward_recovery:
                 within_forward_coast = self._within_forward_coast(center, progress, pose.received_at)
             if discontinuity:

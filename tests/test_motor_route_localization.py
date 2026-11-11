@@ -223,6 +223,33 @@ class SparseLocalizationTests(unittest.TestCase):
             -self.rotation@self.center, tracker.K, None)[0].reshape(-1, 2)
         self.assertIsNone(tracker._solve(pixels, duplicate[:120]))
 
+    def test_disallowed_geometry_does_not_enter_candidate_ranking(self):
+        from motor_worker.route_confirmation import _BoundedConfirmationMixin
+
+        class ConstrainedLocalizer(_BoundedConfirmationMixin, RouteLocalizer):
+            def _allows_verified_center(self, center):
+                return center[0] < 10.
+
+        duplicate = self.desc.copy()
+        duplicate[120:] = duplicate[:120]
+        xyz = self.xyz.copy()
+        xyz[120:] = xyz[:120] + [25., 0., 0.]
+        route = replace(self.route, points=tuple(tuple(map(float, row)) for row in xyz),
+            descriptors=duplicate.tobytes(), landmark_views=((0, 1, 2),)*120+((5, 6, 7),)*120)
+        tracker = ConstrainedLocalizer(route, capture_epoch=EPOCH, episode_id=EPISODE,
+                                       goal_revision=GOAL, clock=lambda: self.now)
+        pixels = self.cv.projectPoints(self.xyz[:120], self.cv.Rodrigues(self.rotation)[0],
+            -self.rotation@self.center, tracker.K, None)[0].reshape(-1, 2)
+        visible = ((pixels >= [1, 1]) & (pixels < [959, 539])).all(axis=1)
+        local = tracker._solve_subset(pixels[visible], duplicate[:120][visible], self.np.arange(120))
+        alias = tracker._solve_subset(pixels[visible], duplicate[:120][visible], self.np.arange(120, 240))
+        self.assertIsNone(alias)
+        self.assertIsNotNone(local)
+        result = tracker._rank_proposals([local])
+        self.assertIsNotNone(result)
+        self.np.testing.assert_allclose(result[0], self.center, atol=1e-5)
+        self.assertGreater(tracker.last_diagnostic['geometryRejectCounts']['outside_control_motion_envelope'], 0)
+
     def test_planar_geometry_and_insufficient_correspondences_are_unknown(self):
         xyz = self.xyz.copy()
         xyz[:, 1] = 0

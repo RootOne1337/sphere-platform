@@ -16,6 +16,7 @@ from scripts.pilot.browser_route_lab.faggio_visual_pace import (
 )
 from scripts.pilot.browser_route_lab.follow_faggio import (
     ANALOG_STEERING,
+    RecoveryObservationWindow,
     RecordedSpeed,
     StationaryImageEvidence,
     StationaryPitchProbe,
@@ -61,6 +62,24 @@ def test_recovery_probe_needs_sustained_fresh_background_stability():
     assert not stationary.observe(changed, 2.6, eligible=False)
     assert not stationary.observe(changed, 3., eligible=True)
     assert not stationary.observe(changed, 4., eligible=True)
+
+
+def test_recovery_keeps_distinct_loss_evidence_across_incomplete_confirmation():
+    evidence = RecoveryObservationWindow()
+
+    def observe(at, digest, *, state='unknown', reason='route_pose_not_verified', fresh=True, neutral_wait=True):
+        pose = SimpleNamespace(received_at=at, source_rgb_sha256=digest, state=state, reason=reason)
+        return evidence.observe(pose, fresh=fresh, neutral_wait=neutral_wait)
+
+    assert observe(1., 'a', reason='route_pose_discontinuity') == 1
+    assert observe(1.25, 'b', state='confirming', reason='relative_camera_pose_not_clearance_or_arrival') == 2
+    assert observe(1.4, 'b', reason='route_repeated_rgb_not_independent') == 2
+    assert observe(1.5, 'a') == 2
+    assert observe(1.7, 'c', fresh=False) == 2
+    assert observe(2.6, 'd', reason='route_observation_gap') == 1
+    assert observe(2.8, 'e', reason='route_repeated_rgb_not_independent') == 0
+    assert observe(3., 'f') == 1
+    assert observe(3.3, 'g', neutral_wait=False) == 0
 
 
 def test_speed_reference_is_interpolated_in_source_time():

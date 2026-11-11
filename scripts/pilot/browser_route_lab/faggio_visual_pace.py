@@ -7,6 +7,18 @@ from motor_worker.route_confirmation import SOFT_VISUAL_MISSES
 from motor_worker.vehicle_route import VehicleRouteFollower
 
 
+class ReachablePoseCandidates:
+    """Use the controller's verified progress to veto impossible image hypotheses."""
+
+    motion_envelope = None
+
+    def _allows_verified_center(self, center):
+        if self.motion_envelope is None:
+            return True
+        nearest = self._nearest(center)
+        return nearest is None or self.motion_envelope(center, nearest[1], self.last_received)
+
+
 class RecordedHeadingPreview:
     """Estimate a bounded steering correction from the next recorded headings."""
 
