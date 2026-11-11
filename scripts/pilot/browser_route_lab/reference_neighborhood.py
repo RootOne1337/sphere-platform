@@ -13,14 +13,20 @@ from scripts.pilot.check_route_coarse_retrieval import evaluate_reference
 from scripts.pilot.route_epipolar_proposals import GradientRanks
 
 REFERENCE_NEIGHBORHOOD_POLICY = "lab_native_global3_neighbors5_rank4_gradient3_budget8_v3"
+LOSS_REFERENCE_POLICY = "lab_native_loss_reference_conflict_2to5s_v1"
 
 
 class _ReferenceNeighborhoodSolve(ReferenceLKLocalizer):
     MAX_CANDIDATES = 8
+    CHECK_LOSS_REFERENCE = False
+    NEIGHBOR_HINT_SECONDS = 2.
+    LOSS_REFERENCE_SECONDS = 5.
 
     def __init__(self, *args, **kwargs):
         self._reference_hint = self._gradient_ranks = None
         super().__init__(*args, **kwargs)
+        if self.CHECK_LOSS_REFERENCE:
+            self.verification_policy += ':' + LOSS_REFERENCE_POLICY
         try:
             self._gradient_ranks = GradientRanks(self._cache.arrays['grays'], self.mask)
         except BaseException:
@@ -32,7 +38,7 @@ class _ReferenceNeighborhoodSolve(ReferenceLKLocalizer):
             return [], None
         segment, observed_at = self._reference_hint
         age = self.last_received - observed_at
-        if not 0 < age <= 2.:
+        if not 0 < age <= self.NEIGHBOR_HINT_SECONDS:
             return [], age
         return list(range(max(0, segment - 2), min(len(self._tiny), segment + 3))), age
 
@@ -61,6 +67,24 @@ class _ReferenceNeighborhoodSolve(ReferenceLKLocalizer):
                     proposals.append(verified[:4])
 
         measure(candidates)
+        loss_reference, loss_conflict = None, False
+        winner = None
+        if (self.CHECK_LOSS_REFERENCE and self.confirmations < 3 and hint_age is not None
+                and self.NEIGHBOR_HINT_SECONDS < hint_age <= self.LOSS_REFERENCE_SECONDS
+                and len(candidates) < self.MAX_CANDIDATES and proposals):
+            previous_index = self._reference_hint[0]
+            if previous_index not in candidates and (winner := self._rank_proposals(proposals)) is not None:
+                # Use the previous segment to select a source image. Only its
+                # measured current-image geometry may block the provisional fit.
+                loss_reference = previous_index
+                candidates.append(loss_reference)
+                previous_count = len(proposals)
+                measure([loss_reference])
+                if len(proposals) > previous_count:
+                    loss_conflict = self._rank_proposals([winner, proposals[-1]]) is None
+                self.last_diagnostic.update(lossReferencePolicy=LOSS_REFERENCE_POLICY,
+                                            lossReferenceIndex=loss_reference,
+                                            lossReferenceConflict=loss_conflict)
         # A miss can be a shortlist error even when the next reference has
         # enough geometry. Never retry through ambiguity between verified poses.
         retry = None
@@ -81,6 +105,8 @@ class _ReferenceNeighborhoodSolve(ReferenceLKLocalizer):
             flowRetainedByCandidate=retained, verifiedCandidateCount=len(proposals),
             candidateMatchPnPMs=(time.perf_counter() - began) * 1000,
         )
+        if loss_reference is not None:
+            return None if loss_conflict else winner
         return self._rank_proposals(proposals) if proposals else None
 
     def close(self):

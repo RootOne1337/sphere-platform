@@ -118,6 +118,51 @@ def test_competing_global_geometry_is_not_hidden_by_a_local_hint(source, monkeyp
     assert not tracker._winner_current_verified
 
 
+@pytest.mark.parametrize(('age', 'confirmations', 'hint', 'context', 'checks_context', 'conflict'), [
+    (3.5, 0, 6, 'different', True, True),
+    (5., 2, 6, 'same', True, False),
+    (3.5, 0, 6, 'missing', True, False),
+    (5.001, 0, 6, 'different', False, False),
+    (3.5, 3, 6, 'different', False, False),
+    (3.5, 0, 0, 'different', False, False),
+])
+def test_loss_context_can_only_veto_a_conflicting_current_fit(
+    source, monkeypatch, age, confirmations, hint, context, checks_context, conflict,
+):
+    tracker, _, world, pixels = source
+    tracker.CHECK_LOSS_REFERENCE = True
+    tracker._tiny = np.arange(12, dtype=np.float32)[:, None]
+    tracker._gray = np.zeros((540, 960), np.uint8)
+    tracker._thumbnail = lambda gray: np.zeros(1, np.float32)
+    tracker.last_received = 10.
+    tracker.confirmations = confirmations
+    tracker._reference_hint = hint, 10. - age
+    measured = []
+    baseline = None
+
+    def evaluate(owner, gray, at):
+        nonlocal baseline
+        measured.append(at)
+        if at == 0:
+            baseline = owner._verify_correspondences(world, pixels)
+            return 40, baseline
+        if at == hint and context != 'missing':
+            shift = [3., 0., 0.] if context == 'different' else [0., 0., 0.]
+            return 40, owner._verify_correspondences(world + shift, pixels)
+        return 0, None
+
+    monkeypatch.setattr(neighborhood, 'evaluate_reference', evaluate)
+    solved = tracker._solve()
+
+    assert measured == ([0, 1, 2, hint] if checks_context else [0, 1, 2])
+    assert tracker.last_diagnostic.get('lossReferenceIndex') == (hint if checks_context else None)
+    assert tracker.last_diagnostic.get('lossReferenceConflict', False) == conflict
+    if conflict:
+        assert solved is None and not tracker._winner_current_verified
+    else:
+        assert solved[0] is baseline[0] and tracker._winner_current_verified
+
+
 def test_fourth_ranked_reference_must_supply_independent_current_geometry(source, monkeypatch):
     tracker, now, world, pixels = source
     tracker._tiny = np.arange(12, dtype=np.float32)[:, None]
