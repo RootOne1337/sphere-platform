@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useMemo,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {Button} from '@/components/ui/button';
 import {reconstructionRequest,ReconstructionResponseError,terminalReconstruction,type ReconstructionJob} from './reconstructionClient';
 
@@ -60,42 +60,160 @@ export function ImageRouteReviewPanel({data,onSeek}:{data:ImageRouteReviewData;o
   </section>;
 }
 
-export default function ImageRouteReview({job,manifestSha,frames,refresh,visible,onSeek}:{job:ReconstructionJob|null;manifestSha:string|null;frames:ReadonlyMap<number,number>;refresh:number;visible:boolean;onSeek:(ticks:number)=>void}) {
-  const [loaded,setLoaded]=useState<{key:string;data:ImageRouteReviewData}|null>(null);
-  const [failure,setFailure]=useState<{key:string;text:string}|null>(null);
-  const key=job&&manifestSha?`${job.id}:${manifestSha}`:null;
-  const jobId=job?.id,jobKey=job?.key;
-  const requestJob=useMemo(()=>jobId&&jobKey?[jobId,jobKey] as const:null,[jobId,jobKey]);
-  useEffect(()=>{
-    if(!visible||!requestJob||!manifestSha||!key||frames.size===0)return;
-    const abort=new AbortController(),started=Date.now();let retired=false,polls=0,timer:ReturnType<typeof setTimeout>|undefined;setFailure(null);
-    const jobCapability={id:requestJob[0],key:requestJob[1]};
-    const again=()=>{if(!retired&&Date.now()-started<210000&&polls++<84)timer=setTimeout(()=>{void load();},2500);};
-    const load=async()=>{
-      try{
-        const response=await reconstructionRequest(`/jobs/${requestJob[0]}/image-route-review`,jobCapability,{signal:abort.signal});
-        const data=readImageRouteReview(await response.json(),manifestSha,frames);
-        if(!retired)setLoaded({key,data});
-      }catch(error){
-        if(retired)return;
-        setLoaded(null);
-        if(error instanceof ReconstructionResponseError&&error.status===404){
-          // Only observe an already running preparation. GET never launches a
-          // job, and old terminal recordings do not poll indefinitely.
-          try{
-            const state=await(await reconstructionRequest(`/jobs/${requestJob[0]}`,jobCapability,{signal:abort.signal})).json();
-            if(!retired&&typeof state?.phase==='string'&&(!terminalReconstruction(state)||['pending','running','ready'].includes(state.image_route_review?.phase)))again();
-          }catch{again();}
-        }else{
-          setFailure({key,text:'Диагностика сопоставления пока недоступна. Исходную запись можно просматривать.'});
-          if(!(error instanceof ReconstructionResponseError)||error.status>=500||[408,429].includes(error.status))again();
+type ReviewView =
+  | {phase: 'loading'}
+  | {phase: 'ready'; data: ImageRouteReviewData}
+  | {phase: 'available'; text?: string}
+  | {phase: 'status'; text: string};
+
+const unavailable = 'Диагностика сопоставления пока недоступна. Исходную запись можно просматривать.';
+const preparing = 'Проверяем сопоставление кадров…';
+const pollIntervalMs = 2500;
+const pollWindowMs = 210000;
+
+type ReviewProps = {
+  job: ReconstructionJob | null;
+  manifestSha: string | null;
+  frames: ReadonlyMap<number, number>;
+  refresh: number;
+  visible: boolean;
+  onSeek: (ticks: number) => void;
+};
+
+function BoundImageRouteReview({id, capability, manifestSha, frames, refresh, onSeek}:
+  Omit<ReviewProps, 'job' | 'visible' | 'manifestSha'> & {id: string; capability: string; manifestSha: string}) {
+  const [view, setView] = useState<ReviewView>({phase: 'loading'});
+  const start = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    const abort = new AbortController();
+    const job = {id, key: capability};
+    const jobPath = `/jobs/${id}`;
+    const reviewPath = `${jobPath}/image-route-review`;
+    let retired = false;
+    let started = Date.now();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let canStart = false;
+    let launchError: string | undefined;
+
+    function poll(text: string) {
+      if (retired) return;
+      if (Date.now() - started >= pollWindowMs) {
+        setView({phase: 'status', text: 'Проверка ещё не подтверждена. Обновите результаты позднее.'});
+        return;
+      }
+      setView({phase: 'status', text});
+      timer = setTimeout(() => { void load(); }, pollIntervalMs);
+    }
+
+    function showAvailable() {
+      canStart = true;
+      setView({phase: 'available', text: launchError});
+    }
+
+    function readFailure(error: unknown) {
+      if (!(error instanceof ReconstructionResponseError) || error.status >= 500 || [408, 429].includes(error.status)) {
+        poll(unavailable);
+      } else {
+        setView({phase: 'status', text: unavailable});
+      }
+    }
+
+    async function load() {
+      canStart = false;
+      try {
+        const response = await reconstructionRequest(reviewPath, job, {signal: abort.signal});
+        const data = readImageRouteReview(await response.json(), manifestSha, frames);
+        if (!retired) setView({phase: 'ready', data});
+      } catch (error) {
+        if (retired) return;
+        if (!(error instanceof ReconstructionResponseError) || error.status !== 404) {
+          readFailure(error);
+          return;
+        }
+        try {
+          const response = await reconstructionRequest(jobPath, job, {signal: abort.signal});
+          const state = await response.json();
+          if (retired) return;
+          const phase = state?.image_route_review?.phase;
+          if (['pending', 'running', 'ready'].includes(phase)) {
+            // The artifact may appear between the two reads.
+            poll(preparing);
+          } else if (phase === 'cancelled' && state.image_route_review.error === 'image_route_preempted') {
+            setView({phase: 'status', text: 'Проверка кадров остановлена при запуске основной задачи. Исходная запись доступна.'});
+          } else if (typeof state?.phase !== 'string' || ['failed', 'cancelled', 'unavailable'].includes(phase)) {
+            setView({phase: 'status', text: unavailable});
+          } else if (!terminalReconstruction(state)) {
+            poll('Ожидаем завершения подготовки записи…');
+          } else if (state.source_manifest_sha256 === manifestSha) {
+            showAvailable();
+          } else {
+            setView({phase: 'status', text: unavailable});
+          }
+        } catch (stateError) {
+          if (!retired) readFailure(stateError);
         }
       }
-    };
+    }
+
+    async function launch() {
+      if (retired || !canStart) return;
+      canStart = false;
+      launchError = undefined;
+      setView({phase: 'status', text: 'Запускаем проверку сопоставления…'});
+      started = Date.now();
+      try {
+        await reconstructionRequest(reviewPath, job, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: '{}',
+          signal: abort.signal,
+        });
+      } catch (error) {
+        if (retired) return;
+        if (error instanceof ReconstructionResponseError) {
+          if (error.status === 409 || error.status === 503) {
+            launchError = error.message === 'image_route_source_incomplete'
+              ? 'Дождитесь полной загрузки исходной записи.'
+              : error.status === 409
+                ? 'Обработчик занят. Попробуйте позже.'
+                : 'Сейчас не хватает ресурсов для проверки. Попробуйте позже.';
+            showAvailable();
+            return;
+          }
+          if (error.status < 500 && ![408, 429].includes(error.status)) {
+            setView({phase: 'status', text: unavailable});
+            return;
+          }
+        }
+        // An interrupted response may have accepted the request. Read state
+        // before presenting another start action and never repeat a POST here.
+        launchError = 'Запуск проверки пока не подтверждён. Попробуйте ещё раз.';
+      }
+      if (!retired) void load();
+    }
+
+    start.current = () => { void launch(); };
     void load();
-    return()=>{retired=true;if(timer!==undefined)clearTimeout(timer);abort.abort();};
-  },[requestJob,manifestSha,key,frames,refresh,visible]);
-  if(!visible||!key)return null;
-  if(loaded?.key===key)return <ImageRouteReviewPanel key={key} data={loaded.data} onSeek={onSeek}/>;
-  return failure?.key===key?<p role="status" className="min-h-6 text-xs text-muted-foreground">{failure.text}</p>:null;
+    return () => {
+      retired = true;
+      start.current = null;
+      if (timer !== undefined) clearTimeout(timer);
+      abort.abort();
+    };
+  }, [id, capability, manifestSha, frames, refresh]);
+
+  if (view.phase === 'ready') return <ImageRouteReviewPanel data={view.data} onSeek={onSeek}/>;
+  if (view.phase === 'status') return <p role="status" className="min-h-6 text-xs text-muted-foreground">{view.text}</p>;
+  if (view.phase !== 'available') return null;
+  return <section aria-label="Диагностика записи" className="flex flex-wrap items-center gap-3 rounded-xl border p-3">
+    <Button type="button" size="sm" variant="outline" onClick={() => start.current?.()}>Проверить сопоставление кадров</Button>
+    {view.text && <p role="status" className="text-xs text-muted-foreground">{view.text}</p>}
+  </section>;
+}
+
+export default function ImageRouteReview({job, manifestSha, frames, refresh, visible, onSeek}: ReviewProps) {
+  if (!visible || !job?.id || !job.key || !manifestSha || frames.size === 0) return null;
+  return <BoundImageRouteReview key={`${job.id}:${job.key}:${manifestSha}`} id={job.id} capability={job.key}
+    manifestSha={manifestSha} frames={frames} refresh={refresh} onSeek={onSeek}/>;
 }

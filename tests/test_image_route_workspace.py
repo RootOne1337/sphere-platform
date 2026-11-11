@@ -232,7 +232,8 @@ def test_service_restart_cooperatively_releases_a_real_owned_child(tmp_path, mon
     assert not (tmp_path / "image-route-review").exists()
 
 
-def test_image_review_precedes_sfm_and_survives_its_refusal(tmp_path, monkeypatch):
+@pytest.mark.parametrize('route_only', [True, False])
+def test_only_dense_job_runs_eager_image_review_before_sfm(tmp_path, monkeypatch, route_only):
     from scripts.pilot import reconstruct_route as route
     from scripts.pilot import route_hud_workspace as hud
 
@@ -259,8 +260,11 @@ def test_image_review_precedes_sfm_and_survives_its_refusal(tmp_path, monkeypatc
 
     monkeypatch.setattr(route, "_reconstruct", fail)
     with pytest.raises(RuntimeError, match="camera_geometry_degenerate"):
-        route.reconstruct(tmp_path, "none", 30000, route_only=True)
-    assert calls == ["index", "sfm"]
+        route.reconstruct(tmp_path, "none", 30000, route_only=route_only)
+    assert calls == (["sfm"] if route_only else ["index", "sfm"])
     from scripts.pilot.image_route_review import read_image_route_review
 
-    assert read_image_route_review(tmp_path)
+    if route_only:
+        assert not (tmp_path / "image-route-review").exists()
+    else:
+        assert read_image_route_review(tmp_path)

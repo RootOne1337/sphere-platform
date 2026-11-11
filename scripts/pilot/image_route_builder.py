@@ -430,7 +430,7 @@ def read_index(job, *, check=lambda: None):
     return metadata, tuple(values)
 
 
-def run(job, mask="game", *, check=None, progress=None, limits=Limits()):
+def run(job, mask="game", *, check=None, progress=None, limits=Limits(), detached=False):
     """Build once, or reuse a verified existing review without overwriting it.
 
     ``check()`` composes caller cancellation/resource checks. ``progress(dict)``
@@ -448,7 +448,7 @@ def run(job, mask="game", *, check=None, progress=None, limits=Limits()):
     cache_bytes = 0
 
     def checkpoint(admission=False):
-        if (job / "CANCEL").exists() or (job / "image-route-workspace/CANCEL").exists():
+        if (not detached and (job / "CANCEL").exists()) or (job / "image-route-workspace/CANCEL").exists():
             raise RuntimeError("cancelled")
         if time.monotonic() - started > limits.seconds:
             raise RuntimeError("image_route_timeout")
@@ -718,9 +718,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--job", required=True, type=Path)
     parser.add_argument("--mask", required=True, choices=MODES)
+    parser.add_argument("--detached", action="store_true")
     args = parser.parse_args()
     try:
-        result = run(args.job, args.mask, progress=lambda row: print(json.dumps(row), flush=True))
+        result = run(args.job, args.mask, detached=args.detached,
+                     progress=lambda row: print(json.dumps(row), flush=True))
         print(json.dumps(result), flush=True)
     except Exception as error:
         print(

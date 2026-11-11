@@ -64,10 +64,11 @@ test('loads a bound review automatically and ignores a late result from another 
 
 test('refresh loads the available artifact; unavailable results do not start a task',async()=>{
   jest.mocked(reconstructionRequest).mockRejectedValueOnce(new ReconstructionResponseError(404,'image_route_review_not_found'));
-  jest.mocked(reconstructionRequest).mockResolvedValueOnce({json:async()=>({phase:'failed'})} as Response);
+  jest.mocked(reconstructionRequest).mockResolvedValueOnce({json:async()=>({phase:'failed',source_manifest_sha256:manifest})} as Response);
   const props={job:{id:'1'.repeat(32),key:'2'.repeat(64)},manifestSha:manifest,frames,refresh:0,visible:true,onSeek:jest.fn()};
   const view=render(<ImageRouteReview {...props}/>);
   await waitFor(()=>expect(reconstructionRequest).toHaveBeenCalledTimes(2));
+  expect(screen.getByRole('button',{name:'Проверить сопоставление кадров'})).toBeEnabled();
   expect(screen.queryByRole('status')).not.toBeInTheDocument();
   jest.mocked(reconstructionRequest).mockResolvedValueOnce({json:async()=>fixture()} as Response);
   view.rerender(<ImageRouteReview {...props} refresh={1}/>);
@@ -136,4 +137,117 @@ test('forbidden requests do not retry while transient read failures retry within
   const count=jest.mocked(reconstructionRequest).mock.calls.length;
   await act(async()=>{jest.advanceTimersByTime(10000);});
   expect(reconstructionRequest).toHaveBeenCalledTimes(count);
+});
+
+const idleRecording = {phase: 'sparse_complete', navigation: {phase: 'ready'}, source_manifest_sha256: manifest};
+const missingReview = () => new ReconstructionResponseError(404, 'image_route_review_not_found');
+const reviewResponse = (data: unknown) => ({json: async () => data}) as Response;
+const reviewProps = () => ({
+  job: {id: '1'.repeat(32), key: '2'.repeat(64)},
+  manifestSha: manifest,
+  frames,
+  refresh: 0,
+  visible: true,
+  onSeek: jest.fn(),
+});
+const startButton = () => screen.getByRole('button', {name: 'Проверить сопоставление кадров'});
+const startRequests = () => jest.mocked(reconstructionRequest).mock.calls.filter(call => call[2]?.method === 'POST');
+
+test('an explicit archive request launches once and polls until a bound review is readable', async () => {
+  jest.useFakeTimers();
+  const props = reviewProps();
+  jest.mocked(reconstructionRequest)
+    .mockRejectedValueOnce(missingReview())
+    .mockResolvedValueOnce(reviewResponse(idleRecording))
+    .mockResolvedValueOnce(reviewResponse({phase: 'pending'}))
+    .mockRejectedValueOnce(missingReview())
+    .mockResolvedValueOnce(reviewResponse({...idleRecording, image_route_review: {phase: 'running'}}))
+    .mockResolvedValueOnce(reviewResponse(fixture()));
+
+  render(<ImageRouteReview {...props}/>);
+  await act(async () => {});
+  expect(startRequests()).toHaveLength(0);
+  const button = startButton();
+  act(() => {
+    fireEvent.click(button);
+    fireEvent.click(button);
+  });
+  await act(async () => {});
+  expect(startRequests()).toEqual([[
+    `/jobs/${props.job.id}/image-route-review`,
+    props.job,
+    {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}', signal: expect.any(AbortSignal)},
+  ]]);
+  expect(screen.getByRole('status')).toHaveTextContent('Проверяем сопоставление кадров');
+  await act(async () => { jest.advanceTimersByTime(2500); });
+  expect(screen.getByLabelText('Проверка сопоставления кадров')).toBeVisible();
+  await act(async () => { jest.advanceTimersByTime(10000); });
+  expect(reconstructionRequest).toHaveBeenCalledTimes(6);
+});
+
+test.each([
+  [409, 'image_route_busy', 'Обработчик занят'],
+  [409, 'image_route_source_incomplete', 'Дождитесь полной загрузки'],
+  [503, 'image_route_resources', 'не хватает ресурсов'],
+] as const)('an admission refusal %s %s permits a later explicit request', async (status, code, message) => {
+  jest.useFakeTimers();
+  jest.mocked(reconstructionRequest)
+    .mockRejectedValueOnce(missingReview())
+    .mockResolvedValueOnce(reviewResponse(idleRecording))
+    .mockRejectedValueOnce(new ReconstructionResponseError(status, code));
+
+  render(<ImageRouteReview {...reviewProps()}/>);
+  await act(async () => {});
+  fireEvent.click(startButton());
+  await act(async () => {});
+  expect(screen.getByRole('status')).toHaveTextContent(message);
+  expect(startButton()).toBeEnabled();
+  await act(async () => { jest.advanceTimersByTime(10000); });
+  expect(reconstructionRequest).toHaveBeenCalledTimes(3);
+  expect(startRequests()).toHaveLength(1);
+});
+
+test('a lost launch response is resolved through GET without resubmission', async () => {
+  jest.useFakeTimers();
+  jest.mocked(reconstructionRequest)
+    .mockRejectedValueOnce(missingReview())
+    .mockResolvedValueOnce(reviewResponse(idleRecording))
+    .mockRejectedValueOnce(new TypeError('lost launch response'))
+    .mockRejectedValueOnce(missingReview())
+    .mockResolvedValueOnce(reviewResponse({...idleRecording, image_route_review: {phase: 'pending'}}))
+    .mockResolvedValueOnce(reviewResponse(fixture()));
+
+  render(<ImageRouteReview {...reviewProps()}/>);
+  await act(async () => {});
+  fireEvent.click(startButton());
+  await act(async () => {});
+  expect(screen.getByRole('status')).toHaveTextContent('Проверяем сопоставление кадров');
+  await act(async () => { jest.advanceTimersByTime(2500); });
+  expect(screen.getByLabelText('Проверка сопоставления кадров')).toBeVisible();
+  expect(startRequests()).toHaveLength(1);
+});
+
+test.each([
+  [undefined, 'Диагностика сопоставления пока недоступна'],
+  ['image_route_preempted', 'Проверка кадров остановлена при запуске основной задачи'],
+])('a cancelled workspace does not restart from the archive (%s)', async (error, message) => {
+  jest.mocked(reconstructionRequest)
+    .mockRejectedValueOnce(missingReview())
+    .mockResolvedValueOnce(reviewResponse({...idleRecording, image_route_review: {phase: 'cancelled', error}}));
+
+  render(<ImageRouteReview {...reviewProps()}/>);
+  expect(await screen.findByRole('status')).toHaveTextContent(message);
+  expect(screen.queryByRole('button', {name: 'Проверить сопоставление кадров'})).not.toBeInTheDocument();
+  expect(startRequests()).toHaveLength(0);
+});
+
+test('a linked reconstruction for a different recording cannot start archive diagnostics', async () => {
+  jest.mocked(reconstructionRequest)
+    .mockRejectedValueOnce(missingReview())
+    .mockResolvedValueOnce(reviewResponse({...idleRecording, source_manifest_sha256: 'b'.repeat(64)}));
+
+  render(<ImageRouteReview {...reviewProps()}/>);
+  expect(await screen.findByRole('status')).toHaveTextContent('Диагностика сопоставления пока недоступна');
+  expect(screen.queryByRole('button', {name: 'Проверить сопоставление кадров'})).not.toBeInTheDocument();
+  expect(startRequests()).toHaveLength(0);
 });

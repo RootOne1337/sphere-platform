@@ -254,12 +254,12 @@ def _reconstruct_with_telemetry(job, mask, steps, *, route_only=False):
     if capture.frames[-1]['relative_ticks_90k']/90000 < 5:
         raise RuntimeError('clip_too_short_minimum_5_seconds')
     fast_speed=_prepare_vehicle_speed_reference(job,capture)
-    # The image index is useful even if the independent global SfM later fails.
-    # Run it serially in the small CPU runtime, without granting route input.
-    from scripts.pilot.image_route_workspace import run_optional as prepare_image_review
-    state(job, 'image_route_indexing')
-    prepare_image_review(job, mask, check=make_observation_checkpoint(job))
-    checkpoint(job)  # A service-restart cancellation must not continue to SfM.
+    if not route_only:
+        from scripts.pilot.image_route_workspace import run_optional as prepare_image_review
+
+        state(job, 'image_route_indexing')
+        prepare_image_review(job, mask, check=make_observation_checkpoint(job))
+        checkpoint(job)  # A service-restart cancellation must not continue to SfM.
     began=time.monotonic()
     try:
         hud_process=None if fast_speed else start_hud(job,capture)

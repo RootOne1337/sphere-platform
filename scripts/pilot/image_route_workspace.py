@@ -15,6 +15,7 @@ import time
 from pathlib import Path
 
 from scripts.pilot.atomic_json import write_json
+from scripts.pilot.route_owned_process import spawn_owned
 
 ROOT = Path(__file__).resolve().parents[2]
 PYTHON = ROOT / ".local-pilot/motor-worker-venv/Scripts/python.exe"
@@ -62,8 +63,10 @@ def settle_interrupted(job):
     if status and status["phase"] in {"pending", "running"}:
         # A child of the previous service can outlive its HTTP parent. Signal
         # its existing cooperative checkpoint before reporting interruption.
-        (Path(job) / "image-route-workspace/CANCEL").touch(exist_ok=True)
-        (Path(job) / "CANCEL").touch(exist_ok=True)
+        folder = Path(job) / "image-route-workspace"
+        (folder / "CANCEL").touch(exist_ok=True)
+        if not (folder / "DETACHED").is_file():
+            (Path(job) / "CANCEL").touch(exist_ok=True)
         write_json(
             Path(job) / "image-route-workspace/state.json",
             {"phase": "failed", "error": "image_route_service_restarted"},
@@ -84,21 +87,9 @@ def _stop_owned(process, folder):
             continue
 
 
-def run_optional(job, mask, *, check=lambda: None, python=None, clock=time.monotonic):
-    """Prepare diagnostics once before SfM; return a bounded optional outcome.
-
-    ``check`` belongs to the caller and may stop the reconstruction itself. All
-    such exceptions propagate after releasing our own child. Missing optional
-    tools, a failed image match or an already interrupted workspace do not stop
-    independent SfM. Existing valid reviews are reused without replacement.
-    """
+def existing_review(job):
     from scripts.pilot.image_route_review import read_image_route_review
 
-    job = Path(job)
-    if job.is_symlink() or job.resolve(strict=True) != job.absolute():
-        raise ValueError("image_route_workspace_path")
-    if mask not in {"none", "avatar", "game"}:
-        raise ValueError("image_route_workspace_mask")
     if os.path.lexists(job / "image-route-review"):
         try:
             read_image_route_review(job)
@@ -109,16 +100,24 @@ def run_optional(job, mask, *, check=lambda: None, python=None, clock=time.monot
                 "error": "image_route_existing_review_invalid",
                 "execution_qualified": False,
             }
+    return read_status(job)
+
+
+def _claim(job, mask, check, *, detached=False):
+    if job.is_symlink() or job.resolve(strict=True) != job.absolute():
+        raise ValueError("image_route_workspace_path")
+    if mask not in {"none", "avatar", "game"}:
+        raise ValueError("image_route_workspace_mask")
     folder = job / "image-route-workspace"
-    if os.path.lexists(folder):
-        return read_status(job)
     folder.mkdir()
+    if detached:
+        (folder / "DETACHED").touch(exist_ok=False)
     source = job / "input/manifest.json"
-    if source.is_symlink() or not source.is_file() or source.stat().st_size > 65536:
+    if source.is_symlink() or not source.is_file() or not 0 < source.stat().st_size <= 65536:
         write_json(
             folder / "state.json", {"phase": "failed", "error": "image_route_source_invalid"}
         )
-        return read_status(job)
+        return None
     manifest_sha = hashlib.sha256(source.read_bytes()).hexdigest()
     check()
     with (folder / "intent.json").open("x", encoding="utf-8") as file:
@@ -133,6 +132,24 @@ def run_optional(job, mask, *, check=lambda: None, python=None, clock=time.monot
             file,
         )
     write_json(folder / "state.json", {"phase": "pending"})
+    return folder
+
+
+def _command(interpreter, job, mask):
+    return [str(interpreter), "-m", "scripts.pilot.image_route_builder", "--job", str(job), "--mask", mask]
+
+
+def run_optional(job, mask, *, check=lambda: None, python=None, clock=time.monotonic):
+    """Prepare diagnostics once before dense SfM using the caller's checkpoint."""
+    from scripts.pilot.image_route_review import read_image_route_review
+
+    job = Path(job)
+    existing = existing_review(job)
+    if existing is not None:
+        return existing
+    folder = _claim(job, mask, check)
+    if folder is None:
+        return read_status(job)
     interpreter = Path(python) if python is not None else PYTHON
     if interpreter.is_symlink() or not interpreter.is_file():
         write_json(
@@ -155,15 +172,7 @@ def run_optional(job, mask, *, check=lambda: None, python=None, clock=time.monot
     try:
         with (folder / "worker.log").open("xb") as log:
             process = subprocess.Popen(
-                [
-                    str(interpreter),
-                    "-m",
-                    "scripts.pilot.image_route_builder",
-                    "--job",
-                    str(job),
-                    "--mask",
-                    mask,
-                ],
+                _command(interpreter, job, mask),
                 cwd=ROOT,
                 stdin=subprocess.DEVNULL,
                 stdout=log,
@@ -222,3 +231,86 @@ def run_optional(job, mask, *, check=lambda: None, python=None, clock=time.monot
         if caller_check_failed or not isinstance(error, Exception):
             raise
         return read_status(job)
+
+
+def detached_admitted(job):
+    from scripts.pilot.image_route_builder import _measure, resource_findings
+
+    try:
+        return not resource_findings(_measure(job), admission=True)
+    except (OSError, ValueError):
+        return False
+
+
+class DetachedImageReview:
+    """Single archive worker owned by the HTTP service, outside the route job."""
+
+    def __init__(self, job, folder, process):
+        self.job, self.folder, self.process = job, folder, process
+        self.deadline = time.monotonic() + MAX_SECONDS
+        self.stop_reason = None
+
+    @classmethod
+    def launch(cls, job, mask):
+        folder = _claim(job, mask, lambda: None, detached=True)
+        if folder is None:
+            return None
+        if PYTHON.is_symlink() or not PYTHON.is_file():
+            write_json(folder / "state.json", {"phase": "unavailable", "error": "image_route_cpu_runtime_unavailable"})
+            return None
+        process = None
+        try:
+            with (folder / "worker.log").open("xb") as log:
+                process = spawn_owned(
+                    [*_command(PYTHON, job, mask), "--detached"], cwd=ROOT, stdin=subprocess.DEVNULL,
+                    stdout=log, stderr=subprocess.STDOUT,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                    | getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0),
+                )
+            write_json(folder / "state.json", {"phase": "running"})
+        except Exception:
+            if process is not None:
+                task = cls(job, folder, process)
+                task.stop("image_route_worker_start_failed")
+                return task
+            write_json(folder / "state.json", {"phase": "failed", "error": "image_route_worker_start_failed"})
+            return None
+        return cls(job, folder, process)
+
+    def stop(self, reason):
+        if self.stop_reason is None:
+            self.stop_reason = reason
+            (self.folder / "CANCEL").touch(exist_ok=True)
+        if self.process.poll() is None:
+            try:
+                self.process.wait(timeout=0.25)
+            except subprocess.TimeoutExpired:
+                self.process.stop(timeout=2)
+
+    def poll(self):
+        """Return true once the process is reaped and its status is published."""
+        from scripts.pilot.image_route_review import read_image_route_review
+
+        if self.process.poll() is None:
+            if self.stop_reason:
+                self.stop(self.stop_reason)
+            elif time.monotonic() >= self.deadline:
+                self.stop("image_route_worker_timeout")
+            elif (self.folder / "worker.log").stat().st_size > MAX_LOG_BYTES:
+                self.stop("image_route_log_quota")
+            else:
+                return False
+        self.process.close()
+        result = {"phase": "failed", "error": self.stop_reason or "image_route_worker_failed"}
+        if self.stop_reason in {"image_route_preempted", "image_route_preparation_cancelled"}:
+            result["phase"] = "cancelled"
+        if self.stop_reason is None and self.process.returncode == 0:
+            try:
+                read_image_route_review(self.job)
+                result = {"phase": "ready"}
+            except (OSError, ValueError, TypeError):
+                result["error"] = "image_route_worker_result_invalid"
+        # A restart can fence the workspace independently of an old watcher.
+        if read_status(self.job).get("error") != "image_route_service_restarted":
+            write_json(self.folder / "state.json", result)
+        return True

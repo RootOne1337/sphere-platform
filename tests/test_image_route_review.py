@@ -1,11 +1,16 @@
 import hashlib
 import http.client
 import json
+import subprocess
 import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from http.server import ThreadingHTTPServer
+from pathlib import Path
 
 import pytest
 
+from scripts.pilot import image_route_workspace, reconstruction_service
 from scripts.pilot.image_route_review import read_image_route_review
 from scripts.pilot.reconstruction_service import Jobs, handler
 
@@ -15,18 +20,36 @@ def sha(data):
 
 
 def fixture(job):
-    (job / "input").mkdir(parents=True)
-    frames = (
-        b"\n".join(
-            json.dumps(dict(index=i, relative_ticks_90k=i * 3000)).encode() for i in range(4)
-        )
-        + b"\n"
+    source = job / "input"
+    source.mkdir(parents=True)
+    # Structurally sealed upload with synthetic access units. Lifecycle tests
+    # inject the child; the browser importer tests cover the actual codec.
+    units = [b"\x00\x00\x00\x01\x65", *([b"\x00\x00\x00\x01\x41"] * 3)]
+    frames = b"".join(
+        (json.dumps(dict(index=index, offset=sum(map(len, units[:index])), bytes=len(unit),
+                         relative_ticks_90k=index * 3000, rtp_timestamp=index * 3000,
+                         worker_observed_at_ms=1100 + index * 34, key=index == 0,
+                         sha256=sha(unit))) + "\n").encode()
+        for index, unit in enumerate(units)
     )
-    (job / "input/frames.jsonl").write_bytes(frames)
-    manifest = json.dumps({"files": {"frames.jsonl": {"sha256": sha(frames)}}}).encode()
-    (job / "input/manifest.json").write_bytes(manifest)
+    inputs = (json.dumps(dict(stage="closed", at_ms=1300, sequence=0, gesture=0, action=3,
+                              pointer_id=-1, outcome="closed", cancelled_pointers=[])) + "\n").encode()
+    media = {"video.h264": b"".join(units), "frames.jsonl": frames, "inputs.jsonl": inputs}
+    for name, content in media.items():
+        (source / name).write_bytes(content)
+    capture = "a" * 32
+    epoch = "b68b9cf7-eefd-4572-80af-16a40b2d6c83"
+    manifest = json.dumps(dict(
+        schema="sphere-browser-teaching-v2", id=capture,
+        config=dict(id=capture, device_id=epoch, capture_epoch=epoch,
+                    width=64, height=48, source="direct_webrtc_h264"),
+        started_at_ms=1000, finalized_at_ms=1400, complete=True, release_confirmed=True,
+        failure=None, frames=len(units), events=1,
+        files={name: dict(bytes=len(content), sha256=sha(content)) for name, content in media.items()},
+    )).encode()
+    (source / "manifest.json").write_bytes(manifest)
+    (source / "COMPLETE").write_text(json.dumps({"manifest_sha256": sha(manifest)}), encoding="utf8")
     folder = job / "image-route-review"
-    folder.mkdir()
     data = dict(
         schema="sphere-image-route-review-v1",
         scope="OFFLINE_SAME_RECORDING",
@@ -57,6 +80,7 @@ def fixture(job):
     )
 
     def publish(value, **receipt_overrides):
+        folder.mkdir(exist_ok=True)
         body = json.dumps(value).encode()
         (folder / "review.json").write_bytes(body)
         receipt = dict(
@@ -220,3 +244,187 @@ def test_http_capability_and_missing_vs_partial(tmp_path):
         server.shutdown()
         server.server_close()
         thread.join(3)
+
+
+@pytest.fixture
+def image_review_http(tmp_path, monkeypatch):
+    jobs = Jobs(tmp_path / "jobs", tmp_path / "python.exe")
+    children = []
+
+    class Child:
+        pid = 42
+        ownership = {"policy": "test_owned"}
+
+        def __init__(self):
+            self.exited = threading.Event()
+            self.returncode = None
+            self.stopped = False
+
+        def poll(self):
+            return self.returncode
+
+        def wait(self, timeout=None):
+            if not self.exited.wait(timeout):
+                raise subprocess.TimeoutExpired("image-route-review", timeout)
+            return self.returncode
+
+        def finish(self, code):
+            self.returncode = code
+            self.exited.set()
+
+        def stop(self, timeout=10):
+            self.stopped = True
+            self.finish(1)
+
+        def close(self):
+            pass
+
+    def spawn(command, **kwargs):
+        assert command[1:3] == ["-m", "scripts.pilot.image_route_builder"]
+        assert "--detached" in command
+        child = Child()
+        children.append(child)
+        return child
+
+    monkeypatch.setattr(image_route_workspace, "spawn_owned", spawn)
+    monkeypatch.setattr(image_route_workspace, "detached_admitted", lambda _: True)
+    monkeypatch.setattr(image_route_workspace, "PYTHON", Path(__file__).resolve())
+    monkeypatch.setattr(reconstruction_service, "collect", lambda _: {})
+    monkeypatch.setattr(reconstruction_service, "evaluate", lambda *args, **kwargs: [])
+    origin = "http://127.0.0.1:3015"
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler(jobs, origin, 0))
+    port = server.server_address[1]
+    server.RequestHandlerClass = handler(jobs, origin, port)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    def request(method, path, key="b" * 64, body=None):
+        headers = {"X-Sphere-Reconstruction": "1", "X-Job-Key": key, "Origin": origin}
+        if method == "POST":
+            headers["Content-Type"] = "application/json"
+            body = json.dumps({} if body is None else body).encode()
+        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        try:
+            connection.request(method, path, body=body, headers=headers)
+            response = connection.getresponse()
+            return response.status, response.read()
+        finally:
+            connection.close()
+
+    try:
+        yield jobs, request, children
+    finally:
+        for child in children:
+            if child.poll() is None:
+                child.finish(1)
+        server.shutdown()
+        server.server_close()
+        thread.join(3)
+
+
+def archived_job(jobs, identity="a" * 32):
+    job = jobs.path(identity)
+    data, publish = fixture(job)
+    (job / "state.json").write_bytes(b'{"phase":"failed","error":"camera_geometry_degenerate"}')
+    (job / "control.json").write_text(json.dumps(dict(
+        key_sha256=sha(("b" * 64).encode()), mask="none", steps=3000, route_only=True,
+    )), encoding="utf8")
+    return job, data, publish
+
+
+def wait_archive_phase(request, job, phase):
+    deadline = time.monotonic() + 3
+    while time.monotonic() < deadline:
+        status, body = request("GET", f"/jobs/{job.name}")
+        assert status == 200
+        archive = json.loads(body).get("image_route_review", {})
+        if archive.get("phase") == phase:
+            return archive
+        time.sleep(0.01)
+    pytest.fail(f"archive never reported {phase}")
+
+
+def test_archive_post_is_explicit_source_bound_and_idempotent(image_review_http, monkeypatch):
+    jobs, request, children = image_review_http
+    job, data, publish = archived_job(jobs)
+    path = f"/jobs/{job.name}/image-route-review"
+    complete = job / "input/COMPLETE"
+    seal = complete.read_bytes()
+    original_state = (job / "state.json").read_bytes()
+    assert request("GET", path)[0] == 404
+    assert request("POST", path, key="c" * 64)[0] == 403
+    complete.write_bytes(b'{"manifest_sha256":"mismatched"}')
+    status, body = request("POST", path)
+    assert (status, json.loads(body)["error"]) == (409, "image_route_source_incomplete")
+    assert not children and not (job / "image-route-workspace").exists()
+    complete.write_bytes(seal)
+    monkeypatch.setattr(image_route_workspace, "detached_admitted", lambda _: False)
+    status, body = request("POST", path)
+    assert (status, json.loads(body)["error"]) == (503, "image_route_resources")
+    assert not children and not (job / "image-route-workspace").exists()
+    monkeypatch.setattr(image_route_workspace, "detached_admitted", lambda _: True)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        replies = list(pool.map(lambda _: request("POST", path), range(2)))
+    assert all(status == 200 and json.loads(body)["phase"] in {"pending", "running"}
+               for status, body in replies)
+    assert len(children) == 1
+    assert request("GET", path)[0] == 404
+    published = publish(data)
+    children[0].finish(0)
+    assert wait_archive_phase(request, job, "ready")["execution_qualified"] is False
+    assert request("GET", path) == (200, published)
+    status, body = request("POST", path)
+    assert status == 200 and json.loads(body)["phase"] == "ready"
+    assert len(children) == 1 and (job / "state.json").read_bytes() == original_state
+    assert not (job / "CANCEL").exists()
+
+
+def test_foreground_job_preempts_only_owned_archive_worker(image_review_http):
+    jobs, request, children = image_review_http
+    job, _, _ = archived_job(jobs)
+    other, _, _ = archived_job(jobs, "c" * 32)
+    path = f"/jobs/{job.name}/image-route-review"
+    other_path = f"/jobs/{other.name}/image-route-review"
+    original_state = (job / "state.json").read_bytes()
+    original_input = {file.name: file.read_bytes() for file in (job / "input").iterdir()}
+    assert request("POST", path)[0] == 200
+    wait_archive_phase(request, job, "running")
+    status, body = request("POST", other_path)
+    assert (status, json.loads(body)["error"]) == (409, "image_route_busy")
+    assert len(children) == 1 and children[0].poll() is None
+
+    request_body = dict(id="d" * 32, key="e" * 64, steps=3000, mask="none")
+    status, body = request("POST", "/jobs", body=request_body)
+    assert status == 200 and json.loads(body)["phase"] == "uploading"
+    assert wait_archive_phase(request, job, "cancelled")["execution_qualified"] is False
+    assert children[0].stopped and children[0].poll() is not None
+    assert (job / "image-route-workspace/CANCEL").is_file()
+    assert not (job / "CANCEL").exists()
+    assert (job / "state.json").read_bytes() == original_state
+    assert {file.name: file.read_bytes() for file in (job / "input").iterdir()} == original_input
+    status, body = request("POST", other_path)
+    assert (status, json.loads(body)["error"]) == (409, "image_route_busy")
+    assert len(children) == 1
+
+
+def test_detached_archive_restart_keeps_terminal_route_state(tmp_path):
+    root = tmp_path / "jobs"
+    jobs = Jobs(root, tmp_path / "python.exe")
+    job, _, _ = archived_job(jobs)
+    main = job / "state.json"
+    main.write_bytes(b'{"phase":"sparse_complete"}')
+    workspace = job / "image-route-workspace"
+    workspace.mkdir()
+    (workspace / "DETACHED").touch()
+    (workspace / "state.json").write_bytes(b'{"phase":"running"}')
+
+    restarted = Jobs(root, tmp_path / "python.exe")
+    assert restarted.status(job)["image_route_review"] == {
+        "phase": "failed",
+        "error": "image_route_service_restarted",
+        "execution_qualified": False,
+    }
+    assert (workspace / "CANCEL").is_file()
+    assert main.read_bytes() == b'{"phase":"sparse_complete"}'
+    assert not (job / "CANCEL").exists()

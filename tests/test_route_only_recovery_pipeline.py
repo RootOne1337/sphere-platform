@@ -170,12 +170,9 @@ def test_declared_vehicle_hud_is_prepared_before_visual_mapping(tmp_path,monkeyp
         calls.append('speed_reference')
     monkeypatch.setattr(route_hud_profile,'prepare_speed_reference',prepare)
     monkeypatch.setattr(route_hud_workspace,'start',lambda *a,**k:pytest.fail('fast preset must not spawn slow OCR'))
-    def index(*a,**k):
-        assert calls==['speed_reference']
-        calls.append('image_index')
-    monkeypatch.setattr(image_route_workspace,'run_optional',index)
+    monkeypatch.setattr(image_route_workspace,'run_optional',lambda *a,**k:pytest.fail('route-only indexing must be on demand'))
     pipeline.reconstruct(job,'game',30000,route_only=True)
-    assert calls==['speed_reference','image_index','recovery','write_model','write_points','sealed']
+    assert calls==['speed_reference','recovery','write_model','write_points','sealed']
 
 
 def test_compatible_components_are_reassessed_and_sealed_before_loading_learned_fallback(tmp_path,monkeypatch):

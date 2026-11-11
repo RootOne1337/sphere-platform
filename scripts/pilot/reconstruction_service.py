@@ -68,6 +68,10 @@ class AccessDenied(PermissionError):
     """Origin/capability denial, distinct from Windows file sharing failures."""
 
 
+class ImageReviewResources(RuntimeError):
+    """The optional archive worker could not be admitted yet."""
+
+
 class BoundedServer(ThreadingHTTPServer):
     daemon_threads = True
 
@@ -98,6 +102,7 @@ class Jobs:
         folder.mkdir(parents=True, exist_ok=True)
         self.lock = threading.Lock()
         self.processes = {}
+        self.image_review_task = None
         # Sparse descriptor export and live matching must use the exact same
         # OpenCV/extractor runtime. The heavy reconstruction interpreter can
         # have a different GPU stack and is deliberately kept separate.
@@ -330,6 +335,75 @@ class Jobs:
                 for item in [state['surface'], *state['fragments']] if item)
                 or navigation_pending or live.get('job') == job.name)
 
+    def _watch_image_review(self, task):
+        while True:
+            with self.lock:
+                if self.image_review_task is not task:
+                    return
+                try:
+                    if task.poll():
+                        self.image_review_task = None
+                        return
+                except subprocess.TimeoutExpired:
+                    pass  # Keep ownership until the same child is reaped.
+                except OSError:
+                    try:
+                        task.stop('image_route_monitor_failed')
+                    except (OSError, subprocess.TimeoutExpired):
+                        pass
+            time.sleep(0.5)
+
+    def preempt_image_review(self, *, job=None, reason='image_route_preempted'):
+        task = self.image_review_task
+        if task is None or (job is not None and task.job != job):
+            return
+        try:
+            if not task.poll():
+                task.stop(reason)
+                task.poll()
+        except (OSError, subprocess.TimeoutExpired) as error:
+            raise ValueError('image_route_busy') from error
+        self.image_review_task = None
+
+    def start_image_review(self, job, control, body):
+        from scripts.pilot.image_route_workspace import DetachedImageReview, detached_admitted, existing_review
+
+        if type(body) is not dict or body:
+            raise ValueError('image_route_options')
+        previous = existing_review(job)
+        if previous is not None:
+            return previous
+        phase = self.status(job)['phase']
+        if phase == 'uploading':
+            raise ValueError('image_route_source_incomplete')
+        if (self.image_review_task is not None or
+                any(self.active(p) for p in self.folder.iterdir() if p.is_dir())):
+            raise ValueError('image_route_busy')
+        source = job / 'input'
+        if source.is_symlink() or source.is_junction():
+            raise ValueError('image_route_source_incomplete')
+        for name, limit in LIMITS.items():
+            path = source / name
+            if path.is_symlink() or not path.is_file() or not 0 < path.stat().st_size <= limit:
+                raise ValueError('image_route_source_incomplete')
+        try:
+            complete = json.loads((source / 'COMPLETE').read_bytes())
+        except ValueError as error:
+            raise ValueError('image_route_source_incomplete') from error
+        manifest_hash = hashlib.sha256((source / 'manifest.json').read_bytes()).hexdigest()
+        if complete != {'manifest_sha256': manifest_hash}:
+            raise ValueError('image_route_source_incomplete')
+        if not detached_admitted(job):
+            raise ImageReviewResources('image_route_resources')
+        task = DetachedImageReview.launch(job, control['mask'])
+        if task is not None:
+            self.image_review_task = task
+            try:
+                threading.Thread(target=self._watch_image_review, args=(task,), daemon=True).start()
+            except RuntimeError:
+                self.preempt_image_review(reason='image_route_monitor_failed')
+        return existing_review(job)
+
     def surface_asset(self, job, fragment=None):
         status = self.surface_status(job, fragment)
         if not status or not status.get('available'):
@@ -364,6 +438,7 @@ class Jobs:
             raise ValueError('surface_openmvs_cpu_not_installed')
         if any(self.active(p) for p in self.folder.iterdir() if p.is_dir()):
             raise ValueError('one_active_job_only')
+        self.preempt_image_review()
         if evaluate(collect(ROOT)):
             raise ValueError('resource_guard')
         folder = surface_output(job, fragment)
@@ -511,6 +586,7 @@ class Jobs:
                 write_json(path / 'state.json', dict(phase='failed', error='upload_idle_30_minutes'))
         if any(self.active(p) for p in self.folder.iterdir() if p.is_dir()):
             raise ValueError('one_active_job_only')
+        self.preempt_image_review()
         if route_resource_findings(collect(ROOT),route_resource_profile(job,route_only=body.get('route_only') is True,uploading=True),evaluate_fn=evaluate):
             raise ValueError('resource_guard')
         job.mkdir()
@@ -542,6 +618,7 @@ class Jobs:
             return status
         if any(not (job / 'input' / name).is_file() for name in LIMITS):
             raise ValueError('source_files_missing')
+        self.preempt_image_review()
         if route_resource_findings(collect(ROOT),route_resource_profile(job,route_only=control.get('route_only') is True),evaluate_fn=evaluate):
             raise ValueError('resource_guard')
         # Durable one-shot intent precedes process creation. Ambiguity is failure.
@@ -785,7 +862,7 @@ def handler(jobs, origin, port):
                                              route_lifecycle_contract='owned_serial_handoff_v1',
                                              job_source_binding_contract='manifest_sha256_status_v1',
                                              image_route_review_contract='source_bound_offline_v1',
-                                             image_route_preparation_contract='bounded_cpu_before_sfm_v1',
+                                             image_route_preparation_contract='owned_cpu_on_demand_v1',
                                              browser_teach_input_clock_contract='idle_preroll100_worker_receipt_v1',
                                              alternative_catalog_contract='source_bound_review_v1',
                                              alternative_preparation_contract='native_source_bound_attempt_v1',
@@ -847,12 +924,16 @@ def handler(jobs, origin, port):
                             self.reply(404, {'error': 'image_route_review_not_found'})
                         else:
                             self.reply(200, read_image_route_review(job))
+                    elif method == 'POST' and parts[2:] == ['image-route-review']:
+                        self.reply(200, jobs.start_image_review(job, control, json.loads(self.body(1024))))
                     elif method == 'POST' and parts[2:] == ['navigation', 'prepare']:
                         body = json.loads(self.body(1024))
                         current = jobs.navigation.current(job)
                         same = type(body) is dict and current is not None and current.name == body.get('id')
                         if not same and any(jobs.active(p) for p in jobs.folder.iterdir() if p.is_dir()):
                             raise ValueError('one_active_job_only')
+                        if not same:
+                            jobs.preempt_image_review()
                         self.reply(200, jobs.navigation.prepare(job, body))
                     elif method == 'POST' and parts[2:] == ['navigation', 'start']:
                         body = json.loads(self.body(1024))
@@ -860,6 +941,8 @@ def handler(jobs, origin, port):
                         same = type(body) is dict and live.get('id') == body.get('id') and live.get('job') == job.name
                         if not same and any(jobs.active(p) for p in jobs.folder.iterdir() if p.is_dir()):
                             raise ValueError('one_active_job_only')
+                        if not same:
+                            jobs.preempt_image_review()
                         self.reply(200, jobs.navigation.start_live(job, body))
                     elif method == 'POST' and parts[2:] == ['navigation', 'walk-start']:
                         body = json.loads(self.body(1024))
@@ -867,6 +950,8 @@ def handler(jobs, origin, port):
                         same = type(body) is dict and live.get('id') == body.get('id') and live.get('job') == job.name
                         if not same and any(jobs.active(p) for p in jobs.folder.iterdir() if p.is_dir()):
                             raise ValueError('one_active_job_only')
+                        if not same:
+                            jobs.preempt_image_review()
                         self.reply(200, jobs.navigation.start_walk(job, body))
                     elif method == 'POST' and parts[2:] == ['navigation', 'vehicle-start']:
                         body = json.loads(self.body(1024))
@@ -874,6 +959,8 @@ def handler(jobs, origin, port):
                         same = type(body) is dict and live.get('id') == body.get('id') and live.get('job') == job.name
                         if not same and any(jobs.active(p) for p in jobs.folder.iterdir() if p.is_dir()):
                             raise ValueError('one_active_job_only')
+                        if not same:
+                            jobs.preempt_image_review()
                         self.reply(200, jobs.navigation.start_vehicle(job, body))
                     elif method == 'POST' and parts[2:] == ['navigation', 'replay-start']:
                         body=json.loads(self.body(1024))
@@ -881,6 +968,8 @@ def handler(jobs, origin, port):
                         same=type(body) is dict and live.get('id')==body.get('id') and live.get('job')==job.name
                         if not same and any(jobs.active(p) for p in jobs.folder.iterdir() if p.is_dir()):
                             raise ValueError('one_active_job_only')
+                        if not same:
+                            jobs.preempt_image_review()
                         self.reply(200,jobs.navigation.start_replay(job,body))
                     elif method == 'POST' and parts[2:] == ['navigation', 'replay-observe']:
                         self.reply(200,jobs.navigation.observe(job,json.loads(self.body(768*1024)),mode='recorded_replay'))
@@ -908,6 +997,7 @@ def handler(jobs, origin, port):
                         self.reply(200, jobs.start(job, control))
                     elif method == 'POST' and parts[2:] == ['cancel']:
                         self.body(1024)
+                        jobs.preempt_image_review(job=job, reason='image_route_preparation_cancelled')
                         (job / 'CANCEL').touch(exist_ok=True)
                         if jobs.status(job)['phase'] == 'uploading':
                             write_json(job / 'state.json', dict(phase='cancelled'))
@@ -982,6 +1072,9 @@ def handler(jobs, origin, port):
             except PermissionError:
                 self.close_connection = True
                 self.reply(503, {'error': 'local_file_unavailable_inspect_job_status'})
+            except ImageReviewResources:
+                self.close_connection = True
+                self.reply(503, {'error': 'image_route_resources'})
             except (ValueError, FileExistsError) as error:
                 self.close_connection = True
                 self.reply(409, {'error': str(error)[:200]})
