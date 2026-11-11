@@ -383,6 +383,16 @@ The concurrent replay uses a 6.4-second interval from the city's archived H.264,
 
 A repeat with 12–15 pre-roll observations per tracker produced 22/2/2 fresh localized observations and 202/555/521 ms p95 age. The exact-JPEG stress case with re-clocked archive gaps exercised descriptor search instead of flow and qualified no poses. Both continuous replays are short and share the same map. They establish a bottleneck in the tested four-CPU worker setup, with long descriptor passes and stale frames reducing effective tracking throughput. Full workstation sizing needs sustained runs with distinct routes, real streams, an emulator load and simultaneous reacquisition. The reports and recipes are `city-v9-continuous-proxy-capacity-20261111-v1.{json,py}`, `city-v9-continuous-proxy-capacity-20261111-v2.{json,py}` and `city-v9-latest-frame-capacity-20261111-v1.{json,py}`.
 
+A matched comparison under the same workload used the filtered native cache for reference LK, 1.6-second refresh and exact support deduplication. The two variants received the same sampled camera images, pre-roll, 5 Hz per-stream cadence and CPU limits. Frame age includes queue time and is measured on completed observations. Peak private bytes include the test process and its map.
+
+| Streams | Sparse fresh localized | Native fresh localized | Sparse/native p95 age | Sparse/native private peak |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 22/25 | 19/25 | 201/107 ms | 252/241 MiB |
+| 10 | 2/250 | 151/250 | 537/267 ms | 591/296 MiB |
+| 20 | 2/500 | 32/500 | 513/287 ms | 748/329 MiB |
+
+At ten streams the native variant produced 2.95 fresh localized positions per second per stream on average. At twenty it produced 0.30. Its largest observed position error was 3.40 map units, compared with the same post-run viewer positions after independent alignment. On the 18 observations accepted by both variants at one stream, the median native-minus-sparse error was −0.02 map units and the maximum increase was 1.14. There were two comparable accepts at each higher load. The single-stream result trades three confirmations for faster responses in this sample. The trial changes both the localization family and its refresh policy. It leaves sustained multi-route capacity and end-to-end latency unverified. Use `city-v9-native-proxy-capacity-20261111-v1.py` with `sparse` or `native` and compare the corresponding JSON files.
+
 ## Reproduce in the isolated browser lab
 
 Use a Python environment with Playwright, OpenCV matching the prepared map, and the local Sphere runtime dependencies. Run the plotter with Matplotlib. Keep the inspected vendor assets, recording, reconstruction and results in the ignored local pilot directory.
