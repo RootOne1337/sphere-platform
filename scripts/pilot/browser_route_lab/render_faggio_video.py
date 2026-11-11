@@ -307,7 +307,9 @@ def render(folder, output, *, roads=None, teacher=None):
                 line(canvas, evidence, GREEN, 3)
                 progress = actual.get('referenceProgressFraction', actual['plan']['progressFraction']) or 0.
                 if visual_only and not full_throttle:
-                    values = (actual['plan'].get(key) for key in ('observedVisualPace', 'targetVisualPace'))
+                    plan = actual['plan']
+                    observed_pace = plan.get('observedVisualPace') if plan.get('speedAccepted') else None
+                    values = observed_pace, plan.get('targetVisualPace')
                     metric = ' / '.join('-' if value is None else f'{value:.1f}' for value in values)
                     if actual.get('kmh') is not None:
                         numeric(canvas, f'{actual["kmh"]:02} km/h', (1200, 692))

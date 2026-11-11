@@ -72,7 +72,11 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
     time = np.array([row['seconds'] for row in rows])
     age = np.array([row['sourceAgeMs'] for row in rows])
     visual_speed = visual_only and not full_throttle
-    speed = np.array([row['plan'].get('observedVisualPace') if visual_speed else row['kmh'] for row in rows], float)
+    if visual_speed:
+        speed = np.array([row['plan'].get('observedVisualPace') if row['plan'].get('speedAccepted') else None
+                          for row in rows], float)
+    else:
+        speed = np.array([row['kmh'] for row in rows], float)
     target = np.array([row['plan'].get('targetVisualPace' if visual_only else 'targetSpeedKmh')
                        for row in rows], float)
     supports = np.array([row['pose']['inliers'] for row in rows])
