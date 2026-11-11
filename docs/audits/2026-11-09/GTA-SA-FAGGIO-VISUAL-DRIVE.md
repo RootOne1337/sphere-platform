@@ -596,6 +596,75 @@ The comparisons are in `highway-query-focal-refine-disjoint-v6-1.0-2t.json`,
 audits and command recipes and the v51 road graph are retained in the lab
 directory. The corresponding browser run folders retain their full captures.
 
+### Preparation boundaries and a repeatable focal experiment
+
+The highway teacher uses the GTA road graph to produce the recording. Its
+route coordinates and inputs are absent from the reconstruction job. The
+route of the replay comes from camera poses reconstructed from H.264. The
+seven windows, two shorter replacements, and the selection of caches and
+shared calibration for the curve and bridge were laboratory choices. The
+normal web path automatically prepares a single compact map. Automatic
+window choice, fallback reconstruction, overlap acceptance and cache creation
+as one product for a long recording still need end-to-end implementation.
+
+The seven v51 jobs have `mask: none` for reconstruction. Each compact live
+profile has full-frame ROI and the legacy watermark exclusion in the bottom
+2.5%, with the standard feature-mask erosion at its boundaries. No semantic
+road mask is applied. The points come from trackable image patches. Long
+straight stretches of repetitive pavement, far structures and open water
+offer weak translation evidence. Store old 3D landmarks with their visibility
+and use them to propose where to search when the view overlaps again. Current
+image measurements are needed to verify the proposed pose. ORB-SLAM3 uses
+covisible views to reuse map evidence across time. A monocular teach-and-repeat
+system also demonstrated local ground geometry as an additional constraint,
+under a known camera-to-vehicle relationship and a model for surface uncertainty.
+Road edges can constrain heading and lateral offset. Repeated edges on a
+straight road offer little evidence of progress along it. An inferred edge
+would therefore complement local landmark tracking and the recorded turn
+preview. The live experiments here still use the camera trace for preview.
+[ORB-SLAM3](https://arxiv.org/abs/2007.11898) · [Local ground planarity](https://arxiv.org/abs/1707.08989)
+
+The opt-in `replay_query_focal` module reuses the existing exact descriptor
+matching and current-image absolute LK/PnP. It compares fixed and estimated
+query calibration on disjoint image tiles. The focus estimate and the 3D
+coordinates stay separate. The calibration is carried only as a prior to
+re-estimate pose from a newer archived image with a different decoded RGB
+digest, within the same capture and map window. Simulator XY is used to score
+results and is absent from fitting and ranking. This is an offline experiment.
+The algorithm fits pose and focus with bounded nonlinear refinement. Minimal
+PnPf solvers are a separate option for reducing the initial cost.
+[Pose and focal-length estimation](https://www.cv-foundation.org/openaccess/content_cvpr_2014/html/Zheng_A_General_and_2014_CVPR_paper.html)
+
+| Source | Seed poses within 5 units, fixed / adaptive | Immediate successor within 5 units, fixed / adaptive |
+| --- | ---: | ---: |
+| v51 second loss and controls | 0/17 / 11/17 | 0/15 / 9/15 |
+| v47 stationary tail | 0/8 / 8/8 | 0/7 / 7/7 |
+| v44 controls | 0/4 / 0/4 | 2/2 / 0/2 |
+
+The fixed seed uses the compact descriptor proposals. The successor A/B
+uses identical seed anchors and changes only the query calibration. The
+independent viewer alignment has a p95 of 6.32 units on these curve samples.
+On two v51 replays the reusable script measured 229–243 ms p95 for the warm
+initial search and 4.36–4.87 ms p95 for adaptive LK/PnP on the next frame. The
+first seed also included one-time initialization and took about 701 ms. A separate stricter
+chronological replay on moving v51 seeds used disjoint landmark IDs during
+successor checks. It passed the XY budget on 29/30 overlapping transitions
+across 18 distinct images, with p95 update compute of 7.98 ms. The same
+disjoint reprojection check passed 5/5 v44 transitions with biased poses.
+Evaluate the two calibration hypotheses with independent scene evidence and
+motion history before live use. The late v51 adaptive positions can also lie
+behind a previously biased reported source time. Skipping that check or
+forcing progress forward would mask the mismatch.
+
+Measure cold relocalization separately from ordinary tracking. A reusable
+live design can budget recovery off the control path and bound per-session
+searches while fresh frames use the cheaper local tracker. This iteration
+has no multi-window CPU, memory or end-to-end command latency measurement.
+The receipts are `highway-v44-reusable-focal-replay-v1.json`,
+`highway-v47-reusable-focal-replay-v1.json`,
+`highway-v51-reusable-focal-replay-v2.json`, and
+`highway-v51-adaptive-anchor-continuation-v2.json`.
+
 ## Reproduce in the isolated browser lab
 
 Use a Python environment with Playwright, OpenCV matching the prepared map, and the local Sphere runtime dependencies. Run the plotter with Matplotlib. Keep the inspected vendor assets, recording, reconstruction and results in the ignored local pilot directory.
@@ -614,3 +683,12 @@ python -m scripts.pilot.browser_route_lab.follow_faggio --job $job --record $rec
 `--parent-record` binds a slice to the original spawn and speed timeline. Use `--analog-pedals --end-handbrake --record-drive` for the native trigger and original canvas capture. `--observation-hz 8` selects the faster request cadence for controlled comparisons. Repeat `--next-job` for each following window to require the full source interval and pass all overlap checks before driving. Validate the finished run from the saved receipt and continuous capture before commissioning a new independent route.
 
 When the pinned learned matcher completed geometric verification before a failure, run `python -m scripts.pilot.browser_route_lab.recover_window --source <existing-job> --job <new-job>` with the same lab interpreter. This retries global optimization from a verified copy of those measurements and runs the normal sparse and runtime-map checks.
+
+In the lab environment with SciPy installed, replay query calibration on a
+finished run. Repeat `--sequence` to select archived observations explicitly,
+or omit it to sample up to 64 from that window. Give the report a new path.
+
+```powershell
+python -m scripts.pilot.browser_route_lab.replay_query_focal `
+  --run <finished-run-directory> --window 1 --sequence 1251 --output <new-report.json>
+```
