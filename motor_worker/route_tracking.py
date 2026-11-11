@@ -8,6 +8,7 @@ mandatory global check cannot be bypassed by optical flow. Map geometry is fixed
 
 from __future__ import annotations
 
+import math
 import time
 
 from motor_worker.protocol import ProtocolError
@@ -16,6 +17,7 @@ from motor_worker.route_localization import (
     RouteLocalizer,
     extract_gray_features,
     prepare_feature_gray,
+    trace_step_scale,
 )
 
 
@@ -30,6 +32,9 @@ class AnchoredRouteLocalizer(RouteLocalizer):
     MAX_DESCRIPTOR_AGE = .8
     MAX_ANCHORS = 256
     MIN_FLOW_INLIERS = 20
+    REFRESH_WEAK_FLOW = False
+    MIN_EARLY_REFRESH_AGE = .5
+    SPATIAL_RESCUE_RADIUS = 0
 
     def __init__(self, *args, recovery_candidate_limit=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -42,6 +47,7 @@ class AnchoredRouteLocalizer(RouteLocalizer):
         self._solution = None
         self._frame = None
         self._descriptor_at = None
+        self._early_refresh_attempted = False
         self.last_diagnostic = {}
         self._recovery_hint = None
 
@@ -70,7 +76,7 @@ class AnchoredRouteLocalizer(RouteLocalizer):
         self.last_diagnostic['featureExtractionMs'] = (time.perf_counter()-began)*1000
         return result
 
-    def _solve_descriptors(self):
+    def _solve_descriptors(self, *, allow_spatial_rescue=False):
         # A similar facade may crowd the correct place out of the three-vote
         # shortlist at acquisition. Widen retrieval only while unconfirmed;
         # exact matches, competing PnP and all current-image gates stay intact.
@@ -84,9 +90,23 @@ class AnchoredRouteLocalizer(RouteLocalizer):
         self.last_diagnostic['descriptorCandidates'] = limit
         try:
             self.candidate_limit = limit
-            return RouteLocalizer._solve(self, *self._extract())
+            pixels, descriptors = self._extract()
+            solved = RouteLocalizer._solve(self, pixels, descriptors)
         finally:
             self.candidate_limit = regular
+        if (not allow_spatial_rescue or solved is not None
+                or self.last_diagnostic.get('verifiedCandidateCount') != 0
+                or not self.last_diagnostic.get('geometryRejectCounts', {}).get('image_support_degenerate')
+                or (reference := RouteLocalizer._recent_reference_candidate(self)) is None):
+            return solved
+        radius = self.SPATIAL_RESCUE_RADIUS
+        indices = self.np.flatnonzero(self.visibility[max(0, reference-radius):reference+radius+1].any(axis=0))
+        began = time.perf_counter()
+        solved = self._solve_subset(pixels, descriptors, indices)
+        self.last_diagnostic.update(spatialRescueReference=reference, spatialRescueLandmarks=len(indices),
+                                    spatialRescuePnPMs=(time.perf_counter()-began)*1000,
+                                    spatialRescueVerified=solved is not None)
+        return solved
 
     def _flow(self):
         cv, np = self.cv, self.np
@@ -137,9 +157,23 @@ class AnchoredRouteLocalizer(RouteLocalizer):
             solved = None
         if solved is not None:
             self.last_diagnostic["method"] = "map_anchored_flow"
+            if (self.REFRESH_WEAK_FLOW and not self._early_refresh_attempted and age >= self.MIN_EARLY_REFRESH_AGE
+                    and solved[2] < 2 * self.MIN_FLOW_INLIERS):
+                self._early_refresh_attempted = True
+                refreshed = self._solve_descriptors()
+                use_refresh = bool(refreshed is not None and refreshed[2] > solved[2]
+                                   and self.np.linalg.norm(refreshed[0] - solved[0]) <= trace_step_scale(self.lengths)
+                                   and self.np.trace(refreshed[1] @ solved[1].T) >= 1 + 2 * math.cos(math.radians(8.)))
+                self.last_diagnostic["weakFlowRefreshAccepted"] = use_refresh
+                if use_refresh:
+                    self.last_diagnostic["method"] = "descriptor_pnp"
+                    solved = refreshed
         else:
             self.last_diagnostic["method"] = "descriptor_pnp"
-            solved = self._solve_descriptors()
+            if may_track and self.SPATIAL_RESCUE_RADIUS:
+                solved = self._solve_descriptors(allow_spatial_rescue=True)
+            else:
+                solved = self._solve_descriptors()
         self._solution = solved
         return solved
 
@@ -158,6 +192,7 @@ class AnchoredRouteLocalizer(RouteLocalizer):
                                  ids[selected].copy())
                 if self.last_diagnostic["method"] == "descriptor_pnp":
                     self._descriptor_at = frame.received_at
+                    self._early_refresh_attempted = False
             else:
                 self._anchors, self._descriptor_at = None, None
             self.last_diagnostic["state"] = pose.state

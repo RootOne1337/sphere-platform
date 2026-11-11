@@ -29,6 +29,7 @@ class FaggioHandoff:
     """Require two fresh geometric votes and a ready incoming controller."""
 
     MAX_TERMINAL_HOLD_SECONDS = .75
+    PRIMARY_WARMUP_SECONDS = 1.5
 
     def __init__(self, overlap):
         import numpy as np
@@ -44,6 +45,11 @@ class FaggioHandoff:
         self.previous = None
         self.last_geometry = None
         self.terminal_hold_at = None
+
+    def can_warm_primary(self, source_seconds):
+        """Allow a fresh descriptor tracker to collect evidence before the seam."""
+        return (source_seconds is not None
+                and self.first - self.PRIMARY_WARMUP_SECONDS <= source_seconds < self.last - .5)
 
     def hold_for_transition(self, plan, source_seconds, now):
         """Allow a short neutral wait for a second map to confirm a recovered pose."""

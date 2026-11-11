@@ -521,6 +521,11 @@ def test_overlap_checks_held_out_views_and_handoff_checks_live_frames(tmp_path):
     assert overlap['centerP95ReferenceSteps'] < 1e-8
 
     gate = FaggioHandoff(overlap)
+    assert not gate.can_warm_primary(None)
+    assert not gate.can_warm_primary(gate.first - 1.501)
+    assert gate.can_warm_primary(gate.first - 1.5)
+    assert gate.can_warm_primary(gate.first)
+    assert not gate.can_warm_primary(gate.last - .5)
     plan = dict(phase='following', speedAccepted=True)
 
     def observe(seq, now, age=150, digest=None, center=shifted[3], source_seconds=3.5, next_plan=plan):

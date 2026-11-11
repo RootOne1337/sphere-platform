@@ -182,6 +182,82 @@ class AnchoredTrackingTests(unittest.TestCase):
         self.assertEqual(self.tracker.last_diagnostic['method'], 'descriptor_pnp')
         self.assertEqual(self.tracker.last_diagnostic['flowBelowRequiredInliers'], 23)
 
+    def test_thinning_flow_refreshes_with_more_agreeing_current_anchors(self):
+        from unittest.mock import patch
+
+        self.confirm()
+        self.tracker.REFRESH_WEAK_FLOW = True
+        self.tracker._descriptor_at = self.now - .34
+        flow = self.tracker._flow
+
+        def thinning_flow():
+            center, rotation, _, error, ids, pixels = flow()
+            return center, rotation, 32, error, ids[:32], pixels[:32]
+
+        with patch.object(self.tracker, '_flow', side_effect=thinning_flow):
+            pose, _ = self.observe()
+
+        self.assertEqual(pose.state, "localized")
+        self.assertGreater(pose.inliers, 32)
+        self.assertIs(self.tracker.last_diagnostic["weakFlowRefreshAccepted"], True)
+        self.assertEqual(self.tracker.last_diagnostic["method"], "descriptor_pnp")
+        self.assertEqual(self.tracker._descriptor_at, self.now)
+
+    def test_disagreeing_refresh_does_not_replace_verified_flow_or_retry_on_every_frame(self):
+        from unittest.mock import patch
+
+        self.confirm()
+        self.tracker.REFRESH_WEAK_FLOW = True
+        descriptor_at = self.tracker._descriptor_at = self.now - .34
+        flow = self.tracker._flow
+
+        def thinning_flow():
+            center, rotation, _, error, ids, pixels = flow()
+            return center, rotation, 32, error, ids[:32], pixels[:32]
+
+        def disagreeing_descriptors():
+            center, rotation, _, error, ids, pixels = flow()
+            return center + [50., 0., 0.], rotation, len(ids), error, ids, pixels
+
+        with patch.object(self.tracker, '_flow', side_effect=thinning_flow), \
+                patch.object(self.tracker, '_solve_descriptors', side_effect=disagreeing_descriptors) as refresh:
+            pose, _ = self.observe()
+            self.assertIs(self.tracker.last_diagnostic["weakFlowRefreshAccepted"], False)
+            self.assertEqual(pose.state, "localized")
+            pose, _ = self.observe()
+            self.assertNotIn("weakFlowRefreshAccepted", self.tracker.last_diagnostic)
+            refresh.assert_called_once()
+
+        self.assertEqual(pose.state, "localized")
+        self.assertEqual(self.tracker.last_diagnostic["method"], "map_anchored_flow")
+        self.assertEqual(self.tracker._descriptor_at, descriptor_at)
+
+    def test_spatial_retry_requires_a_recent_confirmed_reference_and_no_global_candidate(self):
+        from unittest.mock import patch
+        from motor_worker.route_localization import RouteLocalizer
+
+        self.confirm()
+        self.tracker.SPATIAL_RESCUE_RADIUS = 5
+        self.tracker.last_received += .2
+        recovered = object()
+
+        def global_search(localizer, _pixels, _descriptors):
+            localizer.last_diagnostic.update(verifiedCandidateCount=candidate_count,
+                                            geometryRejectCounts={"image_support_degenerate": 1})
+            return None
+
+        with patch.object(RouteLocalizer, '_solve', global_search), \
+                patch.object(self.tracker, '_solve_subset', return_value=recovered) as retry:
+            candidate_count = 0
+            self.assertIs(self.tracker._solve_descriptors(allow_spatial_rescue=True), recovered)
+            self.assertIs(self.tracker.last_diagnostic["spatialRescueVerified"], True)
+            candidate_count = 2
+            self.assertIsNone(self.tracker._solve_descriptors(allow_spatial_rescue=True))
+            candidate_count = 0
+            self.tracker.last_received += .6
+            self.assertIsNone(self.tracker._solve_descriptors(allow_spatial_rescue=True))
+            retry.assert_called_once()
+
     def test_full_occlusion_clears_anchors_and_needs_global_reconfirmation(self):
         self.confirm()
         old_extract = self.tracker._extract

@@ -331,7 +331,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
            renderer_fallback=(), reference_lk_maps=(),
            descriptor_refresh_seconds=.8, reference_neighborhood=False, reference_temporal=False,
            reference_refresh_seconds=.8, reference_distinct_support=False, reference_loss_context=False,
-           reference_recovery_jobs=(), constrain_pose_candidates=False, prefer_early_overlap=False):
+           reference_recovery_jobs=(), constrain_pose_candidates=False, prefer_early_overlap=False,
+           warm_primary_at_handoff=False, refresh_weak_flow=False, rescue_spatial_support=False):
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
 
     initialize_route_cpu_runtime()
@@ -364,6 +365,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
 
         DESCRIPTOR_MATCH_RATIO = .68 if strict_descriptor_ratio else AnchoredRouteLocalizer.DESCRIPTOR_MATCH_RATIO
         MAX_DESCRIPTOR_AGE = descriptor_refresh_seconds
+        REFRESH_WEAK_FLOW = refresh_weak_flow
+        SPATIAL_RESCUE_RADIUS = 5 if rescue_spatial_support else 0
         MIN_FLOW_INLIERS = (VehicleRouteFollower.MIN_POSE_INLIERS if visual_only
                             else AnchoredRouteLocalizer.MIN_FLOW_INLIERS)
         current_pixels = None
@@ -440,6 +443,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     if (len(recovery_jobs) != len(reference_recovery_jobs) or not recovery_jobs <= native_maps.keys()
             or (recovery_jobs and not (visual_only and reference_temporal))):
         raise ValueError('Reference recovery requires distinct, bound temporal LK maps and visual pace')
+    if warm_primary_at_handoff and not recovery_jobs.intersection(jobs[:-1]):
+        raise ValueError('Primary handoff warmup requires a recovery map with an incoming window')
     if (reference_neighborhood or reference_temporal) and not native_maps:
         raise ValueError('Reference neighborhoods require a bound Reference LK map')
     overlaps = []
@@ -466,7 +471,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                     or hashes['geometry.json'] != overlap[side + 'GeometrySha256']):
                 raise ValueError('Prepared route changed after its overlap audit')
     proof = proofs[0]
-    windows, handoffs, native_proofs, recoveries = [], [], [], []
+    windows, handoffs, native_proofs, recoveries, primary_warmups = [], [], [], [], []
     polls_without_frame = skipped_observer_frames = 0
     reference_duration = receipt['frames'][-1]['timestampUs'] / 1e6 if following_jobs else None
     rows, inputs, camera_probes = [], [], []
@@ -547,6 +552,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             descriptorMatchRatio=FaggioLocalizer.DESCRIPTOR_MATCH_RATIO,
             minimumFlowInliers=FaggioLocalizer.MIN_FLOW_INLIERS,
             descriptorRefreshSeconds=descriptor_refresh_seconds,
+            refreshWeakFlow=refresh_weak_flow,
+            rescueSpatialSupport=rescue_spatial_support,
             referenceNeighborhood=reference_neighborhood or reference_temporal,
             referenceTemporal=reference_temporal,
             referenceRefreshSeconds=reference_refresh_seconds if reference_temporal else None,
@@ -554,6 +561,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             referenceLossContext=reference_loss_context,
             referenceRecoveryJobs=[str(source) for source in jobs if source in recovery_jobs],
             referenceRecoverySwitches=recoveries,
+            warmPrimaryAtHandoff=warm_primary_at_handoff, handoffPrimaryWarmups=primary_warmups,
             constrainPoseCandidates=constrain_pose_candidates,
             referenceLKMaps=[dict(job=str(source), route=str(path), sha256=digest)
                              for source, (path, digest) in native_maps.items()],
@@ -758,6 +766,20 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         window = windows[active]
                         observed_window = active
                         gate = window['gate']
+                        if (warm_primary_at_handoff and gate and gate.can_warm_primary(last_source_time)
+                                and window['job'] in recovery_jobs
+                                and isinstance(window['tracker'], FaggioReferenceLocalizer)):
+                            # The driver keeps its route and reachability state. The
+                            # replacement needs its own votes from new live images.
+                            primary = FaggioLocalizer(window['driver'].route, recovery_candidate_limit=8,
+                                                      **window['trackerArgs'])
+                            window['tracker'].close()
+                            window['tracker'] = primary
+                            gate.previous = None
+                            stationary.reset()
+                            primary_warmups.append(dict(window=active, sequence=sequence,
+                                                        lastSourceSeconds=last_source_time,
+                                                        firstSharedSeconds=gate.first))
                         args = (sample.get('kmh'), sequence, received_at, rgb,
                                 bool(sample['state']['held'] or sample['pedal']))
                         next_pose = None
@@ -1029,6 +1051,10 @@ def main():
                         help='compare a tighter descriptor ratio while keeping all geometry gates')
     parser.add_argument('--descriptor-refresh-seconds', type=float, choices=(.8, 1.6, 3.2), default=.8,
                         help='compare refresh intervals while verifying current map-anchor PnP on every frame')
+    parser.add_argument('--refresh-weak-flow', action='store_true',
+                        help='refresh a thinning flow track from current agreeing descriptor measurements')
+    parser.add_argument('--rescue-spatial-support', action='store_true',
+                        help='retry one wider neighborhood after poor image coverage on a recent track')
     parser.add_argument('--reference-lk', nargs=3, metavar=('JOB', 'ROUTE', 'SHA256'),
                         action='append', default=[], help='use source-bound measured Reference LK for one job')
     parser.add_argument('--reference-lk-on-loss', type=Path, metavar='JOB', action='append', default=[],
@@ -1049,6 +1075,8 @@ def main():
                         help='reject unreachable pose candidates before confirmation')
     parser.add_argument('--prefer-early-overlap', action='store_true',
                         help='use the first verified edge when a complete overlap fails and both edges qualify')
+    parser.add_argument('--warm-primary-at-handoff', action='store_true',
+                        help='reacquire with the primary descriptors before a verified seam after native recovery')
     parser.add_argument('--report-roads', type=Path, help='generate reports with this inspected road graph')
     parser.add_argument('--report-teacher', type=Path, help='include this native road reference in the reports')
     args = parser.parse_args()
@@ -1086,6 +1114,8 @@ def main():
            reference_loss_context=args.reference_loss_context,
            reference_recovery_jobs=tuple(path.resolve() for path in args.reference_lk_on_loss),
            constrain_pose_candidates=args.constrain_pose_candidates, prefer_early_overlap=args.prefer_early_overlap,
+           warm_primary_at_handoff=args.warm_primary_at_handoff, refresh_weak_flow=args.refresh_weak_flow,
+           rescue_spatial_support=args.rescue_spatial_support,
            reference_lk_maps=tuple((Path(job).resolve(), Path(path).resolve(), sha)
                                    for job, path, sha in args.reference_lk))
     if args.report_roads:
