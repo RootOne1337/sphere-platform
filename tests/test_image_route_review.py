@@ -390,6 +390,13 @@ def test_foreground_job_preempts_only_owned_archive_worker(image_review_http):
     original_input = {file.name: file.read_bytes() for file in (job / "input").iterdir()}
     assert request("POST", path)[0] == 200
     wait_archive_phase(request, job, "running")
+    workspace = job / "image-route-workspace"
+    staging = workspace / ".image-route-review-building-detached"
+    staging.mkdir()
+    (staging / "partial.npz").write_bytes(b"owned staging")
+    (workspace / "builder.lock").mkdir()
+    unrelated = job / ".image-route-review-building-legacy"
+    unrelated.mkdir()
     status, body = request("POST", other_path)
     assert (status, json.loads(body)["error"]) == (409, "image_route_busy")
     assert len(children) == 1 and children[0].poll() is None
@@ -399,6 +406,8 @@ def test_foreground_job_preempts_only_owned_archive_worker(image_review_http):
     assert status == 200 and json.loads(body)["phase"] == "uploading"
     assert wait_archive_phase(request, job, "cancelled")["execution_qualified"] is False
     assert children[0].stopped and children[0].poll() is not None
+    assert not staging.exists() and not (workspace / "builder.lock").exists()
+    assert unrelated.is_dir()
     assert (job / "image-route-workspace/CANCEL").is_file()
     assert not (job / "CANCEL").exists()
     assert (job / "state.json").read_bytes() == original_state

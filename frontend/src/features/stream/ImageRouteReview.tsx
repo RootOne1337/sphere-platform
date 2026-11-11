@@ -172,12 +172,15 @@ function BoundImageRouteReview({id, capability, manifestSha, frames, refresh, on
       } catch (error) {
         if (retired) return;
         if (error instanceof ReconstructionResponseError) {
-          if (error.status === 409 || error.status === 503) {
-            launchError = error.message === 'image_route_source_incomplete'
-              ? 'Дождитесь полной загрузки исходной записи.'
-              : error.status === 409
-                ? 'Обработчик занят. Попробуйте позже.'
-                : 'Сейчас не хватает ресурсов для проверки. Попробуйте позже.';
+          const denial = error.status === 409 && error.message === 'image_route_source_incomplete'
+            ? 'Дождитесь полной загрузки исходной записи.'
+            : error.status === 409 && error.message === 'image_route_busy'
+              ? 'Обработчик занят. Попробуйте позже.'
+              : error.status === 503 && error.message === 'image_route_resources'
+                ? 'Сейчас не хватает ресурсов для проверки. Попробуйте позже.'
+                : undefined;
+          if (denial) {
+            launchError = denial;
             showAvailable();
             return;
           }

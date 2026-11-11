@@ -207,12 +207,15 @@ test.each([
   expect(startRequests()).toHaveLength(1);
 });
 
-test('a lost launch response is resolved through GET without resubmission', async () => {
+test.each([
+  new TypeError('lost launch response'),
+  new ReconstructionResponseError(503, 'local_file_unavailable_inspect_job_status'),
+])('an uncertain launch response is resolved through GET without resubmission (%s)', async (failure) => {
   jest.useFakeTimers();
   jest.mocked(reconstructionRequest)
     .mockRejectedValueOnce(missingReview())
     .mockResolvedValueOnce(reviewResponse(idleRecording))
-    .mockRejectedValueOnce(new TypeError('lost launch response'))
+    .mockRejectedValueOnce(failure)
     .mockRejectedValueOnce(missingReview())
     .mockResolvedValueOnce(reviewResponse({...idleRecording, image_route_review: {phase: 'pending'}}))
     .mockResolvedValueOnce(reviewResponse(fixture()));

@@ -314,6 +314,22 @@ def _cleanup(folder, job):
         shutil.rmtree(folder)
 
 
+def _detached_staging(job):
+    workspace = job / "image-route-workspace"
+    if (workspace.resolve(strict=True) != workspace or not workspace.is_dir()
+            or not (workspace / "DETACHED").is_file()):
+        raise ValueError("image_route_detached_workspace")
+    return workspace / ".image-route-review-building-detached", workspace / "builder.lock"
+
+
+def cleanup_detached(job):
+    """Reclaim this workspace's staging only after its owned child has exited."""
+    temporary, lock = _detached_staging(job)
+    _cleanup(temporary, temporary.parent)
+    if lock.is_dir() and not lock.is_symlink() and not lock.is_junction():
+        lock.rmdir()
+
+
 def _checked_npz(path, np):
     # Inspect shape/dtype *before* np.load can allocate from an untrusted NPY
     # header. A small compressed ZIP alone is not a memory bound.
@@ -500,9 +516,12 @@ def run(job, mask="game", *, check=None, progress=None, limits=Limits(), detache
         raise ValueError("image_route_video_binding")
     references, queries = frame_plan(capture, limits)
     cv, np = _runtime()
-    temporary = job / (".image-route-review-building-" + uuid.uuid4().hex)
-    lock = job / ".image-route-review-builder.lock"
-    lock.mkdir()  # One builder, including callers outside the jobs service.
+    if detached:
+        temporary, lock = _detached_staging(job)
+    else:
+        temporary = job / (".image-route-review-building-" + uuid.uuid4().hex)
+        lock = job / ".image-route-review-builder.lock"
+    lock.mkdir()
     try:
         if os.path.lexists(destination):
             raise FileExistsError("image_route_output_already_exists")
@@ -707,10 +726,12 @@ def run(job, mask="game", *, check=None, progress=None, limits=Limits(), detache
             cache_bytes=cache_bytes,
             seconds=time.monotonic() - started,
             source_manifest_sha256=before["manifest.json"],
+            verification_degraded=incomplete_queries > 0,
+            verification_errors=verification_errors,
             execution_qualified=False,
         )
     finally:
-        _cleanup(temporary, job)
+        _cleanup(temporary, temporary.parent)
         lock.rmdir()
 
 

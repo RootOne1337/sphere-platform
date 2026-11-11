@@ -261,26 +261,28 @@ class DetachedImageReview:
         process = None
         try:
             with (folder / "worker.log").open("xb") as log:
+                write_json(folder / "state.json", {"phase": "running"})
                 process = spawn_owned(
                     [*_command(PYTHON, job, mask), "--detached"], cwd=ROOT, stdin=subprocess.DEVNULL,
                     stdout=log, stderr=subprocess.STDOUT,
                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)
                     | getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0),
                 )
-            write_json(folder / "state.json", {"phase": "running"})
         except Exception:
-            if process is not None:
-                task = cls(job, folder, process)
-                task.stop("image_route_worker_start_failed")
-                return task
-            write_json(folder / "state.json", {"phase": "failed", "error": "image_route_worker_start_failed"})
-            return None
+            if process is None:
+                write_json(folder / "state.json", {"phase": "failed", "error": "image_route_worker_start_failed"})
+                return None
+            # A failure closing the parent's log handle cannot orphan the
+            # child. The service still adopts and watches the exact process.
         return cls(job, folder, process)
 
     def stop(self, reason):
         if self.stop_reason is None:
             self.stop_reason = reason
-            (self.folder / "CANCEL").touch(exist_ok=True)
+            try:
+                (self.folder / "CANCEL").touch(exist_ok=True)
+            except OSError:
+                pass  # The owned process handle remains the stop authority.
         if self.process.poll() is None:
             try:
                 self.process.wait(timeout=0.25)
@@ -289,6 +291,7 @@ class DetachedImageReview:
 
     def poll(self):
         """Return true once the process is reaped and its status is published."""
+        from scripts.pilot.image_route_builder import cleanup_detached
         from scripts.pilot.image_route_review import read_image_route_review
 
         if self.process.poll() is None:
@@ -301,16 +304,21 @@ class DetachedImageReview:
             else:
                 return False
         self.process.close()
+        try:
+            cleanup_detached(self.job)
+        except (OSError, ValueError):
+            pass  # Keep the terminal outcome even if an external handle holds staging.
         result = {"phase": "failed", "error": self.stop_reason or "image_route_worker_failed"}
         if self.stop_reason in {"image_route_preempted", "image_route_preparation_cancelled"}:
             result["phase"] = "cancelled"
-        if self.stop_reason is None and self.process.returncode == 0:
+        if ((self.stop_reason is None and self.process.returncode == 0)
+                or (self.job / "image-route-review").is_dir()):
             try:
                 read_image_route_review(self.job)
                 result = {"phase": "ready"}
             except (OSError, ValueError, TypeError):
                 result["error"] = "image_route_worker_result_invalid"
         # A restart can fence the workspace independently of an old watcher.
-        if read_status(self.job).get("error") != "image_route_service_restarted":
+        if (read_status(self.job) or {}).get("error") != "image_route_service_restarted":
             write_json(self.folder / "state.json", result)
         return True
