@@ -114,7 +114,47 @@ def test_competing_global_geometry_is_not_hidden_by_a_local_hint(source, monkeyp
     monkeypatch.setattr(neighborhood, 'evaluate_reference', competing)
     assert tracker._solve() is None
     assert tracker.last_diagnostic['verifiedCandidateCount'] == 2
+    assert tracker.last_diagnostic['retryReferenceIndex'] is None
     assert not tracker._winner_current_verified
+
+
+def test_fourth_ranked_reference_must_supply_independent_current_geometry(source, monkeypatch):
+    tracker, now, world, pixels = source
+    tracker._tiny = np.arange(12, dtype=np.float32)[:, None]
+    tracker._thumbnail = lambda gray: np.zeros(1, np.float32)
+    checked = []
+
+    def evaluate(owner, gray, at):
+        checked.append(at)
+        return (40, owner._verify_correspondences(world, pixels)) if at == 3 else (0, None)
+
+    monkeypatch.setattr(neighborhood, 'evaluate_reference', evaluate)
+    for sequence in (1, 2, 3):
+        pose = observe(tracker, now, sequence)
+        assert pose.state == ('localized' if sequence == 3 else 'confirming')
+        assert tracker.last_diagnostic['retryReferenceIndex'] == 3
+        now[0] += .1
+    assert checked == [0, 1, 2, 3] * 3
+    assert pose.inliers == 40
+
+
+def test_gradient_retry_uses_only_unchecked_views_within_the_shared_budget(source, monkeypatch):
+    tracker, _, world, pixels = source
+    tracker._tiny = np.arange(12, dtype=np.float32)[:, None]
+    tracker._gray = np.zeros((540, 960), np.uint8)
+    tracker._thumbnail = lambda gray: np.zeros(1, np.float32)
+    tracker._local_candidates = lambda: ([0, 1, 4, 5, 6], .1)
+    monkeypatch.setattr(tracker._gradient_ranks, 'rank', lambda gray: np.array([4, 3, 8, 9]))
+    checked = []
+
+    def evaluate(owner, gray, at):
+        checked.append(at)
+        return (40, owner._verify_correspondences(world, pixels)) if at == 8 else (0, None)
+
+    monkeypatch.setattr(neighborhood, 'evaluate_reference', evaluate)
+    assert tracker._solve()[2] == 40
+    assert checked == [0, 1, 2, 4, 5, 6, 3, 8]
+    assert tracker.last_diagnostic['gradientReferenceIndices'] == [8]
 
 
 def test_new_capture_retires_and_clears_hint_without_evaluating_images(source, monkeypatch):

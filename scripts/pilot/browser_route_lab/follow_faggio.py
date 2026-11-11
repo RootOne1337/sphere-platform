@@ -266,7 +266,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
            following_jobs=(), coast_first=False, smooth_recorded_speed=False, visual_pace_limit=None,
            refresh_headroom=False, full_throttle_stress=False, strict_descriptor_ratio=False, heading_preview=False,
            renderer_fallback=(), reference_lk_maps=(),
-           descriptor_refresh_seconds=.8, reference_neighborhood=False):
+           descriptor_refresh_seconds=.8, reference_neighborhood=False, reference_temporal=False):
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
 
     initialize_route_cpu_runtime()
@@ -316,7 +316,11 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             return solved
 
     reference_solver = ReferenceLKConfirmationLocalizer
-    if reference_neighborhood:
+    if reference_temporal:
+        from scripts.pilot.browser_route_lab.reference_temporal import ReferenceTemporalLocalizer
+
+        reference_solver = ReferenceTemporalLocalizer
+    elif reference_neighborhood:
         from scripts.pilot.browser_route_lab.reference_neighborhood import (
             ReferenceNeighborhoodLocalizer,
         )
@@ -355,7 +359,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     native_maps = {source: (path, digest) for source, path, digest in reference_lk_maps}
     if len(native_maps) != len(reference_lk_maps) or not native_maps.keys() <= set(jobs):
         raise ValueError('Reference LK maps must name distinct jobs in the drive')
-    if reference_neighborhood and not native_maps:
+    if (reference_neighborhood or reference_temporal) and not native_maps:
         raise ValueError('Reference neighborhoods require a bound Reference LK map')
     overlaps = []
     if following_jobs:
@@ -384,7 +388,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     windows, handoffs, native_proofs = [], [], []
     reference_duration = receipt['frames'][-1]['timestampUs'] / 1e6 if following_jobs else None
     rows, inputs, camera_probes = [], [], []
-    recent_frames, recent_qualified_frames = deque(maxlen=10), deque(maxlen=10)
+    # Keep the actual receiver images for a complete 15 s loss at 8 Hz.
+    # The separate continuous H.264 recording uses a different encoder.
+    recent_frames, recent_qualified_frames = deque(maxlen=128), deque(maxlen=10)
     probe = StationaryPitchProbe(sweeps=3 if visual_only else 1)
     stationary = StationaryImageEvidence()
     pedals = AnalogPedals(visual_pace_limit if visual_only else speed_cap, coast_first=coast_first,
@@ -406,10 +412,14 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         'scripts/pilot/browser_route_lab/follow_faggio.py',
         'motor_worker/route_reference_lk.py',
     )}
-    if reference_neighborhood:
+    if reference_neighborhood or reference_temporal:
         for name in ('scripts/pilot/browser_route_lab/reference_neighborhood.py',
-                     'scripts/pilot/check_route_coarse_retrieval.py'):
+                     'scripts/pilot/check_route_coarse_retrieval.py',
+                     'scripts/pilot/route_epipolar_proposals.py'):
             runtime_hashes[name] = file_sha(REPO / name)
+    if reference_temporal:
+        name = 'scripts/pilot/browser_route_lab/reference_temporal.py'
+        runtime_hashes[name] = file_sha(REPO / name)
 
     def save_live():
         # Re-encoding the entire run on the input thread can exceed the
@@ -450,7 +460,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             descriptorMatchRatio=FaggioLocalizer.DESCRIPTOR_MATCH_RATIO,
             minimumFlowInliers=FaggioLocalizer.MIN_FLOW_INLIERS,
             descriptorRefreshSeconds=descriptor_refresh_seconds,
-            referenceNeighborhood=reference_neighborhood,
+            referenceNeighborhood=reference_neighborhood or reference_temporal,
+            referenceTemporal=reference_temporal,
             referenceLKMaps=[dict(job=str(source), route=str(path), sha256=digest)
                              for source, (path, digest) in native_maps.items()],
             referenceLKProofs=[dict(route=str(path), sourceHashes=hashes,
@@ -855,6 +866,8 @@ def main():
                         action='append', default=[], help='use source-bound measured Reference LK for one job')
     parser.add_argument('--reference-neighborhood', action='store_true',
                         help='also test nearby views after this localizer confirms its own current pose')
+    parser.add_argument('--reference-temporal', action='store_true',
+                        help='track verified native landmarks on adjacent live images between reference checks')
     parser.add_argument('--heading-preview', action='store_true',
                         help='compare steering with a bounded preview of recorded camera headings')
     parser.add_argument('--report-roads', type=Path, help='generate reports with this inspected road graph')
@@ -886,6 +899,7 @@ def main():
            heading_preview=args.heading_preview, renderer_fallback=tuple(path.resolve() for path in args.renderer_fallback),
            descriptor_refresh_seconds=args.descriptor_refresh_seconds,
            reference_neighborhood=args.reference_neighborhood,
+           reference_temporal=args.reference_temporal,
            reference_lk_maps=tuple((Path(job).resolve(), Path(path).resolve(), sha)
                                    for job, path, sha in args.reference_lk))
     if args.report_roads:

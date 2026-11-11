@@ -101,7 +101,7 @@ class VisualPaceFollower(VehicleRouteFollower):
     """Reuse the pursuit and freshness gates with relative units at the boundary."""
 
     FULL_THROTTLE_FORWARD_COAST_SECONDS = 4.
-    WINDOWED_FORWARD_COAST_SECONDS = 5.
+    WINDOWED_FORWARD_COAST_SECONDS = 7.
 
     def __init__(self, route, reference, *, pace_cap, full_throttle_stress=False,
                  windowed=False, **options):
@@ -110,7 +110,9 @@ class VisualPaceFollower(VehicleRouteFollower):
 
     @classmethod
     def coast_limit(cls, windowed, full_throttle_stress):
-        # The high-speed lab still requires measured distance and fresh votes.
+        # In the chained lab run a neutral coast and the subsequent visual
+        # confirmation can take more than five seconds. Distance remains
+        # bounded by the recorded envelope and recent measured progress.
         if windowed:
             return cls.WINDOWED_FORWARD_COAST_SECONDS
         if full_throttle_stress:
