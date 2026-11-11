@@ -682,6 +682,8 @@ python -m scripts.pilot.browser_route_lab.follow_faggio --job $job --record $rec
 
 `--parent-record` binds a slice to the original spawn and speed timeline. Use `--analog-pedals --end-handbrake --record-drive` for the native trigger and original canvas capture. `--observation-hz 8` selects the faster request cadence for controlled comparisons. Repeat `--next-job` for each following window to require the full source interval and pass all overlap checks before driving. Validate the finished run from the saved receipt and continuous capture before commissioning a new independent route.
 
+For a checkpoint trial, use the same verified chain with `--visual-pace-limit`, `--camera-diagnostic` and `--lab-start-frame N`, where `N` is an interior zero-based frame index in the parent recording. Use a fresh output directory for each trial. The laboratory uses the recorded viewpoint to place the scooter and choose the initial map window. The controller starts a new episode and acquires its pose from the live image. The receipt records the requested placement and the camera after mounting. Compare these with the first recognized position and report any skipped distance separately from driven coverage.
+
 When the pinned learned matcher completed geometric verification before a failure, run `python -m scripts.pilot.browser_route_lab.recover_window --source <existing-job> --job <new-job>` with the same lab interpreter. This retries global optimization from a verified copy of those measurements and runs the normal sparse and runtime-map checks.
 
 In the lab environment with SciPy installed, replay query calibration on a

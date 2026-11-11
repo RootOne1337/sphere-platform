@@ -25,12 +25,29 @@ from scripts.pilot.browser_route_lab.follow_faggio import (
     browser_clock_origin,
     full_throttle_keys,
     input_blocked_by,
+    lab_checkpoint,
     motion_keys,
     reference_source,
     reserve_next_frame,
 )
 from scripts.pilot.browser_route_lab.follow_world import file_sha
 from scripts.pilot.browser_route_lab.teach_faggio import shift_lane_interval
+
+
+def test_lab_checkpoint_uses_the_parent_frame_and_latest_covering_window():
+    frames = [{'timestampUs': i * 1_000_000,
+               'shareUrl': 'https://samp.directory/ru/tools/world?at=2,3,4&to=5,7,4'}
+              for i in range(7)]
+    overlaps = [{'firstSharedSeconds': 2.}, {'firstSharedSeconds': 4.}]
+    assert lab_checkpoint({'frames': frames}, overlaps, 4) == {
+        'frameIndex': 4, 'referenceSeconds': 4., 'window': 2,
+        'requestedPlacement': {'at': [2., 3., 4.], 'to': [5., 7., 4.]},
+    }
+    with pytest.raises(ValueError, match='interior frame'):
+        lab_checkpoint({'frames': frames}, overlaps, 6)
+    frames[4]['shareUrl'] = 'https://samp.directory/ru/tools/world?at=2,3,4&to=2,3,8'
+    with pytest.raises(ValueError, match='usable browser placement'):
+        lab_checkpoint({'frames': frames}, overlaps, 4)
 
 
 def test_teacher_lane_offset_tapers_and_preserves_the_original_path_outside_interval():

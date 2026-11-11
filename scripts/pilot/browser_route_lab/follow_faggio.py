@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import math
 import secrets
 import sys
 import time
@@ -138,6 +139,23 @@ def reference_source(record, parent_record):
             or receipt['frames'][-1]['timestampUs'] != partition['lastTimestampUs'] - partition['firstTimestampUs']):
         raise ValueError('First slice does not match its original recording')
     return parent, parent_record, receipt['frames'][-1]['timestampUs'] / 1e6
+
+
+def lab_checkpoint(receipt, overlaps, frame_index):
+    """Read a placement from the teacher capture for an isolated test start."""
+    frames = receipt['frames']
+    if not overlaps or not 0 < frame_index < len(frames) - 1:
+        raise ValueError('A lab checkpoint needs an interior frame of the verified route chain')
+    frame = frames[frame_index]
+    placement = lab.read_share(frame.get('shareUrl', ''))
+    if (placement is None or any(len(point) != 3 or not all(map(math.isfinite, point))
+                                for point in placement.values())
+            or math.dist(placement['at'][:2], placement['to'][:2]) < 1.):
+        raise ValueError('The checkpoint frame has no usable browser placement')
+    seconds = frame['timestampUs'] / 1e6
+    window = sum(seconds >= overlap['firstSharedSeconds'] for overlap in overlaps)
+    return dict(frameIndex=frame_index, referenceSeconds=seconds, window=window,
+                requestedPlacement=placement)
 
 
 class StationaryPitchProbe:
@@ -345,7 +363,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
            reference_refresh_seconds=.8, reference_distinct_support=False, reference_loss_context=False,
            reference_recovery_jobs=(), constrain_pose_candidates=False, prefer_early_overlap=False,
            warm_primary_at_handoff=False, refresh_weak_flow=False, rescue_spatial_support=False,
-           camera_diagnostic=False, full_frame_reserve=None, retry_primary_after_native_loss=False):
+           camera_diagnostic=False, full_frame_reserve=None, retry_primary_after_native_loss=False,
+           lab_start_frame=None):
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
 
     initialize_route_cpu_runtime()
@@ -499,6 +518,10 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         if not checked['allOverlapsPassed'] or not checked['completeRecording']:
             raise ValueError('Full drive requires every shared window to pass its geometry audit')
         overlaps = checked['comparisons']
+    if lab_start_frame is not None and not (visual_only and following_jobs and camera_diagnostic):
+        raise ValueError('Lab checkpoints require the visual route chain and independent camera diagnostics')
+    checkpoint = lab_checkpoint(receipt, overlaps, lab_start_frame) if lab_start_frame is not None else None
+    initial_window = checkpoint['window'] if checkpoint else 0
     reference = None if visual_only else RecordedSpeed(steps if reference_end is None or following_jobs else [
         row for row in steps if row['seconds'] <= reference_end], smooth=smooth_recorded_speed)
     output.mkdir(parents=True, exist_ok=False)
@@ -576,6 +599,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         write_json(output / 'progress.json', dict(
             schema='sphere-browser-faggio-closed-loop-v1', phase=phase, failure=failure, completeEvidence=True,
             reference=str(speed_record), cameraReference=str(record),
+            labCheckpoint=checkpoint,
             referenceEndSeconds=reference_end if not following_jobs else None,
             referenceDurationSeconds=reference_duration, mapOverlaps=overlaps, preferEarlyOverlap=prefer_early_overlap,
             job=str(job), secondsLimit=seconds, speedCapKmh=None if visual_only else speed_cap,
@@ -643,7 +667,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     def add_input(state):
         inputs.extend(state['events'])
 
-    params = {name: ','.join(map(str, scenario[name])) for name in ('at', 'to')}
+    placement = checkpoint['requestedPlacement'] if checkpoint else scenario
+    params = {name: ','.join(map(str, placement[name])) for name in ('at', 'to')}
     url = f'{lab.WORLD}?{urlencode(dict(params, m="f", car="462.52.39.0.", probe="1"), safe=",")}'
 
     def observe(window, speed_kmh, sequence, received_at, rgb, moving, descriptors=None, *, allow_recovery=False,
@@ -760,10 +785,10 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                 if views is None:
                     raise ValueError('Recorded heading preview requires verified camera orientations')
                 window['heading_preview'] = RecordedHeadingPreview(tracker.route.source_seconds, views, lookahead or 1.25)
-        activate(windows[0])
+        activate(windows[initial_window])
         with sync_playwright() as playwright, ThreadPoolExecutor(max_workers=1) as pool:
-            if len(windows) > 1:
-                windows[0]['nextActivation'] = pool.submit(activate, windows[1])
+            if initial_window + 1 < len(windows):
+                windows[initial_window]['nextActivation'] = pool.submit(activate, windows[initial_window + 1])
             browser = playwright.chromium.launch(channel='chrome', headless=True)
             page = browser.new_page(viewport={'width': 1280, 'height': 720}, device_scale_factor=1)
             scene = conditions.install(page, renderer, desired, fallback=renderer_fallback,
@@ -776,6 +801,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             lab.enter_faggio(page, page.locator('canvas').first, resume)
             page.wait_for_timeout(3000)
             scene['actualStart'] = conditions.settle(page, scene, vehicle=True)
+            if checkpoint:
+                checkpoint['actualPlacement'] = lab.read_share(page.url)
+                checkpoint['actualRenderCamera'] = page.evaluate('globalThis.sphereLabRenderCamera')
             page.screenshot(path=str(output / 'first-browser.png'))
             capture = DriveCapture(page, output, seconds, fit_canvas=fit_source is not None) if record_drive else None
             page.evaluate(OBSERVER, dict(cameraDiagnostic=camera_diagnostic, width=width, height=height,
@@ -797,8 +825,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                               windowed=bool(following_jobs), **options)
                 return VehicleRouteFollower(*args, max_speed_kmh=speed_cap, **options)
 
-            active = 0
-            windows[0]['driver'] = make_driver(windows[0], first=True)
+            active = initial_window
+            windows[active]['driver'] = make_driver(windows[active], first=checkpoint is None)
             last_source_time = None
             phase = 'running'
             save_live()
@@ -1174,6 +1202,8 @@ def main():
     parser.add_argument('--steering-gain', type=float, default=1., help='calibrate the native steering axis')
     parser.add_argument('--camera-diagnostic', action='store_true',
                         help='Log the last rendered camera at frame receipt for offline scoring')
+    parser.add_argument('--lab-start-frame', type=int,
+                        help='Place the solo test scooter from a parent recording frame, then localize from live video')
     parser.add_argument('--observation-hz', type=int, choices=(5, 8), default=5,
                         help='compare fixed request cadences under the same 250 ms freshness checks')
     parser.add_argument('--record-drive', action='store_true', help='archive continuous live canvas footage')
@@ -1262,6 +1292,7 @@ def main():
            constrain_pose_candidates=args.constrain_pose_candidates, prefer_early_overlap=args.prefer_early_overlap,
            warm_primary_at_handoff=args.warm_primary_at_handoff, refresh_weak_flow=args.refresh_weak_flow,
            retry_primary_after_native_loss=args.retry_primary_after_native_loss,
+            lab_start_frame=args.lab_start_frame,
            rescue_spatial_support=args.rescue_spatial_support, camera_diagnostic=args.camera_diagnostic,
            full_frame_reserve=tuple(Path(value).resolve() if i not in (4, 6) else value
                                     for i, value in enumerate(args.full_frame_reserve)) if args.full_frame_reserve else None,
