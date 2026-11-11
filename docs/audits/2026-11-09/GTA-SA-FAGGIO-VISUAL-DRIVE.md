@@ -328,6 +328,61 @@ A separate report-only alignment used 55 original video-clock viewer positions t
 
 Evidence recipes and JSON reports are under `G:/SphereRouteLab/gta-sa-faggio`. The relevant names include `highway-v31-bridge-native-hint-real-helper-v1.json`, `v35-exact-oracle-v1.json`, `highway-v35-exact-native-rank4-ab-v1.json`, `highway-v35-curve-adjacent-pooling-ab-v1.json`, `highway-v36-controller-coast-replay-v1.json`, `highway-v37-exact-native-recovery-ab-v1.json`, `highway-v37-curve-reference-refresh-ab-v1.json`, `highway-v38-exact-rest-reference-sweep-v1.json`, `highway-v38-v39-xfeat-landmark-descriptors-v1.json`, `highway-v38-v39-epipolar-proposals-ab-v1.json` and `highway-v39-sequential-epipolar-switch-ab-v1.json`. Browser captures and receipts are in `faggio-east-coast-paced-chain-replay-v28` through `faggio-east-coast-paced-chain-replay-v41`. The original 120.077728 s highway recording still requires a complete collision-free live pass.
 
+### Independent pose scoring across routes
+
+`audit_drive_poses` scores the camera center of each localized observation against the rounded viewer position logged after the command. It binds the original video, its frame index, the map pinned in the run receipt and the observation's map and frame identity. It fits the similarity on two thirds of the source cameras and scores the remaining third before using the alignment to compare live poses. A reported following position also requires the browser freshness interval and the recorded controller's following decision. This measures decision evidence at the observed position. Coordinates can be rounded and delayed by the viewer. The five-unit threshold below applies to the audit. The solver receives no viewer coordinates and the test does not set a runtime tolerance.
+
+| Archived drive | Source coverage and finish | Alignment held-out p95 | Following XY error p95 | Following observations above 5 map units |
+| --- | --- | ---: | ---: | ---: |
+| City v3, seed `1521915279` | 85.092 s source, confirmed finish at 107.879 s of replay | 2.47 | 2.46 | 0/994 |
+| City v9, same independent source | Confirmed finish at 99.695 s of replay | 2.47 | 2.44 | 0/881 |
+| Highway v41, bridge window | Original 120.078 s source, replay ended at 92.398 s wall time | 4.22 | 32.02 | 19/19 |
+
+Highway opening and coastal curve have alignment p95 errors of 14.56 and 6.32 map units on their held-out teacher positions. The report displays those estimates with a separate color and does not use them to assess the five-unit threshold. The city runs are an independent route control with the sparse tracker. They predate the native evidence change below.
+
+Generate the JSON and its figure from the lab's existing run folders.
+
+```powershell
+python -m scripts.pilot.browser_route_lab.audit_drive_poses --teacher $teacher --run $run --error-budget 5 --output $audit
+python -m scripts.pilot.browser_route_lab.plot_drive_pose_audit --audit "Run" $audit --output $figure
+```
+
+The figure accepts repeated `--audit LABEL FILE` arguments for comparison. The measured results are `highway-v41-absolute-pose-audit-v1.json`, `city-v3-absolute-pose-audit-v1.json`, `city-v9-absolute-pose-audit-v1.json` and `highway-city-absolute-pose-comparison-v2.png`.
+
+### Repeated measured support after visual loss
+
+Six RGB-distinct observations at the end of v41 had exactly the same 33 world-to-image inlier pairs from one native reference. Two of those observations authorized throttle at a 31.60-map-unit error. Repeating three distinct RGB hashes confirmed that pose without adding any different geometric measurements. A separate dispersion check found that a simple screen coverage threshold also removes good city observations.
+
+The lab option `--reference-distinct-support` with `--reference-temporal` withholds a pose vote during acquisition when it repeats an exact set of XYZ and pixel pairs in the existing five-slot, one-second window. It compares the measured pairs regardless of order. Unknown or expired evidence still leaves movement unconfirmed. The option uses the existing confirmation budget and is disabled by default.
+
+The exact JPEG replay `highway-v41-exact-distinct-support-observe-ab-v1.json` started both localizers at archived unknown observations and passed nine consecutive RGB-verified worker images, sequences 1827–1851, through `observe()`. The baseline reproduced nine original states, inlier counts and pose outputs, including four localized observations. The option produced zero localized observations and no more than one vote at a time. This replay did not send input. Eight earlier high-error movement observations on this bridge used varying inlier pairs, so exact deduplication does not address that failure. Next test wider independent geometry or verified displacement across a gap. Similar appearance and consistent reprojection can recur at distinct locations, as studied by [Zaffar et al.](https://openaccess.thecvf.com/content/CVPR2024/papers/Zaffar_On_the_Estimation_of_Image-matching_Uncertainty_in_Visual_Place_Recognition_CVPR_2024_paper.pdf).
+
+The strict native export rejected the archived city model with `component_merge_duplicate_image_observation`. The existing whole-track filter removed 4,409 tracks containing repeated image observations and 1,293 with fewer than three views from an isolated copy. The result kept all 215 source cameras, the original intrinsics and every retained XYZ and image measurement. The unchanged export audit measured 59,732 reciprocal observations and 2.04 px p95 reprojection error. The city map previously used in live trials was preserved. The derivative is a diagnostic cache under `city-v9-native-reference-lk-filtered-v1`.
+
+Both native policies replayed 12 exact city v9 JPEGs in three temporally adjacent groups, including the eight-frame startup. Both produced the same poses and votes and confirmed the same startup frame with 234 inliers and an independent XY error of 2.30 map units. The option withheld no votes. The two shorter groups contained two frames each. They cannot establish three confirmations from a reset, so this checks startup on a separate route and leaves full city traversal and positive post-loss recovery unverified. The report is `city-v9-native-reference-lk-filtered-v1/exact-city-observe-ab.json`.
+
+### Candidate recall at the earlier highway loss
+
+The last strongly supported position before the earlier jump selected segment 5. Its reference fell outside the existing two-second retrieval hint by the time of reacquisition. On exact worker image 1627, the usual three gray references produced a pose about 31 map units from the independent position. Adding the last localized reference as a fourth candidate produced a separate 38-inlier pose about 9 map units away. The existing ambiguity rule withheld both poses. The same one-slot check withheld the candidate on four aligned H.264 frames near the initial wrong acquisition. Those frames are recompressed proxies. Exact worker image 1630 still returned the original wrong branch. The median cost of the native reference measurements rose from 38.0 to 46.8 ms with one OpenCV thread across six comparisons. The measurement excludes ingress and actuation.
+
+The extra reference is a possible retrieval cue after loss. Neither the age of the old hint nor support for either branch currently establishes reacquisition. The comparison remains report-only in `highway-v41-frozen-reference-shadow-v1.json`.
+
+The same per-image comparison on 36 exact city frames kept all 33 qualified poses within five map units of the independent position, including three frames after observation gaps. Their prior segments came from the original sparse run and their gaps were shorter than on the highway. For 16 city frames with an active fourth candidate and a baseline pose, median LK/PnP time rose from 39.0 to 53.3 ms. The positive control is `city-v9-frozen-reference-shadow-control-v1.json`.
+
+### Capacity screen at 5 observations per second per stream
+
+The city v9 live receipt contains 785 successful map-anchored flow calls. The recorded median for flow and PnP is 3.33 ms across 790 attempts. There are 143 descriptor passes. Their SIFT extraction takes 70.21 ms at median and 91.56 ms at p95, and candidate matching and PnP take 14.37 ms at median. These are wall times in the original single-browser run.
+
+The concurrent replay uses a 6.4-second interval from the city's archived H.264, sampled at 5 Hz and re-encoded to JPEG before timing. Independent trackers share one read-only map in one process. Each stream supplies only its latest waiting image. The Ryzen 7 7700 process is limited to four logical CPUs and uses at most four workers with one OpenCV thread each. Each measured case offers five seconds of frames, applies the existing 250 ms frame-age limit and excludes the browser, emulators, transport and reconstruction. Pre-roll consists of 5–8 prior frames, with 0/3/5 trackers already localized at the measurement boundary.
+
+| Simulated streams | Offered images | Fresh localized | Discarded before solve | P95 age from JPEG ready | Peak process private memory |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 25 | 18 | 0 | 201 ms | 247 MiB |
+| 10 | 250 | 6 | 137 | 529 ms | 606 MiB |
+| 20 | 500 | 6 | 324 | 522 ms | 697 MiB |
+
+A repeat with 12–15 pre-roll observations per tracker produced 22/2/2 fresh localized observations and 202/555/521 ms p95 age. The exact-JPEG stress case with re-clocked archive gaps exercised descriptor search instead of flow and qualified no poses. Both continuous replays are short and share the same map. They establish a bottleneck in the tested four-CPU worker setup, with long descriptor passes and stale frames reducing effective tracking throughput. Full workstation sizing needs sustained runs with distinct routes, real streams, an emulator load and simultaneous reacquisition. The reports and recipes are `city-v9-continuous-proxy-capacity-20261111-v1.{json,py}`, `city-v9-continuous-proxy-capacity-20261111-v2.{json,py}` and `city-v9-latest-frame-capacity-20261111-v1.{json,py}`.
+
 ## Reproduce in the isolated browser lab
 
 Use a Python environment with Playwright, OpenCV matching the prepared map, and the local Sphere runtime dependencies. Run the plotter with Matplotlib. Keep the inspected vendor assets, recording, reconstruction and results in the ignored local pilot directory.
