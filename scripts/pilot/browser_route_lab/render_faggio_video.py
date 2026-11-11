@@ -166,6 +166,16 @@ def drive_map(drive, rows):
     return dict(camera_trace=np.concatenate(traces), points=np.concatenate(clouds)), poses
 
 
+def decision_status(observation, frame_ms):
+    if (observation is None or observation.get('rejectedLate') or observation.get('vehicleLost')
+            or not 0 <= frame_ms - observation['sourceBrowserMs'] < 250):
+        return 'wait'
+    if observation['pose']['state'] != 'localized':
+        return 'wait'
+    plan = observation['plan']
+    return 'following' if plan['phase'] == 'following' and plan['speedAccepted'] else 'pose'
+
+
 def render(folder, output, *, roads=None, teacher=None):
     cv.setNumThreads(2)
     drive = read(folder / 'progress.json')
@@ -245,7 +255,8 @@ def render(folder, output, *, roads=None, teacher=None):
         (28, 775, f'Запись игрового экрана · 1× · {feedback}', 15, MUTED),
     ] + road_legend + speed_legend)
     statuses = {}
-    for name, caption, color in [('live', 'ПОЗА ПОДТВЕРЖДЕНА', GREEN), ('wait', 'ПОЗА ОЖИДАЕТСЯ', ORANGE),
+    for name, caption, color in [('following', 'СЛЕДУЕТ МАРШРУТУ', GREEN),
+                                 ('pose', 'ПОЗА ЕСТЬ · ВВОД НА ПАУЗЕ', TEAL), ('wait', 'ПОЗА ОЖИДАЕТСЯ', ORANGE),
                                  ('done', 'ФИНИШ ПОДТВЕРЖДЁН', GREEN), ('stop', 'ПРОГОН ОСТАНОВЛЕН', ORANGE)]:
         statuses[name] = labels(np.full((29, 350, 3), (43, 29, 20), np.uint8), [(0, 1, caption, 16, color)])
 
@@ -325,7 +336,8 @@ def render(folder, output, *, roads=None, teacher=None):
             else:
                 progress = 0.
             closed = capture_times[index] >= decisions[-1] or index == len(frames) - 1
-            tag = ('done' if finish else 'stop') if closed else ('live' if len(pixels) else 'wait')
+            tag = (('done' if finish else 'stop') if closed else
+                   decision_status(rows[upto] if upto >= 0 else None, capture_times[index]))
             canvas[607:636, 1034:1384] = statuses[tag]
             elapsed = times[index] / 1000
             numeric(canvas, f'{int(elapsed)//60:02}:{elapsed % 60:04.1f} / {times[-1]/1000:.1f}s', (28, 728))

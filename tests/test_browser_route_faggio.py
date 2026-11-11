@@ -194,6 +194,20 @@ def test_road_overlay_uses_the_same_capture_and_report_coordinate_frame(tmp_path
         road_map_layout(drive, [], graph, teacher)
 
 
+def test_video_status_distinguishes_a_pose_from_a_fresh_following_decision():
+    pytest.importorskip('av')
+    from scripts.pilot.browser_route_lab.render_faggio_video import decision_status
+
+    row = dict(sourceBrowserMs=1000., pose={'state': 'localized'},
+               plan={'phase': 'following', 'speedAccepted': True})
+    assert decision_status(row, 1200.) == 'following'
+    assert decision_status(row, 1250.) == 'wait'
+    assert decision_status({**row, 'rejectedLate': True}, 1200.) == 'wait'
+    assert decision_status({**row, 'pose': {'state': 'confirming'}}, 1200.) == 'wait'
+    row['plan'] = {'phase': 'waiting', 'speedAccepted': False}
+    assert decision_status(row, 1200.) == 'pose'
+
+
 def test_capture_order_does_not_depend_on_rpc_latency():
     from motor_worker.route_confirmation import ConfirmationEvidence
 
