@@ -74,3 +74,14 @@ def test_only_owned_unfinished_tasks_receive_cooperative_cancellation(tmp_path):
     jobs=SimpleNamespace(navigation=SimpleNamespace(current=lambda _:None))
     first_run.stop_unfinished(jobs,job)
     assert (job/'CANCEL').is_file()
+
+
+@pytest.mark.parametrize(('phase', 'navigation', 'failed'), [
+    ('sparse_complete', {'phase': 'pending_auto_prepare'}, False),
+    ('sparse_complete', {'phase': 'not_prepared', 'error': None}, False),
+    ('sparse_complete', {'phase': 'not_prepared', 'error': 'resource_guard'}, True),
+    ('partial_scene', {'phase': 'not_prepared'}, True),
+    ('sparse_complete', {'phase': 'rejected', 'error': 'route_map_has_unobserved_sections'}, True),
+])
+def test_first_run_distinguishes_pending_preparation_from_terminal_refusal(phase, navigation, failed):
+    assert first_run.preparation_failed({'phase': phase, 'navigation': navigation}) is failed

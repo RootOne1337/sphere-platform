@@ -19,8 +19,9 @@ from urllib.request import Request, urlopen
 
 from scripts.pilot.atomic_json import write_json
 from scripts.pilot.reconstruction_service import BoundedServer, Jobs, LIMITS, ROOT, TERMINAL, handler
-from scripts.pilot.resource_guard import collect, evaluate
+from scripts.pilot.resource_guard import collect
 from scripts.pilot.route_motion_audit import audit
+from scripts.pilot.route_reconstruction_resources import findings as resource_findings, profile as resource_profile
 from scripts.pilot.sparse_scene_receipt import verify_sparse_receipt
 
 FILES=('manifest.json','frames.jsonl','inputs.jsonl','video.h264','COMPLETE')
@@ -68,6 +69,13 @@ def stop_unfinished(jobs, job):
         (navigation/'CANCEL').touch(exist_ok=True)
 
 
+def preparation_failed(status):
+    navigation = status.get('navigation', {})
+    return (status['phase'] in {'failed', 'cancelled', 'quality_rejected', 'review_required', 'partial_scene'}
+            or navigation.get('phase') in {'failed', 'rejected', 'cancelled'}
+            or (navigation.get('phase') == 'not_prepared' and bool(navigation.get('error'))))
+
+
 def run(source,output,worker,*,timeout=900):
     source,output,worker=map(lambda p:Path(p).resolve(),(source,output,worker))
     pilot=(ROOT/'.local-pilot').resolve()
@@ -82,8 +90,9 @@ def run(source,output,worker,*,timeout=900):
     # Match TeachingReconstruction's default for this saved capture, rather
     # than tuning masks after seeing the result.
     mask='avatar' if manifest.get('config',{}).get('hud_hidden_declared') is True else 'game'
-    if evaluate(collect(ROOT)):
-        raise RuntimeError('resource_guard')
+    denied = resource_findings(collect(ROOT), resource_profile(None, route_only=True, uploading=True))
+    if denied:
+        raise RuntimeError('resource_guard ' + ', '.join(denied))
     before={name:digest(source/name) for name in FILES}
     recipe={name:digest(ROOT/name) for name in RECIPE}
     options=recipe_options()
@@ -146,8 +155,7 @@ def run(source,output,worker,*,timeout=900):
                 phases.append(dict(seconds=round(time.monotonic()-started,3),state=list(phase)))
                 print(json.dumps(dict(seconds=phases[-1]['seconds'],state=phase)),flush=True)
             if current.get('navigation',{}).get('phase')=='ready':break
-            if (current['phase'] in {'failed','cancelled','quality_rejected','review_required'}
-                    or current.get('navigation',{}).get('phase') in {'failed','rejected','cancelled'}):
+            if preparation_failed(current):
                 raise RuntimeError('first_run_not_qualified')
             if time.monotonic()-started>timeout:raise RuntimeError('first_run_deadline')
             time.sleep(2)
