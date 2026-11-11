@@ -51,6 +51,26 @@ def angle(first, second):
     return math.atan2(float(first[0] * second[1] - first[1] * second[0]), float(first @ second))
 
 
+def shift_lane_interval(path, first, last, lateral):
+    """Offset a bounded section of the teacher's lane, with smooth entry and exit."""
+    lengths = np.linalg.norm(np.diff(path, axis=0), axis=1)
+    if not np.all(np.isfinite(lengths) & (lengths > 0)):
+        raise ValueError('Coastal lane needs distinct finite samples')
+    arc = np.r_[0., np.cumsum(lengths)]
+    if (not all(math.isfinite(value) for value in (first, last, lateral))
+            or not 0 <= first < last <= arc[-1] or last - first < 30 or not 0 < abs(lateral) <= 2.5):
+        raise ValueError('Invalid coastal lane offset')
+    ramp = min(35., (last - first) / 3)
+    blend = np.clip(np.minimum(arc - first, last - arc) / ramp, 0., 1.)
+    tangent = np.gradient(path, arc, axis=0)
+    tangent_lengths = np.linalg.norm(tangent, axis=1)
+    if np.any(tangent_lengths < 1e-8):
+        raise ValueError('Coastal lane direction is undefined at a sample')
+    normal = tangent[:, ::-1] * [-1., 1.]
+    normal /= tangent_lengths[:, None]
+    return path + normal * (lateral * blend**2 * (3. - 2. * blend))[:, None]
+
+
 def teacher(output, *, road_plan=None, full_throttle=False):
     path = road_plan[0] if road_plan else np.vstack((PATH, PATH[1:], PATH[1:]))
     delta = np.diff(path, axis=0)
@@ -218,12 +238,16 @@ def main():
     parser.add_argument('--roads', type=Path, help='inspected viewer traffic road graph for lane-based teaching')
     parser.add_argument('--coast-full-throttle', action='store_true',
                         help='hold full throttle on the directed coastal highway during the timed reference')
+    parser.add_argument('--coast-lane-offset', type=float, nargs=3, metavar=('START', 'END', 'LEFT'),
+                        help='capture extra visual coverage between two lane distances, offset to the left')
     args = parser.parse_args()
     output = args.output.resolve()
     if not output.is_relative_to(LOCAL_PILOT) or not 5 <= args.seconds <= 360:
         parser.error('Use a new local pilot directory and a 5–360 second capture')
     if args.coast_full_throttle and not args.roads:
         parser.error('The coastal highway reference needs the inspected road graph')
+    if args.coast_lane_offset and not args.coast_full_throttle:
+        parser.error('Lane offset requires the coastal highway reference')
     parts, rest = divmod(args.seconds, 10)
     durations = [10.] * parts + ([float(rest)] if rest else [])
     if len(durations) < 3:
@@ -241,6 +265,14 @@ def main():
         road_plan = graph.east_coast_highway() if args.coast_full_throttle else graph.east_beach()
         if args.coast_full_throttle:
             path, nodes = road_plan
+            if args.coast_lane_offset:
+                first, last, lateral = args.coast_lane_offset
+                try:
+                    path = shift_lane_interval(path, first, last, lateral)
+                except ValueError as error:
+                    parser.error(str(error))
+                road_plan = path, nodes
+                scenario['referenceLaneOffset'] = dict(firstArc=first, lastArc=last, lateral=lateral)
             elevation = float(graph.xyz[nodes[0], 2]) + 1.
             scenario.update(name='East Beach coastal highway · full-throttle Faggio reference',
                             at=[*path[0].tolist(), elevation], to=[*path[10].tolist(), elevation])

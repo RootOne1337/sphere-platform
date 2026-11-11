@@ -29,6 +29,25 @@ from scripts.pilot.browser_route_lab.follow_faggio import (
     reference_source,
 )
 from scripts.pilot.browser_route_lab.follow_world import file_sha
+from scripts.pilot.browser_route_lab.teach_faggio import shift_lane_interval
+
+
+def test_teacher_lane_offset_tapers_and_preserves_the_original_path_outside_interval():
+    path = np.column_stack((np.arange(201, dtype=float), np.zeros(201)))
+    shifted = shift_lane_interval(path, 50., 150., 2.2)
+    np.testing.assert_array_equal(shifted[:51], path[:51])
+    np.testing.assert_array_equal(shifted[150:], path[150:])
+    np.testing.assert_array_equal(shifted[:, 0], path[:, 0])
+    assert 0. < shifted[55, 1] < shifted[65, 1] < shifted[100, 1] == 2.2
+    assert shifted[51, 1] == pytest.approx(shifted[149, 1])
+    assert not path[:, 1].any()
+
+
+@pytest.mark.parametrize('first,last,lateral', [(0., 20., 1.), (50., 250., 1.), (50., 150., 3.)])
+def test_teacher_lane_offset_rejects_unsupported_intervals(first, last, lateral):
+    path = np.column_stack((np.arange(201, dtype=float), np.zeros(201)))
+    with pytest.raises(ValueError, match='Invalid coastal lane offset'):
+        shift_lane_interval(path, first, last, lateral)
 
 
 def test_map_coverage_counts_only_projected_landmarks_inside_the_mask():
