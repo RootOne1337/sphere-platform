@@ -25,6 +25,20 @@ def test_native_environment_patch_does_not_modify_pose_or_clock():
         patch_client(source + source)
 
 
+def test_camera_diagnostic_requires_one_render_and_only_reads_camera():
+    render = 'ef.draw&&Y.render(e$,tA)'
+    source = SOURCE + ',' + render
+    assert patch_client(source).endswith(render)
+    patched = patch_client(source, camera_diagnostic=True)
+    assert 'ef.draw&&(Y.render(e$,tA),globalThis.sphereLabRenderCamera=' in patched
+    assert 'tA.position.toArray()' in patched
+    assert 'tA.projectionMatrix.elements[i]' in patched
+    with pytest.raises(ValueError, match='camera diagnostic hook changed'):
+        patch_client(SOURCE, camera_diagnostic=True)
+    with pytest.raises(ValueError, match='camera diagnostic hook changed'):
+        patch_client(source + ',' + render, camera_diagnostic=True)
+
+
 def test_renderer_fallback_records_the_served_pin_and_rejects_multiple_deliveries(tmp_path, monkeypatch):
     from scripts.pilot.browser_route_lab import conditions
 

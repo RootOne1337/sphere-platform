@@ -54,6 +54,24 @@ def parsed_packets(parser, source):
     yield from parser.parse(None)
 
 
+def capture_geometry(receipt):
+    width, height = receipt.get('width'), receipt.get('height')
+    framing = receipt.get('canvasFraming')
+    if framing in ('full', 'fit'):
+        sw, sh = receipt.get('sourceWidth'), receipt.get('sourceHeight')
+        if (type(sw) is not int or type(sh) is not int or not 320 <= sw <= 1920
+                or not 240 <= sh <= 1080):
+            raise ValueError('Uncropped canvas geometry is outside the bounded source')
+        if framing == 'full':
+            if (sw % 2 == sh % 2 == 0 and (width, height) == (sw, sh)
+                    and ((sw + 15) // 16) * ((sh + 15) // 16) <= 3600):
+                return width, height
+            raise ValueError('Full-canvas geometry differs from the bounded source')
+    if framing not in (None, 'fit') or (width, height) != (960, 540):
+        raise ValueError('Expected a 960×540 crop or a verified full canvas')
+    return 960, 540
+
+
 def make_capture(record, directory):
     import av
     from motor_worker.browser_teach import decoded_browser, validate_browser
@@ -67,8 +85,7 @@ def make_capture(record, directory):
     if (receipt.get('schema') != 'sphere-public-browser-world-capture-v1'
             or receipt.get('scope') != 'samp-directory-solo-world'):
         raise ValueError('Expected a browser lab capture receipt')
-    if receipt['width'] != 960 or receipt['height'] != 540:
-        raise ValueError('Replay expects 16:9 browser frames at 960×540')
+    width, height = capture_geometry(receipt)
     video_size = source.stat().st_size
     if video_size > MAX_VIDEO_BYTES or not 24 <= len(receipt['frames']) <= MAX_CAPTURE_FRAMES:
         raise ValueError('Browser lab capture exceeds its fixture limits')
@@ -103,7 +120,7 @@ def make_capture(record, directory):
     manifest = dict(
         schema='sphere-browser-teaching-v2', id=capture_id, complete=True, release_confirmed=True,
         failure=None, started_at_ms=0, finalized_at_ms=end,
-        config=dict(id=capture_id, source='direct_webrtc_h264', width=960, height=540,
+        config=dict(id=capture_id, source='direct_webrtc_h264', width=width, height=height,
                     device_id=str(uuid4()), capture_epoch=str(uuid4()), input_capture='external_unobserved'),
         frames=len(rows), events=1, media_duration_ticks_90k=rows[-1]['relative_ticks_90k'],
         files={'video.h264': dict(bytes=video_size, sha256=video_sha),

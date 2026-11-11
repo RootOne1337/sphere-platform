@@ -1,8 +1,18 @@
-({selector, seconds, fps, width, height, maxBytes}) => {
+({selector, seconds, fps, width, height, maxBytes, fullCanvas = false, fitCanvas = false}) => {
   if (window.sphereWorldCapture) throw Error('A capture is already active');
   const source = document.querySelector(selector);
   if (!(source instanceof HTMLCanvasElement) || !source.width || !source.height) {
     throw Error('World canvas is unavailable');
+  }
+  const sourceWidth = source.width, sourceHeight = source.height;
+  if (fullCanvas) {
+    width = source.width;
+    height = source.height;
+    const macroblocks = Math.ceil(width / 16) * Math.ceil(height / 16);
+    if (width % 2 || height % 2 || width < 320 || height < 240 || width > 1920 || height > 1080 ||
+        macroblocks > 3600 || macroblocks * fps > 108000) {
+      throw Error('Full world canvas does not fit the H.264 capture profile');
+    }
   }
   const stream = source.captureStream(fps);
   const track = stream.getVideoTracks()[0];
@@ -26,6 +36,7 @@
   let lastTimestamp = -1;
   let lastKeyRequest = -1e6;
   let dropped = 0;
+  let framingDrops = 0;
   let totalBytes = 0;
   let bufferedBytes = 0;
   const encoder = new VideoEncoder({
@@ -95,10 +106,26 @@
             continue;
           }
           const visible = value.visibleRect;
-          const cropWidth = Math.min(visible.width, visible.height * width / height);
-          const cropHeight = Math.min(visible.height, visible.width * height / width);
-          context.drawImage(value, (visible.width - cropWidth) / 2, (visible.height - cropHeight) / 2,
-                            cropWidth, cropHeight, 0, 0, width, height);
+          if ((fullCanvas || fitCanvas) && (visible.width !== sourceWidth || visible.height !== sourceHeight)) {
+            // Keep the original projection and timestamps across transient resize frames.
+            framingDrops += 1;
+            dropped += 1;
+            startupStableFrames = 0;
+            if (!armed) ready = false;
+            continue;
+          }
+          if (fitCanvas) {
+            const scale = Math.min(width / visible.width, height / visible.height);
+            const w = visible.width * scale, h = visible.height * scale;
+            context.fillStyle = 'black';
+            context.fillRect(0, 0, width, height);
+            context.drawImage(value, (width - w) / 2, (height - h) / 2, w, h);
+          } else {
+            const cropWidth = Math.min(visible.width, visible.height * width / height);
+            const cropHeight = Math.min(visible.height, visible.width * height / width);
+            context.drawImage(value, (visible.width - cropWidth) / 2, (visible.height - cropHeight) / 2,
+                              cropWidth, cropHeight, 0, 0, width, height);
+          }
           if (armed && pending.size === 0 && firstTimestamp === null && lastKeyRequest < 0) {
             const pixels = context.getImageData(0, 0, width, height).data;
             let active = 0;
@@ -135,7 +162,10 @@
           frames.some((frame, index) => index && frame.timestampUs <= frames[index - 1].timestampUs)) {
         throw Error(`Invalid or too short capture: ${frames.length} frames, ${chunks.length} chunks`);
       }
-      return {width, height, fps, sourceWidth: source.width, sourceHeight: source.height,
+      return {width, height, fps,
+              sourceWidth: fullCanvas || fitCanvas ? sourceWidth : source.width,
+              sourceHeight: fullCanvas || fitCanvas ? sourceHeight : source.height,
+              ...(fullCanvas || fitCanvas ? {canvasFraming: fullCanvas ? 'full' : 'fit', framingDrops} : {}),
               warmupFrames, frames, dropped};
     } finally {
       clearTimeout(timeout);

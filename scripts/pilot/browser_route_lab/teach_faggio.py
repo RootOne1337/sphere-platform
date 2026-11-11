@@ -230,11 +230,17 @@ def teacher(output, *, road_plan=None, full_throttle=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--renderer', type=Path, required=True)
+    parser.add_argument('--renderer-fallback', type=Path, action='append', default=[])
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--seconds', type=int, default=70)
     parser.add_argument('--hour', type=int, choices=(12, 23), default=12)
     parser.add_argument('--weather', type=int, choices=(0, 9), default=0)
     parser.add_argument('--headlights', action='store_true')
+    framing = parser.add_mutually_exclusive_group()
+    framing.add_argument('--full-canvas', action='store_true',
+                         help='archive the native canvas without cropping the sides')
+    framing.add_argument('--fit-canvas', action='store_true',
+                         help='fit the whole canvas inside the visual localizer frame')
     parser.add_argument('--roads', type=Path, help='inspected viewer traffic road graph for lane-based teaching')
     parser.add_argument('--coast-full-throttle', action='store_true',
                         help='hold full throttle on the directed coastal highway during the timed reference')
@@ -248,6 +254,8 @@ def main():
         parser.error('The coastal highway reference needs the inspected road graph')
     if args.coast_lane_offset and not args.coast_full_throttle:
         parser.error('Lane offset requires the coastal highway reference')
+    if len(args.renderer_fallback) > 2:
+        parser.error('Register at most two fallback renderer files')
     parts, rest = divmod(args.seconds, 10)
     durations = [10.] * parts + ([float(rest)] if rest else [])
     if len(durations) < 3:
@@ -278,7 +286,8 @@ def main():
                             at=[*path[0].tolist(), elevation], to=[*path[10].tolist(), elevation])
     try:
         lab.play_scenario = teacher(output, road_plan=road_plan, full_throttle=args.coast_full_throttle)
-        lab.record(scenario, output, renderer=args.renderer)
+        lab.record(scenario, output, renderer=args.renderer, full_canvas=args.full_canvas, fit_canvas=args.fit_canvas,
+                   renderer_fallback=tuple(args.renderer_fallback))
     finally:
         lab.play_scenario = previous
 

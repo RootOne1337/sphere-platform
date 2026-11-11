@@ -280,11 +280,12 @@ def pitch(page, dy):
 class DriveCapture:
     """Archive the live game canvas independently of the localization samples."""
 
-    def __init__(self, page, output, seconds):
+    def __init__(self, page, output, seconds, *, fit_canvas=False):
         self.page, self.output = page, output
         self.partial = output / 'live-drive.h264.part'
         page.evaluate(lab.CAPTURE_JS, dict(selector='canvas', seconds=seconds + 8,
-                                          fps=24, width=960, height=540, maxBytes=max(192, seconds) * 1024**2))
+                                          fps=24, width=960, height=540, fitCanvas=fit_canvas,
+                                          maxBytes=max(192, seconds) * 1024**2))
         page.wait_for_function('sphereWorldCapture.ready', timeout=8000)
         page.evaluate('sphereWorldCapture.start()')
         page.wait_for_function('sphereWorldCapture.startedAt !== undefined', timeout=6000)
@@ -332,7 +333,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
            descriptor_refresh_seconds=.8, reference_neighborhood=False, reference_temporal=False,
            reference_refresh_seconds=.8, reference_distinct_support=False, reference_loss_context=False,
            reference_recovery_jobs=(), constrain_pose_candidates=False, prefer_early_overlap=False,
-           warm_primary_at_handoff=False, refresh_weak_flow=False, rescue_spatial_support=False):
+           warm_primary_at_handoff=False, refresh_weak_flow=False, rescue_spatial_support=False,
+           camera_diagnostic=False):
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
 
     initialize_route_cpu_runtime()
@@ -417,6 +419,13 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             return solved
 
     receipt, speed_record, reference_end = reference_source(record, parent_record)
+    from scripts.pilot.browser_route_lab.pipeline import capture_geometry
+
+    width, height = capture_geometry(receipt)
+    framing = receipt.get('canvasFraming')
+    if framing == 'full':
+        raise ValueError('Use a 960×540 fit of the uncropped source for visual localization')
+    fit_source = (receipt['sourceWidth'], receipt['sourceHeight']) if framing == 'fit' else None
     if visual_only and not (analog and analog_pedals and end_handbrake):
         raise ValueError('Visual pace requires the analog input adapter')
     if full_throttle_stress and (not visual_only or coast_first):
@@ -431,7 +440,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     scenario = receipt['scenario']
     desired = scenario['conditions']
     if (receipt['view'] != lab.FAGGIO_VIEW or desired != dict(hour=12, weatherId=0, headlights=False)
-            or manifest['diagnosticSource']['captureReceiptSha256'] != file_sha(record / 'capture.json')):
+            or manifest['diagnosticSource']['captureReceiptSha256'] != file_sha(record / 'capture.json')
+            or (manifest['config']['width'], manifest['config']['height']) != (width, height)):
         raise ValueError('Expected a bound daylight Faggio recording')
     speed_path = speed_record / 'teacher-progress.json'
     steps = [] if visual_only else json.loads(speed_path.read_bytes())['steps']
@@ -493,6 +503,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     speed_sha = None if visual_only else file_sha(speed_path)
     runtime_hashes = {name: file_sha(REPO / name) for name in (
         *RUNTIME_FILES, 'motor_worker/vehicle_route.py', 'motor_worker/route_confirmation.py',
+        'scripts/pilot/browser_route_lab/capture_canvas.js',
+        'scripts/pilot/browser_route_lab/pipeline.py',
         'scripts/pilot/browser_route_lab/faggio_pedals.py',
         'scripts/pilot/browser_route_lab/faggio_visual_pace.py',
         'scripts/pilot/browser_route_lab/faggio_handoff.py',
@@ -607,7 +619,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         tracker.current_pixels = None
         localization_started = time.perf_counter()
         try:
-            pose = tracker.observe(PolicyFrame(tracker.epoch, sequence, received_at, 960, 540, rgb),
+            pose = tracker.observe(PolicyFrame(tracker.epoch, sequence, received_at, width, height, rgb),
                                    episode_id=tracker.episode, goal_revision=tracker.goal, scene='active')
         finally:
             if isinstance(tracker, AnchoredRouteLocalizer):
@@ -649,8 +661,11 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     try:
         for index, target in enumerate(targets):
             workspace = RouteWorkspaces(target.parent, Path(sys.executable))
+            window_manifest = json.loads((target / 'input/manifest.json').read_bytes())
+            if (window_manifest['config']['width'], window_manifest['config']['height']) != (width, height):
+                raise ValueError('All drive windows must use the same recorded frame geometry')
             binding = dict(id=secrets.token_hex(16), captureEpoch=secrets.token_hex(16),
-                           width=960, height=540, sceneConfirmed=True)
+                           width=width, height=height, sceneConfirmed=True)
             workspace.start_live(target, binding, observation_only=False)
             live = workspace.live
             window = dict(workspace=workspace, target=target, binding=binding, job=jobs[index])
@@ -667,7 +682,6 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             window['tracker'] = tracker
             window.update(nativeSpec=native_spec, trackerArgs=tracker_args, geometrySha=live['geometry_sha256'])
             views = reference_rotations(live['geometry_path'], tracker.route, live['geometry_sha256'])
-            window_manifest = json.loads((target / 'input/manifest.json').read_bytes())
             sliced = window_manifest['diagnosticSource'].get('captureSlice')
             start_seconds = sliced['firstTimestampUs'] / 1e6 if sliced else 0.
             finish = reference_duration if index == len(targets) - 1 else None
@@ -693,7 +707,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                 windows[0]['nextActivation'] = pool.submit(activate, windows[1])
             browser = playwright.chromium.launch(channel='chrome', headless=True)
             page = browser.new_page(viewport={'width': 1280, 'height': 720}, device_scale_factor=1)
-            scene = conditions.install(page, renderer, desired, fallback=renderer_fallback)
+            scene = conditions.install(page, renderer, desired, fallback=renderer_fallback,
+                                       camera_diagnostic=camera_diagnostic)
             page.goto(url, wait_until='domcontentloaded', timeout=45000)
             page.wait_for_function(f'() => ({lab.DETAIL_STATE})().ready', timeout=90000)
             resume = page.get_by_role('button', name='Продолжить', exact=True)
@@ -703,8 +718,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             page.wait_for_timeout(3000)
             scene['actualStart'] = conditions.settle(page, scene, vehicle=True)
             page.screenshot(path=str(output / 'first-browser.png'))
-            capture = DriveCapture(page, output, seconds) if record_drive else None
-            page.evaluate(OBSERVER)
+            capture = DriveCapture(page, output, seconds, fit_canvas=fit_source is not None) if record_drive else None
+            page.evaluate(OBSERVER, dict(cameraDiagnostic=camera_diagnostic, width=width, height=height,
+                                         **({'fitSource': fit_source} if fit_source is not None else {})))
             page.wait_for_function('sphereLiveObserver.status().sequence >= 2', timeout=6000)
             browser_origin = browser_clock_origin(page)
             lease = BrowserInputLease(page, allow_handbrake=end_handbrake)
@@ -759,7 +775,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         if not 100 <= len(raw) <= 384 * 1024:
                             raise ValueError('Browser JPEG outside live observation bounds')
                         image = cv.imdecode(np.frombuffer(raw, np.uint8), cv.IMREAD_COLOR)
-                        if image is None or image.shape != (540, 960, 3):
+                        if image is None or image.shape != (height, width, 3):
                             raise ValueError('Unexpected live JPEG geometry')
                         rgb = cv.cvtColor(image, cv.COLOR_BGR2RGB).tobytes()
                         decode_done = time.perf_counter()
@@ -957,6 +973,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                          appliedAnalogPedal=sample['pedal'] if analog_pedals and not full_throttle_stress
                                          else None,
                                          at=position['at'][:2] if position else None))
+                        if camera_diagnostic:
+                            rows[-1]['renderCameraAtReceipt'] = observed.get('renderCameraAtReceipt')
                         if capture:
                             recent_frames.append((rows[-1], raw))
                             if qualified:
@@ -1034,6 +1052,8 @@ def main():
     parser.add_argument('--analog', action='store_true', help='use the native gamepad steering axis')
     parser.add_argument('--lookahead', type=float, help='recorded seconds used for the pursuit target')
     parser.add_argument('--steering-gain', type=float, default=1., help='calibrate the native steering axis')
+    parser.add_argument('--camera-diagnostic', action='store_true',
+                        help='Log the last rendered camera at frame receipt for offline scoring')
     parser.add_argument('--observation-hz', type=int, choices=(5, 8), default=5,
                         help='compare fixed request cadences under the same 250 ms freshness checks')
     parser.add_argument('--record-drive', action='store_true', help='archive continuous live canvas footage')
@@ -1105,7 +1125,8 @@ def main():
            coast_first=args.coast_first, smooth_recorded_speed=args.smooth_recorded_speed,
            visual_pace_limit=args.visual_pace_limit, refresh_headroom=args.refresh_headroom,
            full_throttle_stress=args.full_throttle_stress, strict_descriptor_ratio=args.strict_descriptor_ratio,
-           heading_preview=args.heading_preview, renderer_fallback=tuple(path.resolve() for path in args.renderer_fallback),
+           heading_preview=args.heading_preview,
+           renderer_fallback=tuple(path.resolve() for path in args.renderer_fallback),
            descriptor_refresh_seconds=args.descriptor_refresh_seconds,
            reference_neighborhood=args.reference_neighborhood,
            reference_temporal=args.reference_temporal,
@@ -1115,7 +1136,7 @@ def main():
            reference_recovery_jobs=tuple(path.resolve() for path in args.reference_lk_on_loss),
            constrain_pose_candidates=args.constrain_pose_candidates, prefer_early_overlap=args.prefer_early_overlap,
            warm_primary_at_handoff=args.warm_primary_at_handoff, refresh_weak_flow=args.refresh_weak_flow,
-           rescue_spatial_support=args.rescue_spatial_support,
+           rescue_spatial_support=args.rescue_spatial_support, camera_diagnostic=args.camera_diagnostic,
            reference_lk_maps=tuple((Path(job).resolve(), Path(path).resolve(), sha)
                                    for job, path, sha in args.reference_lk))
     if args.report_roads:

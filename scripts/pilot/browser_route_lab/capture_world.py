@@ -158,10 +158,12 @@ def enter_faggio(page, canvas, resume):
         page.keyboard.press('F7')
 
 
-def record(scenario, output, *, renderer=None):
+def record(scenario, output, *, renderer=None, full_canvas=False, fit_canvas=False, renderer_fallback=()):
     from playwright.sync_api import sync_playwright
 
     total = validate_scenario(scenario)
+    if full_canvas and fit_canvas:
+        raise ValueError('Choose native or fitted full-frame capture')
     params = {field: ','.join(str(value) for value in scenario[field]) for field in ('at', 'to')}
     params['m'] = 'f'
     faggio = scenario.get('view') == FAGGIO_VIEW
@@ -180,7 +182,8 @@ def record(scenario, output, *, renderer=None):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel='chrome', headless=True)
         page = browser.new_page(viewport={'width': 1280, 'height': 720}, device_scale_factor=1)
-        scene_receipt = conditions.install(page, renderer, scenario['conditions']) if 'conditions' in scenario else None
+        scene_receipt = (conditions.install(page, renderer, scenario['conditions'], fallback=renderer_fallback)
+                         if 'conditions' in scenario else None)
         page.on('response', lambda response: world_errors.append([response.url, response.status])
                 if '/game/world/' in response.url and response.status >= 400 else None)
         page.on('requestfailed', lambda request: world_errors.append([request.url, request.failure])
@@ -217,7 +220,8 @@ def record(scenario, output, *, renderer=None):
         start_url = page.url
         grace = min(15, 3 + len(scenario['stages']) / 4)
         page.evaluate(CAPTURE_JS, dict(selector='canvas', seconds=total+grace, fps=CAPTURE_FPS,
-                                       width=960, height=540, maxBytes=MAX_VIDEO_BYTES))
+                                       width=960, height=540, maxBytes=MAX_VIDEO_BYTES, fullCanvas=full_canvas,
+                                       fitCanvas=fit_canvas))
         for _ in range(60):
             if page.evaluate('sphereWorldCapture.ready'):
                 break

@@ -21,6 +21,23 @@ def scenario(seconds):
     }
 
 
+def test_capture_geometry_requires_the_full_canvas_to_match_the_source():
+    assert pipeline.capture_geometry(dict(width=960, height=540)) == (960, 540)
+    full = dict(canvasFraming='full', width=1230, height=560, sourceWidth=1230, sourceHeight=560)
+    assert pipeline.capture_geometry(full) == (1230, 560)
+    assert pipeline.capture_geometry(dict(full, canvasFraming='fit', width=960, height=540)) == (960, 540)
+    with pytest.raises(ValueError, match='outside the bounded source'):
+        pipeline.capture_geometry(dict(full, canvasFraming='fit', width=960, height=540, sourceHeight=True))
+    with pytest.raises(ValueError, match='bounded source'):
+        pipeline.capture_geometry(dict(full, sourceWidth=1228))
+    with pytest.raises(ValueError, match='bounded source'):
+        pipeline.capture_geometry(dict(full, width=1231, sourceWidth=1231))
+    with pytest.raises(ValueError, match='bounded source'):
+        pipeline.capture_geometry(dict(full, width=1920, height=1080, sourceWidth=1920, sourceHeight=1080))
+    with pytest.raises(ValueError, match='verified full canvas'):
+        pipeline.capture_geometry(dict(full, canvasFraming=None))
+
+
 def test_five_minute_scenario_fits_with_time_for_recovery():
     assert validate_scenario(scenario([15] * 20)) == 300
     assert validate_scenario(scenario([15] * 24)) == 360

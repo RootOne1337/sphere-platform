@@ -33,7 +33,7 @@ def validate_conditions(value):
     return dict(minute=math.floor(value['hour'] * 60), weather=value['weatherId'])
 
 
-def patch_client(source):
+def patch_client(source, *, camera_diagnostic=False):
     # The renderer keeps its native timecycle, fog, materials, shadows and vehicle physics.
     # Only its two environment getters and a read-only light diagnostic are replaced.
     patterns = (
@@ -53,10 +53,18 @@ def patch_client(source):
         if len(re.findall(pattern, source)) != 1:
             raise ValueError('Renderer environment getters changed')
         source = re.sub(pattern, expose_lights if replacement is None else replacement, source)
+    if camera_diagnostic:
+        render = 'ef.draw&&Y.render(e$,tA)'
+        if source.count(render) != 1:
+            raise ValueError('Renderer camera diagnostic hook changed')
+        source = source.replace(render, """ef.draw&&(Y.render(e$,tA),globalThis.sphereLabRenderCamera={
+          renderAtMs:performance.now(), position:tA.position.toArray(),
+          quaternion:tA.quaternion.toArray(), fov:tA.fov, aspect:tA.aspect,
+          projection:[0,5,8,9].map(i=>tA.projectionMatrix.elements[i])})""")
     return source
 
 
-def inspected_client(source_path):
+def inspected_client(source_path, *, camera_diagnostic=False):
     if source_path.stat().st_size > 4 * 1024**2:
         raise ValueError('Renderer source exceeds its size limit')
     raw = source_path.read_bytes()
@@ -64,25 +72,26 @@ def inspected_client(source_path):
     client = INSPECTED_CLIENTS.get(digest)
     if len(raw) > 4 * 1024**2 or client is None:
         raise ValueError('Renderer source differs from the inspected version')
-    modified = patch_client(raw.decode('utf-8')).encode('utf-8')
+    modified = patch_client(raw.decode('utf-8'), camera_diagnostic=camera_diagnostic).encode('utf-8')
     return (dict(client=client, originalSha256=digest,
                  patchedSha256=hashlib.sha256(modified).hexdigest()), modified)
 
 
-def install(page, source_path, value, *, fallback=()):
+def install(page, source_path, value, *, fallback=(), camera_diagnostic=False):
     import json
 
     desired = validate_conditions(value)
     clients = {}
     for path in (source_path, *fallback):
-        identity, modified = inspected_client(path)
+        identity, modified = inspected_client(path, camera_diagnostic=camera_diagnostic)
         url = f'https://samp.directory/_next/static/chunks/{identity["client"]}'
         if url in clients:
             raise ValueError('Duplicate inspected renderer')
         clients[url] = (identity, modified)
+    diagnostic = 'headlight and render camera diagnostics' if camera_diagnostic else 'headlight diagnostic only'
     receipt = dict(policy='isolated-renderer-native-timecycle-v1', requested=value,
                    delivered=[], registeredClients=[identity['client'] for identity, _ in clients.values()],
-                   modified='day/weather getters and read-only headlight diagnostic only',
+                   modified=f'day/weather getters and read-only {diagnostic}',
                    cameraGeometryModified=False, physicsModified=False)
     receipt.update(next(iter(clients.values()))[0])
 

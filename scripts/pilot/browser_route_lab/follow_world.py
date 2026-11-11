@@ -50,11 +50,13 @@ RECOVERY_CONFIRMATION_ONLY_STEPS = 4
 RECOVERY_MAX_PIXELS = (RECOVERY_ACQUISITION_STEPS * RECOVERY_TURN_STEP_PIXELS
                        + RECOVERY_CONFIRMATION_STEPS * ACQUISITION_STEP_PIXELS)
 END_CONFIRMATION_STEPS = 3
-OBSERVER = r"""() => {
+OBSERVER = r"""({cameraDiagnostic = false, width = 960, height = 540, fitSource} = {}) => {
   const source = document.querySelector('canvas');
+  if (fitSource && (source?.width !== fitSource[0] || source?.height !== fitSource[1]))
+    throw Error('Live world canvas differs from the recorded uncropped source');
   const track = source.captureStream(24).getVideoTracks()[0];
   const reader = new MediaStreamTrackProcessor({track, maxBufferSize:1}).readable.getReader();
-  const canvas = new OffscreenCanvas(960,540);
+  const canvas = new OffscreenCanvas(width,height);
   const ctx = canvas.getContext('2d',{alpha:false});
   let latest, sequence = 0, stopped = false, error;
   const pump = (async () => {
@@ -62,8 +64,17 @@ OBSERVER = r"""() => {
       while (!stopped) {
         const {done,value} = await reader.read();
         if (done) break;
+        if (fitSource && (value.visibleRect.width !== fitSource[0] || value.visibleRect.height !== fitSource[1])) {
+          error = `Unexpected source size ${value.visibleRect.width}x${value.visibleRect.height}`;
+          value.close();
+          latest?.frame.close();
+          latest = null;
+          continue;
+        }
+        error = undefined;
         latest?.frame.close();
-        latest = {frame:value, sequence:++sequence, observedAt:performance.now()};
+        latest = {frame:value, sequence:++sequence, observedAt:performance.now(),
+                  renderCameraAtReceipt:cameraDiagnostic ? globalThis.sphereLabRenderCamera : undefined};
       }
     } catch (failure) { error = failure.message; }
   })();
@@ -75,9 +86,18 @@ OBSERVER = r"""() => {
       const ageAtReadMs = performance.now()-current.observedAt;
       const frameTimestampUs = current.frame.timestamp;
       const rect = current.frame.visibleRect;
-      const width = Math.min(rect.width,rect.height*960/540);
-      const height = Math.min(rect.height,rect.width*540/960);
-      ctx.drawImage(current.frame,(rect.width-width)/2,(rect.height-height)/2,width,height,0,0,960,540);
+      if (fitSource) {
+        const scale = Math.min(width / rect.width, height / rect.height);
+        const w = rect.width * scale, h = rect.height * scale;
+        ctx.fillStyle = 'black';
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(current.frame, (width - w) / 2, (height - h) / 2, w, h);
+      } else {
+        const cropWidth = Math.min(rect.width,rect.height*width/height);
+        const cropHeight = Math.min(rect.height,rect.width*height/width);
+        ctx.drawImage(current.frame,(rect.width-cropWidth)/2,(rect.height-cropHeight)/2,
+                      cropWidth,cropHeight,0,0,width,height);
+      }
       const blob = await canvas.convertToBlob({type:'image/jpeg',quality:.9});
       const bytes = await new Promise((resolve,reject) => {
         const file = new FileReader();
@@ -86,7 +106,8 @@ OBSERVER = r"""() => {
         file.readAsDataURL(blob);
       });
       return {jpeg:bytes,sequence:current.sequence,frameTimestampUs,observedAtMs:current.observedAt,
-              ageAtReadMs,ageMs:performance.now()-current.observedAt};
+              ageAtReadMs,ageMs:performance.now()-current.observedAt,
+              renderCameraAtReceipt:current.renderCameraAtReceipt};
     },
     async stop() {
       stopped=true;
