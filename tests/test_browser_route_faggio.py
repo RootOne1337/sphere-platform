@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from scripts.pilot.browser_route_lab.audit_landmark_spread import image_spread, project_landmarks
 from scripts.pilot.browser_route_lab.audit_window_overlap import Window, compare
 from scripts.pilot.browser_route_lab.faggio_handoff import FaggioHandoff, FrameDescriptors
 from scripts.pilot.browser_route_lab.faggio_pedals import AnalogPedals
@@ -28,6 +29,28 @@ from scripts.pilot.browser_route_lab.follow_faggio import (
     reference_source,
 )
 from scripts.pilot.browser_route_lab.follow_world import file_sha
+
+
+def test_map_coverage_counts_only_projected_landmarks_inside_the_mask():
+    mask = np.ones((540, 960), dtype=np.uint8)
+    mask[270, 580] = 0
+    points = np.array([[0., 0., 2.], [1., 0., 2.], [0., 0., -2.], [6., 0., 2.]])
+    pixels = project_landmarks(points, np.zeros(3), np.eye(3), (200., 200., 480., 270.), mask)
+    np.testing.assert_array_equal(pixels, [[480., 270.]])
+
+
+def test_map_coverage_distinguishes_many_landmarks_in_a_narrow_strip():
+    y = np.linspace(80, 450, 15)
+    narrow = np.stack(np.meshgrid(np.linspace(100, 140, 10), y), axis=-1).reshape(-1, 2)
+    wide = np.stack(np.meshgrid(np.linspace(100, 700, 10), y), axis=-1).reshape(-1, 2)
+    narrow_support, wide_support = image_spread(narrow), image_spread(wide)
+    assert narrow_support['projectedLandmarks'] == wide_support['projectedLandmarks'] == 150
+    assert narrow_support['columns'] == [150, 0, 0, 0, 0, 0]
+    assert not narrow_support['passesProjectedSpread']
+    assert not narrow_support['spreadWithoutDensestColumn']
+    assert wide_support['passesProjectedSpread']
+    assert wide_support['spreadWithoutDensestColumn']
+    assert image_spread(np.empty((0, 2)))['trimmedSpanPx'] is None
 
 
 def test_stationary_probe_is_bounded_and_leaves_moving_vehicle_alone():
