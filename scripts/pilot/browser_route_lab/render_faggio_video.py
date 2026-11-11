@@ -176,7 +176,7 @@ def decision_status(observation, frame_ms):
     return 'following' if plan['phase'] == 'following' and plan['speedAccepted'] else 'pose'
 
 
-def render(folder, output, *, roads=None, teacher=None):
+def render(folder, output, *, roads=None, teacher=None, clip=None):
     cv.setNumThreads(2)
     drive = read(folder / 'progress.json')
     capture = read(folder / 'live-drive-capture.json')
@@ -193,6 +193,14 @@ def render(folder, output, *, roads=None, teacher=None):
     if (min(len(frames), len(rows)) < 2 or np.min(np.diff(times)) <= 0
             or np.min(np.diff(source_times)) <= 0 or np.min(np.diff(decisions)) <= 0):
         raise ValueError('Drive clocks are incomplete or out of order')
+    clip_first, clip_end = 0, len(frames)
+    if clip is not None:
+        start_seconds, end_seconds = clip
+        if not 0 <= start_seconds < end_seconds <= times[-1] / 1000:
+            raise ValueError('Clip must lie within the elapsed capture time')
+        clip_first, clip_end = np.searchsorted(times, (start_seconds * 1000, end_seconds * 1000))
+        if clip_end - clip_first < 2:
+            raise ValueError('Clip must contain at least two captured frames')
     anchors = nearest(capture_times, source_times)
     assigned = nearest(source_times, capture_times)
     sampled_frames = {int(anchor): row for anchor, row in zip(anchors, rows) if row['frame']}
@@ -248,12 +256,19 @@ def render(folder, output, *, roads=None, teacher=None):
         (1034, 476, 'Эталон', 17, TEAL), (1175, 476, 'Ход бота', 17, GREEN),
         (1034, 514, 'Темп / цель · отн. ед.' if visual_only and not full_throttle
          else 'Скорость симулятора', 15, MUTED),
-        (1230, 514, 'Опоры в кадре', 15, MUTED),
+        (1230, 514, 'Опоры · тек. / след.' if clip else 'Опоры в кадре', 15, MUTED),
         (1034, 563, 'Руль', 14, MUTED), (1230, 563, 'Тормоз / газ', 14, MUTED),
         (28, 677, 'Измеренные опоры', 17, GREEN), (248, 677, 'Опоры между замерами', 17, FLOW_GREEN),
         (517, 677, 'Проекция пути вперёд', 17, TEAL),
         (28, 775, f'Запись игрового экрана · 1× · {feedback}', 15, MUTED),
-    ] + road_legend + speed_legend)
+    ] + road_legend + speed_legend + ([(506, 706, 'Последняя поза · время эталона', 15, MUTED)] if clip else []))
+    last_reference_time = []
+    known_time = None
+    if clip:
+        for row in rows:
+            if row['referenceSeconds'] is not None:
+                known_time = row['referenceSeconds']
+            last_reference_time.append(known_time)
     statuses = {}
     for name, caption, color in [('following', 'СЛЕДУЕТ МАРШРУТУ', GREEN),
                                  ('pose', 'ПОЗА ЕСТЬ · ВВОД НА ПАУЗЕ', TEAL), ('wait', 'ПОЗА ОЖИДАЕТСЯ', ORANGE),
@@ -271,6 +286,8 @@ def render(folder, output, *, roads=None, teacher=None):
         stream.options = {'preset': 'veryfast', 'crf': '20', 'threads': '4'}
 
         def emit(index, frame, gray):
+            if not clip_first <= index < clip_end:
+                return
             sampled = int(assigned[index])
             row = rows[sampled]
             anchor = int(anchors[sampled])
@@ -327,7 +344,14 @@ def render(folder, output, *, roads=None, teacher=None):
                 else:
                     metric = '-' if actual['kmh'] is None else f'{actual["kmh"]:02} km/h'
                 numeric(canvas, metric, (1034, 550), size=.72)
-                numeric(canvas, str(len(pixels)) if len(pixels) else '-', (1230, 550), GREEN, .72)
+                if clip:
+                    incoming = actual.get('incomingWindow')
+                    incoming_count = '-' if incoming is None else incoming['inliers']
+                    numeric(canvas, f'{actual["pose"]["inliers"]} / {incoming_count}', (1230, 550), GREEN, .72)
+                    if (reference_time := last_reference_time[upto]) is not None:
+                        numeric(canvas, f'{reference_time:.2f} s', (792, 726), WHITE, .72)
+                else:
+                    numeric(canvas, str(len(pixels)) if len(pixels) else '-', (1230, 550), GREEN, .72)
                 control_bar(canvas, 1034, 591, actual.get('requestedAnalogSteering'), TEAL)
                 pedal = actual.get('appliedAnalogPedal')
                 if pedal is None:
@@ -345,15 +369,19 @@ def render(folder, output, *, roads=None, teacher=None):
             cv.rectangle(canvas, (28, 745), (1410, 753), GRID, -1)
             cv.rectangle(canvas, (28, 745), (28 + int(1382 * progress), 753), GREEN, -1)
             encoded = av.VideoFrame.from_ndarray(canvas, format='bgr24')
-            encoded.pts, encoded.time_base = round(times[index] * 90), CLOCK
+            origin = times[clip_first] if clip else 0
+            encoded.pts, encoded.time_base = round((times[index] - origin) * 90), CLOCK
             for packet in stream.encode(encoded):
                 target.mux(packet)
 
         count = 0
         for index, decoded in enumerate(source.decode(video=0)):
-            frame = decoded.to_ndarray(format='bgr24')
-            if index >= len(frames) or frame.shape != (540, 960, 3):
+            count = index + 1
+            if index >= len(frames) or (decoded.width, decoded.height) != (960, 540):
                 raise ValueError('Decoded video differs from its capture index')
+            if index < clip_first - 7 or index >= clip_end + 6:
+                continue
+            frame = decoded.to_ndarray(format='bgr24')
             gray = cv.cvtColor(frame, cv.COLOR_BGR2GRAY)
             if sample := sampled_frames.get(index):
                 jpeg = folder / f'frames/{sample["sequence"]:06}.jpg'
@@ -369,7 +397,6 @@ def render(folder, output, *, roads=None, teacher=None):
                 oldest = queue.popleft()
                 emit(*oldest)
                 gray_cache.pop(oldest[0] - 7, None)
-            count = index + 1
         if count != len(frames):
             raise ValueError('Decoded frame count differs from the capture index')
         for item in queue:
@@ -379,6 +406,7 @@ def render(folder, output, *, roads=None, teacher=None):
     temporary.replace(output)
     write_json(output.with_suffix('.json'), dict(phase=drive['phase'], captureFrames=count,
                durationSeconds=float(times[-1] / 1000), sourceVideoSha256=capture['videoSha256'],
+               clipCaptureSeconds=None if clip is None else list(clip), renderedFrames=int(clip_end - clip_first),
                annotatedVideoSha256=file_sha(output), maxCaptureGapMs=float(np.diff(times).max()),
                roadGraphSha256=ROAD_GRAPH_SHA256 if roads is not None else None,
                roadReferenceSha256=file_sha(teacher / 'teacher-progress.json') if teacher is not None else None,
@@ -393,8 +421,9 @@ def main():
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--report-roads', type=Path)
     parser.add_argument('--report-teacher', type=Path)
+    parser.add_argument('--clip', type=float, nargs=2, metavar=('START', 'END'), help='elapsed capture interval in seconds')
     args = parser.parse_args()
-    render(args.run, args.output, roads=args.report_roads, teacher=args.report_teacher)
+    render(args.run, args.output, roads=args.report_roads, teacher=args.report_teacher, clip=args.clip)
 
 
 if __name__ == '__main__':
