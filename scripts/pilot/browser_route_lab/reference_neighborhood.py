@@ -19,9 +19,13 @@ class _ReferenceNeighborhoodSolve(ReferenceLKLocalizer):
     MAX_CANDIDATES = 8
 
     def __init__(self, *args, **kwargs):
-        self._reference_hint = None
+        self._reference_hint = self._gradient_ranks = None
         super().__init__(*args, **kwargs)
-        self._gradient_ranks = GradientRanks(self._cache.arrays['grays'], self.mask)
+        try:
+            self._gradient_ranks = GradientRanks(self._cache.arrays['grays'], self.mask)
+        except BaseException:
+            self.close()
+            raise
 
     def _local_candidates(self):
         if self._reference_hint is None or self.last_received is None or self.retired:
