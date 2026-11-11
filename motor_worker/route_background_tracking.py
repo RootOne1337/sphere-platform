@@ -117,6 +117,9 @@ class BackgroundVerifiedRouteLocalizer(AnchoredRouteLocalizer):
             self._solution = None
             return None
         solved = self._flow() if may_track else None
+        if solved is not None and solved[2] < self.MIN_FLOW_INLIERS:
+            self.last_diagnostic['flowBelowRequiredInliers'] = solved[2]
+            solved = None
         if solved is None:
             if self._pending is not None:
                 self.last_diagnostic['method'] = 'background_flow_lost'
