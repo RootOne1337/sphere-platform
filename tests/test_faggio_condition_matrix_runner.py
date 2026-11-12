@@ -69,3 +69,18 @@ def test_second_renderer_needs_more_commit_runway(tmp_path, monkeypatch):
         committedBytes=42 * runner.GIB, commitLimitBytes=50 * runner.GIB, availableRamBytes=10 * runner.GIB))
     assert runner.available_to_start(tmp_path) is None
     assert '5 GiB' in runner.available_to_start(tmp_path, active_workers=1)
+
+
+def test_resume_treats_different_spellings_as_the_same_path(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, 'REPO', tmp_path)
+    path = tmp_path / 'recordings' / 'source'
+    expected = ['--record', str(path), '--seconds', '200']
+    assert runner.comparable_arguments(['--record=recordings/source', '--seconds', '200']) == expected
+    assert runner.comparable_arguments(['--record', path.as_posix(), '--seconds', '200']) == expected
+    assert runner.comparable_arguments(['--record', path.as_posix(), '--seconds', '210']) != expected
+
+
+def test_final_observation_supersedes_stale_launcher_poll():
+    data = {'observations': [{'seconds': 4, 'referenceProgressFraction': .25},
+                             {'seconds': 6, 'referenceProgressFraction': None}]}
+    assert runner.final_observation(data) == dict(seconds=6, observations=2, progress=.25)

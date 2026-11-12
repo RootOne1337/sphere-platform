@@ -23,6 +23,7 @@ START_INTERVAL = 8
 POLL_INTERVAL = 2
 TERMINAL_SUCCESS = 'vehicle_camera_trace_end_confirmed'
 RESERVED_OPTIONS = ('--output', '--live-hour', '--live-weather', '--help')
+PATH_OPTIONS = frozenset(('--job', '--record', '--renderer', '--parent-record', '--next-job', '--renderer-fallback'))
 
 
 def load_plan(path):
@@ -52,11 +53,42 @@ def read_progress(path):
         return {}
 
 
+def comparable_arguments(arguments):
+    """Keep option order and values while normalizing path spellings on resume."""
+    normalized = []
+    pending_path = False
+    for value in arguments:
+        if pending_path:
+            path = Path(value)
+            normalized.append(str((REPO / path).resolve()))
+            pending_path = False
+            continue
+        option, equals, operand = value.partition('=')
+        if option in PATH_OPTIONS:
+            normalized.append(option)
+            if equals:
+                normalized.append(str((REPO / Path(operand)).resolve()))
+            else:
+                pending_path = True
+        else:
+            normalized.append(value)
+    return normalized
+
+
 def outcome(progress, return_code):
     phase = progress.get('phase')
     if return_code not in (0, None) or not progress.get('completeEvidence') or phase in ('error', 'running', 'setup', None):
         return 'execution_error'
     return 'finished' if phase == TERMINAL_SUCCESS else 'route_stopped'
+
+
+def final_observation(progress):
+    rows = progress.get('observations') or []
+    if not rows:
+        return {}
+    return dict(seconds=rows[-1].get('seconds'), observations=len(rows), progress=max(
+        (row['referenceProgressFraction'] for row in rows if row.get('referenceProgressFraction') is not None),
+        default=None))
 
 
 def process_exists(pid):
@@ -132,7 +164,7 @@ def _run(runs, launcher, scenarios, follow_args, *, parallelism, retry_errors):
     pending, active, results = [], {}, {}
     state_path = launcher / 'state.json'
     previous = json.loads(state_path.read_bytes()) if state_path.is_file() else {}
-    if previous.get('followArgs', follow_args) != follow_args:
+    if comparable_arguments(previous.get('followArgs', follow_args)) != comparable_arguments(follow_args):
         raise ValueError('Frozen Faggio arguments differ. Use a separate matrix directory.')
     previous_cases = previous.get('scenarios', {})
 
@@ -158,7 +190,8 @@ def _run(runs, launcher, scenarios, follow_args, *, parallelism, retry_errors):
                 archive.mkdir(exist_ok=True)
                 destination.rename(archive / f'{key}-{uuid4().hex[:10]}')
             else:
-                results[key] = dict(status=state, phase=receipt.get('phase'), existing=True)
+                results[key] = dict(previous_case, status=state, phase=receipt.get('phase'), existing=True,
+                                    **final_observation(receipt))
                 continue
         results[key] = dict(status='queued')
         pending.append((key, scenario))
@@ -171,7 +204,8 @@ def _run(runs, launcher, scenarios, follow_args, *, parallelism, retry_errors):
             del active[key]
             receipt = read_progress(runs / key)
             state = outcome(receipt, code)
-            results[key].update(status=state, phase=receipt.get('phase'), exitCode=code)
+            results[key].update(status=state, phase=receipt.get('phase'), exitCode=code,
+                                **final_observation(receipt))
             print(f'{key}: {state} ({receipt.get("phase")}, exit {code})', flush=True)
             publish()
 
@@ -199,7 +233,8 @@ def _run(runs, launcher, scenarios, follow_args, *, parallelism, retry_errors):
                         print(f'{key}: launch error: {error}', flush=True)
                     else:
                         active[key] = process
-                        results[key].update(status='running', pid=process.pid, log=log.name)
+                        results[key].update(status='running', pid=process.pid, log=log.name,
+                                            activeWorkersAtStart=len(active))
                         print(f'{key}: started (pid {process.pid})', flush=True)
                 earliest_start = now + START_INTERVAL
                 publish()
