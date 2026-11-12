@@ -1,10 +1,23 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
-from scripts.pilot.reconstruct_saved_graph_trial import verify_fixed_focal
+from scripts.pilot.reconstruct_saved_graph_trial import run, verify_fixed_focal
 
 
 class FixedFocalVerificationTests(unittest.TestCase):
+    def test_explicit_focal_must_be_fixed_and_positive(self):
+        with TemporaryDirectory() as workspace:
+            folder = Path(workspace)
+            for value, optimize in ((416.1368, True), (True, False), (0., False), (float("nan"), False)):
+                with (
+                    self.subTest(value=value, optimize=optimize),
+                    self.assertRaisesRegex(ValueError, "invalid_explicit_fixed_focal"),
+                ):
+                    run(folder / "source", folder / "output", fixed_focal_px=value, optimize_focal=optimize)
+                self.assertFalse((folder / "output").exists())
+
     def test_detects_any_changed_or_nonfinite_camera(self):
         verify_fixed_focal((SimpleNamespace(params=[605.186]),), 605.186)
         for value in (589.9, float("nan"), float("inf")):

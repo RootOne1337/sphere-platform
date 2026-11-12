@@ -1,6 +1,6 @@
 """Isolated, guarded CPU SfM trial from a saved graph; no network or controls.
 
-This can hold an estimated focal length fixed; it is not a calibrated FOV.
+This can hold the previous focal estimate or an explicit trial value fixed.
 No original DB, image, geometry or video is written. Holdout membership remains
 the one in the saved prepared inputs; an independent replay is still required.
 """
@@ -18,9 +18,10 @@ import time
 from pathlib import Path
 
 from scripts.pilot.atomic_json import write_json
-from scripts.pilot.reconstruct_route import ROOT, TOOLS, model_geometry
-from scripts.pilot.resource_guard import collect, evaluate
+from scripts.pilot.reconstruct_route import TOOLS, model_geometry
+from scripts.pilot.resource_guard import collect
 from scripts.pilot.route_motion_audit import audit
+from scripts.pilot.route_reconstruction_resources import findings, profile
 
 
 def digest(path):
@@ -44,6 +45,7 @@ def run(
     *,
     from_seconds=0.0,
     optimize_focal=False,
+    fixed_focal_px=None,
     spatial_filter=None,
     max_view_gap=None,
 ):
@@ -51,6 +53,10 @@ def run(
         raise ValueError("saved_graph_trial_output_exists")
     if not math.isfinite(from_seconds) or not 0 <= from_seconds <= 600:
         raise ValueError("saved_graph_invalid_start")
+    if fixed_focal_px is not None and (
+        optimize_focal or type(fixed_focal_px) not in (int, float) or not 0 < fixed_focal_px < 10000
+    ):
+        raise ValueError("saved_graph_invalid_explicit_fixed_focal")
     if spatial_filter not in {None, "upper"}:
         raise ValueError("saved_graph_spatial_filter_invalid")
     if max_view_gap is not None and (
@@ -66,8 +72,10 @@ def run(
     provenance = json.loads((prepared / "reconstruction-input.json").read_bytes())
     if geometry.get("source_manifest_sha256") != provenance.get("source_manifest_sha256"):
         raise ValueError("saved_graph_source_binding")
-    if evaluate(collect(ROOT), min_ram_gib=12):
-        raise RuntimeError("saved_graph_resource_guard")
+    budget = profile(source, route_only=True)
+    output_volume_path = next(path for path in output.resolve().parents if path.is_dir())
+    if blocked := findings(collect(output_volume_path), budget):
+        raise RuntimeError("saved_graph_resource_guard:" + ",".join(blocked))
     selected = [
         row for row in provenance["images"] if row["relative_ticks_90k"] / 90000 >= from_seconds
     ]
@@ -90,6 +98,8 @@ def run(
     intrinsics = geometry["cameras"][0]["intrinsics"]
     if intrinsics["fx"] != intrinsics["fy"] or not 0 < intrinsics["fx"] < 10000:
         raise ValueError("saved_graph_baseline_intrinsics")
+    focal_px = intrinsics["fx"] if fixed_focal_px is None else fixed_focal_px
+    focal_source = "baseline_geometry" if fixed_focal_px is None else "explicit_trial_value"
     original_hash = digest(original)
     output.mkdir(parents=True)
     write_json(
@@ -99,9 +109,12 @@ def run(
             source_database_sha256=original_hash,
             baseline_geometry_sha256=digest(source / "geometry.json"),
             source_manifest_sha256=geometry["source_manifest_sha256"],
-            focal_px=intrinsics["fx"],
+            focal_px=focal_px,
+            focal_source=focal_source,
+            baseline_focal_px=intrinsics["fx"],
             selected_from_seconds=from_seconds,
             selected_count=len(selected),
+            resource_profile=budget,
             focal_ground_truth=False,
             optimize_focal=optimize_focal,
             spatial_filter=spatial_filter,
@@ -116,8 +129,8 @@ def run(
     def checkpoint():
         if (output / "CANCEL").exists():
             raise RuntimeError("cancelled")
-        if evaluate(collect(ROOT), min_ram_gib=12):
-            raise RuntimeError("saved_graph_resource_guard")
+        if blocked := findings(collect(output.resolve()), budget):
+            raise RuntimeError("saved_graph_resource_guard:" + ",".join(blocked))
         if time.monotonic() - started > 600:
             raise RuntimeError("saved_graph_trial_timeout")
 
@@ -140,9 +153,8 @@ def run(
             if len(cameras) != 1 or cameras[0].model_name != "SIMPLE_PINHOLE":
                 raise ValueError("saved_graph_camera_model_mismatch")
             camera = cameras[0]
-            camera.params = [intrinsics["fx"], intrinsics["cx"], intrinsics["cy"]]
-            # This is an algorithmic prior copied from an earlier estimate,
-            # never evidence that the game camera is physically calibrated.
+            camera.params = [focal_px, intrinsics["cx"], intrinsics["cy"]]
+            # Hold the selected trial prior constant through pose and bundle adjustment.
             if not optimize_focal:
                 camera.has_prior_focal_length = True
             db.update_camera(camera)
@@ -214,7 +226,7 @@ def run(
             raise RuntimeError("saved_graph_no_reconstruction")
         selected_component, model = max(result.items(), key=lambda item: item[1].num_reg_images())
         if not optimize_focal:
-            verify_fixed_focal(tuple(model.cameras.values()), intrinsics["fx"])
+            verify_fixed_focal(tuple(model.cameras.values()), focal_px)
         recovered = model_geometry(model, prepared)
         write_json(output / "geometry.json", recovered)
         motion = audit(recovered)
@@ -231,7 +243,9 @@ def run(
             selected_component=int(selected_component),
             reprojection_px=model.compute_mean_reprojection_error(),
             temporal=motion,
-            initial_focal_px=intrinsics["fx"],
+            initial_focal_px=focal_px,
+            focal_source=focal_source,
+            baseline_focal_px=intrinsics["fx"],
             optimize_focal=optimize_focal,
             resulting_focal_px=recovered["cameras"][0]["intrinsics"]["fx"],
             fixed_focal_verified=None if optimize_focal else True,
@@ -263,6 +277,7 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--from-seconds", type=float, default=0.0)
     parser.add_argument("--optimize-focal", action="store_true")
+    parser.add_argument("--fixed-focal-px", type=float, help="hold an explicit trial focal length fixed")
     parser.add_argument("--spatial-filter", choices=("upper",))
     parser.add_argument("--max-view-gap", type=int)
     args = parser.parse_args()
@@ -271,6 +286,7 @@ if __name__ == "__main__":
         args.output,
         from_seconds=args.from_seconds,
         optimize_focal=args.optimize_focal,
+        fixed_focal_px=args.fixed_focal_px,
         spatial_filter=args.spatial_filter,
         max_view_gap=args.max_view_gap,
     )
