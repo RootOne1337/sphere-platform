@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import json
 import math
 import secrets
@@ -117,7 +118,7 @@ def full_throttle_keys(keys, target_pace, *, qualified):
     return (keys - {'KeyW', 'KeyS'}) | ({'KeyW'} if qualified and target_pace > .25 else set())
 
 
-def reference_source(record, parent_record):
+def reference_source(record, parent_record, *, visual_slice=False):
     """A first-window replay uses its verified parent only for setup and speed."""
     receipt = json.loads((record / 'capture.json').read_bytes())
     partition = receipt.get('captureSlice')
@@ -125,6 +126,8 @@ def reference_source(record, parent_record):
         if parent_record is not None:
             raise ValueError('An unpartitioned recording already supplies its own speed')
         return receipt, record, None
+    if parent_record is not None and visual_slice and partition.get('firstFrameIndex') != 0:
+        return isolated_slice_source(record, parent_record)
     if parent_record is None or partition.get('firstFrameIndex') != 0:
         raise ValueError('Only the first slice can reuse the original spawn and recorded speed')
     parent_path = parent_record / 'capture.json'
@@ -141,17 +144,68 @@ def reference_source(record, parent_record):
     return parent, parent_record, receipt['frames'][-1]['timestampUs'] / 1e6
 
 
+def isolated_slice_source(record, parent_record):
+    """Prove an interior video slice and use the recorded camera only to place the test vehicle."""
+    from scripts.pilot.browser_route_lab.limits import MAX_VIDEO_BYTES
+    from scripts.pilot.browser_route_lab.relight_capture import read_receipt
+
+    receipt, _ = read_receipt(record)
+    parent, parent_sha = read_receipt(parent_record)
+    partition = receipt['captureSlice']
+    first, last = partition.get('firstFrameIndex'), partition.get('lastFrameIndex')
+    if (type(first) is not int or type(last) is not int or not 0 < first < last < len(parent['frames'])
+            or partition.get('sourceCaptureReceiptSha256') != parent_sha
+            or partition.get('sourceVideoSha256') != parent.get('videoSha256')
+            or parent.get('captureSlice') is not None
+            or any(receipt.get(field) != parent.get(field) for field in
+                   ('view', 'canvasFraming', 'sourceWidth', 'sourceHeight', 'conditions'))):
+        raise ValueError('Isolated slice does not match its original capture')
+    frames = parent['frames'][first:last + 1]
+    first_us, last_us = frames[0]['timestampUs'], frames[-1]['timestampUs']
+    if (partition.get('firstTimestampUs') != first_us or partition.get('lastTimestampUs') != last_us
+            or len(receipt['frames']) != len(frames)
+            or any(child['timestampUs'] != original['timestampUs'] - first_us
+                   or child['key'] != original['key'] or child['bytes'] != original['bytes']
+                   for child, original in zip(receipt['frames'], frames, strict=True))):
+        raise ValueError('Isolated slice frames do not match the source index')
+    parent_video, slice_video = parent_record / 'video.h264', record / 'video.h264'
+    parent_size = sum(row['bytes'] for row in parent['frames'])
+    slice_size = sum(row['bytes'] for row in frames)
+    if (parent_size != parent_video.stat().st_size or parent_size > MAX_VIDEO_BYTES
+            or slice_size != slice_video.stat().st_size or file_sha(parent_video) != parent['videoSha256']):
+        raise ValueError('Isolated slice video or parent extent is invalid')
+    expected = hashlib.sha256()
+    with parent_video.open('rb') as video:
+        video.seek(sum(row['bytes'] for row in parent['frames'][:first]))
+        remaining = slice_size
+        while remaining:
+            chunk = video.read(min(remaining, 1024 * 1024))
+            if not chunk:
+                raise ValueError('Isolated slice extends beyond its source video')
+            expected.update(chunk)
+            remaining -= len(chunk)
+    if expected.hexdigest() != receipt['videoSha256'] or file_sha(slice_video) != receipt['videoSha256']:
+        raise ValueError('Isolated slice bytes do not match the original capture')
+    placement = recorded_placement(frames[0])
+    return dict(parent, scenario=dict(parent['scenario'], **placement)), parent_record, (last_us - first_us) / 1e6
+
+
+def recorded_placement(frame):
+    placement = lab.read_share(frame.get('shareUrl', ''))
+    if (placement is None or any(len(point) != 3 or not all(map(math.isfinite, point))
+                                for point in placement.values())
+            or math.dist(placement['at'][:2], placement['to'][:2]) < 1.):
+        raise ValueError('The checkpoint frame has no usable browser placement')
+    return placement
+
+
 def lab_checkpoint(receipt, overlaps, frame_index):
     """Read a placement from the teacher capture for an isolated test start."""
     frames = receipt['frames']
     if not overlaps or not 0 < frame_index < len(frames) - 1:
         raise ValueError('A lab checkpoint needs an interior frame of the verified route chain')
     frame = frames[frame_index]
-    placement = lab.read_share(frame.get('shareUrl', ''))
-    if (placement is None or any(len(point) != 3 or not all(map(math.isfinite, point))
-                                for point in placement.values())
-            or math.dist(placement['at'][:2], placement['to'][:2]) < 1.):
-        raise ValueError('The checkpoint frame has no usable browser placement')
+    placement = recorded_placement(frame)
     seconds = frame['timestampUs'] / 1e6
     window = sum(seconds >= overlap['firstSharedSeconds'] for overlap in overlaps)
     return dict(frameIndex=frame_index, referenceSeconds=seconds, window=window,
@@ -392,7 +446,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     from scripts.pilot.route_workspace import RouteWorkspaces
 
     visual_only = visual_pace_limit is not None
-    require_vehicle = full_throttle_stress or bool(visual_only and following_jobs)
+    require_vehicle = visual_only
     if stationary_acquisition and not visual_only:
         raise ValueError('Stationary acquisition requires visual pace')
     if corridor_correction and not (visual_only and analog and analog_pedals and not full_throttle_stress):
@@ -468,7 +522,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                     if proposal[0] is solved[0] and proposal[1] is solved[1]), None)
             return solved
 
-    receipt, speed_record, reference_end = reference_source(record, parent_record)
+    receipt, speed_record, reference_end = reference_source(
+        record, parent_record, visual_slice=visual_only and camera_diagnostic and not following_jobs)
     from scripts.pilot.browser_route_lab.pipeline import capture_geometry
 
     width, height = capture_geometry(receipt)

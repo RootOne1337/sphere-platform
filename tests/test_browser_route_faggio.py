@@ -18,8 +18,8 @@ from scripts.pilot.browser_route_lab.faggio_visual_pace import (
 from scripts.pilot.browser_route_lab.follow_faggio import (
     ANALOG_STEERING,
     APPLY_ANALOG_CONTROL,
-    RecoveryObservationWindow,
     RecordedSpeed,
+    RecoveryObservationWindow,
     StationaryImageEvidence,
     StationaryPitchProbe,
     browser_clock_origin,
@@ -605,6 +605,43 @@ def test_first_slice_requires_its_own_parent_and_binds_the_source_end(tmp_path):
     slice_receipt.write_text(json.dumps(first))
     with pytest.raises(ValueError, match='does not match'):
         reference_source(segment, parent)
+
+
+def test_visual_slice_checks_source_bytes_and_uses_its_own_start(tmp_path):
+    parent, segment = tmp_path / 'parent', tmp_path / 'segment'
+    parent.mkdir()
+    segment.mkdir()
+    parent_video, slice_video = parent / 'video.h264', segment / 'video.h264'
+    parent_video.write_bytes(b'aabbbccccddddd')
+    slice_video.write_bytes(b'bbbcccc')
+    shared = dict(schema='sphere-public-browser-world-capture-v1', scope='samp-directory-solo-world',
+                  width=960, height=540, fps=24, view='faggio-first-person', canvasFraming='fit',
+                  sourceWidth=1230, sourceHeight=560, conditions=dict(requested=dict(hour=12)))
+    original = dict(shared, videoSha256=file_sha(parent_video),
+                    scenario=dict(conditions=dict(hour=12), at=[0, 0, 0], to=[3, 4, 5]),
+                    frames=[dict(timestampUs=40_000 * i, observedMs=40. * i, bytes=i + 2, key=i < 2)
+                            for i in range(4)])
+    original['frames'][1]['shareUrl'] = 'https://samp.directory/ru/tools/world?at=2,5,8&to=7,11,9&m=w'
+    (parent / 'capture.json').write_text(json.dumps(original))
+    partition = dict(sourceCaptureReceiptSha256=file_sha(parent / 'capture.json'),
+                     sourceVideoSha256=file_sha(parent_video), firstFrameIndex=1, lastFrameIndex=2,
+                     firstTimestampUs=40_000, lastTimestampUs=80_000)
+    sliced = dict(shared, captureSlice=partition, videoSha256=file_sha(slice_video),
+                  frames=[dict(frame, timestampUs=frame['timestampUs'] - 40_000)
+                          for frame in original['frames'][1:3]])
+    (segment / 'capture.json').write_text(json.dumps(sliced))
+
+    with pytest.raises(ValueError, match='Only the first slice'):
+        reference_source(segment, parent)
+    receipt, source, duration = reference_source(segment, parent, visual_slice=True)
+    assert (source, duration) == (parent, .04)
+    assert receipt['scenario'] == dict(conditions=dict(hour=12), at=[2., 5., 8.], to=[7., 11., 9.])
+
+    slice_video.write_bytes(b'cccbbbb')
+    sliced['videoSha256'] = file_sha(slice_video)
+    (segment / 'capture.json').write_text(json.dumps(sliced))
+    with pytest.raises(ValueError, match='slice bytes do not match'):
+        reference_source(segment, parent, visual_slice=True)
 
 
 def test_overlap_checks_held_out_views_and_handoff_checks_live_frames(tmp_path):
