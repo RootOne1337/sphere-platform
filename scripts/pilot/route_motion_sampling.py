@@ -2,9 +2,28 @@
 from __future__ import annotations
 
 import time
+from bisect import bisect_right
 
+from scripts.pilot.route_geometry_selection import MAX_OBSERVED_GAP_SECONDS
 from scripts.pilot.route_masks import capture_exclusions
 from scripts.pilot.video_observations import track_source_points
+
+
+def _fill_observation_gaps(frames, selected):
+    ticks = [row['relative_ticks_90k'] for row in frames]
+    gap_limit = round(MAX_OBSERVED_GAP_SECONDS * 90000)
+    covered = [selected[0]]
+    for target in selected[1:]:
+        end = target['relative_ticks_90k']
+        while end - covered[-1]['relative_ticks_90k'] > gap_limit:
+            previous = covered[-1]['relative_ticks_90k']
+            after_previous = bisect_right(ticks, previous)
+            index = max(after_previous, bisect_right(ticks, previous + gap_limit) - 1)
+            if ticks[index] >= end:
+                break
+            covered.append(frames[index])
+        covered.append(target)
+    return covered
 
 
 def select_motion_rows(frames, motion, *, max_images=240, vehicle=False):
@@ -13,6 +32,7 @@ def select_motion_rows(frames, motion, *, max_images=240, vehicle=False):
         raise ValueError('motion_sampling_budget')
     duration=frames[-1]['relative_ticks_90k']/90000
     threshold,minimum,maximum=20.,.12,max(.2 if vehicle else .5,duration/200)
+    fallback = None
     for _ in range(20):
         selected,travel=[frames[0]],0.
         for row in frames[1:]:
@@ -29,11 +49,24 @@ def select_motion_rows(frames, motion, *, max_images=240, vehicle=False):
                 selected[-1]=last
             else:selected.append(last)
         if len(selected)<=max_images:
-            return frozenset(row['index'] for row in selected),dict(method='source-optical-motion-v1',
-                views=len(selected),motionThresholdPixels=threshold,minSeconds=minimum,maxSeconds=maximum,
-                metricScaleKnown=False,posesUsed=False,sourceFrames=len(frames),vehicleOverlap=vehicle)
+            report = dict(method='source-optical-motion-v1', motionThresholdPixels=threshold,
+                          minSeconds=minimum, maxSeconds=maximum, metricScaleKnown=False,
+                          posesUsed=False, sourceFrames=len(frames), vehicleOverlap=vehicle)
+            covered = _fill_observation_gaps(frames, selected)
+            if len(covered) <= max_images:
+                return _sampling_result(covered, report, len(covered) - len(selected))
+            if fallback is None:
+                fallback = selected, report
         threshold*=1.25;minimum*=1.1;maximum*=1.1
+    if fallback is not None:
+        return _sampling_result(*fallback, 0)
     raise ValueError('motion_sampling_budget')
+
+
+def _sampling_result(rows, report, added):
+    gap = max(b['relative_ticks_90k'] - a['relative_ticks_90k'] for a, b in zip(rows, rows[1:]))
+    return frozenset(row['index'] for row in rows), dict(report, views=len(rows),
+        temporalCoverageViewsAdded=added, maxSelectedGapSeconds=gap / 90000)
 
 
 def sample_video(capture, mask_mode, check, progress=None):

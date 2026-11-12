@@ -21,6 +21,27 @@ def test_large_motion_cannot_exceed_the_declared_camera_budget():
         select_motion_rows(rows,{1:float('nan')})
 
 
+def test_sampling_reserves_real_frames_for_slow_sections_after_fast_motion():
+    rows = [dict(index=i, relative_ticks_90k=i * 3000) for i in range(3601)]
+    motion = {i: 65. for i in range(2250)}
+
+    selected, report = select_motion_rows(rows, motion)
+
+    assert min(selected) == 0 and max(selected) == 3600
+    assert len(selected) <= 240
+    assert report['temporalCoverageViewsAdded'] > 0
+    assert report['maxSelectedGapSeconds'] <= 1.
+
+
+def test_sampling_reports_unavoidable_gaps_without_inventing_frames():
+    rows = [dict(index=i, relative_ticks_90k=t) for i, t in enumerate((0, 3000, 180000, 183000))]
+
+    selected, report = select_motion_rows(rows, {})
+
+    assert selected <= {row['index'] for row in rows}
+    assert report['maxSelectedGapSeconds'] > 1.
+
+
 def test_vehicle_keeps_temporal_overlap_even_when_static_hud_reduces_median_flow():
     rows=[dict(index=i,relative_ticks_90k=i*3600) for i in range(901)]
     old,_=select_motion_rows(rows,{})
