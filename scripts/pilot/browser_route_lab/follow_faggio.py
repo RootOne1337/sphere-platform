@@ -437,6 +437,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     initialize_route_cpu_runtime()
     import cv2 as cv
     import numpy as np
+    from playwright.sync_api import TimeoutError as PlaywrightTimeout
     from playwright.sync_api import sync_playwright
 
     from motor_worker.policy import PolicyFrame
@@ -939,7 +940,16 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                 scene['startupStage'] = 'navigation'
                 page.goto(url, wait_until='domcontentloaded', timeout=45000)
                 scene['startupStage'] = 'scene_detail'
-                page.wait_for_function(f'() => ({lab.DETAIL_STATE})().ready', timeout=90000)
+                scene_ready = f'() => ({lab.DETAIL_STATE})().ready'
+                try:
+                    page.wait_for_function(scene_ready, timeout=90000)
+                except PlaywrightTimeout:
+                    detail = page.evaluate(lab.DETAIL_STATE)
+                    if (not scene['delivered'] or asset_failures or not detail['loading']
+                            or not detail['geometry'] or not detail['textures'] or detail['quietMs'] > 30000):
+                        raise
+                    scene['startupDetailAtFirstDeadline'] = detail
+                    page.wait_for_function(scene_ready, timeout=90000)
                 scene['startupStage'] = 'vehicle_entry'
                 resume = page.get_by_role('button', name='Продолжить', exact=True)
                 if resume.is_visible():
