@@ -7,6 +7,7 @@ import os
 from collections import deque
 from fractions import Fraction
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import av
 import cv2 as cv
@@ -176,7 +177,49 @@ def decision_status(observation, frame_ms):
     return 'following' if plan['phase'] == 'following' and plan['speedAccepted'] else 'pose'
 
 
-def render(folder, output, *, roads=None, teacher=None, clip=None):
+def recorded_world_trace(capture, graph, road_plan):
+    frames = capture['frames']
+    xyz = np.asarray([
+        [float(coord) for coord in parse_qs(urlsplit(row['shareUrl']).query)['at'][0].split(',')]
+        for row in frames
+    ])
+    if xyz.shape != (len(frames), 3) or not np.isfinite(xyz).all():
+        raise ValueError('Expected camera positions from the bound teaching capture')
+    times = np.asarray([row['timestampUs'] / 1e6 for row in frames])
+    if len(times) < 2 or np.any(np.diff(times) <= 0):
+        raise ValueError('Expected strictly increasing recording times')
+    # World-view links round the camera positions. Smooth them in time before
+    # projection, leaving the first and last measured points at their endpoints.
+    radius = .65
+    offsets = np.linspace(-radius, radius, 15)
+    weights = 1 - np.abs(offsets) / radius
+    samples = times[:, None] + offsets * np.minimum(1., np.minimum(times, times[-1] - times)[:, None] / radius)
+    xyz = np.column_stack([np.average(np.interp(samples, times, axis), axis=1, weights=weights) for axis in xyz.T])
+    if road_plan['roadGraphSha256'] != ROAD_GRAPH_SHA256:
+        raise ValueError('The teaching road plan uses a different road graph')
+    nodes = np.asarray(road_plan['nodes'])
+    if len(nodes) < 2 or nodes.dtype.kind not in 'iu' or np.any((nodes < 0) | (nodes >= len(graph.xyz))):
+        raise ValueError('Invalid teaching road nodes')
+    starts, ends = graph.xyz[nodes[:-1]], graph.xyz[nodes[1:]]
+    delta = ends - starts
+    length_sq = np.sum(delta[:, :2] ** 2, axis=1)
+    if not np.any(length_sq > 0):
+        raise ValueError('The teaching road plan has no horizontal extent')
+    along = np.sum((xyz[:, None, :2] - starts[:, :2]) * delta[:, :2], axis=2)
+    fractions = np.clip(along / np.maximum(length_sq, .001), 0., 1.)
+    closest = starts + fractions[:, :, None] * delta
+    distances = np.linalg.norm(closest[:, :, :2] - xyz[:, None, :2], axis=2)
+    height = xyz[:, None, 2] - closest[:, :, 2]
+    # Keep the driven XY trace and use the planned road only for display height.
+    # Plausibility checks skip frames where the graph does not support that height.
+    plausible = (length_sq > 0) & (distances <= 12.) & (height >= .15) & (height <= 3.5)
+    nearest_segment = np.argmin(np.where(plausible, distances, np.inf), axis=1)
+    road_z = closest[np.arange(len(xyz)), nearest_segment, 2]
+    xyz[:, 2] = np.where(plausible.any(axis=1), road_z, np.nan)
+    return times, xyz
+
+
+def render(folder, output, *, roads=None, teacher=None, clip=None, dashboard=False, location='EAST BEACH'):
     cv.setNumThreads(2)
     drive = read(folder / 'progress.json')
     capture = read(folder / 'live-drive-capture.json')
@@ -211,10 +254,28 @@ def render(folder, output, *, roads=None, teacher=None, clip=None):
     feedback = 'положение и темп из видео' if visual_only else 'положение из видео · скорость из симулятора'
     if (roads is None) != (teacher is None):
         raise ValueError('Supply both report roads and the matching reference folder')
+    if dashboard and roads is None:
+        raise ValueError('The dashboard requires the road graph and the bound teaching capture')
     route, poses = drive_map(drive, rows)
     road_edges = None
+    report = None
     if roads is not None:
-        route_xy, road_edges, positions = road_map_layout(drive, rows, RoadGraph(roads), teacher)
+        graph = RoadGraph(roads)
+        route_xy, road_edges, positions = road_map_layout(drive, rows, graph, teacher)
+        if dashboard:
+            from scripts.pilot.browser_route_lab.faggio_video_projection import (
+                ReportCameraTrack,
+                track_report_points,
+            )
+            from scripts.pilot.browser_route_lab.faggio_video_report import HEIGHT as REPORT_H
+            from scripts.pilot.browser_route_lab.faggio_video_report import WIDTH as REPORT_W
+            from scripts.pilot.browser_route_lab.faggio_video_report import FaggioVideoReport
+
+            reference_times, reference_xyz = recorded_world_trace(
+                read(teacher / 'capture.json'), graph, read(teacher / 'teacher-road-plan.json'))
+            reference_xy = np.asarray([row['at'][:2] for row in read(teacher / 'teacher-progress.json')['steps']])
+            camera_track = ReportCameraTrack(rows, capture)
+            report = FaggioVideoReport(drive, capture, graph, reference_xy, labels, location=location)
     else:
         route_xy, cloud_xy, positions = map_layout(route, poses)
     base = np.full((HEIGHT, WIDTH, 3), (31, 19, 12), np.uint8)
@@ -247,7 +308,7 @@ def render(folder, output, *, roads=None, teacher=None, clip=None):
     road_legend = [] if road_edges is None else [(1320, 476, 'Дороги', 17, MUTED)]
     speed_legend = [(1034, 676, 'Замер симулятора', 15, MUTED)] if visual_only and not full_throttle else []
     base = labels(base, [
-        (28, 17, 'SPHERE LAB     /     GTA SAN ANDREAS · EAST BEACH', 17, TEAL),
+        (28, 17, f'SPHERE LAB     /     GTA SAN ANDREAS · {location}', 17, TEAL),
         (28, 42, 'Faggio · живой автономный заезд', 37, WHITE),
         (1100, 51, span, 19, MUTED),
         (1033, 129, 'Маршрут и положение', 25, WHITE),
@@ -276,14 +337,25 @@ def render(folder, output, *, roads=None, teacher=None, clip=None):
         statuses[name] = labels(np.full((29, 350, 3), (43, 29, 20), np.uint8), [(0, 1, caption, 16, color)])
 
     anchor_set = set(anchors.tolist())
-    gray_cache, queue, evidence = {}, deque(), []
+    gray_cache, jpeg_cache, queue, evidence = {}, {}, deque(), []
     stats = dict(overlaid=0, tracked=0, gap=0)
+    if report:
+        stats.update(archiveTrackedFrames=0, timestampAnchorFrames=0, projectedPathFrames=0,
+                     alignedAnchors=int(np.sum(np.abs(capture_times[anchors] - source_times) <= 30)))
     temporary = output.with_suffix('.part.mp4')
     with av.open(str(video), format='h264') as source, av.open(str(temporary), 'w', options={'movflags': '+faststart'}) as target:
         stream = target.add_stream('libx264', rate=24)
-        stream.width, stream.height, stream.pix_fmt = WIDTH, HEIGHT, 'yuv420p'
+        stream.width, stream.height = (REPORT_W, REPORT_H) if report else (WIDTH, HEIGHT)
+        stream.pix_fmt = 'yuv420p'
         stream.codec_context.time_base = CLOCK
         stream.options = {'preset': 'veryfast', 'crf': '20', 'threads': '4'}
+
+        def encode(index, canvas):
+            encoded = av.VideoFrame.from_ndarray(canvas, format='bgr24')
+            origin = times[clip_first] if clip else 0
+            encoded.pts, encoded.time_base = round((times[index] - origin) * 90), CLOCK
+            for packet in stream.encode(encoded):
+                target.mux(packet)
 
         def emit(index, frame, gray):
             if not clip_first <= index < clip_end:
@@ -292,6 +364,52 @@ def render(folder, output, *, roads=None, teacher=None, clip=None):
             row = rows[sampled]
             anchor = int(anchors[sampled])
             state = row['pose']['state']
+            if report:
+                browser_ms = capture_times[index]
+                age = abs(browser_ms - source_times[sampled])
+                pixels, path = [], []
+                kind = None
+                if (state == 'localized' and age <= 100 and row['sourceAgeMs'] < 250
+                        and not row['rejectedLate'] and not row['vehicleLost']):
+                    points = np.asarray(row['currentInlierPixels'], dtype=np.float32).reshape(-1, 2)
+                    if len(points) != row['pose']['inliers']:
+                        raise ValueError('Point count does not match the source observation')
+                    if anchor in jpeg_cache and jpeg_cache[anchor][0] == sampled:
+                        pixels = track_report_points(jpeg_cache[anchor][1], gray, points)
+                        kind = 'archive'
+                    elif anchor in gray_cache and abs(capture_times[anchor] - source_times[sampled]) <= 30:
+                        pixels = points if index == anchor else track_report_points(gray_cache[anchor], gray, points)
+                        kind = 'anchor' if index == anchor else 'track'
+                    if row['referenceSeconds'] is not None:
+                        start = row['referenceSeconds'] + .45
+                        future = np.arange(start, min(start + 3.8, reference_times[-1]), .13)
+                        first, end = np.searchsorted(reference_times, [start, start + 3.8])
+                        if end - first >= 2 and np.max(np.diff(reference_times[max(0, first - 1):end])) < .3:
+                            world = np.column_stack([np.interp(future, reference_times, axis) for axis in reference_xyz.T])
+                            path = camera_track.project(browser_ms, world)
+
+                for x, y in np.rint(pixels).astype(int):
+                    if 2 <= x < frame.shape[1] - 2 and 2 <= y < frame.shape[0] - 2:
+                        cv.circle(frame, (x, y), 3, (31, 24, 13), -1, cv.LINE_AA)
+                        cv.circle(frame, (x, y), 1, GREEN if kind == 'anchor' else FLOW_GREEN, -1, cv.LINE_AA)
+                if len(path) >= 2 and np.linalg.norm(path[-1] - path[0]) >= 8:
+                    line(frame, path, (43, 34, 13), 5)
+                    line(frame, path, TEAL, 2)
+                    for earlier in path[-2::-1]:
+                        if np.linalg.norm(path[-1] - earlier) >= 10:
+                            cv.arrowedLine(frame, tuple(np.rint(earlier).astype(int)), tuple(np.rint(path[-1]).astype(int)),
+                                           TEAL, 2, cv.LINE_AA, tipLength=.42)
+                            break
+                    stats['projectedPathFrames'] += 1
+                stats['overlaid'] += bool(len(pixels))
+                stats['gap'] += not len(pixels)
+                stats['tracked'] += bool(len(pixels)) and kind in ('archive', 'track')
+                stats['timestampAnchorFrames'] += bool(len(pixels)) and kind == 'anchor'
+                stats['archiveTrackedFrames'] += bool(len(pixels)) and kind == 'archive'
+                closed = browser_ms >= decisions[-1] or index == len(frames) - 1
+                encode(index, report.frame(frame, elapsed=times[index] / 1000, browser_ms=browser_ms,
+                                           point_count=len(pixels), point_kind=kind, closed=closed))
+                return
             pixels, path = [], []
             exact = abs(capture_times[anchor] - source_times[sampled]) <= 50
             if (state == 'localized' and row['sourceAgeMs'] < 250 and exact and anchor in gray_cache
@@ -368,11 +486,7 @@ def render(folder, output, *, roads=None, teacher=None, clip=None):
             numeric(canvas, f'{progress*100:05.2f}%', (1315, 728), GREEN, .73)
             cv.rectangle(canvas, (28, 745), (1410, 753), GRID, -1)
             cv.rectangle(canvas, (28, 745), (28 + int(1382 * progress), 753), GREEN, -1)
-            encoded = av.VideoFrame.from_ndarray(canvas, format='bgr24')
-            origin = times[clip_first] if clip else 0
-            encoded.pts, encoded.time_base = round((times[index] - origin) * 90), CLOCK
-            for packet in stream.encode(encoded):
-                target.mux(packet)
+            encode(index, canvas)
 
         count = 0
         for index, decoded in enumerate(source.decode(video=0)):
@@ -390,6 +504,9 @@ def render(folder, output, *, roads=None, teacher=None, clip=None):
                     raise ValueError('Archived localization frame differs from the drive receipt')
                 check = cv.cvtColor(rgb, cv.COLOR_RGB2GRAY)
                 alignment_errors.append(float(cv.absdiff(check, gray).mean()))
+                if report:
+                    sampled = int(np.searchsorted(source_times, sample['sourceBrowserMs']))
+                    jpeg_cache[index] = (sampled, check)
             if index in anchor_set:
                 gray_cache[index] = gray
             queue.append((index, frame, gray))
@@ -397,6 +514,7 @@ def render(folder, output, *, roads=None, teacher=None, clip=None):
                 oldest = queue.popleft()
                 emit(*oldest)
                 gray_cache.pop(oldest[0] - 7, None)
+                jpeg_cache.pop(oldest[0] - 7, None)
         if count != len(frames):
             raise ValueError('Decoded frame count differs from the capture index')
         for item in queue:
@@ -410,6 +528,8 @@ def render(folder, output, *, roads=None, teacher=None, clip=None):
                annotatedVideoSha256=file_sha(output), maxCaptureGapMs=float(np.diff(times).max()),
                roadGraphSha256=ROAD_GRAPH_SHA256 if roads is not None else None,
                roadReferenceSha256=file_sha(teacher / 'teacher-progress.json') if teacher is not None else None,
+               roadPlanSha256=file_sha(teacher / 'teacher-road-plan.json') if dashboard else None,
+               progressSha256=file_sha(folder / 'progress.json'), dashboard=dashboard, location=location,
                synchronizedJpegChecks=len(alignment_errors),
                alignmentMeanAbsoluteLumaP95=float(np.percentile(alignment_errors, 95)) if alignment_errors else None,
                **stats))
@@ -421,9 +541,12 @@ def main():
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--report-roads', type=Path)
     parser.add_argument('--report-teacher', type=Path)
+    parser.add_argument('--dashboard', action='store_true', help='include synchronized road views and telemetry charts')
+    parser.add_argument('--location', default='EAST BEACH')
     parser.add_argument('--clip', type=float, nargs=2, metavar=('START', 'END'), help='elapsed capture interval in seconds')
     args = parser.parse_args()
-    render(args.run, args.output, roads=args.report_roads, teacher=args.report_teacher, clip=args.clip)
+    render(args.run, args.output, roads=args.report_roads, teacher=args.report_teacher, clip=args.clip,
+           dashboard=args.dashboard, location=args.location)
 
 
 if __name__ == '__main__':
