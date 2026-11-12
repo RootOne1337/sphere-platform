@@ -41,7 +41,7 @@ def nearest_distances(query, path):
     return result
 
 
-def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
+def draw(road_file, teacher_folder, drive_file, output, landmarks=None, *, location='EAST BEACH'):
     graph = RoadGraph(road_file)
     lane = np.array(read(teacher_folder / 'teacher-road-plan.json')['lanePath'])
     drive = read(drive_file)
@@ -113,7 +113,7 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
     if window_end is not None:
         subtitle += f' · окно записи 0–{window_end:.1f} с'
     title = 'Faggio  /  шоссе на полном газу' if full_throttle else 'Faggio  /  контрольный заезд в ясный полдень'
-    heading(fig, '01', title, subtitle)
+    heading(fig, '01', title, subtitle, location=location)
     state_color = colors['actual'] if successful else colors['stop']
     status = 'ЧАСТИЧНЫЙ ПРОХОД' if started else 'ГАЗ НЕ ПОДАН'
     if successful:
@@ -123,9 +123,10 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
     fig.text(.945, .909, f'{np.count_nonzero(localized)} / {len(rows)} поз  ·  p95 кадра {np.percentile(age, 95):.0f} мс',
              ha='right', color=colors['muted'], fontsize=11)
     for index, (value, label) in enumerate((
-        (f'{np.nanmax(np.r_[0, progress])*100:.2f}%', 'МАКС. ПРОГРЕСС ПО ЗАПИСИ'),
+        (f'{np.nanmax(np.r_[0, progress])*100:.2f}%',
+         'МАКС. ПРОГРЕСС ПО ОКНУ' if window_end is not None else 'МАКС. ПРОГРЕСС ПО ЗАПИСИ'),
         (f'{distance:.1f} ед.', 'ДЛИНА ФАКТИЧЕСКОГО ХОДА'),
-        (f'{time[-1]:.1f} с', 'ВРЕМЯ ДО ОСТАНОВКИ'),
+        (f'{time[-1]:.1f} с', 'ДЛИТЕЛЬНОСТЬ ПРОГОНА'),
         (f'{np.nanpercentile(deviation, 95):.2f} ед.', 'ОТКЛОНЕНИЕ ОТ ЗАПИСИ · P95'),
     )):
         x = .055 + index * .235
@@ -257,7 +258,8 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
     ax.plot(time, progress * 100, color=colors['actual'], lw=1.55)
     for event in handoffs:
         ax.axvline(event['seconds'], ls=':', lw=1, color=colors['visual'])
-    ax.set(xlabel='Время прогона, с', ylabel='Прогресс записи, %', ylim=(0, 100))
+    ax.set(xlabel='Время прогона, с',
+           ylabel='Прогресс окна, %' if window_end is not None else 'Прогресс записи, %', ylim=(0, 100))
     ax.yaxis.label.set_color(colors['actual'])
     twin = ax.twinx()
     twin.plot(time, deviation, color=colors['stop'], lw=1.1)
@@ -272,7 +274,11 @@ def draw(road_file, teacher_folder, drive_file, output, landmarks=None):
               'vehicle_camera_trace_end_confirmed': 'Конец записи подтверждён'}
     fig.text(.055, .052, f'Дорожный граф · {len(graph.xyz):,} узлов · {len(graph.to):,} направленных связей',
              color=colors['muted'], fontsize=10)
-    fig.text(.94, .052, reason.get(drive['phase'], drive['phase']), ha='right', color=state_color, fontsize=10)
+    finish_reason = reason.get(drive['phase'], drive['phase'])
+    if (drive['phase'] == 'vehicle_relocalization_timeout' and len(rows) >= 2
+            and rows[-2]['plan']['reason'] == 'vehicle_heading_outside_pursuit_cone'):
+        finish_reason = 'Тайм-аут · целевая точка вне допустимого угла'
+    fig.text(.94, .052, finish_reason, ha='right', color=state_color, fontsize=10)
     fig.savefig(output, dpi=150, facecolor=fig.get_facecolor())
     plt.close(fig)
 
@@ -282,8 +288,9 @@ def main():
     for name in ('roads', 'teacher', 'drive', 'output'):
         parser.add_argument(f'--{name}', type=Path, required=True)
     parser.add_argument('--landmarks-report', type=Path)
+    parser.add_argument('--location', default='EAST BEACH')
     args = parser.parse_args()
-    draw(args.roads, args.teacher, args.drive, args.output, args.landmarks_report)
+    draw(args.roads, args.teacher, args.drive, args.output, args.landmarks_report, location=args.location)
 
 
 def report_frames(rows):

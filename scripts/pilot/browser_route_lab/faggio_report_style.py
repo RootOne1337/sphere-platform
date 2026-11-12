@@ -12,8 +12,8 @@ def apply(plt):
                          'axes.titlecolor': COLORS['ink'], 'grid.color': COLORS['grid']})
 
 
-def heading(fig, page, title, subtitle):
-    fig.text(.055, .955, f'SPHERE LAB   /   ОТЧЁТ {page}   /   GTA SAN ANDREAS · EAST BEACH',
+def heading(fig, page, title, subtitle, *, location='EAST BEACH'):
+    fig.text(.055, .955, f'SPHERE LAB   /   ОТЧЁТ {page}   /   GTA SAN ANDREAS · {location}',
              color=COLORS['teacher'], fontsize=12, weight='bold')
     fig.text(.055, .913, title, fontsize=24, weight='bold')
     fig.text(.055, .878, subtitle, color=COLORS['muted'], fontsize=12)
