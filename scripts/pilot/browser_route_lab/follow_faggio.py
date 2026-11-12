@@ -81,7 +81,8 @@ class RecordedSpeed:
 
 def motion_keys(plan, *, end_handbrake=False):
     keys = {'throttle': {'KeyW'}, 'brake': {'KeyS'}, 'coast': set()}[plan['pedal']]
-    if end_handbrake and plan.get('targetSpeedKmh', plan.get('targetVisualPace')) == 0 and plan['pedal'] == 'brake':
+    if end_handbrake and (plan.get('terminalBrake') or
+            plan.get('targetSpeedKmh', plan.get('targetVisualPace')) == 0 and plan['pedal'] == 'brake'):
         keys = {'Space'}
     steering = plan['steering']
     if abs(steering) >= .07:
@@ -423,7 +424,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
            lab_start_frame=None, stationary_acquisition=False, corridor_correction=False,
            bounded_reference_refresh=False, replenish_reference_anchors=False, startup_reference_ambiguity_check=False,
            reference_midpoints=(), archive_receiver_window=None, camera_probe_after_reference=None,
-           two_frame_reference_refresh=False):
+           two_frame_reference_refresh=False, smooth_visual_drive=False):
     if camera_probe_after_reference is not None and (
         not (camera_diagnostic and analog and analog_pedals and following_jobs)
         or not math.isfinite(camera_probe_after_reference) or camera_probe_after_reference < 0
@@ -459,6 +460,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     from scripts.pilot.route_workspace import RouteWorkspaces
 
     visual_only = visual_pace_limit is not None
+    if smooth_visual_drive and not (visual_only and analog and analog_pedals and coast_first
+                                   and end_handbrake and not full_throttle_stress):
+        raise ValueError('Smooth driving requires coast-first analog visual control')
     require_vehicle = visual_only
     if stationary_acquisition and not visual_only:
         raise ValueError('Stationary acquisition requires visual pace')
@@ -645,7 +649,10 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     probe = StationaryPitchProbe(sweeps=3 if visual_only else 1)
     stationary = StationaryImageEvidence()
     pedals = AnalogPedals(visual_pace_limit if visual_only else speed_cap, coast_first=coast_first,
-                         visual_pace=visual_only)
+                         visual_pace=visual_only, smooth_visual=smooth_visual_drive)
+    if smooth_visual_drive:
+        from scripts.pilot.browser_route_lab.faggio_steering import SteeringStabilizer, route_turn_demand
+        stabilizer = SteeringStabilizer()
     pedal_policy = 'keyboard_vehicle_plan'
     if analog_pedals:
         pedal_policy = 'analog_coast_first' if coast_first else 'analog_speed_feedback'
@@ -653,8 +660,11 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         pedal_policy = 'analog_visual_coast_first' if coast_first else 'analog_visual_pace'
     if full_throttle_stress:
         pedal_policy = 'keyboard_visual_full_throttle_stress'
+    if smooth_visual_drive:
+        pedal_policy = 'analog_visual_smoothed'
     phase, failure, scene = 'setup', None, None
     speed_sha = None if visual_only else file_sha(speed_path)
+    reference_capture_sha = file_sha(speed_record / 'capture.json')
     runtime_hashes = {name: file_sha(REPO / name) for name in (
         *RUNTIME_FILES, 'motor_worker/vehicle_route.py', 'motor_worker/route_confirmation.py',
         'scripts/pilot/browser_route_lab/capture_canvas.js',
@@ -683,6 +693,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     if corridor_correction:
         name = 'scripts/pilot/browser_route_lab/faggio_corridor.py'
         runtime_hashes[name] = file_sha(REPO / name)
+    if smooth_visual_drive:
+        name = 'scripts/pilot/browser_route_lab/faggio_steering.py'
+        runtime_hashes[name] = file_sha(REPO / name)
     if camera_probe_after_reference is not None:
         name = 'scripts/pilot/browser_route_lab/faggio_camera_probe.py'
         runtime_hashes[name] = file_sha(REPO / name)
@@ -710,6 +723,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         write_json(output / 'progress.json', dict(
             schema='sphere-browser-faggio-closed-loop-v1', phase=phase, failure=failure, completeEvidence=True,
             reference=str(speed_record), cameraReference=str(record),
+            referenceCaptureSha256=reference_capture_sha,
+            referenceUnchanged=file_sha(speed_record / 'capture.json') == reference_capture_sha,
             labCheckpoint=checkpoint, cameraProbeAfterReference=camera_probe_after_reference,
             referenceEndSeconds=reference_end if not following_jobs else None,
             referenceDurationSeconds=reference_duration, mapOverlaps=overlaps, preferEarlyOverlap=prefer_early_overlap,
@@ -773,6 +788,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             pedalPolicy=pedal_policy,
             terminalBrakeInput='Space' if end_handbrake else 'KeyS',
             pursuitLookaheadSeconds=lookahead, nativeSteeringGain=steering_gain if analog else None,
+            smoothVisualDrive=smooth_visual_drive,
             maxForwardCoastSeconds=(VisualPaceFollower.coast_limit(bool(following_jobs), full_throttle_stress) if visual_only
                                     else VehicleRouteFollower.MAX_FORWARD_COAST_SECONDS),
             recordedHeadingPreview=heading_preview,
@@ -988,6 +1004,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                 if visual_only:
                     return FaggioVisualPaceFollower(*args, pace_cap=visual_pace_limit,
                                                     full_throttle_stress=full_throttle_stress,
+                                                    terminal_approach=smooth_visual_drive and window['gate'] is None,
                                                     windowed=bool(following_jobs), **options)
                 return VehicleRouteFollower(*args, max_speed_kmh=speed_cap, **options)
 
@@ -1152,24 +1169,28 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         demand = 0.
                         target_pace = plan.get('targetVisualPace') if visual_only else plan['targetSpeedKmh']
                         measured_pace = plan.get('observedVisualPace') if visual_only else sample['kmh']
-                        neutral_pedals = not qualified or target_pace <= .25
+                        steering_active = qualified and target_pace > .25
+                        neutral_pedals = not steering_active or plan.get('terminalBrake', False)
                         corridor = None
                         if analog:
                             pursuit = steering * steering_gain
-                            if heading_preview and not neutral_pedals and recorded_at is not None:
+                            if heading_preview and steering_active and recorded_at is not None:
                                 anticipation = window['heading_preview'].sample(
                                     recorded_at - window['start'], pursuit=pursuit)
                             steering = float(np.clip(pursuit + anticipation, -1., 1.))
-                            if corridor_correction and not neutral_pedals:
+                            if corridor_correction and steering_active:
                                 corridor = adjust_corridor_control(driver, pose, pursuit=pursuit,
                                                                    heading_preview=anticipation, target_pace=target_pace)
                                 steering = corridor.steering
                                 anticipation = corridor.heading_preview
+                            if smooth_visual_drive:
+                                steering = stabilizer.update(steering, timestamp=received_at, permitted=steering_active,
+                                    turn_demand=route_turn_demand(driver, pose) if steering_active else 0.)
                             keys.difference_update({'KeyA', 'KeyD'})
                         if full_throttle_stress:
                             keys = full_throttle_keys(keys, target_pace, qualified=qualified)
                         elif analog_pedals:
-                            demand = pedals.demand(target_pace, measured_pace, tick, qualified=qualified)
+                            demand = pedals.demand(target_pace, measured_pace, tick, qualified=not neutral_pedals)
                             if demand > 0. and visual_only and following_jobs:
                                 demand = min(demand, driver.throttle_limit(pose.inliers))
                             if demand > 0. and corridor is not None and corridor.target_pace < target_pace:
@@ -1187,6 +1208,10 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         else:
                             applied = lease.apply(keys)
                         apply_done = time.perf_counter()
+                        if smooth_visual_drive and (applied.get('rejectedLate') or applied.get('vehicleLost')
+                                or not applied.get('analogAcknowledgement', {}).get('pointerLocked', False)):
+                            stabilizer.reset()
+                            pedals.reset()
                         add_input(applied)
                         waiting = plan['phase'] == 'waiting'
                         fresh = 0 <= age < 250 and not applied.get('rejectedLate', False)
@@ -1415,6 +1440,8 @@ def main():
     parser.add_argument('--end-handbrake', action='store_true', help='use the native parking brake at a zero speed target')
     parser.add_argument('--analog-pedals', action='store_true', help='regulate speed through the native analog triggers')
     parser.add_argument('--coast-first', action='store_true', help='test a coast band before braking')
+    parser.add_argument('--smooth-visual-drive', action='store_true',
+                        help='compare continuous visual pace and curve-aware steering in the browser lab')
     parser.add_argument('--smooth-recorded-speed', action='store_true', help='test a median-filtered speed reference')
     parser.add_argument('--visual-pace-limit', type=int, choices=range(10, 31),
                         help='use camera-relative pace units and exclude speed telemetry from control')
@@ -1525,7 +1552,7 @@ def main():
            reference_midpoints=tuple((Path(job).resolve(), Path(path).resolve(), sha)
                                      for job, path, sha in args.reference_midpoints),
            archive_receiver_window=args.archive_receiver_window,
-           camera_probe_after_reference=args.camera_probe_after_reference)
+           camera_probe_after_reference=args.camera_probe_after_reference, smooth_visual_drive=args.smooth_visual_drive)
     if args.report_roads:
         from scripts.pilot.browser_route_lab.plot_faggio import generate
 

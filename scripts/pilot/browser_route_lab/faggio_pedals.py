@@ -4,10 +4,13 @@ import math
 
 
 class AnalogPedals:
-    def __init__(self, speed_cap, *, coast_first=False, visual_pace=False):
+    def __init__(self, speed_cap, *, coast_first=False, visual_pace=False, smooth_visual=False):
+        if smooth_visual and not (coast_first and visual_pace):
+            raise ValueError('Smooth pedals require coast-first visual pace')
         self.speed_cap = speed_cap
         self.coast_first = coast_first
         self.visual_coast = coast_first and visual_pace
+        self.smooth_visual = smooth_visual
         self.reset()
 
     def reset(self):
@@ -19,6 +22,8 @@ class AnalogPedals:
         self.braking = False
         self.brake_started_at = None
         self.brake_ready_at = 0.
+        self.filtered_pace = None
+        self.throttle = 0.
 
     def demand(self, target, speed, now, *, qualified):
         if not qualified or target is None or not math.isfinite(target) or target <= .25:
@@ -34,6 +39,8 @@ class AnalogPedals:
         else:
             self.acceleration = 0.
         self.previous_time, self.previous_speed = now, speed
+        if self.smooth_visual:
+            return self._smooth_demand(target, speed, elapsed, now)
         if self.visual_coast:
             return self._visual_demand(target, speed, elapsed, now)
         predicted = speed + .22 * max(0., self.acceleration)
@@ -70,6 +77,38 @@ class AnalogPedals:
     def _visual_demand(self, target, pace, elapsed, now):
         target = min(target, self.speed_cap)
         predicted = max(0., pace + .5 * self.acceleration)
+        brake = self._visual_brake(target, pace, predicted, elapsed, now)
+        if brake is not None:
+            return brake
+        trim = max(0., min(1., (target + 2. - predicted) / 4.))
+        elapsed = min(.25, max(0., elapsed))
+        if trim < .4:
+            self.integral *= 1. - 2. * elapsed
+        else:
+            self.integral = max(-.12, min(.18, self.integral + .012 * (target - predicted) * elapsed))
+        demand = .18 + .009 * target + .055 * (target - predicted) + self.integral
+        return trim * max(0., min(1., demand))
+
+    def _smooth_demand(self, target, pace, elapsed, now):
+        target = min(target, self.speed_cap)
+        if self.filtered_pace is None or not 0. < elapsed <= .4:
+            self.filtered_pace, self.throttle, self.integral = pace, 0., 0.
+        dt = min(.25, max(0., elapsed))
+        self.filtered_pace += -math.expm1(-dt / .24) * (pace - self.filtered_pace)
+        brake = self._visual_brake(target, pace, self.filtered_pace, elapsed, now)
+        if brake is not None or pace >= self.speed_cap or self.filtered_pace - target >= 4.:
+            self.throttle = 0.
+            self.integral = min(self.integral, 0.)
+            return 0. if brake is None else brake
+        # Small changes in pose-derived pace should trim a held throttle.
+        # Use the unfiltered limit for immediate lift and keep brake authority.
+        error = target - self.filtered_pace
+        self.integral = max(-.15, min(.18, self.integral + .018 * error * dt))
+        desired = max(0., min(1., .18 + .008 * target + .047 * error + self.integral))
+        self.throttle += max(-2.0 * dt, min(1.35 * dt, desired - self.throttle))
+        return self.throttle
+
+    def _visual_brake(self, target, pace, predicted, elapsed, now):
         excess = min(pace, predicted) - target
         if excess < max(4., .22 * target):
             self.cap_exceeded_since = None
@@ -87,11 +126,4 @@ class AnalogPedals:
             self.integral = 0.
             self.brake_started_at = now
             return -.16
-        trim = max(0., min(1., (target + 2. - predicted) / 4.))
-        elapsed = min(.25, max(0., elapsed))
-        if trim < .4:
-            self.integral *= 1. - 2. * elapsed
-        else:
-            self.integral = max(-.12, min(.18, self.integral + .012 * (target - predicted) * elapsed))
-        demand = .18 + .009 * target + .055 * (target - predicted) + self.integral
-        return trim * max(0., min(1., demand))
+        return None

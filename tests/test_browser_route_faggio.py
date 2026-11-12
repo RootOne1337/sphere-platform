@@ -385,6 +385,8 @@ def test_steering_changes_do_not_require_dropping_the_accelerator():
     assert motion_keys(dict(pedal='coast', steering=.04)) == set()
     assert motion_keys(dict(pedal='brake', steering=0, targetSpeedKmh=0), end_handbrake=True) == {'Space'}
     assert motion_keys(dict(pedal='brake', steering=0, targetSpeedKmh=8), end_handbrake=True) == {'KeyS'}
+    assert motion_keys(dict(pedal='coast', steering=.2, targetVisualPace=9., terminalBrake=True),
+                       end_handbrake=True) == {'Space', 'KeyD'}
 
 
 def test_highway_stress_requests_native_full_gas_only_for_a_qualified_moving_plan():
@@ -448,6 +450,29 @@ def test_visual_coast_brakes_briefly_and_waits_for_new_pace_evidence():
     assert pedals.demand(18, 17, .9, qualified=True) > .09
     assert pedals.demand(18, 27, 1., qualified=False) == 0.
     assert pedals.demand(0, 27, 1.2, qualified=True) == 0.  # Terminal handbrake is separate.
+
+
+def test_smooth_visual_pedals_hold_throttle_across_pace_noise_and_release_on_loss():
+    old = AnalogPedals(28, coast_first=True, visual_pace=True)
+    smooth = AnalogPedals(28, coast_first=True, visual_pace=True, smooth_visual=True)
+    speeds = [18., 21., 24., 20., 23., 21., 25., 22.] * 4
+    old_commands = [old.demand(22., speed, i / 8, qualified=True) for i, speed in enumerate(speeds)]
+    commands = [smooth.demand(22., speed, i / 8, qualified=True) for i, speed in enumerate(speeds)]
+    assert min(commands[5:]) >= .09
+    assert sum(abs(b - a) for a, b in zip(commands, commands[1:])) < (
+        .5 * sum(abs(b - a) for a, b in zip(old_commands, old_commands[1:])))
+    assert smooth.demand(22., 28., 4., qualified=True) == 0.
+    assert smooth.demand(22., 19., 4.125, qualified=False) == 0.
+    assert smooth.demand(22., 19., 4.25, qualified=True) == 0.
+
+
+def test_smooth_visual_pedals_lift_for_turn_and_preserve_braking_authority():
+    pedals = AnalogPedals(28, coast_first=True, visual_pace=True, smooth_visual=True)
+    for i in range(8):
+        demand = pedals.demand(24., 24., i / 8, qualified=True)
+    assert demand > .09
+    assert pedals.demand(12., 24., 1., qualified=True) < 0.
+    assert pedals.demand(0., 24., 1.125, qualified=True) == 0.
 
 
 def test_overlap_descriptors_are_reused_only_in_one_tick():

@@ -122,6 +122,41 @@ class VisualPace:
         return float(self.np.linalg.norm(velocity) * self.scale)
 
 
+class TerminalVisualPace:
+    """Cap the final approach using remaining arc in visual pace units."""
+
+    DECELERATION = 20.
+    REACTION_SECONDS = .45
+    CREEP_PACE = 3.
+    BRAKE_MARGIN = 1.5
+
+    def __init__(self, reference, arc, step):
+        self.reference = reference
+        self.arc = arc
+        self.step = step
+
+    def pace_limit(self, progress):
+        # Allow for the age of a visual velocity estimate and the browser
+        # decision, then use the remaining distance for deceleration.
+        distance = max(0., self.arc[-1] - progress - .5 * self.step) * self.reference.scale
+        reaction = self.DECELERATION * self.REACTION_SECONDS
+        return max(self.CREEP_PACE, math.sqrt(reaction**2 + 2. * self.DECELERATION * distance) - reaction)
+
+    def _limit(self, ticks, target):
+        progress = float(self.reference.np.interp(ticks / 90000., self.reference.times, self.arc))
+        if self.arc[-1] - progress <= 3. * self.step:
+            # Recorded stationary frames can move the speed preview to zero
+            # before the live camera reaches the existing arrival tolerance.
+            target = max(target, self.CREEP_PACE)
+        return min(target, self.pace_limit(progress))
+
+    def sample(self, ticks):
+        return self._limit(ticks, self.reference.sample(ticks))
+
+    def preview(self, ticks, horizon_ticks):
+        return self._limit(ticks, self.reference.preview(ticks, horizon_ticks))
+
+
 class VisualPaceFollower(VehicleRouteFollower):
     """Reuse the pursuit and freshness gates with relative units at the boundary."""
 
@@ -130,9 +165,24 @@ class VisualPaceFollower(VehicleRouteFollower):
     ALLOW_PENDING_SPEED_STARTUP = False
 
     def __init__(self, route, reference, *, pace_cap, full_throttle_stress=False,
-                 windowed=False, **options):
+                 windowed=False, terminal_approach=False, **options):
         super().__init__(route, reference, max_speed_kmh=pace_cap, **options)
         self.MAX_FORWARD_COAST_SECONDS = self.coast_limit(windowed, full_throttle_stress)
+        self.terminal_approach = None
+        if terminal_approach:
+            self.terminal_approach = TerminalVisualPace(reference, self.arc, self.step)
+            self.speed_reference = self.terminal_approach
+
+    def observe(self, pose, speed, *, motion_active=None):
+        plan = super().observe(pose, speed, motion_active=motion_active)
+        approach = self.terminal_approach
+        if approach is not None and plan['phase'] == 'following' and plan['targetVisualPace'] > 0.:
+            # Request active braking only after the regular pose, speed and
+            # steering gates. Arrival remains the original three-pose check.
+            pace_limit = approach.pace_limit(pose.progress_units)
+            if plan['observedVisualPace'] > pace_limit + approach.BRAKE_MARGIN:
+                plan['terminalBrake'] = True
+        return plan
 
     @classmethod
     def coast_limit(cls, windowed, full_throttle_stress):
