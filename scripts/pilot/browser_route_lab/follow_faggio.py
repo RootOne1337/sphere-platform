@@ -424,7 +424,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
            lab_start_frame=None, stationary_acquisition=False, corridor_correction=False,
            bounded_reference_refresh=False, replenish_reference_anchors=False, startup_reference_ambiguity_check=False,
            reference_midpoints=(), archive_receiver_window=None, camera_probe_after_reference=None,
-           two_frame_reference_refresh=False, smooth_visual_drive=False):
+           two_frame_reference_refresh=False, smooth_visual_drive=False, straight_visual_pace=False):
+    if straight_visual_pace and not smooth_visual_drive:
+        raise ValueError('Straight visual pace requires the smooth visual driving policy')
     if camera_probe_after_reference is not None and (
         not (camera_diagnostic and analog and analog_pedals and following_jobs)
         or not math.isfinite(camera_probe_after_reference) or camera_probe_after_reference < 0
@@ -458,6 +460,12 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         VisualPaceFollower,
     )
     from scripts.pilot.route_workspace import RouteWorkspaces
+
+    pace_profile = VisualPace
+    if straight_visual_pace:
+        from scripts.pilot.browser_route_lab.faggio_straight_pace import StraightVisualPace
+
+        pace_profile = StraightVisualPace
 
     visual_only = visual_pace_limit is not None
     if smooth_visual_drive and not (visual_only and analog and analog_pedals and coast_first
@@ -651,7 +659,10 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     pedals = AnalogPedals(visual_pace_limit if visual_only else speed_cap, coast_first=coast_first,
                          visual_pace=visual_only, smooth_visual=smooth_visual_drive)
     if smooth_visual_drive:
-        from scripts.pilot.browser_route_lab.faggio_steering import SteeringStabilizer, route_turn_demand
+        from scripts.pilot.browser_route_lab.faggio_steering import (
+            SteeringStabilizer,
+            route_turn_demand,
+        )
         stabilizer = SteeringStabilizer()
     pedal_policy = 'keyboard_vehicle_plan'
     if analog_pedals:
@@ -695,6 +706,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         runtime_hashes[name] = file_sha(REPO / name)
     if smooth_visual_drive:
         name = 'scripts/pilot/browser_route_lab/faggio_steering.py'
+        runtime_hashes[name] = file_sha(REPO / name)
+    if straight_visual_pace:
+        name = 'scripts/pilot/browser_route_lab/faggio_straight_pace.py'
         runtime_hashes[name] = file_sha(REPO / name)
     if camera_probe_after_reference is not None:
         name = 'scripts/pilot/browser_route_lab/faggio_camera_probe.py'
@@ -789,6 +803,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             terminalBrakeInput='Space' if end_handbrake else 'KeyS',
             pursuitLookaheadSeconds=lookahead, nativeSteeringGain=steering_gain if analog else None,
             smoothVisualDrive=smooth_visual_drive,
+            straightVisualPace=straight_visual_pace,
             maxForwardCoastSeconds=(VisualPaceFollower.coast_limit(bool(following_jobs), full_throttle_stress) if visual_only
                                     else VehicleRouteFollower.MAX_FORWARD_COAST_SECONDS),
             recordedHeadingPreview=heading_preview,
@@ -916,7 +931,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                 if (tracker.route.source_frame_indices[0] != 0
                         or tracker.route.source_frame_indices[-1] != window_manifest['frames'] - 1):
                     raise ValueError('Visual pace requires the first and last frames of the prepared capture')
-                window_reference = VisualPace(tracker.route)
+                window_reference = pace_profile(tracker.route)
             elif index:
                 window_reference = RecordedSpeed(steps, offset=start_seconds, finish=finish,
                                                  smooth=smooth_recorded_speed)
@@ -1442,6 +1457,8 @@ def main():
     parser.add_argument('--coast-first', action='store_true', help='test a coast band before braking')
     parser.add_argument('--smooth-visual-drive', action='store_true',
                         help='compare continuous visual pace and curve-aware steering in the browser lab')
+    parser.add_argument('--straight-visual-pace', action='store_true',
+                        help='test bounded correction of short recorded pace dips on straight segments')
     parser.add_argument('--smooth-recorded-speed', action='store_true', help='test a median-filtered speed reference')
     parser.add_argument('--visual-pace-limit', type=int, choices=range(10, 31),
                         help='use camera-relative pace units and exclude speed telemetry from control')
@@ -1552,7 +1569,8 @@ def main():
            reference_midpoints=tuple((Path(job).resolve(), Path(path).resolve(), sha)
                                      for job, path, sha in args.reference_midpoints),
            archive_receiver_window=args.archive_receiver_window,
-           camera_probe_after_reference=args.camera_probe_after_reference, smooth_visual_drive=args.smooth_visual_drive)
+           camera_probe_after_reference=args.camera_probe_after_reference, smooth_visual_drive=args.smooth_visual_drive,
+           straight_visual_pace=args.straight_visual_pace)
     if args.report_roads:
         from scripts.pilot.browser_route_lab.plot_faggio import generate
 
