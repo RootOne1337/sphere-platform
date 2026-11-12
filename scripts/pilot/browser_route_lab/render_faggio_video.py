@@ -25,6 +25,37 @@ WHITE, MUTED, GRID = (246, 240, 230), (185, 169, 147), (61, 48, 36)
 FLOW_GREEN = (123, 166, 99)
 ROAD = (104, 81, 60)
 CLOCK = Fraction(1, 90000)
+VIDEO_RATE = 24
+AUDIO_RATE = 48000
+AUDIO_CLOCK = Fraction(1, AUDIO_RATE)
+
+
+class SilentAacTrack:
+    """Keep screen recordings playable as ordinary video in messaging clients."""
+
+    def __init__(self, target):
+        self.target = target
+        self.stream = target.add_stream('aac', rate=AUDIO_RATE)
+        self.stream.layout = 'mono'
+        self.stream.bit_rate = 32000
+        self.stream.codec_context.time_base = AUDIO_CLOCK
+        self.stream.codec_context.open()
+        self.block = self.stream.codec_context.frame_size
+        self.silence = np.zeros((1, self.block), dtype=np.float32)
+        self.samples = 0
+
+    def write_until(self, seconds, *, final=False):
+        end = round(seconds * AUDIO_RATE)
+        while self.samples + self.block <= end or (final and self.samples < end):
+            count = min(self.block, end - self.samples)
+            frame = av.AudioFrame.from_ndarray(self.silence[:, :count], format='fltp', layout='mono')
+            frame.pts, frame.time_base, frame.sample_rate = self.samples, AUDIO_CLOCK, AUDIO_RATE
+            for packet in self.stream.encode(frame):
+                self.target.mux(packet)
+            self.samples += count
+        if final:
+            for packet in self.stream.encode():
+                self.target.mux(packet)
 
 
 def read(path):
@@ -344,18 +375,21 @@ def render(folder, output, *, roads=None, teacher=None, clip=None, dashboard=Fal
                      alignedAnchors=int(np.sum(np.abs(capture_times[anchors] - source_times) <= 30)))
     temporary = output.with_suffix('.part.mp4')
     with av.open(str(video), format='h264') as source, av.open(str(temporary), 'w', options={'movflags': '+faststart'}) as target:
-        stream = target.add_stream('libx264', rate=24)
+        stream = target.add_stream('libx264', rate=VIDEO_RATE)
         stream.width, stream.height = (REPORT_W, REPORT_H) if report else (WIDTH, HEIGHT)
         stream.pix_fmt = 'yuv420p'
         stream.codec_context.time_base = CLOCK
         stream.options = {'preset': 'veryfast', 'crf': '20', 'threads': '4'}
+        audio = SilentAacTrack(target) if report else None
+        origin = times[clip_first]
 
         def encode(index, canvas):
             encoded = av.VideoFrame.from_ndarray(canvas, format='bgr24')
-            origin = times[clip_first] if clip else 0
             encoded.pts, encoded.time_base = round((times[index] - origin) * 90), CLOCK
             for packet in stream.encode(encoded):
                 target.mux(packet)
+            if audio is not None:
+                audio.write_until(encoded.pts * CLOCK)
 
         def emit(index, frame, gray):
             if not clip_first <= index < clip_end:
@@ -521,6 +555,9 @@ def render(folder, output, *, roads=None, teacher=None, clip=None, dashboard=Fal
             emit(*item)
         for packet in stream.encode():
             target.mux(packet)
+        if audio is not None:
+            last_pts = round((times[clip_end - 1] - origin) * 90)
+            audio.write_until(last_pts * CLOCK + Fraction(1, VIDEO_RATE), final=True)
     temporary.replace(output)
     write_json(output.with_suffix('.json'), dict(phase=drive['phase'], captureFrames=count,
                durationSeconds=float(times[-1] / 1000), sourceVideoSha256=capture['videoSha256'],
@@ -530,6 +567,7 @@ def render(folder, output, *, roads=None, teacher=None, clip=None, dashboard=Fal
                roadReferenceSha256=file_sha(teacher / 'teacher-progress.json') if teacher is not None else None,
                roadPlanSha256=file_sha(teacher / 'teacher-road-plan.json') if dashboard else None,
                progressSha256=file_sha(folder / 'progress.json'), dashboard=dashboard, location=location,
+               audioTrack='silent_aac' if dashboard else None,
                synchronizedJpegChecks=len(alignment_errors),
                alignmentMeanAbsoluteLumaP95=float(np.percentile(alignment_errors, 95)) if alignment_errors else None,
                **stats))
