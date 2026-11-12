@@ -83,7 +83,7 @@ def process_exists(pid):
     return True
 
 
-def available_to_start(path):
+def available_to_start(path, *, active_workers=0):
     if shutil.disk_usage(path).free < 2 * GIB:
         return 'workspace disk has less than 2 GiB free'
     if os.name != 'nt':
@@ -93,9 +93,11 @@ def available_to_start(path):
     except OSError as error:
         return str(error)
     used, limit = memory['committedBytes'], memory['commitLimitBytes']
-    # Leave room for one browser to start before checking whether to add the next.
-    if not limit or used + GIB >= .90 * limit:
-        return 'Windows commit has less than 1 GiB before the 90% limit'
+    # A second renderer can allocate several GiB after its page first reports
+    # ready. Keep that reserve when other matrix workers are already running.
+    reserve_gib = 5 if active_workers else 1
+    if not limit or used + reserve_gib * GIB >= .90 * limit:
+        return f'Windows commit has less than {reserve_gib} GiB before the 90% limit'
     if memory['availableRamBytes'] < 4 * GIB:
         return 'Windows physical memory has less than 4 GiB available'
     return None
@@ -175,7 +177,7 @@ def _run(runs, launcher, scenarios, follow_args, *, parallelism, retry_errors):
 
         now = time.monotonic()
         if pending and len(active) < parallelism and now >= earliest_start:
-            blocked = available_to_start(runs)
+            blocked = available_to_start(runs, active_workers=len(active))
             if blocked and not active:
                 for key, _ in pending:
                     results[key].update(status='deferred', reason=blocked)

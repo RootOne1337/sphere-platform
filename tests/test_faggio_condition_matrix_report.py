@@ -1,7 +1,11 @@
 import hashlib
 import json
 
-from scripts.pilot.browser_route_lab.faggio_condition_matrix_report import score
+from scripts.pilot.browser_route_lab.faggio_condition_matrix_report import (
+    _outcome,
+    _terminal_diagnostics,
+    score,
+)
 
 
 def _write(path, value):
@@ -61,3 +65,15 @@ def test_counts_cross_condition_replays_only_when_scene_and_source_match(tmp_pat
     assert report['runs'][1]['summary']['provenance']['teacherSceneMatches'] is False
     assert report['runs'][2]['checks']['stableFinish'] is False
     assert report['runs'][5]['mismatches'] == ['runtimeHashes']
+
+
+def test_timeout_with_localized_poses_and_heading_veto_is_reported_separately():
+    summary = dict(health={'dropped': False}, phase='vehicle_relocalization_timeout', terminalSuccess=False,
+                   poseStates={'localized': 3})
+    observations = [dict(seconds=second, pose={'state': 'localized'}, plan={'reason': reason})
+                    for second, reason in [(0, 'earlier'), (20, 'vehicle_heading_outside_pursuit_cone'),
+                                           (21, 'vehicle_heading_outside_pursuit_cone'),
+                                           (22, 'vehicle_relocalization_timeout')]]
+    diagnostics = _terminal_diagnostics(observations)
+    assert _outcome(summary, diagnostics) == 'heading'
+    assert 'earlier' not in diagnostics['controlReasonsLast15Seconds']

@@ -13,11 +13,12 @@ from scripts.pilot.browser_route_lab.faggio_report_style import COLORS, apply
 from scripts.pilot.browser_route_lab.score_faggio_repeats import TeacherPath, number, run_summary
 
 SCENARIO_ID = re.compile(r't(\d{2})(\d{2})-w(\d{2})(?:-[a-z0-9-]+)?')
-TERMINAL_OUTCOMES = {'finished', 'lost', 'no_pose', 'stopped', 'damage'}
+TERMINAL_OUTCOMES = {'finished', 'lost', 'no_pose', 'heading', 'stopped', 'damage'}
 OUTCOMES = {
     'finished': ('Финиш', '#167052'),
     'lost': ('Потеря позы', '#99431d'),
     'no_pose': ('Без позы', '#85344c'),
+    'heading': ('Угол поворота', '#92601c'),
     'stopped': ('Остановка', '#785626'),
     'damage': ('Повреждение', '#9a3333'),
     'invalid': ('Условия не подтверждены', '#484461'),
@@ -77,7 +78,7 @@ def _fingerprint(proof):
                 controlPolicies=proof['controlPolicies'], renderer=scene['originalSha256'])
 
 
-def _outcome(result):
+def _outcome(result, diagnostics):
     if result['health']['dropped'] or result['phase'] == 'damage_or_vehicle_lost':
         return 'damage'
     if result['terminalSuccess']:
@@ -85,6 +86,9 @@ def _outcome(result):
     if not result['poseStates'].get('localized'):
         return 'no_pose'
     if result['phase'] == 'vehicle_relocalization_timeout':
+        reasons = diagnostics['controlReasonsLast15Seconds']
+        if 2 * reasons.get('vehicle_heading_outside_pursuit_cone', 0) > sum(reasons.values()):
+            return 'heading'
         return 'lost'
     return 'stopped'
 
@@ -133,7 +137,7 @@ def _read_case(case, directory, teacher, launch):
         record['lastLocalized'] = {key: last_pose.get(key) for key in (
             'seconds', 'referenceSeconds', 'referenceProgressFraction', 'at', 'window')}
     record['terminalDiagnostics'] = _terminal_diagnostics(run['observations'])
-    record['status'] = _outcome(summary) if all(record['checks'].values()) else 'invalid'
+    record['status'] = _outcome(summary, record['terminalDiagnostics']) if all(record['checks'].values()) else 'invalid'
     return record
 
 
@@ -142,6 +146,9 @@ def _terminal_diagnostics(observations):
                        if observations[i]['pose']['state'] == 'localized'), -1)
     methods, rejected = Counter(), Counter()
     candidates = []
+    terminal_seconds = observations[-1]['seconds'] if observations else 0
+    reasons = Counter(row['plan']['reason'] for row in observations
+                      if row['seconds'] >= terminal_seconds - 15 and (row.get('plan') or {}).get('reason'))
     for row in observations[last_valid + 1:]:
         diagnostic = row.get('diagnostic') or {}
         if method := diagnostic.get('method'):
@@ -151,7 +158,8 @@ def _terminal_diagnostics(observations):
         if number(inliers):
             candidates.append(inliers)
     return dict(observationsAfterLastPose=len(observations) - last_valid - 1, methods=dict(methods),
-                geometryRejections=dict(rejected), bestRansacInliers=max(candidates, default=None))
+                geometryRejections=dict(rejected), bestRansacInliers=max(candidates, default=None),
+                controlReasonsLast15Seconds=dict(reasons))
 
 
 def score(teacher_directory, runs, *, plan=None, baseline=None):

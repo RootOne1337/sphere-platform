@@ -40,7 +40,7 @@ def test_restart_skips_terminal_receipts_and_archives_only_launch_errors(tmp_pat
         return SimpleNamespace(pid=123, poll=lambda: 0)
 
     monkeypatch.setattr(runner.subprocess, 'Popen', spawn)
-    monkeypatch.setattr(runner, 'available_to_start', lambda _: None)
+    monkeypatch.setattr(runner, 'available_to_start', lambda _, **_options: None)
     monkeypatch.setattr(runner, 'POLL_INTERVAL', 0)
     plan = {item['id']: item for item in (scenario_a, scenario_b)}
     assert runner.launch(tmp_path, plan, ['--analog'], parallelism=2, retry_errors=True) == 0
@@ -56,7 +56,16 @@ def test_restart_skips_terminal_receipts_and_archives_only_launch_errors(tmp_pat
 
 def test_pressure_defers_queue_without_spawning(tmp_path, monkeypatch):
     item = case()
-    monkeypatch.setattr(runner, 'available_to_start', lambda _: 'example resource finding')
+    monkeypatch.setattr(runner, 'available_to_start', lambda _, **_options: 'example resource finding')
     assert runner.launch(tmp_path, {item['id']: item}, ['--analog'], parallelism=2) == 1
     status = json.loads((tmp_path / '_launcher' / 'state.json').read_bytes())['scenarios'][item['id']]
     assert status == dict(status='deferred', reason='example resource finding')
+
+
+def test_second_renderer_needs_more_commit_runway(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, 'os', SimpleNamespace(name='nt'))
+    monkeypatch.setattr(runner.shutil, 'disk_usage', lambda _: SimpleNamespace(free=12 * runner.GIB))
+    monkeypatch.setattr(runner, 'windows_memory', lambda: dict(
+        committedBytes=42 * runner.GIB, commitLimitBytes=50 * runner.GIB, availableRamBytes=10 * runner.GIB))
+    assert runner.available_to_start(tmp_path) is None
+    assert '5 GiB' in runner.available_to_start(tmp_path, active_workers=1)
