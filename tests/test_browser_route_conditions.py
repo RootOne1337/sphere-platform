@@ -28,6 +28,7 @@ def test_native_environment_patch_does_not_modify_pose_or_clock():
 @pytest.mark.parametrize(('draw', 'call', 'camera'), [
     ('ef.draw', 'Y.render(e$,tA)', 'tA'),
     ('ew.draw', 'Y.render(eX,tT)', 'tT'),
+    ('eI.draw', 'Q.render(e9,tB)', 'tB'),
 ])
 def test_camera_diagnostic_requires_one_render_and_only_reads_camera(draw, call, camera):
     render = f'{draw}&&{call}'

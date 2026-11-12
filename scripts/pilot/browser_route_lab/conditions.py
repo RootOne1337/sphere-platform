@@ -18,8 +18,13 @@ INSPECTED_CLIENTS = {
     '7fa5c3c8615e894662e21e6f55a64616e070931bd4ed2556f0a0af39deb75be0': '2989.6de03664fa990c16.js',
     'a3042cf3179de3637d69ed9e0a2e6710deb89a60ac8768831fd6bd6d05bb66bc': '2518.11d0ce2be7ccfdd2.js',
     '14af71d7dedd8ea375449272ead752cd23be361efd4c29d0550b404d0b4e39c3': '2995.22112f6572bd655e.js',
+    'fa1611e725c8a96e70593147969fef240b343621e5a84f02d37c51fd6f3e73e7': '7923.2a341bebe3a72601.js',
 }
-CAMERA_RENDER_CALLS = (('ef.draw', 'Y.render(e$,tA)', 'tA'), ('ew.draw', 'Y.render(eX,tT)', 'tT'))
+CAMERA_RENDER_CALLS = (
+    ('ef.draw', 'Y.render(e$,tA)', 'tA'),
+    ('ew.draw', 'Y.render(eX,tT)', 'tT'),
+    ('eI.draw', 'Q.render(e9,tB)', 'tB'),
+)
 READ_CONDITIONS = """() => {
   const state = window.__world.state(0);
   return {minute: window.sphereLabConditions.minute, weather: state.weather,
