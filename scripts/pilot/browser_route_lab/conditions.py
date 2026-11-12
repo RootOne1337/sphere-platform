@@ -16,7 +16,9 @@ INSPECTED_CLIENTS = {
     '0922c4c26d77b0c8076b2dfb0ec7ca46b56fdab8c1e33ebb5d87877af0387a41': '3370.ab1c6b1dbe2802ae.js',
     '625f9654a78c78c0cee66e1fac2e1f53bc6702dac7cb3bbae195109748cef31a': '3317.e2814b5ce71361e9.js',
     '7fa5c3c8615e894662e21e6f55a64616e070931bd4ed2556f0a0af39deb75be0': '2989.6de03664fa990c16.js',
+    'a3042cf3179de3637d69ed9e0a2e6710deb89a60ac8768831fd6bd6d05bb66bc': '2518.11d0ce2be7ccfdd2.js',
 }
+CAMERA_RENDER_CALLS = (('ef.draw', 'Y.render(e$,tA)', 'tA'), ('ew.draw', 'Y.render(eX,tT)', 'tT'))
 READ_CONDITIONS = """() => {
   const state = window.__world.state(0);
   return {minute: window.sphereLabConditions.minute, weather: state.weather,
@@ -54,13 +56,15 @@ def patch_client(source, *, camera_diagnostic=False):
             raise ValueError('Renderer environment getters changed')
         source = re.sub(pattern, expose_lights if replacement is None else replacement, source)
     if camera_diagnostic:
-        render = 'ef.draw&&Y.render(e$,tA)'
-        if source.count(render) != 1:
+        hooks = [(gate, call, camera) for gate, call, camera in CAMERA_RENDER_CALLS
+                 for _ in range(source.count(f'{gate}&&{call}'))]
+        if len(hooks) != 1:
             raise ValueError('Renderer camera diagnostic hook changed')
-        source = source.replace(render, """ef.draw&&(Y.render(e$,tA),globalThis.sphereLabRenderCamera={
-          renderAtMs:performance.now(), position:tA.position.toArray(),
-          quaternion:tA.quaternion.toArray(), fov:tA.fov, aspect:tA.aspect,
-          projection:[0,5,8,9].map(i=>tA.projectionMatrix.elements[i])})""")
+        gate, call, camera = hooks[0]
+        source = source.replace(f'{gate}&&{call}', f"""{gate}&&({call},globalThis.sphereLabRenderCamera={{
+          renderAtMs:performance.now(), position:{camera}.position.toArray(),
+          quaternion:{camera}.quaternion.toArray(), fov:{camera}.fov, aspect:{camera}.aspect,
+          projection:[0,5,8,9].map(i=>{camera}.projectionMatrix.elements[i])}})""")
     return source
 
 
