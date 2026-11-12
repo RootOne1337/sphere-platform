@@ -8,7 +8,7 @@ import json
 import math
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
-from contextlib import closing
+from contextlib import ExitStack, closing
 from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
@@ -80,7 +80,7 @@ def merge_neighbor_measurements(point_sets, np):
     return np.asarray(world, dtype=float).reshape(-1, 3), np.asarray(image, dtype=float).reshape(-1, 2)
 
 
-def make_localizer(variant, drive, route, clock):
+def make_localizer(variant, drive, route, clock, *, midpoints=None):
     from types import SimpleNamespace
 
     from scripts.pilot.browser_route_lab.reference_neighborhood import _ReferenceNeighborhoodSolve
@@ -157,7 +157,8 @@ def make_localizer(variant, drive, route, clock):
             variant != "one-frame-bridge" and drive.get("twoFrameReferenceRefresh", False))) else 1
         ALLOW_SEEDED_REFRESH = drive.get("replenishReferenceAnchors", False) or variant == "seeded-refresh"
 
-    owner = Localizer(route, capture_epoch=str(uuid4()), episode_id=str(uuid4()), goal_revision=str(uuid4()), clock=clock)
+    owner = Localizer(route, capture_epoch=str(uuid4()), episode_id=str(uuid4()), goal_revision=str(uuid4()),
+                      clock=clock, midpoints=midpoints)
     try:
         if variant == "epipolar":
             from scripts.pilot.route_epipolar_proposals import EpipolarProposals
@@ -187,7 +188,7 @@ def score_position(row, center, rotation, alignment, np):
                 yawErrorDeg=abs((yaw + 180) % 360 - 180))
 
 
-def run_variant(receipt_path, receipt_sha, sequence, before, after, variant, bank):
+def run_variant(receipt_path, receipt_sha, sequence, before, after, variant, bank, midpoint_bank=None):
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
     initialize_route_cpu_runtime()
     import cv2 as cv
@@ -220,7 +221,18 @@ def run_variant(receipt_path, receipt_sha, sequence, before, after, variant, ban
     def clock():
         return simulated_start + perf_counter() - measured_start
 
-    with closing(ReferenceLKRoute.load(path, sha256=sha)) as route, closing(make_localizer(variant, drive, route, clock)) as tracker:
+    with ExitStack() as resources:
+        route = resources.enter_context(closing(ReferenceLKRoute.load(path, sha256=sha)))
+        midpoints = None
+        if variant == "midpoints":
+            from motor_worker.browser_teach import validate_browser
+            from scripts.pilot.browser_route_lab.reference_midpoints import ReferenceMidpoints
+
+            directory, receipt_hash = midpoint_bank
+            source = validate_browser(Path(drive["windowMaps"][window]["job"]) / "input")
+            midpoints = ReferenceMidpoints.load(Path(directory), receipt_hash, source_capture_sha256=capture_sha,
+                                                native_route_sha256=sha, source=source, native=route)
+        tracker = resources.enter_context(closing(make_localizer(variant, drive, route, clock, midpoints=midpoints)))
         for row in rows:
             entry = dict(sequence=row["sequence"], wallSeconds=row["seconds"], recordedState=row["pose"]["state"],
                          recordedEligible=row["controlDecision"]["eligible"], recordedMethod=row["diagnostic"].get("method"))
@@ -256,6 +268,7 @@ def run_variant(receipt_path, receipt_sha, sequence, before, after, variant, ban
                          evidence={key: diagnostic[key] for key in (
                              "candidateReferenceIndices", "flowRetainedByCandidate", "geometryRejectCounts",
                              "referenceRefreshRequired", "referenceRefreshBridgeAccepted", "seededRefreshAccepted",
+                             "midpointSourceIndex", "midpointRetained", "midpointAccepted", "midpointMs",
                              "extraMeasurements", "extraVerified", "extraMs") if key in diagnostic})
             if pose.state == "localized":
                 entry["score"] = score_position(row, pose.center, pose.rotation, alignment, np)
@@ -265,6 +278,7 @@ def run_variant(receipt_path, receipt_sha, sequence, before, after, variant, ban
                 and row["score"]["yawErrorDeg"] <= 10 and row["simulatedAgeMs"] <= 250]
     post = [row for row in accurate if row["sequence"] >= sequence]
     return dict(variant=variant, bank=bank[0] if bank else "recorded", mapSha256=sha,
+                midpointReceiptSha256=midpoint_bank[1] if midpoints is not None else None,
                 referenceAssetSha256=route.cache_sha256, window=window, lossSequence=sequence,
                 outsideWindow=clipped, alignment=alignment[2], observations=results,
                 states=dict(Counter(row["state"] for row in results)),
@@ -282,8 +296,10 @@ def main():
     parser.add_argument("--sequence", type=int, action="append", help="Incident receiver sequence, repeatable")
     parser.add_argument("--before", type=float, default=5.)
     parser.add_argument("--after", type=float, default=5.)
-    parser.add_argument("--variant", action="append", choices=VARIANTS)
+    parser.add_argument("--variant", action="append", choices=(*VARIANTS, "midpoints"))
     parser.add_argument("--bank", action="append", nargs=3, metavar=("NAME", "ROUTE", "SHA256"))
+    parser.add_argument("--midpoint-bank", nargs=2, metavar=("DIRECTORY", "RECEIPT_SHA256"),
+                        help="add a comparison using a source-bound bank of intermediate frames")
     parser.add_argument("--workers", type=int, choices=range(1, 5), default=2)
     parser.add_argument("--output", required=True, type=Path, help="New result directory")
     args = parser.parse_args()
@@ -298,13 +314,15 @@ def main():
         sequences = [original["finalLossOfAuthority"]["sequence"]]
     if not sequences:
         parser.error("Specify an incident sequence for a drive without a final loss")
-    variants = args.variant or VARIANTS
+    variants = args.variant or (VARIANTS + ("midpoints",) if args.midpoint_bank else VARIANTS)
+    if ("midpoints" in variants) != bool(args.midpoint_bank):
+        parser.error("The midpoints variant requires exactly one --midpoint-bank")
     names = ["recorded", *(bank[0] for bank in args.bank or [])]
     if (len(set(names)) != len(names) or len(set(sequences)) != len(sequences)
             or len(set(variants)) != len(variants)):
         parser.error("Bank names, sequences and variants must be unique")
     sha = hashlib.sha256(raw).hexdigest()
-    tasks = [(str(receipt), sha, seq, args.before, args.after, variant, bank)
+    tasks = [(str(receipt), sha, seq, args.before, args.after, variant, bank, args.midpoint_bank)
              for seq in sequences for bank in [None, *(args.bank or [])] for variant in variants]
     args.output.mkdir(parents=True, exist_ok=False)
     if args.workers == 1:
