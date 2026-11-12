@@ -22,6 +22,7 @@ REPO = Path(__file__).resolve().parents[3]
 START_INTERVAL = 8
 POLL_INTERVAL = 2
 TERMINAL_SUCCESS = 'vehicle_camera_trace_end_confirmed'
+RENDERER_NOT_DELIVERED = 'ValueError: Expected one delivery of the pinned renderer, observed 0'
 RESERVED_OPTIONS = ('--output', '--live-hour', '--live-weather', '--help')
 PATH_OPTIONS = frozenset(('--job', '--record', '--renderer', '--parent-record', '--next-job', '--renderer-fallback'))
 
@@ -197,6 +198,7 @@ def _run(runs, launcher, scenarios, follow_args, *, parallelism, retry_errors):
         pending.append((key, scenario))
     publish()
     earliest_start, last_status = 0., 0.
+    renderer_unavailable = False
     while pending or active:
         for key, process in list(active.items()):
             if (code := process.poll()) is None:
@@ -206,7 +208,19 @@ def _run(runs, launcher, scenarios, follow_args, *, parallelism, retry_errors):
             state = outcome(receipt, code)
             results[key].update(status=state, phase=receipt.get('phase'), exitCode=code,
                                 **final_observation(receipt))
+            renderer_unavailable |= (
+                state == 'execution_error' and receipt.get('failure') == RENDERER_NOT_DELIVERED
+                and (receipt.get('conditions') or {}).get('startupStage') == 'conditions'
+            )
             print(f'{key}: {state} ({receipt.get("phase")}, exit {code})', flush=True)
+            publish()
+
+        if renderer_unavailable and pending:
+            reason = 'The expected renderer was not delivered. Inspect the deployed renderer before resuming.'
+            for key, _ in pending:
+                results[key].update(status='deferred', reason=reason)
+            print(f'{len(pending)} scenarios deferred: {reason}', flush=True)
+            pending.clear()
             publish()
 
         now = time.monotonic()

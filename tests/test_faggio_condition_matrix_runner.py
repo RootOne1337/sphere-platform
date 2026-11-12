@@ -84,3 +84,26 @@ def test_final_observation_supersedes_stale_launcher_poll():
     data = {'observations': [{'seconds': 4, 'referenceProgressFraction': .25},
                              {'seconds': 6, 'referenceProgressFraction': None}]}
     assert runner.final_observation(data) == dict(seconds=6, observations=2, progress=.25)
+
+
+def test_missing_renderer_preserves_failure_and_defers_unstarted_scenarios(tmp_path, monkeypatch):
+    cases = [case(hour) for hour in (6.5, 9, 12)]
+    plan = {item['id']: item for item in cases}
+    launched = []
+
+    def spawn(command, **_options):
+        destination = Path(command[command.index('--output') + 1])
+        destination.mkdir()
+        launched.append(destination.name)
+        runner.write_json(destination / 'progress.json', dict(
+            completeEvidence=True, phase='error', failure=runner.RENDERER_NOT_DELIVERED,
+            conditions={'startupStage': 'conditions'}))
+        return SimpleNamespace(pid=123, poll=lambda: 1)
+
+    monkeypatch.setattr(runner.subprocess, 'Popen', spawn)
+    monkeypatch.setattr(runner, 'available_to_start', lambda _, **_options: None)
+    monkeypatch.setattr(runner, 'POLL_INTERVAL', 0)
+    assert runner.launch(tmp_path, plan, ['--analog'], parallelism=2) == 1
+    assert launched == [cases[0]['id']]
+    states = json.loads((tmp_path / '_launcher' / 'state.json').read_bytes())['scenarios']
+    assert [states[key]['status'] for key in plan] == ['execution_error', 'deferred', 'deferred']
