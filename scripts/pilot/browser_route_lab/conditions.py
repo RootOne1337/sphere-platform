@@ -25,6 +25,7 @@ CAMERA_RENDER_CALLS = (
     ('ew.draw', 'Y.render(eX,tT)', 'tT'),
     ('eI.draw', 'Q.render(e9,tB)', 'tB'),
 )
+WEATHER_PRESETS = frozenset((0, 1, 3, 4, 8, 9, 16, 19))
 READ_CONDITIONS = """() => {
   const state = window.__world.state(0);
   return {minute: window.sphereLabConditions.minute, weather: state.weather,
@@ -35,9 +36,10 @@ READ_CONDITIONS = """() => {
 def validate_conditions(value):
     if (not isinstance(value, dict) or set(value) != {'hour', 'weatherId', 'headlights'}
             or type(value['hour']) not in (int, float) or not math.isfinite(value['hour'])
-            or not 0 <= value['hour'] < 24 or value['weatherId'] not in (0, 9)
-            or type(value['weatherId']) is not int or type(value['headlights']) is not bool):
-        raise ValueError('Use an hour in [0,24), weatherId 0 or 9, and boolean headlights')
+            or not 0 <= value['hour'] < 24 or type(value['weatherId']) is not int
+            or value['weatherId'] not in WEATHER_PRESETS or type(value['headlights']) is not bool):
+        allowed = ', '.join(map(str, sorted(WEATHER_PRESETS)))
+        raise ValueError(f'Use an hour in [0,24), weatherId from {allowed}, and boolean headlights')
     return dict(minute=math.floor(value['hour'] * 60), weather=value['weatherId'])
 
 

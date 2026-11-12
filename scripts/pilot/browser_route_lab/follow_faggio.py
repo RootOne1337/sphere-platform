@@ -424,7 +424,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
            lab_start_frame=None, stationary_acquisition=False, corridor_correction=False,
            bounded_reference_refresh=False, replenish_reference_anchors=False, startup_reference_ambiguity_check=False,
            reference_midpoints=(), archive_receiver_window=None, camera_probe_after_reference=None,
-           two_frame_reference_refresh=False, smooth_visual_drive=False, straight_visual_pace=False):
+           two_frame_reference_refresh=False, smooth_visual_drive=False, straight_visual_pace=False,
+           live_conditions=None):
     if straight_visual_pace and not smooth_visual_drive:
         raise ValueError('Straight visual pace requires the smooth visual driving policy')
     if camera_probe_after_reference is not None and (
@@ -571,11 +572,13 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         raise ValueError('The pose candidate motion envelope requires visual pace')
     manifest = json.loads((job / 'input/manifest.json').read_bytes())
     scenario = receipt['scenario']
-    desired = scenario['conditions']
-    if (receipt['view'] != lab.FAGGIO_VIEW or desired != dict(hour=12, weatherId=0, headlights=False)
+    reference_conditions = scenario['conditions']
+    if (receipt['view'] != lab.FAGGIO_VIEW or reference_conditions != dict(hour=12, weatherId=0, headlights=False)
             or manifest['diagnosticSource']['captureReceiptSha256'] != file_sha(record / 'capture.json')
             or (manifest['config']['width'], manifest['config']['height']) != (width, height)):
         raise ValueError('Expected a bound daylight Faggio recording')
+    desired = reference_conditions if live_conditions is None else live_conditions
+    conditions.validate_conditions(desired)
     speed_path = speed_record / 'teacher-progress.json'
     steps = [] if visual_only else json.loads(speed_path.read_bytes())['steps']
     jobs = (job, *following_jobs)
@@ -591,7 +594,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         if (capture_geometry(alternate_receipt) != (width, height)
                 or alternate_receipt.get('canvasFraming') != 'fit'
                 or alternate_receipt['view'] != receipt['view']
-                or alternate_receipt['scenario']['conditions'] != desired):
+                or alternate_receipt['scenario']['conditions'] != reference_conditions):
             raise ValueError('Reserve capture does not have matching fitted source conditions')
         reserve_source = (alternate_receipt['sourceWidth'], alternate_receipt['sourceHeight'])
     else:
@@ -1434,6 +1437,8 @@ def main():
     parser.add_argument('--renderer-fallback', type=Path, action='append', default=[],
                         help='also register this inspected renderer if the external viewer serves a different chunk')
     parser.add_argument('--parent-record', type=Path, help='bound original reference for its first video slice')
+    parser.add_argument('--live-hour', type=float, help='override the live browser time, keeping the recording fixed')
+    parser.add_argument('--live-weather', type=int, help='override the live browser weather, keeping the recording fixed')
     parser.add_argument('--next-job', type=Path, action='append', default=[],
                         help='consecutive map for the same original recording, in playback order')
     parser.add_argument('--seconds', type=int, default=120)
@@ -1518,6 +1523,14 @@ def main():
     parser.add_argument('--report-roads', type=Path, help='generate reports with this inspected road graph')
     parser.add_argument('--report-teacher', type=Path, help='include this native road reference in the reports')
     args = parser.parse_args()
+    live_conditions = None
+    if args.live_hour is not None or args.live_weather is not None:
+        live_conditions = dict(hour=12 if args.live_hour is None else args.live_hour,
+                               weatherId=0 if args.live_weather is None else args.live_weather, headlights=False)
+        try:
+            conditions.validate_conditions(live_conditions)
+        except ValueError as error:
+            parser.error(str(error))
     if bool(args.report_roads) != bool(args.report_teacher):
         parser.error('Supply both report inputs to generate reports after the drive')
     if args.analog_pedals and not (args.analog and args.end_handbrake):
@@ -1570,7 +1583,7 @@ def main():
                                      for job, path, sha in args.reference_midpoints),
            archive_receiver_window=args.archive_receiver_window,
            camera_probe_after_reference=args.camera_probe_after_reference, smooth_visual_drive=args.smooth_visual_drive,
-           straight_visual_pace=args.straight_visual_pace)
+           straight_visual_pace=args.straight_visual_pace, live_conditions=live_conditions)
     if args.report_roads:
         from scripts.pilot.browser_route_lab.plot_faggio import generate
 

@@ -91,6 +91,14 @@ def test_environment_requires_verified_fog_and_headlight_state():
     assert validate_conditions(dict(desired, hour=23.999))['minute'] == 1439
 
 
+@pytest.mark.parametrize('weather', [0, 1, 3, 4, 8, 9, 16, 19])
+def test_native_matrix_presets_and_fractional_time(weather):
+    desired = dict(hour=20.5, weatherId=weather, headlights=False)
+    assert validate_conditions(desired) == dict(minute=1230, weather=weather)
+    verify(dict(minute=1230, weather=dict(set=weather, to=weather, shift=1), headlights=False),
+           desired, vehicle=True)
+
+
 def test_manual_headlight_selection_follows_native_nightfall_transition(monkeypatch):
     from scripts.pilot.browser_route_lab import conditions
 

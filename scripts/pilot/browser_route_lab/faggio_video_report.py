@@ -18,6 +18,19 @@ def bgr(name):
 
 BACKGROUND, PANEL, INK, MUTED, GRID, ROAD, ROUTE, ACTUAL, STOP = map(
     bgr, ('background', 'panel', 'ink', 'muted', 'grid', 'road', 'teacher', 'actual', 'stop'))
+WEATHER_LABELS = {0: 'ясно', 1: 'солнечно', 3: 'смог', 4: 'облачно', 8: 'гроза', 9: 'туман',
+                  16: 'дождь', 19: 'песчаная буря'}
+
+
+def environment_caption(conditions):
+    minute = conditions.get('minute')
+    weather = conditions.get('weather', {}).get('set')
+    lights = conditions.get('headlights')
+    if minute is None or weather is None:
+        return 'Положение и темп из видео'
+    label = WEATHER_LABELS.get(weather, f'погода {weather:02}')
+    lamp = ' · фара включена' if lights is True else ' · фара выключена' if lights is False else ''
+    return f'{minute // 60:02}:{minute % 60:02} · {label}{lamp}'
 
 
 def _number(canvas, value, xy, color=INK, scale=.6):
@@ -81,11 +94,9 @@ class FaggioVideoReport:
         self.decisions = np.asarray([row['decisionBrowserMs'] for row in self.rows])
         self.duration = capture['frames'][-1]['timestampUs'] / 1e6
         self.finished = drive['phase'] == 'vehicle_camera_trace_end_confirmed'
-        self.cause = {'vehicle_relocalization_timeout': 'Потеря позиции после последнего участка'}.get(
+        self.cause = {'vehicle_relocalization_timeout': 'Положение не восстановилось'}.get(
             drive['phase'], 'Финиш подтверждён' if self.finished else 'Управление завершено')
         conditions = drive.get('conditions', {}).get('actualStart', {})
-        clear_noon = (conditions.get('minute') == 720 and conditions.get('weather', {}).get('set') == 0
-                      and conditions.get('headlights') is False)
 
         actual = np.asarray([row['at'] for row in self.rows], dtype=float)
         if actual.shape != (len(self.rows), 2) or not np.isfinite(actual).all():
@@ -107,8 +118,7 @@ class FaggioVideoReport:
         self.base = labels(base, [
             (32, 17, f'SPHERE LAB  /  GTA SAN ANDREAS  /  {location}', 17, ROUTE),
             (32, 46, 'Faggio · контрольный заезд', 36, INK),
-            (656, 60, '12:00 · ясно · фара выключена' if clear_noon
-             else 'Положение и темп из видео', 17, MUTED),
+            (656, 60, environment_caption(conditions), 17, MUTED),
             (32, 128, 'Игровой экран', 20, INK),
             (352, 133, 'Опоры по времени кадра', 16, ACTUAL),
             (608, 133, 'Оптический перенос опор', 16, (156, 174, 112)),
