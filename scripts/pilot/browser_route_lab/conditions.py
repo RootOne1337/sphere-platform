@@ -17,6 +17,7 @@ INSPECTED_CLIENTS = {
     '625f9654a78c78c0cee66e1fac2e1f53bc6702dac7cb3bbae195109748cef31a': '3317.e2814b5ce71361e9.js',
     '7fa5c3c8615e894662e21e6f55a64616e070931bd4ed2556f0a0af39deb75be0': '2989.6de03664fa990c16.js',
     'a3042cf3179de3637d69ed9e0a2e6710deb89a60ac8768831fd6bd6d05bb66bc': '2518.11d0ce2be7ccfdd2.js',
+    '14af71d7dedd8ea375449272ead752cd23be361efd4c29d0550b404d0b4e39c3': '2995.22112f6572bd655e.js',
 }
 CAMERA_RENDER_CALLS = (('ef.draw', 'Y.render(e$,tA)', 'tA'), ('ew.draw', 'Y.render(eX,tT)', 'tT'))
 READ_CONDITIONS = """() => {
