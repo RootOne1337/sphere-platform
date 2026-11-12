@@ -81,3 +81,22 @@ def test_pose_score_uses_flat_rotation_from_policy_pose_and_checks_render_age():
     assert score_position(row, [1, 2, 3], rotation, alignment, np) == dict(xyError=0., yawErrorDeg=0.)
     row["renderCameraAtReceipt"]["renderAtMs"] = 150
     assert score_position(row, [1, 2, 3], rotation, alignment, np) is None
+
+
+def test_exact_frame_pose_requires_identity_and_uses_the_same_progress_axis():
+    from types import SimpleNamespace
+
+    row = dict(sequence=17, sourceBrowserMs=200.25, timing=dict(frameTimestampUs=200250),
+               renderCameraForFrame=dict(renderSequence=17, renderAtMs=200.25, frameTimestampUs=200250,
+                                         position=[1, 3, -2], quaternion=[0, 0, 0, 1],
+                                         projection=[1, 1, 0, 0]))
+    alignment = np.eye(3), np.zeros(3), dict(p95MapUnits=.2)
+    rotation = (1, 0, 0, 0, -1, 0, 0, 1, 0)
+    tracker = SimpleNamespace(_nearest=lambda point: (0, point[0], 0),
+                              cumulative=[0, 10], reference_times=[20, 25])
+    score = score_position(row, [2, 2, 3], rotation, alignment, np, tracker)
+    assert score == dict(xyError=1., yawErrorDeg=0., sameRenderFrame=True,
+                         signedSourceProgressErrorSeconds=.5)
+    row["renderCameraForFrame"]["renderSequence"] = 18
+    with pytest.raises(ValueError, match="does not belong"):
+        score_position(row, [2, 2, 3], rotation, alignment, np, tracker)

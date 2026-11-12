@@ -54,8 +54,9 @@ OBSERVER = r"""({cameraDiagnostic = false, width = 960, height = 540, fitSource,
   const source = document.querySelector('canvas');
   if (fitSource && (source?.width !== fitSource[0] || source?.height !== fitSource[1]))
     throw Error('Live world canvas differs from the recorded uncropped source');
-  const track = source.captureStream(24).getVideoTracks()[0];
-  const reader = new MediaStreamTrackProcessor({track, maxBufferSize:1}).readable.getReader();
+  if (!source) throw Error('Live world canvas is missing');
+  const track = cameraDiagnostic ? null : source.captureStream(24).getVideoTracks()[0];
+  const reader = track && new MediaStreamTrackProcessor({track, maxBufferSize:1}).readable.getReader();
   const canvas = new OffscreenCanvas(width,height);
   const ctx = canvas.getContext('2d',{alpha:false});
   const reserve = reserveSource ? new OffscreenCanvas(width,height) : null;
@@ -76,8 +77,42 @@ OBSERVER = r"""({cameraDiagnostic = false, width = 960, height = 540, fitSource,
       file.readAsDataURL(blob);
     });
   };
-  let latest, sequence = 0, stopped = false, error;
-  const pump = (async () => {
+  let latest, lastRenderCaptureMs, pending, sequence = 0, stopped = false, error;
+  const captureRender = (renderCanvas, camera) => {
+    if (stopped || renderCanvas !== source) return;
+    sequence++;
+    if (!pending) return;
+    const receive = pending;
+    const observedAt = camera.renderAtMs;
+    const timestamp = Math.round(observedAt * 1000);
+    if (fitSource && (source.width !== fitSource[0] || source.height !== fitSource[1])) {
+      error = `Unexpected source size ${source.width}x${source.height}`;
+      receive(null);
+      return;
+    }
+    try {
+      // Snapshot the WebGL buffer before the renderer's task returns.
+      const frame = new VideoFrame(renderCanvas, {timestamp});
+      lastRenderCaptureMs = observedAt;
+      error = undefined;
+      receive({frame, sequence, observedAt, renderCameraForFrame:{...camera, renderSequence:sequence,
+        frameTimestampUs:timestamp}});
+    } catch (failure) {
+      error = failure.message;
+      receive(null);
+    }
+  };
+  if (cameraDiagnostic) globalThis.sphereLabCaptureRender = captureRender;
+  const nextRender = () => new Promise(resolve => {
+    if (pending) throw Error('Another render capture is in progress');
+    const timer = setTimeout(() => pending?.(null), 120);
+    pending = frame => {
+      clearTimeout(timer);
+      pending = undefined;
+      resolve(frame);
+    };
+  });
+  const pump = reader && (async () => {
     try {
       while (!stopped) {
         const {done,value} = await reader.read();
@@ -91,49 +126,79 @@ OBSERVER = r"""({cameraDiagnostic = false, width = 960, height = 540, fitSource,
         }
         error = undefined;
         latest?.frame.close();
-        latest = {frame:value, sequence:++sequence, observedAt:performance.now(),
-                  renderCameraAtReceipt:cameraDiagnostic ? globalThis.sphereLabRenderCamera : undefined};
+        latest = {frame:value, sequence:++sequence, observedAt:performance.now()};
       }
     } catch (failure) { error = failure.message; }
   })();
   window.sphereLiveObserver = {
-    status() { return {sequence,error,ageMs:latest ? performance.now()-latest.observedAt : null}; },
+    status() {
+      const capturedAt = cameraDiagnostic ? lastRenderCaptureMs : latest?.observedAt;
+      return {sequence,error,ageMs:capturedAt === undefined ? null : performance.now()-capturedAt};
+    },
     async jpeg(lastSequence, needReserve = false) {
-      if (!latest || latest.sequence === lastSequence) return null;
-      const current = latest;
+      if (stopped) return null;
+      const current = cameraDiagnostic ? await nextRender() : latest;
+      if (stopped || !current || current.sequence === lastSequence) {
+        if (cameraDiagnostic) current?.frame.close();
+        return null;
+      }
       const ageAtReadMs = performance.now()-current.observedAt;
       const frameTimestampUs = current.frame.timestamp;
       const rect = current.frame.visibleRect;
-      if (fitSource) {
-        drawFit(ctx, current.frame, rect);
-      } else {
-        const cropWidth = Math.min(rect.width,rect.height*width/height);
-        const cropHeight = Math.min(rect.height,rect.width*height/width);
-        ctx.drawImage(current.frame,(rect.width-cropWidth)/2,(rect.height-cropHeight)/2,
-                      cropWidth,cropHeight,0,0,width,height);
+      const dual = needReserve && reserveCtx && rect.width === reserveSource[0] && rect.height === reserveSource[1];
+      try {
+        if (fitSource) {
+          drawFit(ctx, current.frame, rect);
+        } else {
+          const cropWidth = Math.min(rect.width,rect.height*width/height);
+          const cropHeight = Math.min(rect.height,rect.width*height/width);
+          ctx.drawImage(current.frame,(rect.width-cropWidth)/2,(rect.height-cropHeight)/2,
+                        cropWidth,cropHeight,0,0,width,height);
+        }
+        // Draw both representations before the stream pump can close its VideoFrame.
+        if (dual) drawFit(reserveCtx, current.frame, rect);
+      } finally {
+        if (cameraDiagnostic) current.frame.close();
       }
-      const dual = needReserve && reserveCtx &&
-        rect.width === reserveSource[0] && rect.height === reserveSource[1];
-      // Draw both representations before the pump can close this VideoFrame.
-      if (dual) drawFit(reserveCtx, current.frame, rect);
       const [bytes, reserveJpeg] = dual
         ? await Promise.all([encode(canvas), encode(reserve)])
         : [await encode(canvas)];
       return {jpeg:bytes,sequence:current.sequence,frameTimestampUs,observedAtMs:current.observedAt,
               ageAtReadMs,ageMs:performance.now()-current.observedAt,
               reserveJpeg,
-              renderCameraAtReceipt:current.renderCameraAtReceipt};
+              renderCameraForFrame:current.renderCameraForFrame};
     },
     async stop() {
       stopped=true;
-      await reader.cancel().catch(() => {});
-      track.stop();
+      if (globalThis.sphereLabCaptureRender === captureRender) delete globalThis.sphereLabCaptureRender;
+      pending?.(null);
+      await reader?.cancel().catch(() => {});
+      track?.stop();
       await pump;
       latest?.frame.close();
       latest=null;
+      lastRenderCaptureMs=undefined;
     }
   };
 }"""
+
+
+def render_camera_for_frame(render, *, sequence, timestamp_us, browser_ms):
+    """Validate an exact renderer snapshot. Camera data is for offline scoring."""
+    if (not isinstance(render, dict)
+            or type(sequence) is not int or sequence < 1
+            or type(timestamp_us) is not int or timestamp_us < 0
+            or type(browser_ms) not in (int, float) or not math.isfinite(browser_ms)
+            or type(render.get('renderSequence')) is not int or render['renderSequence'] != sequence
+            or type(render.get('frameTimestampUs')) is not int or render['frameTimestampUs'] != timestamp_us
+            or render.get('renderAtMs') != browser_ms or abs(timestamp_us - browser_ms * 1000) > .501):
+        return None
+    for name, count in (('position', 3), ('quaternion', 4), ('projection', 4)):
+        values = render.get(name)
+        if (not isinstance(values, list) or len(values) != count
+                or any(type(value) not in (int, float) or not math.isfinite(value) for value in values)):
+            return None
+    return render
 
 
 INPUT_LEASE = r"""(allowHandbrake = false) => {

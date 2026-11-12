@@ -78,6 +78,57 @@ def test_release_skips_keyboard_calls_after_page_closed():
     assert controls.held == set()
 
 
+def test_exact_render_observer_pins_pixels_pose_and_freshness_to_one_render():
+    node = shutil.which('node')
+    if node is None:
+        pytest.skip('Node is needed to execute the render observer')
+    script = r"""
+const assert = require('node:assert/strict');
+let now=0, closed=0;
+const source={width:64,height:32,color:'initial'};
+global.window=global;
+global.document={querySelector:()=>source};
+global.performance={now:()=>now};
+global.VideoFrame=class {
+  constructor(canvas,{timestamp}) {
+    this.pixel=canvas.color; this.timestamp=timestamp;
+    this.visibleRect={x:0,y:0,width:canvas.width,height:canvas.height};
+  }
+  close() { closed++; }
+};
+global.OffscreenCanvas=class {
+  getContext() { return {drawImage: frame=>{this.pixel=frame.pixel;}}; }
+  async convertToBlob() { return this.pixel; }
+};
+global.FileReader=class {
+  readAsDataURL(value) { this.result='data:,'+value; this.onload(); }
+};
+""" + '\n(' + follow.OBSERVER + r""")({cameraDiagnostic:true,width:64,height:32});
+(async () => {
+  const observer=sphereLiveObserver;
+  const pending=observer.jpeg(0);
+  now=10; source.color='red';
+  sphereLabCaptureRender(source,{renderAtMs:now,position:[1,2,3]});
+  now=23; source.color='green';
+  sphereLabCaptureRender(source,{renderAtMs:now,position:[2,2,3]});
+  const frame=await pending;
+  assert.equal(frame.jpeg,'red');
+  assert.equal(frame.frameTimestampUs,10000);
+  assert.equal(frame.observedAtMs,10);
+  assert.equal(frame.renderCameraForFrame.renderSequence,frame.sequence);
+  assert.deepEqual(frame.renderCameraForFrame.position,[1,2,3]);
+  assert.equal(observer.status().ageMs,13);
+  assert.equal(closed,1);
+  const waiting=observer.jpeg(frame.sequence);
+  await observer.stop();
+  assert.equal(await waiting,null);
+  assert.equal(observer.status().ageMs,null);
+  assert.equal(global.sphereLabCaptureRender,undefined);
+})().catch(error=>{console.error(error);process.exitCode=1;});
+"""
+    subprocess.run([node, '-'], input=script, text=True, check=True, timeout=10)
+
+
 def test_browser_lease_keeps_normal_holds_and_expires_during_host_http_wait():
     node = shutil.which('node')
     if node is None:

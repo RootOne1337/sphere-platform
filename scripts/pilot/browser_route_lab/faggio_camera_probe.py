@@ -5,6 +5,7 @@ import hashlib
 import math
 
 from scripts.pilot.atomic_json import write_json
+from scripts.pilot.browser_route_lab.follow_world import render_camera_for_frame
 
 _SAMPLE = r"""async ({after, dx, dy, frameAt, baseline}) => {
     const state = window.__world.state(0);
@@ -73,7 +74,10 @@ def capture_stationary_camera_probe(page, output, *, sequence, observed_at):
                     report.update(status=sample['aborted'], rejectedSample=sample)
                     return report['status']
                 frame = sample.get('frame')
-                render = frame.get('renderCameraAtReceipt') if frame else None
+                render = render_camera_for_frame(
+                    frame.get('renderCameraForFrame'), sequence=frame['sequence'],
+                    timestamp_us=frame['frameTimestampUs'], browser_ms=frame['observedAtMs'],
+                ) if frame else None
                 render_age = frame['observedAtMs'] - render['renderAtMs'] if render is not None else math.inf
                 if (frame is None or not 0 <= render_age <= 50 or not 0 <= frame['ageMs'] < 250 or
                         sent_at is not None and render['renderAtMs'] <= sent_at):

@@ -38,6 +38,7 @@ def test_camera_diagnostic_requires_one_render_and_only_reads_camera(draw, call,
     assert f'{draw}&&({call},globalThis.sphereLabRenderCamera=' in patched
     assert f'{camera}.position.toArray()' in patched
     assert f'{camera}.projectionMatrix.elements[i]' in patched
+    assert f'sphereLabCaptureRender?.({call.split(".")[0]}.domElement,' in patched
     with pytest.raises(ValueError, match='camera diagnostic hook changed'):
         patch_client(SOURCE, camera_diagnostic=True)
     with pytest.raises(ValueError, match='camera diagnostic hook changed'):

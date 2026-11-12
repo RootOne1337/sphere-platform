@@ -15,6 +15,7 @@ from uuid import uuid4
 
 from scripts.pilot.atomic_json import write_json
 from scripts.pilot.browser_route_lab.audit_control_timeline import latency, summary
+from scripts.pilot.browser_route_lab.follow_world import render_camera_for_frame
 
 VARIANTS = ("baseline", "early-refresh", "one-frame-bridge", "two-frame-bridge",
             "seeded-refresh", "epipolar", "pooled-neighbors")
@@ -170,22 +171,41 @@ def make_localizer(variant, drive, route, clock, *, midpoints=None):
     return owner
 
 
-def score_position(row, center, rotation, alignment, np):
-    render = row.get("renderCameraAtReceipt")
-    if not render or not 0 <= row["sourceBrowserMs"] - render["renderAtMs"] <= 25:
-        return None
+def score_position(row, center, rotation, alignment, np, tracker=None):
+    exact = "renderCameraForFrame" in row
+    if exact:
+        render = render_camera_for_frame(
+            row["renderCameraForFrame"], sequence=row["sequence"],
+            timestamp_us=row["timing"]["frameTimestampUs"], browser_ms=row["sourceBrowserMs"],
+        )
+        if render is None:
+            raise ValueError("Renderer pose does not belong to the scored frame")
+    else:
+        render = row.get("renderCameraAtReceipt")
+        if not render or not 0 <= row["sourceBrowserMs"] - render["renderAtMs"] <= 25:
+            return None
     linear, translation, proof = alignment
     if proof["p95MapUnits"] > 5:
         return None
-    x, _, z = render["position"]
+    x, height, z = render["position"]
     qx, qy, qz, qw = render["quaternion"]
     forward = linear @ np.asarray(rotation).reshape(3, 3)[2]
     if np.linalg.norm(forward[:2]) <= 1e-8:
         return None
     expected_yaw = math.atan2(-2 * (qx * qz + qy * qw), 1 - 2 * (qx**2 + qy**2))
     yaw = math.degrees(math.atan2(forward[0], forward[1]) - expected_yaw)
-    return dict(xyError=float(np.linalg.norm((linear @ center + translation)[:2] - [x, -z])),
-                yawErrorDeg=abs((yaw + 180) % 360 - 180))
+    truth = np.asarray([x, -z, height])
+    score = dict(xyError=float(np.linalg.norm((linear @ center + translation - truth)[:2])),
+                 yawErrorDeg=abs((yaw + 180) % 360 - 180))
+    if tracker is not None:
+        score["sameRenderFrame"] = exact
+        expected = tracker._nearest(np.linalg.solve(linear, truth - translation))
+        estimated = tracker._nearest(np.asarray(center))
+        if expected is not None and estimated is not None:
+            expected_seconds, estimated_seconds = np.interp(
+                [expected[1], estimated[1]], tracker.cumulative, tracker.reference_times)
+            score["signedSourceProgressErrorSeconds"] = float(estimated_seconds - expected_seconds)
+    return score
 
 
 def run_variant(receipt_path, receipt_sha, sequence, before, after, variant, bank, midpoint_bank=None):
@@ -271,7 +291,7 @@ def run_variant(receipt_path, receipt_sha, sequence, before, after, variant, ban
                              "midpointSourceIndex", "midpointRetained", "midpointAccepted", "midpointMs",
                              "extraMeasurements", "extraVerified", "extraMs") if key in diagnostic})
             if pose.state == "localized":
-                entry["score"] = score_position(row, pose.center, pose.rotation, alignment, np)
+                entry["score"] = score_position(row, pose.center, pose.rotation, alignment, np, tracker)
 
     localized = [row for row in results if row["state"] == "localized"]
     accurate = [row for row in localized if row.get("score") and row["score"]["xyError"] <= 5

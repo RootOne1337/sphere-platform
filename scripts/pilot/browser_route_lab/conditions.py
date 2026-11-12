@@ -67,10 +67,12 @@ def patch_client(source, *, camera_diagnostic=False):
         if len(hooks) != 1:
             raise ValueError('Renderer camera diagnostic hook changed')
         gate, call, camera = hooks[0]
+        renderer = call.split('.', 1)[0]
         source = source.replace(f'{gate}&&{call}', f"""{gate}&&({call},globalThis.sphereLabRenderCamera={{
           renderAtMs:performance.now(), position:{camera}.position.toArray(),
           quaternion:{camera}.quaternion.toArray(), fov:{camera}.fov, aspect:{camera}.aspect,
-          projection:[0,5,8,9].map(i=>{camera}.projectionMatrix.elements[i])}})""")
+          projection:[0,5,8,9].map(i=>{camera}.projectionMatrix.elements[i])}},
+          globalThis.sphereLabCaptureRender?.({renderer}.domElement,globalThis.sphereLabRenderCamera))""")
     return source
 
 
@@ -103,6 +105,8 @@ def install(page, source_path, value, *, fallback=(), camera_diagnostic=False):
                    delivered=[], registeredClients=[identity['client'] for identity, _ in clients.values()],
                    modified=f'day/weather getters and read-only {diagnostic}',
                    cameraGeometryModified=False, physicsModified=False)
+    if camera_diagnostic:
+        receipt['renderCameraBinding'] = 'same-render-canvas-snapshot'
     receipt.update(next(iter(clients.values()))[0])
 
     def route(request):

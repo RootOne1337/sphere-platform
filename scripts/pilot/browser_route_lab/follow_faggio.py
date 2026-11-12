@@ -34,6 +34,7 @@ from scripts.pilot.browser_route_lab.follow_world import (
     BrowserInputLease,
     file_sha,
     hashes_unchanged,
+    render_camera_for_frame,
     source_age_upper_bound,
 )
 from scripts.pilot.route_replay_snapshot import snapshot
@@ -1017,6 +1018,12 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                         phase = 'damage_or_vehicle_lost'
                         break
                     if observed := sample.get('frame'):
+                        if camera_diagnostic:
+                            render_for_frame = render_camera_for_frame(
+                                observed.get('renderCameraForFrame'), sequence=observed['sequence'],
+                                timestamp_us=observed['frameTimestampUs'], browser_ms=observed['observedAtMs'])
+                            if render_for_frame is None:
+                                raise ValueError('Frame and renderer camera lost their exact binding')
                         if sequence:
                             skipped_observer_frames += observed['sequence'] - sequence - 1
                         sequence = observed['sequence']
@@ -1289,7 +1296,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                          else None,
                                          at=position['at'][:2] if position else None))
                         if camera_diagnostic:
-                            rows[-1]['renderCameraAtReceipt'] = observed.get('renderCameraAtReceipt')
+                            rows[-1]['renderCameraForFrame'] = render_for_frame
                         if corridor is not None:
                             rows[-1]['corridorControl'] = asdict(corridor)
                         if reserve_diagnostic is not None:
