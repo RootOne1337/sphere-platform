@@ -208,7 +208,8 @@ def score_position(row, center, rotation, alignment, np, tracker=None):
     return score
 
 
-def run_variant(receipt_path, receipt_sha, sequence, before, after, variant, bank, midpoint_bank=None):
+def run_variant(receipt_path, receipt_sha, sequence, before, after, variant, bank, midpoint_bank=None,
+                alignment_window=None):
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
     initialize_route_cpu_runtime()
     import cv2 as cv
@@ -234,7 +235,14 @@ def run_variant(receipt_path, receipt_sha, sequence, before, after, variant, ban
     capture_sha = file_sha(capture_path)
     binding, _, references = map_source(drive["windowMaps"][window], read_bound(capture_path, capture_sha),
                                         capture_sha, original)
-    alignment = fit_viewer_alignment(binding["camera_trace"], [read_share(row["shareUrl"])["at"] for row in references])
+    source_trace = np.asarray(binding["camera_trace"])
+    reference_positions = np.asarray([read_share(row["shareUrl"])["at"] for row in references])
+    if alignment_window is not None:
+        low, high = alignment_window
+        source_seconds = np.asarray([row["timestampUs"] / 1e6 for row in references])
+        inside = (low <= source_seconds) & (source_seconds <= high)
+        source_trace, reference_positions = source_trace[inside], reference_positions[inside]
+    alignment = fit_viewer_alignment(source_trace, reference_positions)
     results = []
     simulated_start = measured_start = worker_free = 0.
 
@@ -300,7 +308,7 @@ def run_variant(receipt_path, receipt_sha, sequence, before, after, variant, ban
     return dict(variant=variant, bank=bank[0] if bank else "recorded", mapSha256=sha,
                 midpointReceiptSha256=midpoint_bank[1] if midpoints is not None else None,
                 referenceAssetSha256=route.cache_sha256, window=window, lossSequence=sequence,
-                outsideWindow=clipped, alignment=alignment[2], observations=results,
+                outsideWindow=clipped, alignment=alignment[2], alignmentWindow=alignment_window, observations=results,
                 states=dict(Counter(row["state"] for row in results)),
                 service=latency(row.get("serviceMs") for row in results),
                 localizedAfterLoss=sum(row["sequence"] >= sequence for row in localized),
@@ -320,6 +328,8 @@ def main():
     parser.add_argument("--bank", action="append", nargs=3, metavar=("NAME", "ROUTE", "SHA256"))
     parser.add_argument("--midpoint-bank", nargs=2, metavar=("DIRECTORY", "RECEIPT_SHA256"),
                         help="add a comparison using a source-bound bank of intermediate frames")
+    parser.add_argument("--alignment-window", nargs=2, type=float, metavar=("START", "END"),
+                        help="fit the offline evaluation transform only on this original-video interval")
     parser.add_argument("--workers", type=int, choices=range(1, 5), default=2)
     parser.add_argument("--output", required=True, type=Path, help="New result directory")
     args = parser.parse_args()
@@ -337,12 +347,17 @@ def main():
     variants = args.variant or (VARIANTS + ("midpoints",) if args.midpoint_bank else VARIANTS)
     if ("midpoints" in variants) != bool(args.midpoint_bank):
         parser.error("The midpoints variant requires exactly one --midpoint-bank")
+    if args.alignment_window is not None:
+        low, high = args.alignment_window
+        if not all(math.isfinite(t) for t in (low, high)) or not 0 <= low < high:
+            parser.error("Alignment window must have finite, increasing source times")
     names = ["recorded", *(bank[0] for bank in args.bank or [])]
     if (len(set(names)) != len(names) or len(set(sequences)) != len(sequences)
             or len(set(variants)) != len(variants)):
         parser.error("Bank names, sequences and variants must be unique")
     sha = hashlib.sha256(raw).hexdigest()
-    tasks = [(str(receipt), sha, seq, args.before, args.after, variant, bank, args.midpoint_bank)
+    tasks = [(str(receipt), sha, seq, args.before, args.after, variant, bank, args.midpoint_bank,
+              args.alignment_window)
              for seq in sequences for bank in [None, *(args.bank or [])] for variant in variants]
     args.output.mkdir(parents=True, exist_ok=False)
     if args.workers == 1:
