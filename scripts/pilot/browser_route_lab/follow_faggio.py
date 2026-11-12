@@ -20,6 +20,7 @@ from urllib.parse import urlencode
 from scripts.pilot.atomic_json import write_json
 from scripts.pilot.browser_route_lab import capture_world as lab
 from scripts.pilot.browser_route_lab import conditions
+from scripts.pilot.browser_route_lab.faggio_camera_probe import capture_stationary_camera_probe
 from scripts.pilot.browser_route_lab.faggio_handoff import (
     FaggioHandoff,
     FrameDescriptors,
@@ -420,7 +421,12 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
            camera_diagnostic=False, full_frame_reserve=None, retry_primary_after_native_loss=False,
            lab_start_frame=None, stationary_acquisition=False, corridor_correction=False,
            bounded_reference_refresh=False, replenish_reference_anchors=False, startup_reference_ambiguity_check=False,
-           reference_midpoints=(), archive_receiver_window=None):
+           reference_midpoints=(), archive_receiver_window=None, camera_probe_after_reference=None):
+    if camera_probe_after_reference is not None and (
+        not (camera_diagnostic and analog and analog_pedals and following_jobs)
+        or not math.isfinite(camera_probe_after_reference) or camera_probe_after_reference < 0
+    ):
+        raise ValueError('Stationary loss probes require camera diagnostics, the analog route chain and a finite time')
     if archive_receiver_window is not None:
         start, stop = archive_receiver_window
         if not record_drive or not 0 <= start < stop <= seconds or stop - start > 30:
@@ -671,6 +677,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     if corridor_correction:
         name = 'scripts/pilot/browser_route_lab/faggio_corridor.py'
         runtime_hashes[name] = file_sha(REPO / name)
+    if camera_probe_after_reference is not None:
+        name = 'scripts/pilot/browser_route_lab/faggio_camera_probe.py'
+        runtime_hashes[name] = file_sha(REPO / name)
     if following_jobs:
         name = 'scripts/pilot/browser_route_lab/audit_window_overlap.py'
         runtime_hashes[name] = file_sha(REPO / name)
@@ -695,7 +704,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         write_json(output / 'progress.json', dict(
             schema='sphere-browser-faggio-closed-loop-v1', phase=phase, failure=failure, completeEvidence=True,
             reference=str(speed_record), cameraReference=str(record),
-            labCheckpoint=checkpoint,
+            labCheckpoint=checkpoint, cameraProbeAfterReference=camera_probe_after_reference,
             referenceEndSeconds=reference_end if not following_jobs else None,
             referenceDurationSeconds=reference_duration, mapOverlaps=overlaps, preferEarlyOverlap=prefer_early_overlap,
             job=str(job), secondsLimit=seconds, speedCapKmh=None if visual_only else speed_cap,
@@ -1180,7 +1189,10 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                                             referenceSeconds=last_source_time, reason=pose.reason))
                                 stationary.reset()
                                 returned_to_primary = True
-                        dy = 0 if switched_recovery or returned_to_primary else probe.next(
+                        capture_probe = (camera_probe_after_reference is not None and recover_at_rest
+                                         and last_source_time is not None and last_source_time >= camera_probe_after_reference
+                                         and not switched_recovery and not returned_to_primary)
+                        dy = 0 if switched_recovery or returned_to_primary or capture_probe else probe.next(
                             moving=moving or pedal_active, waiting=waiting, fresh=fresh)
                         if dy:
                             camera_probes.append(dict(seconds=tick - started, dy=dy, applied=pitch(page, dy),
@@ -1269,6 +1281,13 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                                     receiver_window_overflow += 1
                         if len(rows) % 25 == 0:
                             save_live()
+                        if capture_probe:
+                            add_input(lease.apply(set()))
+                            page.evaluate('() => { sphereFaggioSteering(0); sphereFaggioPedals(0, true); }')
+                            result = capture_stationary_camera_probe(page, output, sequence=sequence,
+                                                                     observed_at=observed['observedAtMs'])
+                            phase = f'stationary_camera_probe_{result}'
+                            break
                         if applied.get('vehicleLost', False):
                             phase = 'damage_or_vehicle_lost'
                             break
@@ -1344,6 +1363,8 @@ def main():
     parser.add_argument('--steering-gain', type=float, default=1., help='calibrate the native steering axis')
     parser.add_argument('--camera-diagnostic', action='store_true',
                         help='Log the last rendered camera at frame receipt for offline scoring')
+    parser.add_argument('--camera-probe-after-reference', type=float, metavar='SECONDS',
+                        help='At a stationary loss past this reference time, capture paired camera offsets and end the drive')
     parser.add_argument('--lab-start-frame', type=int,
                         help='Place the solo test scooter from a parent recording frame, then localize from live video')
     parser.add_argument('--observation-hz', type=int, choices=(5, 8), default=5,
@@ -1460,7 +1481,8 @@ def main():
                                    for job, path, sha in args.reference_lk),
            reference_midpoints=tuple((Path(job).resolve(), Path(path).resolve(), sha)
                                      for job, path, sha in args.reference_midpoints),
-           archive_receiver_window=args.archive_receiver_window)
+           archive_receiver_window=args.archive_receiver_window,
+           camera_probe_after_reference=args.camera_probe_after_reference)
     if args.report_roads:
         from scripts.pilot.browser_route_lab.plot_faggio import generate
 

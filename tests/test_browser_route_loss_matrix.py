@@ -5,6 +5,7 @@ import pytest
 
 from scripts.pilot.browser_route_lab.replay_loss_matrix import (
     frame_path,
+    make_localizer,
     merge_neighbor_measurements,
     score_position,
     select_case,
@@ -45,6 +46,31 @@ def test_neighbor_pool_deduplicates_xyz_and_drops_conflicting_pixels():
     ], np)
     np.testing.assert_equal(world, [[0, 1, 2], [3, 4, 5]])
     np.testing.assert_equal(pixels, [[10.5, 10], [40, 30]])
+
+
+def test_neighbor_pool_reaches_pnp_and_verifies_the_held_tiles(monkeypatch):
+    import cv2 as cv
+
+    from scripts.pilot.browser_route_lab.reference_temporal import ReferenceTemporalLocalizer
+
+    monkeypatch.setattr(ReferenceTemporalLocalizer, '__init__', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(ReferenceTemporalLocalizer, 'close', lambda _localizer: None)
+    localizer = make_localizer('pooled-neighbors', {'referenceRefreshSeconds': .8}, None, lambda: 0.)
+    localizer.cv, localizer.np = cv, np
+    localizer.K = np.array([[500., 0., 480.], [0., 500., 270.], [0., 0., 1.]])
+    localizer._allows_verified_center = lambda _center: True
+    pixels = np.array([(x, y) for y in range(55, 500, 57) for x in range(100, 900, 79)], dtype=float)
+    depths = 4. + np.random.default_rng(16).uniform(0., 4., len(pixels))
+    world = ((np.column_stack((pixels, np.ones(len(pixels)))) @ np.linalg.inv(localizer.K).T)
+             * depths[:, None])
+    localizer.measured = {2: (world[::2], pixels[::2]), 3: (world[1::2], pixels[1::2])}
+
+    [(_, _, evidence)] = localizer._pooled_proposals()
+
+    assert evidence is not None
+    pose, (inliers, total, tiles) = evidence
+    np.testing.assert_allclose(pose[0], np.zeros(3), atol=1e-5)
+    assert inliers == total >= 8 and tiles >= 5
 
 
 def test_pose_score_uses_flat_rotation_from_policy_pose_and_checks_render_age():

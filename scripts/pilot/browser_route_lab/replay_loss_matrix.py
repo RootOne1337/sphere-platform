@@ -102,7 +102,7 @@ def make_localizer(variant, drive, route, clock):
             hubs = sorted(self.measured, key=lambda i: (-len(self.measured[i][0]), i))[:3]
             groups = {tuple(i for i in sorted(self.measured) if abs(i - hub) <= 1) for hub in hubs}
             verifier = SimpleNamespace(cv=self.cv, np=self.np, K=self.K,
-                                       _record_geometry_rejection=lambda _reason: None)
+                                       last_diagnostic={}, _record_geometry_rejection=lambda _reason: None)
             for group in sorted(groups):
                 if len(group) < 2:
                     continue

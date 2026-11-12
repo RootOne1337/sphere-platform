@@ -8,6 +8,7 @@ import pytest
 
 from scripts.pilot.browser_route_lab.audit_landmark_spread import image_spread, project_landmarks
 from scripts.pilot.browser_route_lab.audit_window_overlap import Window, compare
+from scripts.pilot.browser_route_lab.faggio_camera_probe import _SAMPLE
 from scripts.pilot.browser_route_lab.faggio_handoff import FaggioHandoff, FrameDescriptors
 from scripts.pilot.browser_route_lab.faggio_pedals import AnalogPedals
 from scripts.pilot.browser_route_lab.faggio_visual_pace import (
@@ -472,6 +473,51 @@ def test_handoff_can_wait_briefly_for_independent_confirmation_after_discontinui
 def test_host_input_gate_reports_first_blocker(age_ms, pose, phase, speed_ok, overlap_exhausted, expected):
     plan = dict(phase=phase, speedAccepted=speed_ok)
     assert input_blocked_by(SimpleNamespace(state=pose), plan, age_ms, overlap_exhausted=overlap_exhausted) == expected
+
+
+def test_stationary_camera_probe_requires_fresh_frame_and_neutral_vehicle():
+    node = shutil.which('node')
+    if node is None:
+        pytest.skip('Node is needed to execute the camera probe adapter')
+    script = r'''
+const assert = require('node:assert/strict');
+const canvas = {};
+const body = {mode:'drive', at:[10,20,3], car:{id:'l1', kmh:0, heading:1.3, move:[0,0,0], health:1000}};
+const pad = {latchedSteeringAxis:0, latchedPedalDemand:0, smoothedPedalState:0};
+const request = {after:4, dx:-24, dy:0, frameAt:100, baseline:{at:[10,20,3], id:'l1', heading:1.3}};
+let now = 120, keys = [], events = [];
+globalThis.performance = {now:() => now};
+globalThis.window = {__world:{state:() => body}};
+globalThis.sphereFaggioAnalogStatus = () => pad;
+globalThis.sphereFlightLease = {poll:() => ({held:keys})};
+globalThis.sphereLiveObserver = {jpeg:async after => ({sequence:after+1})};
+globalThis.document = {pointerLockElement:canvas, querySelector:() => canvas, dispatchEvent:e => events.push(e)};
+globalThis.MouseEvent = class {constructor(type, payload) {Object.assign(this, {type,...payload});}};
+const sample = (''' + _SAMPLE + r''');
+(async () => {
+  assert.equal((await sample({...request, dx:0})).frame.sequence, 5);
+  assert.equal((await sample(request)).sentAt, 120);
+  assert.deepEqual(events.map(e => [e.movementX,e.movementY]), [[-24,0]]);
+  now=350;
+  assert.equal((await sample(request)).aborted, 'source_age');
+  now=120;
+  for (const [obj,key,invalid,reset] of [
+      [body.car,'move',[.02,0,0],[0,0,0]], [body.car,'kmh',1,0],
+      [body,'at',[10.06,20,3],[10,20,3]], [body.car,'heading',1.31,1.3],
+      [body.car,'id','other','l1'], [pad,'latchedSteeringAxis',.2,0],
+      [pad,'latchedPedalDemand',.2,0], [pad,'smoothedPedalState',.2,0],
+      [document,'pointerLockElement',{},canvas]]) {
+    obj[key]=invalid;
+    assert.equal((await sample(request)).aborted, 'stationary_neutral_state_unconfirmed');
+    obj[key]=reset;
+  }
+  keys=['KeyW'];
+  assert.equal((await sample(request)).aborted, 'stationary_neutral_state_unconfirmed');
+  assert.equal(events.length, 1);
+})().catch(error => {console.error(error); process.exitCode=1;});
+'''
+    result = subprocess.run([node, '-e', script], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
 
 
 def test_browser_analog_ack_distinguishes_source_age_lease_and_engine_poll():
