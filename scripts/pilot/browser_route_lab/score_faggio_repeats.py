@@ -257,6 +257,7 @@ def run_summary(run, teacher):
     settings = {key: run.get(key) for key in FIXED_RUN_FIELDS}
     policies = {key: run.get(key) for key in ('steeringPolicy', 'pedalPolicy', 'smoothVisualDrive',
                                              'corridorCorrection', 'recordedHeadingPreview')}
+    policies['straightVisualPace'] = run.get('straightVisualPace', False)
     report = dict(
         phase=run['phase'], failure=run.get('failure'), terminalSuccess=bool(rows) and run['phase'] == SUCCESS,
         observations=len(rows), qualifiedObservations=len(admitted),

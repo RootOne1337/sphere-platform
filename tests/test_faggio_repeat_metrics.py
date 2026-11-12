@@ -72,7 +72,7 @@ def test_compares_fixed_settings_without_conflating_controller_changes(benchmark
     original = save(tmp_path / 'old.json', run)
     modified = save(tmp_path / 'repeat.json', run | dict(
         referenceCaptureSha256=hashlib.sha256(teacher.read_bytes()).hexdigest(),
-        smoothVisualDrive=True, runtimeHashes={'follow_faggio.py': 'new'},
+        smoothVisualDrive=True, straightVisualPace=True, runtimeHashes={'follow_faggio.py': 'new'},
     ))
     changed_hz = save(tmp_path / 'different.json', run | {'observationHz': 5})
     baseline, repeated, different = score(teacher.parent, [original, modified, changed_hz])['runs']
@@ -80,7 +80,7 @@ def test_compares_fixed_settings_without_conflating_controller_changes(benchmark
     assert baseline['provenance']['teacherCaptureBinding'] == 'legacy_path_rehashed_at_analysis'
     assert repeated['provenance']['teacherCaptureBinding'] == 'recorded_hash'
     assert repeated['comparison']['fixedConditionComparisonQualified'] is True
-    assert repeated['comparison']['controlPolicyDifferences'] == ['smoothVisualDrive']
+    assert repeated['comparison']['controlPolicyDifferences'] == ['smoothVisualDrive', 'straightVisualPace']
     assert repeated['comparison']['runtimeHashDifferences'] == ['follow_faggio.py']
     assert different['comparison']['fixedConditionComparisonQualified'] is False
     assert different['comparison']['fixedDifferences'] == ['fixedSettings.observationHz']
