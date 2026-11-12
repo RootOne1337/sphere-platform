@@ -32,6 +32,7 @@ from scripts.pilot.browser_route_lab.follow_faggio import (
     reserve_next_frame,
 )
 from scripts.pilot.browser_route_lab.follow_world import file_sha
+from scripts.pilot.browser_route_lab.road_graph import RoadGraph
 from scripts.pilot.browser_route_lab.teach_faggio import shift_lane_interval
 
 
@@ -60,6 +61,18 @@ def test_teacher_lane_offset_tapers_and_preserves_the_original_path_outside_inte
     assert 0. < shifted[55, 1] < shifted[65, 1] < shifted[100, 1] == 2.2
     assert shifted[51, 1] == pytest.approx(shifted[149, 1])
     assert not path[:, 1].any()
+
+
+def test_teacher_road_waypoints_resolve_in_order_and_reject_an_immediate_reversal():
+    edges = {(0, 2): [0, 1], (2, 4): [2, 3], (2, 1): [4]}
+    graph = SimpleNamespace(xyz=np.zeros((5, 3)), to=[1, 2, 3, 4, 1], samples=tuple,
+                            path=lambda start, end: edges[start, end])
+
+    assert RoadGraph.through(graph, [0, 2, 4]) == ((0, 1, 2, 3), [0, 1, 2, 3, 4])
+    with pytest.raises(ValueError, match='immediate reversal'):
+        RoadGraph.through(graph, [0, 2, 1])
+    with pytest.raises(ValueError, match='valid road node IDs'):
+        RoadGraph.through(graph, [0, 5])
 
 
 @pytest.mark.parametrize('first,last,lateral', [(0., 20., 1.), (50., 250., 1.), (50., 150., 3.)])

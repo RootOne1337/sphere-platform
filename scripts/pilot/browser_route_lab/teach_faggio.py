@@ -242,8 +242,11 @@ def main():
     framing.add_argument('--fit-canvas', action='store_true',
                          help='fit the whole canvas inside the visual localizer frame')
     parser.add_argument('--roads', type=Path, help='inspected viewer traffic road graph for lane-based teaching')
-    parser.add_argument('--coast-full-throttle', action='store_true',
-                        help='hold full throttle on the directed coastal highway during the timed reference')
+    route = parser.add_mutually_exclusive_group()
+    route.add_argument('--coast-full-throttle', action='store_true',
+                       help='hold full throttle on the directed coastal highway during the timed reference')
+    route.add_argument('--road-waypoints', type=int, nargs='+', metavar='NODE',
+                       help='follow connected road graph nodes in order at the city reference pace')
     parser.add_argument('--coast-lane-offset', type=float, nargs=3, metavar=('START', 'END', 'LEFT'),
                         help='capture extra visual coverage between two lane distances, offset to the left')
     args = parser.parse_args()
@@ -252,6 +255,8 @@ def main():
         parser.error('Use a new local pilot directory and a 5–360 second capture')
     if args.coast_full_throttle and not args.roads:
         parser.error('The coastal highway reference needs the inspected road graph')
+    if args.road_waypoints and not args.roads:
+        parser.error('Road waypoints need the inspected road graph')
     if args.coast_lane_offset and not args.coast_full_throttle:
         parser.error('Lane offset requires the coastal highway reference')
     if len(args.renderer_fallback) > 2:
@@ -270,8 +275,16 @@ def main():
         from scripts.pilot.browser_route_lab.road_graph import RoadGraph
 
         graph = RoadGraph(args.roads)
-        road_plan = graph.east_coast_highway() if args.coast_full_throttle else graph.east_beach()
-        if args.coast_full_throttle:
+        if args.road_waypoints:
+            try:
+                road_plan = graph.through(args.road_waypoints)
+            except ValueError as error:
+                parser.error(str(error))
+        elif args.coast_full_throttle:
+            road_plan = graph.east_coast_highway()
+        else:
+            road_plan = graph.east_beach()
+        if args.coast_full_throttle or args.road_waypoints:
             path, nodes = road_plan
             if args.coast_lane_offset:
                 first, last, lateral = args.coast_lane_offset
@@ -282,8 +295,18 @@ def main():
                 road_plan = path, nodes
                 scenario['referenceLaneOffset'] = dict(firstArc=first, lastArc=last, lateral=lateral)
             elevation = float(graph.xyz[nodes[0], 2]) + 1.
-            scenario.update(name='East Beach coastal highway · full-throttle Faggio reference',
-                            at=[*path[0].tolist(), elevation], to=[*path[10].tolist(), elevation])
+            if args.road_waypoints:
+                direction = path[1] - path[0]
+                length = np.linalg.norm(direction)
+                if length < 1e-8:
+                    parser.error('The road has no initial driving direction')
+                destination = path[0] + 15 * direction / length
+                scenario['name'] = 'Road graph · coordinate-assisted Faggio reference'
+                scenario['roadWaypoints'] = args.road_waypoints
+            else:
+                destination = path[10]
+                scenario['name'] = 'East Beach coastal highway · full-throttle Faggio reference'
+            scenario.update(at=[*path[0].tolist(), elevation], to=[*destination.tolist(), elevation])
     try:
         lab.play_scenario = teacher(output, road_plan=road_plan, full_throttle=args.coast_full_throttle)
         lab.record(scenario, output, renderer=args.renderer, full_canvas=args.full_canvas, fit_canvas=args.fit_canvas,

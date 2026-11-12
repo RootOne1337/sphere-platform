@@ -97,6 +97,17 @@ class RoadGraph:
                               + distance*((t**3 - 2*t**2 + t)*forward + (t**3 - t**2)*onward))
         return np.asarray(points)
 
+    def through(self, checkpoints):
+        if (not 2 <= len(checkpoints) <= 16
+                or any(type(node) is not int or not 0 <= node < len(self.xyz) for node in checkpoints)
+                or any(start == end for start, end in zip(checkpoints, checkpoints[1:]))):
+            raise ValueError('Use 2–16 valid road node IDs without adjacent duplicates')
+        edges = [edge for start, end in zip(checkpoints, checkpoints[1:]) for edge in self.path(start, end)]
+        nodes = [checkpoints[0], *(int(self.to[edge]) for edge in edges)]
+        if any(start == end for start, end in zip(nodes, nodes[2:])):
+            raise ValueError('The road plan contains an immediate reversal')
+        return self.samples(edges), nodes
+
     def east_beach(self):
         # Begin on the stadium access road, then loop around East Beach without
         # turning back along that access road on subsequent laps.
