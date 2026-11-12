@@ -12,7 +12,7 @@ from types import ModuleType, SimpleNamespace
 
 import pytest
 
-from scripts.pilot.browser_route_lab import follow_world as follow
+from scripts.pilot.browser_route_lab import capture_world, follow_world as follow
 
 
 @pytest.mark.parametrize('stick, expected', [
@@ -76,6 +76,56 @@ def test_release_skips_keyboard_calls_after_page_closed():
     assert events == [('down', 'KeyW')]
     assert records[-1] == dict(seconds=1., action='page_closed', keys=['KeyW'])
     assert controls.held == set()
+
+
+def test_lab_pointer_lock_only_changes_dom_state():
+    node = shutil.which('node')
+    if node is None:
+        pytest.skip('Node is needed to execute the pointer lock shim')
+    script = r"""
+const assert = require('node:assert/strict');
+let nativeCalls = 0;
+global.Element = class { requestPointerLock() { nativeCalls++; } };
+global.HTMLCanvasElement = class extends Element {};
+global.Document = class extends EventTarget {
+  exitPointerLock() { nativeCalls++; }
+  get pointerLockElement() { nativeCalls++; return null; }
+};
+global.MouseEvent = class extends Event {
+  constructor(name, init) { super(name, init); this.movementX = init.movementX; }
+};
+global.document = new Document();
+""" + capture_world.VIRTUAL_POINTER_LOCK + '\nconst movePointer = ' + capture_world.MOVE_POINTER + r""";
+(async () => {
+  const canvas = Object.assign(new HTMLCanvasElement(), {ownerDocument: document, isConnected: true});
+  const changes = [], moves = [], errors = [];
+  document.addEventListener('pointerlockchange', () => changes.push(document.pointerLockElement));
+  document.addEventListener('pointerlockerror', event => errors.push(event.type));
+  document.addEventListener('mousemove', event => moves.push(event.movementX));
+  assert.equal(sphereLabPointerMode, 'virtual');
+  assert.equal(document.pointerLockElement, null);
+  await canvas.requestPointerLock();
+  await canvas.requestPointerLock();
+  assert.equal(document.pointerLockElement, canvas);
+  movePointer(-7);
+  document.exitPointerLock();
+  await assert.rejects(new Element().requestPointerLock(), {name: 'NotSupportedError'});
+  canvas.isConnected = false;
+  await assert.rejects(canvas.requestPointerLock(), {name: 'NotSupportedError'});
+  assert.deepEqual(changes, [canvas, null]);
+  assert.deepEqual(moves, [-7]);
+  assert.equal(errors.length, 2);
+  assert.equal(document.pointerLockElement, null);
+  assert.equal(nativeCalls, 0);
+})().catch(error => { console.error(error); process.exitCode = 1; });
+"""
+    subprocess.run([node, '-'], input=script, text=True, check=True, timeout=10)
+
+
+def test_lab_pointer_lock_failure_prevents_vehicle_entry():
+    page = SimpleNamespace(evaluate=lambda _: False)
+    with pytest.raises(RuntimeError, match='without virtual pointer lock'):
+        capture_world.enter_faggio(page, None, None)
 
 
 def test_exact_render_observer_pins_pixels_pose_and_freshness_to_one_render():
@@ -613,6 +663,7 @@ def test_failed_http_observation_keeps_exact_jpeg_and_expired_motion_header(tmp_
     page = fake_page(events)
     page.url = 'https://samp.directory/tools/world?at=0,0,10&to=0,-10,10'
     page.on = lambda *args: None
+    page.add_init_script = lambda *_: None
     page.goto = lambda *args, **kwargs: None
     page.wait_for_function = lambda *args, **kwargs: None
     page.wait_for_timeout = lambda *args: None
@@ -623,6 +674,8 @@ def test_failed_http_observation_keeps_exact_jpeg_and_expired_motion_header(tmp_
     actual_keys = set()
     capture_count = [0]
     def evaluate(script, *args):
+        if 'sphereLabPointerMode' in script:
+            return True
         if 'sphereLiveObserver.jpeg' in script:
             capture_count[0] += 1
             return dict(observed, sequence=2+capture_count[0])

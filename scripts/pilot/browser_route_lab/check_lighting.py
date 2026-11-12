@@ -9,7 +9,9 @@ from uuid import uuid4
 
 from scripts.pilot.atomic_json import write_json
 from scripts.pilot.browser_route_lab import conditions
-from scripts.pilot.browser_route_lab.capture_world import DETAIL_STATE, enter_faggio, read_share
+from scripts.pilot.browser_route_lab.capture_world import (
+    DETAIL_STATE, enter_faggio, install_virtual_pointer_lock, read_share, require_virtual_pointer_lock,
+)
 
 LOCAL_PILOT = Path(__file__).resolve().parents[3] / '.local-pilot'
 CASES = (
@@ -122,9 +124,11 @@ def run(renderer, output):
         browser = playwright.chromium.launch(channel='chrome', headless=True)
         try:
             page = browser.new_page(viewport={'width': 1280, 'height': 720}, device_scale_factor=1)
+            install_virtual_pointer_lock(page)
             receipt = conditions.install(page, renderer, dict(hour=12, weatherId=0, headlights=False))
             page.goto(SOURCE, wait_until='domcontentloaded', timeout=45000)
             page.wait_for_function(f'() => ({DETAIL_STATE})().ready', timeout=90000)
+            require_virtual_pointer_lock(page)
             resume = page.get_by_role('button', name='Продолжить', exact=True)
             if resume.is_visible():
                 resume.click()

@@ -24,7 +24,8 @@ REPO = Path(__file__).resolve().parents[3]
 
 from scripts.pilot.atomic_json import write_json
 from scripts.pilot.browser_route_lab.capture_world import (
-    DETAIL_STATE, WORLD, read_share, shifted_scenario, validate_scenario,
+    DETAIL_STATE, WORLD, install_virtual_pointer_lock, read_share, require_virtual_pointer_lock,
+    shifted_scenario, validate_scenario,
 )
 from scripts.pilot.browser_route_lab.limits import MAX_LAB_SECONDS
 from scripts.pilot.route_replay_snapshot import discard_snapshot, snapshot
@@ -721,6 +722,7 @@ def follow(job, scenario, output, seconds, motor_python, *, experimental_worker=
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(channel='chrome', headless=True)
             page = browser.new_page(viewport={'width': 1280, 'height': 720}, device_scale_factor=1)
+            install_virtual_pointer_lock(page)
             controls = FlightInputs(page, inputs, elapsed, BrowserInputLease(page))
             watchdog = FrameWatchdog(controls)
             try:
@@ -730,6 +732,7 @@ def follow(job, scenario, output, seconds, motor_python, *, experimental_worker=
                         if '/game/world/' in req.url else None)
                 page.goto(source_url, wait_until='domcontentloaded', timeout=45000)
                 page.wait_for_function(f'() => ({DETAIL_STATE})().ready', timeout=90000)
+                require_virtual_pointer_lock(page)
                 resume = page.get_by_role('button', name='Продолжить', exact=True)
                 if resume.is_visible():
                     resume.click()

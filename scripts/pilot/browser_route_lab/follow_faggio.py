@@ -930,6 +930,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                 windows[initial_window]['nextActivation'] = pool.submit(activate, windows[initial_window + 1])
             browser = playwright.chromium.launch(channel='chrome', headless=True)
             page = browser.new_page(viewport={'width': 1280, 'height': 720}, device_scale_factor=1)
+            lab.install_virtual_pointer_lock(page)
             scene = conditions.install(page, renderer, desired, fallback=renderer_fallback,
                                        camera_diagnostic=camera_diagnostic)
             asset_failures = deque(maxlen=16)
@@ -952,6 +953,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                     scene['startupDetailAtFirstDeadline'] = detail
                     page.wait_for_function(scene_ready, timeout=90000)
                 scene['startupStage'] = 'vehicle_entry'
+                lab.require_virtual_pointer_lock(page)
                 resume = page.get_by_role('button', name='Продолжить', exact=True)
                 if resume.is_visible():
                     resume.click()

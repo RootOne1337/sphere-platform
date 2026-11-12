@@ -40,6 +40,42 @@ DETAIL_STATE = r"""() => {
   };
 }"""
 MOVE_POINTER = '(delta) => document.dispatchEvent(new MouseEvent("mousemove", {movementX:delta,bubbles:true}))'
+VIRTUAL_POINTER_LOCK = r"""(() => {
+  // The renderer needs the lock state and relative DOM events. It never needs the host cursor.
+  let target = null;
+  const change = (element) => {
+    if (target === element) return;
+    target = element;
+    queueMicrotask(() => document.dispatchEvent(new Event('pointerlockchange', {bubbles:true})));
+  };
+  Object.defineProperties(Element.prototype, {
+    requestPointerLock: {writable:false, configurable:false, value: async function() {
+      if (!(this instanceof HTMLCanvasElement) || this.ownerDocument !== document || !this.isConnected) {
+        queueMicrotask(() => document.dispatchEvent(new Event('pointerlockerror', {bubbles:true})));
+        throw new DOMException('Only the attached lab canvas can own the virtual lock', 'NotSupportedError');
+      }
+      change(this);
+    }},
+  });
+  Object.defineProperties(Document.prototype, {
+    exitPointerLock: {writable:false, configurable:false, value: function() {
+      if (this === document) change(null);
+    }},
+    pointerLockElement: {configurable:false, get: function() {
+      return this === document && target?.isConnected ? target : null;
+    }},
+  });
+  Object.defineProperty(globalThis, 'sphereLabPointerMode', {value:'virtual'});
+})();"""
+
+
+def install_virtual_pointer_lock(page):
+    page.add_init_script(VIRTUAL_POINTER_LOCK)
+
+
+def require_virtual_pointer_lock(page):
+    if not page.evaluate("globalThis.sphereLabPointerMode === 'virtual'"):
+        raise RuntimeError('Browser lab input is unavailable without virtual pointer lock')
 
 
 def read_share(url):
@@ -132,6 +168,7 @@ def play_scenario(page, scenario, capture_started, on_stage=None):
 
 
 def enter_faggio(page, canvas, resume):
+    require_virtual_pointer_lock(page)
     # Release captured mouse input before interacting with controls outside the canvas.
     page.evaluate('document.exitPointerLock()')
     page.wait_for_function('!document.pointerLockElement')
@@ -190,6 +227,7 @@ def record(scenario, output, *, renderer=None, full_canvas=False, fit_canvas=Fal
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel='chrome', headless=True)
         page = browser.new_page(viewport={'width': 1280, 'height': 720}, device_scale_factor=1)
+        install_virtual_pointer_lock(page)
         scene_receipt = (conditions.install(page, renderer, scenario['conditions'], fallback=renderer_fallback)
                          if 'conditions' in scenario else None)
         page.on('response', lambda response: world_errors.append([response.url, response.status])
@@ -198,6 +236,7 @@ def record(scenario, output, *, renderer=None, full_canvas=False, fit_canvas=Fal
                 if '/game/world/' in request.url else None)
         page.goto(source_url, wait_until='domcontentloaded', timeout=45000)
         page.wait_for_function(f'() => ({DETAIL_STATE})().ready', timeout=90000)
+        require_virtual_pointer_lock(page)
         initial_detail = page.evaluate(DETAIL_STATE)
         resume = page.get_by_role('button', name='Продолжить', exact=True)
         if resume.is_visible():
