@@ -166,3 +166,36 @@ def test_seeded_refresh_keeps_the_independent_stamp_and_expires(bridge, monkeypa
     now[0] = 11.76
     assert observe(tracker, now, 12).state == 'unknown'
     assert attempts == [7]
+
+
+@pytest.mark.parametrize('ambiguous', [False, True])
+def test_midpoint_can_refresh_measured_support_only_after_zero_native_proposals(bridge, monkeypatch, ambiguous):
+    tracker, now, world, pixels, _ = bridge
+    measured = []
+
+    class Midpoints:
+        source_indices = (5,)
+
+        def candidate(self, _seconds):
+            return 0
+
+        def measure(self, owner, gray, index):
+            measured.append((int(gray[0, 0]), index))
+            return 40, (owner._verify_correspondences(world, pixels), (14, 20, 9))
+
+    def reference(owner, _gray, at):
+        if not ambiguous or at not in (0, 1):
+            return 0, None
+        return 40, owner._verify_correspondences(world + [1. + 2. * at, 0., 0.], pixels)
+
+    tracker._midpoints = Midpoints()
+    monkeypatch.setattr(reference_neighborhood, 'evaluate_reference', reference)
+    result = observe(tracker, now, 7)
+    if ambiguous:
+        assert result.state == 'unknown'
+        assert not measured and 'midpointAccepted' not in tracker.last_diagnostic
+    else:
+        assert result.state == 'localized' and result.inliers == 40
+        assert measured == [(7, 0)]
+        assert tracker.last_diagnostic['midpointAccepted']
+        assert tracker._reference_at == now[0]

@@ -365,7 +365,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
            warm_primary_at_handoff=False, refresh_weak_flow=False, rescue_spatial_support=False,
            camera_diagnostic=False, full_frame_reserve=None, retry_primary_after_native_loss=False,
            lab_start_frame=None, stationary_acquisition=False, corridor_correction=False,
-           bounded_reference_refresh=False, replenish_reference_anchors=False, startup_reference_ambiguity_check=False):
+           bounded_reference_refresh=False, replenish_reference_anchors=False, startup_reference_ambiguity_check=False,
+           reference_midpoints=()):
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
 
     initialize_route_cpu_runtime()
@@ -517,6 +518,10 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         raise ValueError('Reference LK maps must name distinct jobs in the drive')
     if full_frame_reserve and reserve_job in native_maps:
         raise ValueError('Full-frame reserve requires a sparse primary in that window')
+    midpoint_specs = {source: (directory, digest) for source, directory, digest in reference_midpoints}
+    if (len(midpoint_specs) != len(reference_midpoints) or not midpoint_specs.keys() <= native_maps.keys()
+            or (midpoint_specs and not (reference_temporal and visual_only and parent_record))):
+        raise ValueError('Reference midpoint banks require distinct native temporal maps and their parent recording')
     recovery_jobs = set(reference_recovery_jobs)
     if (len(recovery_jobs) != len(reference_recovery_jobs) or not recovery_jobs <= native_maps.keys()
             or (recovery_jobs and not (visual_only and reference_temporal))):
@@ -556,6 +561,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                 raise ValueError('Prepared route changed after its overlap audit')
     proof = proofs[0]
     windows, handoffs, native_proofs, recoveries, primary_warmups = [], [], [], [], []
+    midpoint_proofs = {}
     polls_without_frame = skipped_observer_frames = 0
     reference_duration = receipt['frames'][-1]['timestampUs'] / 1e6 if following_jobs else None
     rows, inputs, camera_probes, reserve_switches, primary_retries = [], [], [], [], []
@@ -594,10 +600,13 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     if reference_temporal:
         name = 'scripts/pilot/browser_route_lab/reference_temporal.py'
         runtime_hashes[name] = file_sha(REPO / name)
-    if replenish_reference_anchors:
+    if replenish_reference_anchors or midpoint_specs:
         for name in ('reference_seeded_refresh.py', 'focal_recovery.py'):
             path = 'scripts/pilot/browser_route_lab/' + name
             runtime_hashes[path] = file_sha(REPO / path)
+    if midpoint_specs:
+        name = 'scripts/pilot/browser_route_lab/reference_midpoints.py'
+        runtime_hashes[name] = file_sha(REPO / name)
     if corridor_correction:
         name = 'scripts/pilot/browser_route_lab/faggio_corridor.py'
         runtime_hashes[name] = file_sha(REPO / name)
@@ -676,6 +685,9 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             referenceLKProofs=[dict(route=str(path), sourceHashes=hashes,
                                    sourceUnchanged=hashes_unchanged(path.parent, hashes))
                                for path, hashes in native_proofs],
+            referenceMidpointProofs=[dict(bank=str(directory), sourceHashes=hashes,
+                                         sourceUnchanged=hashes_unchanged(directory, hashes))
+                                     for directory, hashes in midpoint_proofs.items()],
             steeringPolicy='analog_vehicle_plan' if analog else 'keyboard_vehicle_plan',
             pedalPolicy=pedal_policy,
             terminalBrakeInput='Space' if end_handbrake else 'KeyS',
@@ -753,7 +765,22 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         path, digest = window['nativeSpec']
         with closing(ReferenceLKRoute.load(path, sha256=digest)) as native:
             require_same_reference(native, window['tracker'].route, window['geometrySha'])
-            tracker = FaggioReferenceLocalizer(native, **window['trackerArgs'])
+            tracker_args = window['trackerArgs']
+            if window['job'] in midpoint_specs:
+                from motor_worker.browser_teach import validate_browser
+                from scripts.pilot.browser_route_lab.reference_midpoints import ReferenceMidpoints
+
+                directory, receipt_sha = midpoint_specs[window['job']]
+                source = validate_browser(window['job'] / 'input')
+                if source.originals['manifest.json'] != (window['target'] / 'input/manifest.json').read_bytes():
+                    raise ValueError('Reference midpoint input changed after the route snapshot')
+                midpoints = ReferenceMidpoints.load(
+                    directory, receipt_sha, source_capture_sha256=file_sha(parent_record / 'capture.json'),
+                    native_route_sha256=digest, source=source, native=native,
+                )
+                midpoint_proofs[directory] = {'receipt.json': receipt_sha, 'midpoints.npz': midpoints.sidecar_sha256}
+                tracker_args = dict(tracker_args, midpoints=midpoints)
+            tracker = FaggioReferenceLocalizer(native, **tracker_args)
             if window['job'] in recovery_jobs:
                 window['recoveryTracker'] = tracker
                 window['recoveryEvidence'] = RecoveryObservationWindow()
@@ -1273,6 +1300,8 @@ def main():
                         action='append', default=[], help='use source-bound measured Reference LK for one job')
     parser.add_argument('--reference-lk-on-loss', type=Path, metavar='JOB', action='append', default=[],
                         help='start that bound job with the sparse tracker and switch to native LK on loss')
+    parser.add_argument('--reference-midpoints', nargs=3, metavar=('JOB', 'BANK', 'RECEIPT_SHA256'),
+                        action='append', default=[], help='try source-bound midpoint references on weak temporal support')
     parser.add_argument('--full-frame-reserve', nargs=7,
                         metavar=('PRIMARY_JOB', 'ALTERNATE_JOB', 'CAPTURE', 'LK_ROUTE', 'LK_SHA', 'ALIGNMENT', 'ALIGNMENT_SHA'),
                         help='use a fitted native reserve after losing a pose in one aligned downstream window')
@@ -1355,7 +1384,9 @@ def main():
            full_frame_reserve=tuple(Path(value).resolve() if i not in (4, 6) else value
                                     for i, value in enumerate(args.full_frame_reserve)) if args.full_frame_reserve else None,
            reference_lk_maps=tuple((Path(job).resolve(), Path(path).resolve(), sha)
-                                   for job, path, sha in args.reference_lk))
+                                   for job, path, sha in args.reference_lk),
+           reference_midpoints=tuple((Path(job).resolve(), Path(path).resolve(), sha)
+                                     for job, path, sha in args.reference_midpoints))
     if args.report_roads:
         from scripts.pilot.browser_route_lab.plot_faggio import generate
 

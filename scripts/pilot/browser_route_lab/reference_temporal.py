@@ -6,9 +6,11 @@ reference miss. The independent reference age continues to advance.
 """
 
 import hashlib
+import math
 import time
 
 from motor_worker.route_confirmation import _BoundedConfirmationMixin
+from motor_worker.route_localization import trace_step_scale
 from motor_worker.route_reference_lk import FAMILY
 from motor_worker.route_tracking import AnchoredRouteLocalizer
 from scripts.pilot.browser_route_lab.reference_neighborhood import _ReferenceNeighborhoodSolve
@@ -17,6 +19,7 @@ REFERENCE_TEMPORAL_POLICY = "lab_native_reference_current_rgb_anchors512_periodi
 REFRESH_BRIDGE_POLICY = "lab_native_reference_single_adjacent_miss_bridge_v1"
 SEEDED_REFRESH_POLICY = "lab_native_novel_reference_replenishment_v1"
 DISTINCT_SUPPORT_POLICY = "lab_reacquisition_exact_xyz_pixel_dedup_v1"
+MIDPOINT_POLICY = "lab_source_midpoint_current_pnp_v1"
 
 
 class _ReferenceTemporalSolve(_ReferenceNeighborhoodSolve):
@@ -27,8 +30,12 @@ class _ReferenceTemporalSolve(_ReferenceNeighborhoodSolve):
     ALLOW_REFRESH_BRIDGE = False
     ALLOW_SEEDED_REFRESH = False
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, midpoints=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self._midpoints = midpoints
+        self._last_midpoint_attempt = None
+        if midpoints is not None:
+            self.verification_policy += ':' + MIDPOINT_POLICY
         self._anchors = self.xyz = None
         self._anchor_localized = False
         self._anchor_received = self._reference_at = None
@@ -83,6 +90,44 @@ class _ReferenceTemporalSolve(_ReferenceNeighborhoodSolve):
                                     seededReferenceHeldOut=result.reference_held)
         return solved[:4]
 
+    def _measure_midpoint(self, flow=None):
+        if (self._midpoints is None or self.previous is None or self._reference_hint is None
+                or not 0 < self.last_received - self._reference_hint[1] <= .5
+                or not self._fresh(self._temporal_frame)):
+            return None
+        near = self._nearest(flow[0]) if flow is not None else None
+        progress = near[1] if near is not None else self.previous[2]
+        seconds = float(self.np.interp(progress, self.cumulative, self.reference_times))
+        index = self._midpoints.candidate(seconds)
+        if index is None:
+            return None
+        prior = self._last_midpoint_attempt
+        if flow is not None and prior is not None and prior[0] == index and self.last_received - prior[1] < .25:
+            return None
+        self._last_midpoint_attempt = index, self.last_received
+        began = time.perf_counter()
+        retained, result = self._midpoints.measure(self, self._gray, index)
+        self.last_diagnostic.update(midpointSourceIndex=self._midpoints.source_indices[index],
+                                    midpointRetained=retained, midpointMs=(time.perf_counter() - began) * 1000)
+        if result is None or not self._fresh(self._temporal_frame):
+            return None
+        solved, held = result
+        if flow is not None:
+            step = trace_step_scale(self.lengths)
+            angle_limit = 1 + 2 * math.cos(math.radians(8))
+            if (self.np.linalg.norm(solved[0] - flow[0]) > .75 * step
+                    or self.np.trace(solved[1] @ flow[1].T) < angle_limit):
+                return None
+            solved = self._midpoints.merge(self, flow, solved)
+            if (solved is None or self.np.linalg.norm(solved[0] - flow[0]) > .75 * step
+                    or self.np.trace(solved[1] @ flow[1].T) < angle_limit):
+                return None
+        if not self._stage_solution(solved, reference_refresh=True):
+            return None
+        self.last_diagnostic.update(method='native_reference_midpoint', midpointHeldOut=held,
+                                    verifiedCandidateCount=1)
+        return solved[:4]
+
     def _solve(self, *_unused):
         at = self._temporal_frame.received_at
         reference_age = None if self._reference_at is None else at - self._reference_at
@@ -104,6 +149,10 @@ class _ReferenceTemporalSolve(_ReferenceNeighborhoodSolve):
         if may_track:
             solved = self._measure_flow()
             if solved is not None and solved[2] >= 24:
+                if solved[2] < 48:
+                    midpoint = self._measure_midpoint(solved)
+                    if midpoint is not None:
+                        return midpoint
                 if (self.ALLOW_SEEDED_REFRESH and not self._seeded_refresh_attempted
                         and solved[2] >= 32
                         and (solved[2] < 48 or reference_age >= .75 * self.MAX_REFERENCE_AGE)):
@@ -120,6 +169,10 @@ class _ReferenceTemporalSolve(_ReferenceNeighborhoodSolve):
         # Reference candidates compete before the single-frame experiment.
         solved = super()._solve()
         reference_candidates = self.last_diagnostic.get('verifiedCandidateCount')
+        if solved is None and reference_candidates == 0:
+            midpoint = self._measure_midpoint()
+            if midpoint is not None:
+                return midpoint
         if (self.ALLOW_REFRESH_BRIDGE and solved is None and reference_candidates == 0
                 and adjacent and not self._refresh_bridge_used
                 and self.MAX_REFERENCE_AGE <= reference_age <= self.MAX_REFERENCE_AGE + self.MAX_ADJACENT_AGE
@@ -136,6 +189,7 @@ class _ReferenceTemporalSolve(_ReferenceNeighborhoodSolve):
 
     def close(self):
         self._clear_anchors()
+        self._midpoints = self._last_midpoint_attempt = None
         self._temporal_frame = self._staged_anchors = None
         super().close()
 
@@ -212,6 +266,8 @@ class ReferenceTemporalLocalizer(_BoundedConfirmationMixin, _ReferenceTemporalSo
                     self.last_diagnostic['seededRefreshAccepted'] = True
                 if self.last_diagnostic.get('method') == 'native_reference_refresh_bridge':
                     self.last_diagnostic['referenceRefreshBridgeAccepted'] = True
+                if self.last_diagnostic.get('method') == 'native_reference_midpoint':
+                    self.last_diagnostic['midpointAccepted'] = True
             else:
                 self._clear_anchors()
             if pose.state == 'localized' and pose.inliers >= 24 and fresh:
