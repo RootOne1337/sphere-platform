@@ -420,7 +420,11 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
            camera_diagnostic=False, full_frame_reserve=None, retry_primary_after_native_loss=False,
            lab_start_frame=None, stationary_acquisition=False, corridor_correction=False,
            bounded_reference_refresh=False, replenish_reference_anchors=False, startup_reference_ambiguity_check=False,
-           reference_midpoints=()):
+           reference_midpoints=(), archive_receiver_window=None):
+    if archive_receiver_window is not None:
+        start, stop = archive_receiver_window
+        if not record_drive or not 0 <= start < stop <= seconds or stop - start > 30:
+            raise ValueError('Receiver archive requires drive recording and a window of up to 30 seconds')
     from scripts.pilot.route_cpu_runtime import initialize_route_cpu_runtime
 
     initialize_route_cpu_runtime()
@@ -624,6 +628,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
     # Keep the actual receiver images for a complete 15 s loss at 8 Hz.
     # The separate continuous H.264 recording uses a different encoder.
     recent_frames, recent_qualified_frames = deque(maxlen=128), deque(maxlen=10)
+    receiver_window_frames = []
+    receiver_window_bytes = receiver_window_overflow = 0
     probe = StationaryPitchProbe(sweeps=3 if visual_only else 1)
     stationary = StationaryImageEvidence()
     pedals = AnalogPedals(visual_pace_limit if visual_only else speed_cap, coast_first=coast_first,
@@ -743,6 +749,10 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             referenceMidpointProofs=[dict(bank=str(directory), sourceHashes=hashes,
                                          sourceUnchanged=hashes_unchanged(directory, hashes))
                                      for directory, hashes in midpoint_proofs.items()],
+            receiverArchiveWindow=None if archive_receiver_window is None else dict(
+                wallSeconds=archive_receiver_window, buffered=len(receiver_window_frames),
+                jpegBytes=receiver_window_bytes, byteBudget=64 * 1024**2,
+                omittedByBudget=receiver_window_overflow),
             steeringPolicy='analog_vehicle_plan' if analog else 'keyboard_vehicle_plan',
             pedalPolicy=pedal_policy,
             terminalBrakeInput='Space' if end_handbrake else 'KeyS',
@@ -1251,6 +1261,12 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                             recent_frames.append((rows[-1], raw))
                             if qualified:
                                 recent_qualified_frames.append((rows[-1], raw))
+                            if archive_receiver_window and archive_receiver_window[0] <= rows[-1]['seconds'] <= archive_receiver_window[1]:
+                                if receiver_window_bytes + len(raw) <= 64 * 1024**2:
+                                    receiver_window_frames.append((rows[-1], raw))
+                                    receiver_window_bytes += len(raw)
+                                else:
+                                    receiver_window_overflow += 1
                         if len(rows) % 25 == 0:
                             save_live()
                         if applied.get('vehicleLost', False):
@@ -1287,7 +1303,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
                     capture.finish()
                     # Save the actual JPEGs after inputs have been released.
                     # The early diagnostic budget may be exhausted before a late loss.
-                    for row, raw in (*recent_qualified_frames, *recent_frames):
+                    for row, raw in (*recent_qualified_frames, *recent_frames, *receiver_window_frames):
                         if row['frame'] is None:
                             frame_name = f'frames/{row["sequence"]:06}.jpg'
                             (output / frame_name).write_bytes(raw)
@@ -1333,6 +1349,8 @@ def main():
     parser.add_argument('--observation-hz', type=int, choices=(5, 8), default=5,
                         help='compare fixed request cadences under the same 250 ms freshness checks')
     parser.add_argument('--record-drive', action='store_true', help='archive continuous live canvas footage')
+    parser.add_argument('--archive-receiver-window', type=float, nargs=2, metavar=('START', 'END'),
+                        help='archive exact receiver JPEGs for up to 30 seconds of a recorded drive')
     parser.add_argument('--end-handbrake', action='store_true', help='use the native parking brake at a zero speed target')
     parser.add_argument('--analog-pedals', action='store_true', help='regulate speed through the native analog triggers')
     parser.add_argument('--coast-first', action='store_true', help='test a coast band before braking')
@@ -1441,7 +1459,8 @@ def main():
            reference_lk_maps=tuple((Path(job).resolve(), Path(path).resolve(), sha)
                                    for job, path, sha in args.reference_lk),
            reference_midpoints=tuple((Path(job).resolve(), Path(path).resolve(), sha)
-                                     for job, path, sha in args.reference_midpoints))
+                                     for job, path, sha in args.reference_midpoints),
+           archive_receiver_window=args.archive_receiver_window)
     if args.report_roads:
         from scripts.pilot.browser_route_lab.plot_faggio import generate
 

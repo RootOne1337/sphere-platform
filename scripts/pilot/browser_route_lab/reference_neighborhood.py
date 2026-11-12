@@ -47,6 +47,9 @@ class _ReferenceNeighborhoodSolve(ReferenceLKLocalizer):
             return [], age
         return list(range(max(0, segment - 2), min(len(self._tiny), segment + 3))), age
 
+    def _measure_reference(self, index):
+        return evaluate_reference(self, self._gray, index)
+
     def _solve(self, *_unused):
         began = time.perf_counter()
         scores = self.np.mean((self._tiny - self._thumbnail(self._gray)) ** 2, axis=1)
@@ -68,7 +71,7 @@ class _ReferenceNeighborhoodSolve(ReferenceLKLocalizer):
 
         def measure(indices):
             for at in indices:
-                count, verified = evaluate_reference(self, self._gray, at)
+                count, verified = self._measure_reference(at)
                 retained.append(count)
                 if verified is not None:
                     proposals.append(verified[:4])
