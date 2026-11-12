@@ -42,13 +42,18 @@ class RecordedHeadingPreview:
         self.correction = np.where(
             np.abs(yaw) <= .22, np.clip(2.2 * yaw, -self.MAX_CORRECTION, self.MAX_CORRECTION), 0.)
 
-    def sample(self, local_seconds, *, pursuit=0.):
-        # Hand authority back continuously as measured pursuit grows. Above
-        # half the preview limit, anticipation cannot reverse a live correction.
+    def sample(self, local_seconds, *, pursuit=None):
         correction = float(self.np.interp(local_seconds, self.times, self.correction))
+        if pursuit is None:
+            return correction
+        authority = abs(pursuit)
         if pursuit * correction < 0.:
-            correction *= max(0., 1. - abs(pursuit) / self.MAX_CORRECTION)
-        return correction
+            # A recorded turn can reduce a conflicting measured correction,
+            # but it must leave enough steering to follow the current pose.
+            tapered = abs(correction) * max(0., 1. - authority / self.MAX_CORRECTION)
+            return math.copysign(min(tapered, .5 * authority), correction)
+        # Both branches fade to zero as measured steering crosses neutral.
+        return math.copysign(min(abs(correction), authority), correction)
 
 
 class VisualPace:

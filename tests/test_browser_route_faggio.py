@@ -223,7 +223,10 @@ def test_recorded_heading_preview_cannot_reverse_live_pursuit(direction):
     c, s = np.cos(yaw), np.sin(yaw)
     preview = RecordedHeadingPreview([0., 1.], [np.eye(3), [[c, 0., -s], [0., 1., 0.], [s, 0., c]]], 1.)
     assert preview.sample(0.) == pytest.approx(-direction * .20)
-    assert preview.sample(0., pursuit=direction * .10) == pytest.approx(-direction * .10)
+    for magnitude in (.001, .038, .10):
+        assert preview.sample(0., pursuit=direction * magnitude) == pytest.approx(-direction * magnitude / 2)
+    assert preview.sample(0., pursuit=0.) == 0.
+    assert preview.sample(0., pursuit=-direction * .001) == pytest.approx(-direction * .001)
     assert direction * (direction * .14 + preview.sample(0., pursuit=direction * .14)) >= .08 - 1e-9
     assert preview.sample(0., pursuit=direction * .21) == 0.
     assert preview.sample(0., pursuit=-direction * .21) == pytest.approx(-direction * .20)
