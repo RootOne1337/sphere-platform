@@ -1,4 +1,4 @@
-"""The lab bridge carries one fresh pose through a native-reference miss."""
+"""The lab bridge carries bounded fresh poses through a native-reference miss."""
 
 import uuid
 
@@ -72,10 +72,43 @@ def test_current_flow_can_bridge_only_one_reference_miss(bridge, monkeypatch, re
     if refresh_recovers:
         assert following.state == 'localized'
         assert tracker._reference_at == now[0]
-        assert not tracker._refresh_bridge_used
+        assert tracker._refresh_bridge_attempts == 0
     else:
         assert following.state == 'unknown'
         assert tracker._anchors is tracker._reference_at is None
+
+
+@pytest.mark.parametrize('second_at', [11.10, 11.06])
+def test_two_frame_bridge_remeasures_twice_without_renewing_reference(bridge, monkeypatch, second_at):
+    tracker, now, _, _, pairs = bridge
+    monkeypatch.setattr(tracker, 'MAX_REFRESH_BRIDGE_ATTEMPTS', 2)
+    monkeypatch.setattr(reference_neighborhood, 'evaluate_reference', lambda *_args: (0, None))
+    stamp = tracker._reference_at
+    assert observe(tracker, now, 7).state == 'localized'
+    assert tracker.last_diagnostic['referenceRefreshBridgeAttempt'] == 1
+
+    now[0] = second_at
+    assert observe(tracker, now, 8).state == 'localized'
+    assert tracker.last_diagnostic['referenceRefreshBridgeAttempt'] == 2
+    assert pairs[-4:] == [(6., 7.), (7., 6.), (7., 8.), (8., 7.)]
+    assert tracker._reference_at == stamp
+
+    now[0] = second_at + .05
+    assert observe(tracker, now, 9).state == 'unknown'
+    assert 'referenceRefreshBridgeAttempted' not in tracker.last_diagnostic
+    assert tracker._reference_at is None
+
+
+def test_two_frame_bridge_stops_when_original_reference_expires(bridge, monkeypatch):
+    tracker, now, _, _, pairs = bridge
+    monkeypatch.setattr(tracker, 'MAX_REFRESH_BRIDGE_ATTEMPTS', 2)
+    monkeypatch.setattr(reference_neighborhood, 'evaluate_reference', lambda *_args: (0, None))
+    assert observe(tracker, now, 7).state == 'localized'
+    used = len(pairs)
+    now[0] = tracker._reference_at + tracker.MAX_REFERENCE_AGE + tracker.MAX_ADJACENT_AGE + .005
+    assert now[0] - tracker._anchor_received < tracker.MAX_ADJACENT_AGE
+    assert observe(tracker, now, 8).state == 'unknown'
+    assert len(pairs) == used
 
 
 def test_ambiguous_reference_does_not_try_bridge(bridge, monkeypatch):

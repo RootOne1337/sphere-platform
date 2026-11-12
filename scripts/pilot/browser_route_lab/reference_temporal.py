@@ -1,8 +1,8 @@
 """Lab-only adjacent-image tracking of measured native reference landmarks.
 
 Every flow observation solves absolute current-image PnP against fixed native
-XYZ. An opt-in experiment permits one adjacent-frame solve after an independent
-reference miss. The independent reference age continues to advance.
+XYZ. The bounded refresh experiment permits adjacent-frame solves after an
+independent reference miss. The independent reference age continues to advance.
 """
 
 import hashlib
@@ -17,6 +17,7 @@ from scripts.pilot.browser_route_lab.reference_neighborhood import _ReferenceNei
 
 REFERENCE_TEMPORAL_POLICY = "lab_native_reference_current_rgb_anchors512_periodic_refresh_v1"
 REFRESH_BRIDGE_POLICY = "lab_native_reference_single_adjacent_miss_bridge_v1"
+TWO_FRAME_REFRESH_BRIDGE_POLICY = "lab_native_reference_two_adjacent_miss_bridge_v1"
 SEEDED_REFRESH_POLICY = "lab_native_novel_reference_replenishment_v1"
 DISTINCT_SUPPORT_POLICY = "lab_reacquisition_exact_xyz_pixel_dedup_v1"
 MIDPOINT_POLICY = "lab_source_midpoint_current_pnp_v1"
@@ -27,6 +28,7 @@ class _ReferenceTemporalSolve(_ReferenceNeighborhoodSolve):
     MAX_ADJACENT_AGE = .25
     MAX_SEEDED_AGE = .8
     MAX_ANCHORS = 512
+    MAX_REFRESH_BRIDGE_ATTEMPTS = 1
     ALLOW_REFRESH_BRIDGE = False
     ALLOW_SEEDED_REFRESH = False
 
@@ -39,7 +41,7 @@ class _ReferenceTemporalSolve(_ReferenceNeighborhoodSolve):
         self._anchors = self.xyz = None
         self._anchor_localized = False
         self._anchor_received = self._reference_at = None
-        self._refresh_bridge_used = False
+        self._refresh_bridge_attempts = 0
         self._seeded_refresh_attempted = False
         self._seeded_at = self._reference_world = None
         self._temporal_frame = self._staged_anchors = None
@@ -48,7 +50,7 @@ class _ReferenceTemporalSolve(_ReferenceNeighborhoodSolve):
         self._anchors = self.xyz = None
         self._anchor_localized = False
         self._anchor_received = self._reference_at = None
-        self._refresh_bridge_used = False
+        self._refresh_bridge_attempts = 0
         self._seeded_refresh_attempted = False
         self._seeded_at = self._reference_world = None
 
@@ -166,7 +168,7 @@ class _ReferenceTemporalSolve(_ReferenceNeighborhoodSolve):
             # This discarded branch cannot be the selected pose. Reserve the
             # owner's bounded eight verification slots for the reference pass.
             self._verified_current.clear()
-        # Reference candidates compete before the single-frame experiment.
+        # Reference candidates compete before any adjacent-frame fallback.
         solved = super()._solve()
         reference_candidates = self.last_diagnostic.get('verifiedCandidateCount')
         if solved is None and reference_candidates == 0:
@@ -174,11 +176,12 @@ class _ReferenceTemporalSolve(_ReferenceNeighborhoodSolve):
             if midpoint is not None:
                 return midpoint
         if (self.ALLOW_REFRESH_BRIDGE and solved is None and reference_candidates == 0
-                and adjacent and not self._refresh_bridge_used
+                and adjacent and self._refresh_bridge_attempts < self.MAX_REFRESH_BRIDGE_ATTEMPTS
                 and self.MAX_REFERENCE_AGE <= reference_age <= self.MAX_REFERENCE_AGE + self.MAX_ADJACENT_AGE
                 and self._fresh(self._temporal_frame)):
-            self._refresh_bridge_used = True
-            self.last_diagnostic['referenceRefreshBridgeAttempted'] = True
+            self._refresh_bridge_attempts += 1
+            self.last_diagnostic.update(referenceRefreshBridgeAttempted=True,
+                                        referenceRefreshBridgeAttempt=self._refresh_bridge_attempts)
             flow = self._measure_flow()
             if self._stage_solution(flow, reference_refresh=False):
                 self.last_diagnostic.update(method='native_reference_refresh_bridge', verifiedCandidateCount=1,
@@ -207,7 +210,8 @@ class ReferenceTemporalLocalizer(_BoundedConfirmationMixin, _ReferenceTemporalSo
         if self.REQUIRE_DISTINCT_SUPPORT:
             self.verification_policy += ':' + DISTINCT_SUPPORT_POLICY
         if self.ALLOW_REFRESH_BRIDGE:
-            self.verification_policy += ':' + REFRESH_BRIDGE_POLICY
+            self.verification_policy += ':' + (TWO_FRAME_REFRESH_BRIDGE_POLICY
+                                                if self.MAX_REFRESH_BRIDGE_ATTEMPTS == 2 else REFRESH_BRIDGE_POLICY)
         if self.ALLOW_SEEDED_REFRESH:
             self.verification_policy += ':' + SEEDED_REFRESH_POLICY
 
@@ -257,7 +261,7 @@ class ReferenceTemporalLocalizer(_BoundedConfirmationMixin, _ReferenceTemporalSo
                 self._anchor_received = frame.received_at
                 if reference_refresh:
                     self._reference_at = frame.received_at
-                    self._refresh_bridge_used = False
+                    self._refresh_bridge_attempts = 0
                     self._seeded_refresh_attempted = False
                     self._seeded_at = None
                     self._reference_world = world if self.ALLOW_SEEDED_REFRESH else None

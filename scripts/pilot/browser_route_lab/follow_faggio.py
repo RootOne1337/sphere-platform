@@ -421,7 +421,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
            camera_diagnostic=False, full_frame_reserve=None, retry_primary_after_native_loss=False,
            lab_start_frame=None, stationary_acquisition=False, corridor_correction=False,
            bounded_reference_refresh=False, replenish_reference_anchors=False, startup_reference_ambiguity_check=False,
-           reference_midpoints=(), archive_receiver_window=None, camera_probe_after_reference=None):
+           reference_midpoints=(), archive_receiver_window=None, camera_probe_after_reference=None,
+           two_frame_reference_refresh=False):
     if camera_probe_after_reference is not None and (
         not (camera_diagnostic and analog and analog_pedals and following_jobs)
         or not math.isfinite(camera_probe_after_reference) or camera_probe_after_reference < 0
@@ -463,6 +464,8 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         raise ValueError('Corridor correction requires visual pace and analog pedals and steering')
     if bounded_reference_refresh and not (visual_only and reference_temporal):
         raise ValueError('Bounded refresh requires visual pace and temporal reference tracking')
+    if two_frame_reference_refresh and not bounded_reference_refresh:
+        raise ValueError('Two-frame refresh requires bounded reference refresh')
     if replenish_reference_anchors and not (visual_only and reference_temporal):
         raise ValueError('Reference replenishment requires visual pace and temporal reference tracking')
     if startup_reference_ambiguity_check and not (visual_only and (reference_neighborhood or reference_temporal)):
@@ -523,6 +526,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
         CHECK_LOSS_REFERENCE = reference_loss_context
         CHECK_START_AMBIGUITY = startup_reference_ambiguity_check
         ALLOW_REFRESH_BRIDGE = bounded_reference_refresh
+        MAX_REFRESH_BRIDGE_ATTEMPTS = 2 if two_frame_reference_refresh else 1
         ALLOW_SEEDED_REFRESH = replenish_reference_anchors
 
         def _solve(self, *args):
@@ -736,6 +740,7 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             referenceTemporal=reference_temporal,
             referenceRefreshSeconds=reference_refresh_seconds if reference_temporal else None,
             boundedReferenceRefresh=bounded_reference_refresh,
+            twoFrameReferenceRefresh=two_frame_reference_refresh,
             replenishReferenceAnchors=replenish_reference_anchors,
             stationaryAcquisition=stationary_acquisition,
             startupReferenceAmbiguityCheck=startup_reference_ambiguity_check,
@@ -1407,6 +1412,8 @@ def main():
                         help='compare the independent native reference refresh interval during temporal tracking')
     parser.add_argument('--bounded-reference-refresh', action='store_true',
                         help='compare bounded current-image tracking after a missed reference refresh')
+    parser.add_argument('--two-frame-reference-refresh', action='store_true',
+                        help='allow a second fresh measurement within the same bounded refresh deadline')
     parser.add_argument('--replenish-reference-anchors', action='store_true',
                         help='test two nearby measured reference views while current anchored tracking is still valid')
     parser.add_argument('--reference-distinct-support', action='store_true',
@@ -1464,6 +1471,7 @@ def main():
            reference_temporal=args.reference_temporal,
            reference_refresh_seconds=args.reference_refresh_seconds,
            bounded_reference_refresh=args.bounded_reference_refresh,
+           two_frame_reference_refresh=args.two_frame_reference_refresh,
            replenish_reference_anchors=args.replenish_reference_anchors,
            reference_distinct_support=args.reference_distinct_support,
            reference_loss_context=args.reference_loss_context,

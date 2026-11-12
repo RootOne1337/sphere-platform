@@ -16,7 +16,8 @@ from uuid import uuid4
 from scripts.pilot.atomic_json import write_json
 from scripts.pilot.browser_route_lab.audit_control_timeline import latency, summary
 
-VARIANTS = ("baseline", "early-refresh", "one-frame-bridge", "seeded-refresh", "epipolar", "pooled-neighbors")
+VARIANTS = ("baseline", "early-refresh", "one-frame-bridge", "two-frame-bridge",
+            "seeded-refresh", "epipolar", "pooled-neighbors")
 
 
 def select_case(drive, sequence, before, after):
@@ -150,7 +151,10 @@ def make_localizer(variant, drive, route, clock):
         REQUIRE_DISTINCT_SUPPORT = drive.get("referenceDistinctSupport", False)
         CHECK_LOSS_REFERENCE = drive.get("referenceLossContext", False)
         CHECK_START_AMBIGUITY = drive.get("startupReferenceAmbiguityCheck", False)
-        ALLOW_REFRESH_BRIDGE = drive.get("boundedReferenceRefresh", False) or variant == "one-frame-bridge"
+        ALLOW_REFRESH_BRIDGE = drive.get("boundedReferenceRefresh", False) or variant in {
+            "one-frame-bridge", "two-frame-bridge"}
+        MAX_REFRESH_BRIDGE_ATTEMPTS = 2 if (variant == "two-frame-bridge" or (
+            variant != "one-frame-bridge" and drive.get("twoFrameReferenceRefresh", False))) else 1
         ALLOW_SEEDED_REFRESH = drive.get("replenishReferenceAnchors", False) or variant == "seeded-refresh"
 
     owner = Localizer(route, capture_epoch=str(uuid4()), episode_id=str(uuid4()), goal_revision=str(uuid4()), clock=clock)
