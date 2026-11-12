@@ -12,7 +12,12 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from scripts.pilot.browser_route_lab import conditions
-from scripts.pilot.browser_route_lab.limits import CAPTURE_FPS, MAX_CAPTURE_FRAMES, MAX_LAB_SECONDS, MAX_VIDEO_BYTES
+from scripts.pilot.browser_route_lab.limits import (
+    CAPTURE_FPS,
+    MAX_CAPTURE_FRAMES,
+    MAX_LAB_SECONDS,
+    MAX_VIDEO_BYTES,
+)
 
 ROOT = Path(__file__).resolve().parent
 WORLD = 'https://samp.directory/ru/tools/world'
@@ -148,7 +153,10 @@ def enter_faggio(page, canvas, resume):
         page.keyboard.up('d')
     page.wait_for_timeout(350)
     page.keyboard.press('f')
-    page.wait_for_function("document.body.innerText.includes('ручник')", timeout=8000)
+    page.wait_for_function("""() => {
+      const state = window.__world?.state(0);
+      return state?.mode === 'drive' && state.car != null;
+    }""", timeout=8000)
     for _ in range(2):
         page.keyboard.press('v')
         page.wait_for_timeout(500)

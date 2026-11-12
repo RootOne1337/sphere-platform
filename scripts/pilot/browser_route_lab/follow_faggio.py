@@ -12,7 +12,7 @@ import sys
 import time
 from collections import Counter, deque
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import closing
+from contextlib import closing, suppress
 from dataclasses import asdict, replace
 from pathlib import Path
 from urllib.parse import urlencode
@@ -930,14 +930,30 @@ def follow(job, record, renderer, output, *, seconds, speed_cap, analog=False, l
             page = browser.new_page(viewport={'width': 1280, 'height': 720}, device_scale_factor=1)
             scene = conditions.install(page, renderer, desired, fallback=renderer_fallback,
                                        camera_diagnostic=camera_diagnostic)
-            page.goto(url, wait_until='domcontentloaded', timeout=45000)
-            page.wait_for_function(f'() => ({lab.DETAIL_STATE})().ready', timeout=90000)
-            resume = page.get_by_role('button', name='Продолжить', exact=True)
-            if resume.is_visible():
-                resume.click()
-            lab.enter_faggio(page, page.locator('canvas').first, resume)
-            page.wait_for_timeout(3000)
-            scene['actualStart'] = conditions.settle(page, scene, vehicle=True)
+            asset_failures = deque(maxlen=16)
+            page.on('response', lambda response: asset_failures.append([response.url, response.status])
+                    if '/game/world/' in response.url and response.status >= 400 else None)
+            page.on('requestfailed', lambda request: asset_failures.append([request.url, request.failure])
+                    if '/game/world/' in request.url else None)
+            try:
+                scene['startupStage'] = 'navigation'
+                page.goto(url, wait_until='domcontentloaded', timeout=45000)
+                scene['startupStage'] = 'scene_detail'
+                page.wait_for_function(f'() => ({lab.DETAIL_STATE})().ready', timeout=90000)
+                scene['startupStage'] = 'vehicle_entry'
+                resume = page.get_by_role('button', name='Продолжить', exact=True)
+                if resume.is_visible():
+                    resume.click()
+                lab.enter_faggio(page, page.locator('canvas').first, resume)
+                scene['startupStage'] = 'conditions'
+                page.wait_for_timeout(3000)
+                scene['actualStart'] = conditions.settle(page, scene, vehicle=True)
+                scene['startupStage'] = 'ready'
+            except Exception:
+                scene['startupAssetFailures'] = list(asset_failures)
+                with suppress(Exception):
+                    scene['startupDetail'] = page.evaluate(lab.DETAIL_STATE)
+                raise
             if checkpoint:
                 checkpoint['actualPlacement'] = lab.read_share(page.url)
                 checkpoint['actualRenderCamera'] = page.evaluate('globalThis.sphereLabRenderCamera')
