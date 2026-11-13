@@ -162,7 +162,7 @@ def _terminal_diagnostics(observations):
                 controlReasonsLast15Seconds=dict(reasons))
 
 
-def score(teacher_directory, runs, *, plan=None, baseline=None):
+def score(teacher_directory, runs, *, plan=None, baseline=None, route='Commerce → Downtown'):
     teacher = TeacherPath(teacher_directory)
     runs = runs.resolve()
     state_path = runs / '_launcher' / 'state.json'
@@ -194,7 +194,7 @@ def score(teacher_directory, runs, *, plan=None, baseline=None):
 
     counts = Counter(item['status'] for item in items)
     verified = sum(counts[outcome] for outcome in TERMINAL_OUTCOMES)
-    return dict(schema='sphere-browser-faggio-condition-matrix-v1', route='Commerce → Downtown',
+    return dict(schema='sphere-browser-faggio-condition-matrix-v1', route=route,
                 parallelism=state.get('parallelism'),
                 teacher=dict(capture=str(teacher.directory / 'capture.json'), captureSha256=teacher.sha256,
                              videoSha256=teacher.video_sha256, durationSeconds=teacher.duration),
@@ -239,7 +239,7 @@ def plot(report, output):
     totals = report['totals']
     width, height = max(10, 3 + 1.65 * len(hours)), max(5.6, 3.35 + .66 * len(weathers))
     fig = plt.figure(figsize=(width, height), facecolor=COLORS['background'])
-    fig.text(.05, 1 - .36 / height, 'SPHERE LAB  /  GTA SAN ANDREAS  /  COMMERCE → DOWNTOWN',
+    fig.text(.05, 1 - .36 / height, f'SPHERE LAB  /  GTA SAN ANDREAS  /  {report["route"].upper()}',
              fontsize=11, weight='bold', color=COLORS['teacher'])
     fig.text(.05, 1 - .86 / height, 'Маршрут при разной погоде и освещении', fontsize=22, weight='bold')
     fig.text(.05, 1 - 1.20 / height, f'Финиши {totals["finished"]}  ·  Проверено {totals["verified"]}  '
@@ -296,7 +296,8 @@ def plot_metrics(report, output):
     height = max(4.8, .32 * len(rows) + 2.5)
     fig, axes = plt.subplots(1, 4, figsize=(14, height), sharey=True, facecolor=COLORS['background'])
     fig.subplots_adjust(left=.16, right=.96, bottom=.65 / height, top=1 - 1.48 / height, wspace=.34)
-    fig.text(.04, 1 - .35 / height, 'SPHERE LAB  /  COMMERCE → DOWNTOWN', fontsize=11, weight='bold', color=COLORS['teacher'])
+    fig.text(.04, 1 - .35 / height, f'SPHERE LAB  /  {report["route"].upper()}',
+             fontsize=11, weight='bold', color=COLORS['teacher'])
     fig.text(.04, 1 - .82 / height, 'Локализация и отклонение от маршрута', fontsize=20, weight='bold')
     fig.text(.04, .18 / height, 'Прочерк обозначает недоступный замер. Отклонение и расстояние даны в единицах карты GTA SA.',
              fontsize=9, color=COLORS['muted'])
@@ -331,8 +332,9 @@ def main():
     parser.add_argument('--output', type=Path, required=True, help='JSON summary with a matching PNG')
     parser.add_argument('--plan', type=Path)
     parser.add_argument('--baseline', type=Path)
+    parser.add_argument('--route', default='Commerce → Downtown', help='route name used by both charts')
     args = parser.parse_args()
-    report = score(args.teacher, args.runs, plan=args.plan, baseline=args.baseline)
+    report = score(args.teacher, args.runs, plan=args.plan, baseline=args.baseline, route=args.route)
     plot(report, args.output.with_suffix('.png'))
     plot_metrics(report, args.output.with_name(f'{args.output.stem}-metrics.png'))
     write_json(args.output, report)

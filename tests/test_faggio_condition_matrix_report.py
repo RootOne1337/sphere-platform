@@ -57,7 +57,8 @@ def test_counts_cross_condition_replays_only_when_scene_and_source_match(tmp_pat
         't0000-w00': dict(status='execution_error', exitCode=1), 't0900-w00': dict(status='deferred'),
     }))
 
-    report = score(teacher, runs, plan=plan, baseline=baseline)
+    report = score(teacher, runs, plan=plan, baseline=baseline, route='East Beach')
+    assert report['route'] == 'East Beach'
     assert report['totals'] == dict(planned=6, verified=2, finished=1, statuses={
         'finished': 1, 'no_pose': 1, 'invalid': 2, 'execution_error': 1, 'deferred': 1,
     })
