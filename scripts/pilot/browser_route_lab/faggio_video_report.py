@@ -6,7 +6,7 @@ import cv2 as cv
 import numpy as np
 
 from scripts.pilot.browser_route_lab.faggio_report_style import COLORS
-from scripts.pilot.browser_route_lab.faggio_video_charts import FaggioVideoCharts
+from scripts.pilot.browser_route_lab.faggio_video_charts import FaggioVideoCharts, applied_commands
 
 WIDTH, HEIGHT = 1920, 1200
 VIDEO_X, VIDEO_Y, VIDEO_WIDTH, VIDEO_HEIGHT = 32, 164, 1216, 684
@@ -40,6 +40,15 @@ def _number(canvas, value, xy, color=INK, scale=.6):
 def _trace(canvas, xy, color, width=2):
     if len(xy) >= 2:
         cv.polylines(canvas, [xy], False, color, width, cv.LINE_AA)
+
+
+def _command_bar(canvas, x, y, value, negative, positive):
+    cv.line(canvas, (x, y), (x + 168, y), GRID, 5, cv.LINE_AA)
+    middle = x + 84
+    if value is not None and math.isfinite(value):
+        end = middle + round(84 * min(1., max(-1., value)))
+        cv.line(canvas, (middle, y), (end, y), negative if value < 0 else positive, 5, cv.LINE_AA)
+    cv.line(canvas, (middle, y - 4), (middle, y + 4), MUTED, 1, cv.LINE_AA)
 
 
 class _RoadView:
@@ -92,6 +101,9 @@ class FaggioVideoReport:
     def __init__(self, drive, capture, graph, reference, labels, *, location):
         self.rows = drive['observations']
         self.decisions = np.asarray([row['decisionBrowserMs'] for row in self.rows])
+        self.progress = np.maximum.accumulate([
+            row.get('referenceProgressFraction') or 0. for row in self.rows])
+        self.visual_pace = drive.get('controlInputs', {}).get('videoOnly', False)
         self.duration = capture['frames'][-1]['timestampUs'] / 1e6
         self.finished = drive['phase'] == 'vehicle_camera_trace_end_confirmed'
         self.cause = {'vehicle_relocalization_timeout': 'Положение не восстановилось'}.get(
@@ -106,29 +118,33 @@ class FaggioVideoReport:
         edges = graph.xyz[links, :2]
         low, high = np.minimum(reference.min(0), actual.min(0)), np.maximum(reference.max(0), actual.max(0))
         self.overview = _RoadView(edges, reference, actual, (low + high) / 2,
-                                  np.maximum(high - low, 1), (580, 346))
+                                  np.maximum(high - low, 1), (580, 284))
         finish_low, finish_high = np.minimum(reference[-1], actual[-1]), np.maximum(reference[-1], actual[-1])
         self.finish = _RoadView(edges, reference, actual, (finish_low + finish_high) / 2,
-                                np.maximum(finish_high - finish_low + 10, (45, 28)), (580, 168))
+                                np.maximum(finish_high - finish_low + 10, (45, 28)), (580, 143))
 
         base = np.full((HEIGHT, WIDTH, 3), BACKGROUND, np.uint8)
         cv.rectangle(base, (1264, 126), (1887, 848), PANEL, -1)
         cv.line(base, (32, 114), (1887, 114), GRID, 1)
-        cv.line(base, (1286, 601), (1865, 601), GRID, 1)
+        for y in (532, 628):
+            cv.line(base, (1286, y), (1865, y), GRID, 1)
         self.base = labels(base, [
             (32, 17, f'SPHERE LAB  /  GTA SAN ANDREAS  /  {location}', 17, ROUTE),
             (32, 46, 'Faggio · контрольный заезд', 36, INK),
             (656, 60, environment_caption(conditions), 17, MUTED),
             (32, 128, 'Игровой экран', 20, INK),
-            (352, 133, 'Опоры по времени кадра', 16, ACTUAL),
+            (352, 133, 'Измеренные опоры', 16, ACTUAL),
             (608, 133, 'Оптический перенос опор', 16, (156, 174, 112)),
-            (899, 133, 'Путь по высоте дорог', 16, ROUTE),
-            (1286, 144, 'Дорожный граф и траектории', 24, INK),
-            (1286, 181, 'Дороги', 16, MUTED), (1398, 181, 'Запись', 16, ROUTE),
-            (1507, 181, 'Ход бота', 16, ACTUAL),
-            (1286, 576, 'Координаты стенда для отчёта', 15, MUTED),
-            (1286, 614, 'Район финиша', 21, INK),
-            (1480, 619, '× Финиш записи', 15, ROUTE), (1656, 619, '+ Точка остановки', 15, STOP),
+            (899, 133, 'Проекция эталона', 16, ROUTE),
+            (1286, 144, 'Маршрут и положение', 24, INK),
+            (1286, 181, 'Дороги', 16, MUTED), (1398, 181, 'Эталон', 16, ROUTE),
+            (1507, 181, 'Ход бота', 16, ACTUAL), (1632, 181, '● Положение', 16, ACTUAL),
+            (1286, 509, 'Координаты стенда для отчёта', 15, MUTED),
+            (1286, 545, 'Темп / цель · отн. ед.' if self.visual_pace else 'Скорость / цель · км/ч', 16, MUTED),
+            (1491, 545, 'Руль', 16, MUTED),
+            (1698, 545, 'Тормоз / газ', 16, MUTED),
+            (1286, 639, 'Район финиша', 21, INK),
+            (1480, 645, '× Финиш записи', 15, ROUTE), (1656, 645, '+ Точка остановки', 15, STOP),
             (32, 860, 'Телеметрия заезда', 21, INK),
             (1286, 822, 'Единицы карты GTA SA', 14, MUTED),
             (32, 1168, 'Запись игрового экрана · исходный темп воспроизведения', 14, MUTED),
@@ -137,14 +153,31 @@ class FaggioVideoReport:
             name: labels(np.full((74, 516, 3), BACKGROUND, np.uint8), [
                 (0, 3, title, 21, color), (0, 34, detail, 15, MUTED),
             ]) for name, title, detail, color in (
-                ('pose', 'ПОЗА ПОДТВЕРЖДЕНА', 'Положение и темп рассчитаны по видео', ACTUAL),
+                ('following', 'УПРАВЛЕНИЕ АКТИВНО', 'Команда подтверждена браузером', ACTUAL),
+                ('pose', 'ПОЗА ПОДТВЕРЖДЕНА', 'Управление на паузе', ROUTE),
                 ('wait', 'ПОИСК ПОЗЫ', 'Алгоритм ожидает подтверждённые опоры', STOP),
                 ('done', 'ФИНИШ ПОДТВЕРЖДЁН', self.cause, ACTUAL),
                 ('stop', 'ЧАСТИЧНЫЙ ПРОХОД', self.cause, STOP),
             )
         }
         self.charts = FaggioVideoCharts(self.rows, browser_start_ms=capture['browserStartMs'],
-                                        duration_seconds=self.duration, width=608, height=240)
+                                        duration_seconds=self.duration, width=608, height=240,
+                                        visual_pace=self.visual_pace)
+
+    def _live_values(self, canvas, row):
+        plan = row['plan']
+        if self.visual_pace:
+            pace = plan.get('observedVisualPace') if plan.get('speedAccepted') else None
+            target = plan.get('targetVisualPace')
+        else:
+            pace, target = row.get('kmh'), plan.get('targetSpeedKmh')
+        values = ' / '.join('-' if value is None else f'{value:.1f}' for value in (pace, target))
+        _number(canvas, values, (1286, 595), INK, .72)
+        steering, pedal = applied_commands(row)
+        for x, value, negative, positive in ((1491, steering, ROUTE, ROUTE), (1698, pedal, STOP, ACTUAL)):
+            color = negative if value is not None and value < 0 else positive
+            _number(canvas, '-' if value is None else f'{value:+.2f}', (x, 595), color)
+            _command_bar(canvas, x, 611, value, negative, positive)
 
     def frame(self, video, *, elapsed, browser_ms, point_count, point_kind, closed):
         canvas = self.base.copy()
@@ -155,16 +188,22 @@ class FaggioVideoReport:
         if closed:
             upto = len(self.rows) - 1
             status = 'done' if self.finished else 'stop'
-        elif row and row['pose']['state'] == 'localized' and 0 <= browser_ms - row['sourceBrowserMs'] <= 250:
-            status = 'pose'
+        elif row and row['pose']['state'] == 'localized' and 0 <= browser_ms - row['sourceBrowserMs'] < 250:
+            acknowledgement = (row.get('browserAcknowledgement') or {}).get('analog') or {}
+            active = ((row.get('controlDecision') or {}).get('eligible') and not row.get('rejectedLate')
+                      and not row.get('vehicleLost') and acknowledgement.get('pointerLocked')
+                      and acknowledgement.get('blockedBy') is None)
+            status = 'following' if active else 'pose'
         else:
             status = 'wait'
         canvas[24:98, 1372:1888] = self.statuses[status]
-        canvas[222:568, 1286:1866] = self.overview.frame(upto, closed)
-        canvas[648:816, 1286:1866] = self.finish.frame(upto, closed)
+        canvas[218:502, 1286:1866] = self.overview.frame(upto, closed)
+        canvas[675:818, 1286:1866] = self.finish.frame(upto, closed)
         self.charts.draw(canvas, placements=[(32, 896), (656, 896), (1280, 896)], browser_ms=browser_ms)
-        progress = (row.get('referenceProgressFraction') or 0.) if row else 0.
-        _number(canvas, f'{progress * 100:05.2f}%', (1760, 591), ACTUAL, .75)
+        progress = self.progress[upto] if upto >= 0 else 0.
+        _number(canvas, f'{progress * 100:05.2f}%', (1760, 525), ACTUAL, .65)
+        if row:
+            self._live_values(canvas, row)
         if point_count:
             _number(canvas, f'{point_count}', (1177, 150), ACTUAL if point_kind == 'anchor' else MUTED)
         cv.rectangle(canvas, (32, 1150), (1887, 1154), GRID, -1)

@@ -37,7 +37,7 @@ def _upper_limit(values, normal):
     return max(normal, ceil(maximum / normal) * normal)
 
 
-def _commands(row):
+def applied_commands(row):
     acknowledgement = (row.get('browserAcknowledgement') or {}).get('analog') or {}
     steering = acknowledgement.get('latchedSteeringAxis', row.get('requestedAnalogSteering'))
     pedal = acknowledgement.get('smoothedPedalState', row.get('appliedAnalogPedal'))
@@ -170,7 +170,7 @@ class FaggioVideoCharts:
             raise ValueError('Timeline decisions must be finite and increasing')
         seconds = (self.decision_ms - browser_start_ms) / 1000
 
-        steering, pedal = map(list, zip(*(_commands(row) for row in rows))) if rows else ([], [])
+        steering, pedal = map(list, zip(*(applied_commands(row) for row in rows))) if rows else ([], [])
         if visual_pace:
             pace = [row['plan'].get('observedVisualPace') if row['plan'].get('speedAccepted') else None for row in rows]
             target = [row['plan'].get('targetVisualPace') for row in rows]
