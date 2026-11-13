@@ -65,3 +65,29 @@ def test_incoming_localization_after_outgoing_loss_is_not_a_handoff():
         1: dict(observations=3, incomingLocalized=3, outgoing_not_localized=1,
                 outside_shared_interval=1, handoff=1),
     }
+
+
+def test_signed_recovery_reports_preliminary_support_without_admitting_rejected_pose():
+    allowed = observation(1, reference=31.4)
+    allowed['diagnostic'] = dict(descriptorBestRansacInliers=300)
+    rejected = observation(2, pose='unknown', reference=None)
+    rejected['diagnostic'] = dict(
+        signedRewindConfirmation='awaiting_second_frame',
+        signedRecoveryRejections=[dict(reason='arc_below_recovery_floor')] * 4,
+    )
+    latched = observation(3, pose='unknown', reference=None)
+    latched['diagnostic'] = dict(
+        signedRewindConfirmation='two_frames', descriptorBestRansacInliers=260,
+        signedRecoveryRejections=[dict(reason='arc_below_recovery_floor')] * 2,
+    )
+    report = summary(receipt(allowed, rejected, latched))
+    recovery = report['signedRecoveryObservations']
+    assert report['reachedReferenceSeconds'] == 31.4
+    assert report['stageBlocks'] == {'pose': 2}
+    assert recovery['affectedFrames'] == 2
+    assert recovery['framesByReason'] == {'arc_below_recovery_floor': 2}
+    assert recovery['proposalsByReason'] == {'arc_below_recovery_floor': 6}
+    assert recovery['confirmations'] == {'awaiting_second_frame': 1, 'two_frames': 1}
+    assert recovery['maxDescriptorRansacInliersOnAffectedFrames'] == 260
+    assert recovery['firstFrame']['sequence'] == 2
+    assert recovery['lastFrame']['controlBlockedBy'] == 'pose'

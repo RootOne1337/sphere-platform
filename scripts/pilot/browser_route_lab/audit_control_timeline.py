@@ -69,6 +69,39 @@ def handoff_summary(receipt):
     return {target: dict(counts) for target, counts in transitions.items()}
 
 
+def signed_recovery_summary(rows):
+    """Count affected frames separately from rejected pose proposals."""
+    frames_by_reason = Counter()
+    proposals_by_reason = Counter()
+    confirmations = Counter()
+    first = None
+    last = None
+    affected = 0
+    max_ransac = None
+    for row in rows:
+        diagnostic = row.get('diagnostic') or {}
+        confirmation = diagnostic.get('signedRewindConfirmation')
+        if confirmation:
+            confirmations[confirmation] += 1
+        reasons = Counter(item['reason'] for item in diagnostic.get('signedRecoveryRejections', ()))
+        if not reasons:
+            continue
+        affected += 1
+        frames_by_reason.update(reasons.keys())
+        proposals_by_reason.update(reasons)
+        ransac = diagnostic.get('descriptorBestRansacInliers')
+        if type(ransac) is int:
+            max_ransac = ransac if max_ransac is None else max(max_ransac, ransac)
+        last = dict(sequence=row['sequence'], seconds=row['seconds'], window=row['window'],
+                    poseState=row['pose']['state'], controlBlockedBy=gate(row),
+                    descriptorRansacInliers=ransac, proposalsByReason=dict(reasons))
+        if first is None:
+            first = last
+    return dict(affectedFrames=affected, framesByReason=dict(frames_by_reason),
+                proposalsByReason=dict(proposals_by_reason), confirmations=dict(confirmations),
+                maxDescriptorRansacInliersOnAffectedFrames=max_ransac, firstFrame=first, lastFrame=last)
+
+
 def summary(receipt):
     if (receipt.get('schema') != 'sphere-browser-faggio-closed-loop-v1'
             or receipt.get('completeEvidence') is not True):
@@ -124,6 +157,7 @@ def summary(receipt):
         finalLossOfAuthority=None if controller_finish else final_loss,
         stageBlocks=dict(failures.most_common()), blockReasons=dict(failure_reasons.most_common()),
         windowObservations=by_window, handoffObservations=handoff_summary(receipt),
+        signedRecoveryObservations=signed_recovery_summary(rows),
         telemetryCoverage=dict(
             detailedDecisions=sum(row.get('controlDecision') is not None for row in rows),
             browserAnalogAcknowledgements=sum(value is not None for value in acknowledgements),
