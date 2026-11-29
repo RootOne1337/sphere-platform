@@ -88,7 +88,12 @@ multi-instance manager, зафиксируйте его новый индекс 
 в отдельный SDK с запасом под 7,6 ГиБ. Поле `selectedProfiles` связывает
 `Medium_Phone` и диагностический `sphere_audit_20260906` с Android 36.1
 Google Play, а `New_Device` с Android 34 Desktop. В диагностическом профиле
-убедитесь, что пути из `hardware-qemu.ini` и настройки профиля указывают
-на восстановленный SDK. Проверьте холодную загрузку и приложение в каждом
-восстановленном профиле. [Управление LDPlayer](https://jp.ldplayer.net/support/ldconsole-command-line-guide.html)
+проверьте пути из `hardware-qemu.ini` и настройки профиля. `qemu-img info`
+нашёл 12 ссылок QCOW2 на базовые образы. Все базовые файлы присутствуют
+в архивах AVD и SDK. Один из путей абсолютный: `system.img.qcow2` в
+диагностическом профиле обращается к `system.img` под старым каталогом SDK.
+Сначала сохраните исходный путь SDK либо восстановите привязку на отдельной
+копии слоя к проверенному базовому образу. Раскладка ссылок сохранена в
+`avd-sdk/backing-files.private.json`. Проверьте холодную загрузку и приложение
+в каждом восстановленном профиле. [Управление LDPlayer](https://jp.ldplayer.net/support/ldconsole-command-line-guide.html)
 и [расположение данных AVD](https://developer.android.com/studio/run/emulator-commandline).
