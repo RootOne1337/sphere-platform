@@ -61,6 +61,23 @@ test('a failed job is not automatically retried; the explicit retry remains unde
   expect(jest.mocked(saveReconstructionLink).mock.calls[0][2]).toMatchObject({id:'e'.repeat(32),creation:{prepare_route:true,route_only:true}});
   expect(jest.mocked(reconstructionRequest).mock.calls.filter(call=>call[0]==='/jobs')).toHaveLength(1);
 });
+test.each(['compact','full'] as const)('%s library displays saved resource causes as historical diagnostics',async presentation=>{
+  status={phase:'failed',source_manifest_sha256:manifest,error:'resource_guard',resource_findings:['commit_headroom_low','unknown-private-code']};
+  render(<TeachingReconstruction {...props} presentation={presentation}/>);
+  const alert=await screen.findByRole('alert');
+  expect(alert).toHaveTextContent('виртуальной памяти Windows (commit)');
+  expect(alert).toHaveTextContent('Не все причины ресурсной проверки удалось расшифровать');
+  expect(alert).toHaveTextContent('не текущий замер');
+  expect(alert).not.toHaveTextContent('unknown-private-code');
+  expect(jest.mocked(reconstructionRequest).mock.calls.every(call=>!call[2]?.method)).toBe(true);
+});
+test('an old worker without resource details retains the generic historical message',async()=>{
+  status={phase:'failed',source_manifest_sha256:manifest,error:'resource_guard'};
+  render(<TeachingReconstruction {...props}/>);
+  const alert=await screen.findByRole('alert');
+  expect(alert).toHaveTextContent('Это сохранённый результат проверки, а не текущий замер');
+  expect(alert).not.toHaveTextContent('виртуальной памяти Windows');
+});
 test('camera rejection is visible and cannot be hidden behind advanced controls or a clickable map preparation',async()=>{
   status={...status,navigation:{phase:'not_prepared'},camera_motion:{warning:'unverified',rapid_reversals:4,navigation_qualified:false}};
   render(<TeachingReconstruction {...props}/>);

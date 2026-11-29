@@ -7,7 +7,7 @@ import {Button} from '@/components/ui/button';
 import {boundHudTelemetry,hudChart,processingSurface,reconstructionRequest,ReconstructionResponseError,terminalReconstruction,uploadReconstruction,type ReconstructionJob,type ReconstructionState} from './reconstructionClient';
 import {automaticReconstructionStopped,ensureAutomaticReconstructionLink,listReconstructionLinks,readReconstructionLink,saveReconstructionLink,stopAutomaticReconstruction,validReconstructionJob} from './reconstructionLink';
 import ReferenceComparison from './ReferenceComparison';
-import {cameraMotionRequiresReview,navigationErrorLabel,navigationPhaseLabel,routeCoverageLabel,prepareRoute as prepareRouteIntent,preparationError,preparationQuotaReached} from './routePreparation';
+import {cameraMotionRequiresReview,navigationErrorLabel,navigationPhaseLabel,resourceFindingsDetail,routeCoverageLabel,prepareRoute as prepareRouteIntent,preparationError,preparationQuotaReached} from './routePreparation';
 import {newAutomaticReconstruction,queueWait,recordingPreparationMask} from './teachingQueue';
 import type {TeachingLibraryRecord} from './teachingLibrary';
 import {assertReconstructionSource,routeSourceMismatch} from './routeSourceBinding';
@@ -273,11 +273,14 @@ export function TeachingReconstruction({clip,scope,folder,complete,hudHidden=fal
   const activeAlternative=status?.navigation?.source?.alternativeId;
   const mapConfirmed=confirmedSource&&status?.navigation?.phase==='ready'&&
     (!!activeAlternative||!cameraMotionRequiresReview(status.camera_motion));
-  const reconstructionFailure=status?.error?(
+  const failureText = status?.error === 'resource_guard'
+    ? `Ресурсная проверка остановила эту попытку обработки.${resourceFindingsDetail(status.resource_findings)} Это сохранённый результат проверки, а не текущий замер свободной памяти.`
+    : status?.error && (reasons[status.error] ?? status.error);
+  const reconstructionFailure=failureText?(
     mapConfirmed?<details className="text-xs text-muted-foreground">
       <summary className="cursor-pointer">История реконструкции</summary>
-      <p className="mt-1">{reasons[status.error]??status.error} Исходное видео сохранено.</p>
-    </details>:<p role="alert" className="text-destructive">{reasons[status.error]??status.error} Исходное видео сохранено.</p>
+      <p className="mt-1">{failureText} Исходное видео сохранено.</p>
+    </details>:<p role="alert" className="text-destructive">{failureText} Исходное видео сохранено.</p>
   ):null;
   const canPrepareMap=!!job&&!!status?.geometry_available&&!busy&&!!(status.dense_available||status.sparse_available)
     &&!cameraMotionRequiresReview(status.camera_motion)&&!['route_camera_motion_requires_review','route_preparation_attempt_quota','route_map_has_unobserved_sections'].includes(status.navigation?.error??'')

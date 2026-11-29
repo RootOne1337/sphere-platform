@@ -1,4 +1,20 @@
-import {cameraMotionRequiresReview,prepareRoute,preparationError,preparationQuotaReached,routeCoverageLabel,routeReadinessIssue} from '@/src/features/stream/routePreparation';
+import {cameraMotionRequiresReview,prepareRoute,preparationError,preparationQuotaReached,resourceFindingsDetail,routeCoverageLabel,routeReadinessIssue} from '@/src/features/stream/routePreparation';
+
+test('reports the saved commit refusal without presenting it as current RAM',()=>{
+  const issue=routeReadinessIssue({phase:'failed',error:'resource_guard',resource_findings:['commit_headroom_low']},{phase:'not_prepared'});
+  expect(issue).toContain('виртуальной памяти Windows (commit)');
+  expect(issue).toContain('не текущий замер');
+});
+test('resource details safely handle absent, repeated, unknown, and malformed values',()=>{
+  expect(resourceFindingsDetail(undefined)).toBe('');
+  expect(resourceFindingsDetail([])).toBe('');
+  const detail=resourceFindingsDetail(['commit_headroom_low','commit_headroom_low','__proto__','private-code']);
+  expect(detail.match(/виртуальной памяти Windows \(commit\)/g)).toHaveLength(1);
+  expect(detail).toContain('Не все причины');
+  expect(detail).not.toContain('private-code');
+  expect(detail).not.toContain('__proto__');
+  expect(resourceFindingsDetail({code:'commit_headroom_low'})).toContain('не удалось расшифровать');
+});
 import {reconstructionRequest,ReconstructionResponseError} from '@/src/features/stream/reconstructionClient';
 jest.mock('@/src/features/stream/reconstructionClient',()=>({...jest.requireActual('@/src/features/stream/reconstructionClient'),reconstructionRequest:jest.fn()}));
 
