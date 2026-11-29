@@ -17,12 +17,36 @@ $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $target = [IO.Path]::GetFullPath($Destination)
 if (Test-Path -LiteralPath $target) { throw 'Destination must be a new private directory.' }
-if (-not (Test-Path -LiteralPath (Split-Path -Parent $target) -PathType Container)) { throw 'Destination parent/SSD must already exist.' }
+$parent = Split-Path -Parent $target
+if (-not (Test-Path -LiteralPath $parent -PathType Container)) { throw 'Destination parent/SSD must already exist.' }
 if ($target.StartsWith($root.TrimEnd('\') + '\',[StringComparison]::OrdinalIgnoreCase)) { throw 'Choose a destination outside the checkout.' }
 $sameVolume = [IO.Path]::GetPathRoot($target) -eq [IO.Path]::GetPathRoot($root)
-if ($sameVolume -and -not $AllowSameVolume) { throw 'Only C: staging was selected. Choose the attached SSD, or explicitly -AllowSameVolume for a rehearsal.' }
+
+function Get-LocalDiskNumber([string]$Path) {
+    $cursor = Get-Item -LiteralPath $Path -Force
+    while ($cursor) {
+        if ($cursor.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            throw 'Cannot verify disk identity through a link or mount point.'
+        }
+        $cursor = $cursor.Parent
+    }
+    $drive = [IO.Path]::GetPathRoot($Path)
+    if ($drive -notmatch '^[A-Za-z]:\\$') { throw 'A local volume with verifiable disk identity is required.' }
+    $partition = @(Get-Partition -DriveLetter $drive.Substring(0,1) -ErrorAction Stop)
+    if ($partition.Count -ne 1) { throw 'Cannot uniquely identify the disk for a volume.' }
+    return $partition[0].DiskNumber
+}
+
+$sourceDisk = Get-LocalDiskNumber $root
+$systemDisk = Get-LocalDiskNumber ($env:SystemDrive + '\')
+$destinationDisk = Get-LocalDiskNumber $parent
+$independentDisk = $destinationDisk -ne $sourceDisk -and $destinationDisk -ne $systemDisk
+if (-not $independentDisk -and -not $AllowSameVolume) {
+    throw 'Choose a disk separate from the source and Windows. Use -AllowSameVolume only for a rehearsal.'
+}
 if ($Plan) {
     Write-Output "Plan: capture source, host settings, pilot databases/volumes, route inputs/SQLite and essential private configuration into $target"
+    Write-Output "Windows disk: $systemDisk; source disk: $sourceDisk; destination disk: $destinationDisk; separate disk: $independentDisk"
     Write-Output "Include Codex: $(-not $SkipCodex); include browser origin data: $(-not $SkipBrowserData); include images: $($IncludeImages.IsPresent); include all Docker volumes: $($IncludeAllDockerVolumes.IsPresent); include models/old APKs: $($IncludeModelsAndOldApks.IsPresent)"
     Write-Output 'No files or Docker resources were changed.'
     return
@@ -79,6 +103,8 @@ try {
     @{
         SchemaVersion=1; CreatedAtUtc=[DateTime]::UtcNow.ToString('o'); Private=$true
         DifferentLogicalVolume=(-not $sameVolume); IncludeCodex=(-not $SkipCodex)
+        IndependentPhysicalDisk=$independentDisk; SystemDiskNumber=$systemDisk
+        SourceDiskNumber=$sourceDisk; DestinationDiskNumber=$destinationDisk
         IncludeImages=$IncludeImages.IsPresent; LocalProfile=$profile
         IncludeAllDockerVolumes=$IncludeAllDockerVolumes.IsPresent
         BrowserOriginCaptured=$browserCaptured

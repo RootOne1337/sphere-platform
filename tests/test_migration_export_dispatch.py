@@ -60,4 +60,6 @@ def test_export_dispatches_matching_profiles_and_flags(tmp_path, full, skip_brow
         assert commands['backup_other_volumes.py'] == [str(destination / 'all-docker-volumes')]
     else:
         assert 'backup_other_volumes.py' not in commands
-    assert (destination / 'CAPTURE-RECEIPT.json').is_file()
+    receipt = json.loads((destination / 'CAPTURE-RECEIPT.json').read_text(encoding='utf-8-sig'))
+    assert receipt['IndependentPhysicalDisk'] is False
+    assert receipt['SourceDiskNumber'] == receipt['DestinationDiskNumber']
