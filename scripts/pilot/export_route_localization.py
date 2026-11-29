@@ -34,6 +34,41 @@ def _digest(path):
         return hashlib.file_digest(file, "sha256").hexdigest()
 
 
+def _model_bindings(model):
+    """Bind exactly one complete COLMAP model, including optional rigs/frames.
+
+    Older COLMAP models contain only the three core files. Newer models may
+    additionally contain both rig files. Never allow COLMAP's binary-over-text
+    preference to silently choose a different model from the one we hash.
+    """
+    model = Path(model)
+    core = {"cameras", "images", "points3D"}
+    optional = {"rigs", "frames"}
+    expected = {f"{name}.{suffix}" for name in core | optional for suffix in ("bin", "txt")}
+    files = list(model.iterdir())
+    # Windows resolves names case-insensitively. A differently cased binary
+    # filename must not silently shadow an apparently text-only export.
+    if any(p.name.casefold() in {name.casefold() for name in expected} and p.name not in expected
+           for p in files):
+        raise ProtocolError("sparse_export_model_layout")
+    names = {suffix: {p.name for p in files
+                      if p.name in {f"{name}.{suffix}" for name in core | optional}}
+             for suffix in ("bin", "txt")}
+    present = [suffix for suffix in names if names[suffix]]
+    if len(present) != 1:
+        raise ProtocolError("sparse_export_model_layout")
+    suffix = present[0]
+    required = {f"{name}.{suffix}" for name in core}
+    extra = {f"{name}.{suffix}" for name in optional}
+    if not required <= names[suffix] or names[suffix] - required not in (set(), extra):
+        raise ProtocolError("sparse_export_model_layout")
+    # Preserve the previous binding of any additional binary files as well.
+    paths = {model / name for name in names[suffix]} | set(model.glob("*.bin"))
+    if any(path.is_symlink() or path.is_junction() or not path.is_file() for path in paths):
+        raise ProtocolError("sparse_export_model_layout")
+    return {path.name: _digest(path) for path in sorted(paths)}
+
+
 def export(model, provenance, images, output, *, profile, world_revision, checkpoint_fn=None):
     import cv2
     import numpy as np
@@ -54,10 +89,10 @@ def export(model, provenance, images, output, *, profile, world_revision, checkp
         raise FileExistsError(output)
     bounded()
     sources = tuple(Path(p) for p in (model, provenance, images))
-    if any(p.is_symlink() for p in sources):
+    if any(p.is_symlink() or p.is_junction() for p in sources):
         raise ProtocolError("sparse_export_symlink")
     model, provenance, images = (p.resolve() for p in sources)
-    bindings = {p.name: _digest(p) for p in sorted(model.glob("*.bin"))}
+    bindings = _model_bindings(model)
     bindings.update(provenance=_digest(provenance))
     rec = pycolmap.Reconstruction(model)
     if not 2 <= rec.num_reg_images() <= MAX_VIEWS or rec.num_cameras() != 1:
@@ -65,6 +100,8 @@ def export(model, provenance, images, output, *, profile, world_revision, checkp
     camera = next(iter(rec.cameras.values()))
     if camera.model_name not in {"PINHOLE", "SIMPLE_PINHOLE"} or camera.width*SIZE[1] != camera.height*SIZE[0]:
         raise ProtocolError("sparse_export_requires_pinhole")
+    if profile.width * camera.height != profile.height * camera.width:
+        raise ProtocolError("sparse_export_profile_geometry")
     original_K = camera.calibration_matrix()
     if not pinhole_condition(camera.width, camera.height, float(original_K[0, 0]), float(original_K[1, 1]))['passed']:
         raise ProtocolError("camera_intrinsics_degenerate")
@@ -90,6 +127,10 @@ def export(model, provenance, images, output, *, profile, world_revision, checkp
         bgr = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
         if bgr is None:
             raise ProtocolError("sparse_export_image_decode")
+        # The pose and calibration describe this exact pixel grid. Resizing a
+        # different source frame would silently apply the wrong camera model.
+        if bgr.shape[:2] != (camera.height, camera.width):
+            raise ProtocolError("sparse_export_source_geometry")
         rgb = cv2.cvtColor(cv2.resize(bgr, (profile.width, profile.height), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2RGB)
         reference_hashes.append(hashlib.sha256(rgb.tobytes()).hexdigest())
         feature_observations.append(extract_features(PolicyFrame(world_revision, len(feature_observations)+1, 0.,
@@ -107,8 +148,11 @@ def export(model, provenance, images, output, *, profile, world_revision, checkp
         (float(K[0, 0]), float(K[1, 1]), float(K[0, 2]), float(K[1, 2])), tuple(xyz),
         np.asarray(descriptors, dtype="<f4").tobytes(), tuple(trace), tuple(seconds), tuple(reference_hashes), tuple(landmark_views),
         source["source_manifest_sha256"], tuple(rows[image.name]["source_index"] for image in ordered))
-    current = {p.name: _digest(p) for p in sorted(model.glob("*.bin"))}
-    current.update(provenance=_digest(provenance))
+    try:
+        current = _model_bindings(model)
+        current.update(provenance=_digest(provenance))
+    except (OSError, ProtocolError):
+        raise ProtocolError("sparse_export_source_changed") from None
     if current != bindings:
         raise ProtocolError("sparse_export_source_changed")
     sha = route.save(output)
