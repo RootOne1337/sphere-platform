@@ -18,6 +18,7 @@ import sys
 import threading
 import time
 import zipfile
+from itertools import islice
 from pathlib import Path
 
 from motor_worker.browser_teach import browser_units, prepare_browser, validate_browser
@@ -192,8 +193,10 @@ def model_geometry(rec, prepared):
                             ticks_90k=order[image.name]['relative_ticks_90k']))
     cameras.sort(key=lambda camera: camera['ticks_90k'])
     points = []
-    # Bound browser payload; the full binary sparse map is retained separately.
-    for point in list(rec.points3D.values())[::max(1, rec.num_points3D() // 50000)]:
+    # Match the browser's geometry limit without changing the stored sparse map.
+    viewer_limit = 60_000
+    stride = max(1, (rec.num_points3D() + viewer_limit - 1) // viewer_limit)
+    for point in islice(rec.points3D.values(), 0, None, stride):
         if np.isfinite(point.xyz).all() and point.error <= 4:
             points.append([*point.xyz.tolist(), *point.color.tolist()])
     length = sum(math.dist(a['center'], b['center']) for a, b in zip(cameras, cameras[1:]))
