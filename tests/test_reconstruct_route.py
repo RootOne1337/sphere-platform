@@ -23,6 +23,7 @@ def test_isolated_decoder_is_available_to_hud_before_image_indexing_or_sfm(
     monkeypatch.delitem(sys.modules, 'av', raising=False)
     monkeypatch.setattr(reconstruct_route, 'TOOLS', tools)
     monkeypatch.setattr(reconstruct_route, 'checkpoint', lambda _: None)
+    monkeypatch.setattr(reconstruct_route, 'make_observation_checkpoint', lambda _: lambda: None)
     monkeypatch.setattr(reconstruct_route, 'state', lambda *a, **k: None)
     monkeypatch.setattr(reconstruct_route, 'validate_browser', lambda _: SimpleNamespace(
         frames=[{'relative_ticks_90k': 10*90000}]))
