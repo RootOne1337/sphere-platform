@@ -3862,7 +3862,7 @@
       "state": "OPEN",
       "progress": "PARTIAL",
       "currentScope": "Current pointers сведены с immutable8fe UI/API receipt и15 установленными APK 10252; предыдущие canary receipts сохранены как исторические. Валидатор проверяет каждый установленный hash и отдельно границы primary observation.",
-      "remaining": "Effective ledger и admission каждой новойдоставки нужны; CI старого SHA не переносится.",
+      "remaining": "В срезе 29 ноября API, основной web и review UI расходятся с PR. Для закрытия нужны повторяемый реестр установленных ревизий, схема и совпадающий набор доказательств для каждого выпуска.",
       "acceptanceCriteria": [
         "Installed SHA/manifest/capability visible с датой.",
         "Docs генерацияв pinned runtime, с проверенной версией генератора.",
@@ -3883,7 +3883,7 @@
       ],
       "assessmentBasis": "docs/audits/2026-10-09/CHAT-CODE-RECONCILIATION.md",
       "fleetAccepted": false,
-      "latestCrosscheckEvidence": "docs/audits/2026-10-13/DIRECT-SESSION-STABILITY-OBSERVATION.json"
+      "latestCrosscheckEvidence": "docs/audits/2026-11-29/RELEASE-RECONCILIATION.md"
     },
     {
       "id": "EP-050",
