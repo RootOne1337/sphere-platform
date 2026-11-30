@@ -61,9 +61,10 @@ def digest(path):
 
 
 def _checkpoint_snapshot(job, snapshot, *, learned=False):
-    from scripts.pilot.route_reconstruction_resources import profile,findings as route_findings
+    from scripts.pilot.route_reconstruction_resources import profile,learned_profile,findings as route_findings
     control=json.loads((job/'control.json').read_bytes()) if (job/'control.json').is_file() else {}
-    budget=profile(job,route_only=control.get('route_only') is True and not learned)
+    route_only=control.get('route_only') is True
+    budget=learned_profile(job,route_only=route_only) if learned else profile(job,route_only=route_only)
     findings = route_findings(snapshot,budget,evaluate_fn=evaluate)
     if findings:
         if job.is_dir():
@@ -192,8 +193,11 @@ def model_geometry(rec, prepared):
                             ticks_90k=order[image.name]['relative_ticks_90k']))
     cameras.sort(key=lambda camera: camera['ticks_90k'])
     points = []
-    # Bound browser payload; the full binary sparse map is retained separately.
-    for point in list(rec.points3D.values())[::max(1, rec.num_points3D() // 50000)]:
+    # Bound browser payload without changing the full binary sparse map. Keep
+    # every point at or below the UI quota; use integer ceiling above it.
+    point_count = rec.num_points3D()
+    point_stride = max(1, (point_count + 60000 - 1) // 60000)
+    for point in list(rec.points3D.values())[::point_stride]:
         if np.isfinite(point.xyz).all() and point.error <= 4:
             points.append([*point.xyz.tolist(), *point.color.tolist()])
     length = sum(math.dist(a['center'], b['center']) for a, b in zip(cameras, cameras[1:]))
@@ -519,12 +523,42 @@ def _reconstruct(job, mask, steps, *, route_only=False):
             persist_progress(job,recipe,fused_recovery)
         if fused_recovery.get('accepted'):
             cached_assessment=model_assessment(rec,prepared,len(images),source_start,source_end,check=observation_check)
+    endpoint_resection=None
     if route_only and (rec is None or not cached_assessment[1]['route_admissible']):
         from scripts.pilot.route_learned_recovery import recover_with_learned
-        rec,recovery=recover_with_learned(job,prepared,rec,len(images),source_start,source_end,reader,
-            lambda:checkpoint(job,learned=True),lambda phase,done=0,total=0:state(job,phase,selected_views=len(images),completed_items=done,total_items=total),
-            assessment_check=make_observation_checkpoint(job,learned=True))
-        cached_assessment=None
+        try:
+            rec,recovery=recover_with_learned(job,prepared,rec,len(images),source_start,source_end,reader,
+                lambda:checkpoint(job,learned=True),lambda phase,done=0,total=0:state(job,phase,selected_views=len(images),completed_items=done,total_items=total),
+                assessment_check=make_observation_checkpoint(job,learned=True))
+            cached_assessment=None
+        except RuntimeError as error:
+            if str(error) != 'resource_guard' or rec is None or rec.num_reg_images() >= len(images):
+                raise
+            from scripts.pilot.route_endpoint_resection import MAX_VIEWS, repair_endpoints
+            # Endpoint resection can register at most MAX_VIEWS. Do not spend
+            # resources on a candidate that cannot reach the existing camera
+            # count or 70% coverage gate even if every endpoint succeeds.
+            maximum_registered = rec.num_reg_images() + MAX_VIEWS
+            if maximum_registered < 10 or maximum_registered * 10 < len(images) * 7:
+                raise
+            # The learned model has a stricter resource profile than the CPU
+            # route worker. Do not waive it or continue a cancelled task: only
+            # try the existing bounded endpoint resection after a fresh CPU
+            # admission. It cannot turn a partial baseline into a valid route
+            # unless its independent full quality assessment accepts it.
+            checkpoint(job)
+            candidate,endpoint_resection=repair_endpoints(job,prepared,rec,len(images),source_start,source_end,
+                lambda:checkpoint(job),
+                lambda _phase,done,total:state(job,'cameras',method='endpoint_resection',selected_views=len(images),completed_items=done,total_items=total),
+                assessment_check=observation_check,mask_mode=mask)
+            if not endpoint_resection.get('accepted'):
+                raise
+            candidate_assessment=model_assessment(candidate,prepared,len(images),source_start,source_end,check=observation_check)
+            if not candidate_assessment[1]['route_admissible']:
+                raise
+            rec,cached_assessment=candidate,candidate_assessment
+            recovery=dict(schema='sphere-learned-route-recovery-v1',accepted=False,
+                reason='resource_guard_cpu_endpoint_accepted',error_code='resource_guard',models=[])
     if rec is None:
         raise RuntimeError('no_connected_cameras_need_translation_and_overlap')
     if learned and .7 <= rec.num_reg_images() / len(images) < 1 and rec.num_points3D() >= 300:
@@ -554,8 +588,7 @@ def _reconstruct(job, mask, steps, *, route_only=False):
             temporal_repair=dict(accepted=False,reason='temporal_repair_inconclusive',errorType=type(failure).__name__)
         cached_assessment=model_assessment(rec,prepared,len(images),source_start,source_end,check=observation_check)
         geometry=cached_assessment[0]
-    endpoint_resection=None
-    if route_only and rec.num_reg_images()<len(images):
+    if route_only and endpoint_resection is None and rec.num_reg_images()<len(images):
         # All matching against the original database must finish first. New
         # endpoint observations have a separate, recorded ENDPOINT_LK namespace.
         from scripts.pilot.route_endpoint_resection import repair_endpoints

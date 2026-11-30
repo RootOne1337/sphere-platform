@@ -53,6 +53,8 @@ def load_matcher(root, memory_fraction=.65, *, device='cuda', num_threads=4):
     """Load the locally verified weights, never the upstream download path."""
     if device not in ('cpu','cuda'):
         raise ValueError('learned_matching_device')
+    if type(memory_fraction) not in (int, float) or not 0 < memory_fraction <= 1:
+        raise ValueError('learned_matching_memory_fraction')
     if type(num_threads) is not int or not 1 <= num_threads <= 4:
         raise ValueError('learned_matching_threads')
     source, weights = validate_assets(root)
@@ -96,17 +98,19 @@ def extract_masked_sift(gray, mask, maximum):
 
 
 def extract_and_match(root, prepared, database, reader, token, check, *, progress=None, max_features=4096,
-                      device='cuda', filter_stationary=False):
+                      device='cuda', filter_stationary=False, memory_fraction=.65):
     if type(max_features) is not int or max_features not in (1024,2048,4096):
         raise ValueError('learned_matching_feature_budget')
     if device not in ('cpu','cuda'):
         raise ValueError('learned_matching_device')
+    if type(memory_fraction) not in (int, float) or not 0 < memory_fraction <= 1:
+        raise ValueError('learned_matching_memory_fraction')
     import cv2
     import numpy as np
     import pycolmap as p
     import torch
 
-    matcher = load_matcher(root,device=device)
+    matcher = load_matcher(root,memory_fraction=memory_fraction,device=device)
     cv2.setNumThreads(4)
     p.Database.open(database).close()
     p.import_images(database, prepared / 'images', camera_mode=p.CameraMode.SINGLE, options=reader)
@@ -189,7 +193,7 @@ def extract_and_match(root, prepared, database, reader, token, check, *, progres
                   opencv=cv2.__version__, torch=torch.__version__, views=len(images), pairs=len(pairs),
                   median_raw_matches=float(np.median(counts)), max_features=max_features, device=device,
                   detector_max_features=8192, feature_quota_after_mask=True,
-                  gpu_memory_fraction=.65 if device=='cuda' else None,
+                  gpu_memory_fraction=memory_fraction if device=='cuda' else None,
                   footer_exclusion_fraction=.025, semantic_dynamic_mask=False, network_downloads=False)
     report['geometric_verification_complete'] = False
     (prepared / 'features.json').write_text(json.dumps(report, indent=2), encoding='utf-8')

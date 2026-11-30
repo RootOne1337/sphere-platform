@@ -125,6 +125,7 @@ def test_success_uses_isolated_identical_source_and_cpu_budget(tmp_path, monkeyp
     assert report['models'][0]['observation_support']['admission_effect'] == 'none'
     assert seen['matcher_options']['device'] == 'cpu'
     assert seen['matcher_options']['max_features'] == 1024
+    assert seen['matcher_options']['memory_fraction'] == .15
     assert seen['options']['num_threads'] == 2
     assert seen['options']['max_runtime_seconds'] == 180
     assert seen['options']['max_num_models'] == 4
@@ -133,6 +134,9 @@ def test_success_uses_isolated_identical_source_and_cpu_budget(tmp_path, monkeyp
     assert not seen['options']['ba_refine_sensor_from_rig']
     assert (prepared / 'features.json').read_bytes() == b'baseline features'
     alternative = prepared / 'learned-recovery'
+    assert json.loads((alternative / 'intent.json').read_text())['device'] == 'auto'
+    assert json.loads((alternative / 'intent.json').read_text())['gpu_memory_fraction'] == .15
+    assert report['device'] == 'cpu'
     assert (alternative / 'features.json').read_bytes() == b'alternative features'
     for source in [prepared / 'reconstruction-input.json', *sorted((prepared / 'images').iterdir()),
                    *sorted((prepared / 'masks').iterdir())]:

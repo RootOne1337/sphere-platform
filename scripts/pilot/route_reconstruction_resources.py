@@ -1,8 +1,8 @@
-"""Scoped admission for bounded CPU route-camera preparation, not dense training.
+"""Scoped admission for bounded route-camera preparation, not dense training.
 
-The route path retains four GiB for the host and budgets its video validation/
-decode copies separately. Gaussian/model training and all non-route jobs retain
-the existing resource evaluator and its 85% Windows commit ceiling unchanged.
+The CPU path retains four GiB for the host and budgets video validation/decode
+copies separately. Learned recovery uses a stricter scoped floor; Gaussian
+training and all non-route jobs retain the legacy 85% Windows commit ceiling.
 These helpers only inspect file metadata and supplied measurements.
 """
 from __future__ import annotations
@@ -16,6 +16,7 @@ from scripts.pilot.resource_guard import evaluate
 GIB = 2**30
 MAX_VIDEO_BYTES = 2**31
 KIND = 'route_reconstruction_cpu'
+LEARNED_KIND = 'route_reconstruction_learned'
 
 
 def _video_bytes(job):
@@ -56,6 +57,25 @@ def profile(job, *, route_only, uploading=False):
                 uploading=uploading, modelLoaded=False)
 
 
+def learned_profile(job, *, route_only):
+    """Budget only the bounded 1024-feature route recovery, not dense training.
+
+    Retain at least 8 GiB each of physical and commit headroom throughout the
+    task, with the same 90% commit ceiling as the CPU route worker. Historical
+    4096-feature trials saw about 5.38 GiB of system commit headroom disappear,
+    but concurrent load and a different algorithm prevent treating that as a
+    measured peak for this path. The budget is conservative, not a guarantee.
+    """
+    result = profile(job, route_only=route_only)
+    if result is None:
+        return None
+    required = max(8., result['minRamGiB'])
+    return {**result, 'kind': LEARNED_KIND, 'minRamGiB': required,
+            'taskReserveGiB': required - result['hostReserveGiB'],
+            # The checkpoint occurs both before and after the model is loaded.
+            'modelLoaded': None}
+
+
 def _number(value):
     if type(value) not in (int, float):
         return False
@@ -75,14 +95,17 @@ def findings(snapshot, profile, evaluate_fn=evaluate):
     """
     if profile is None:
         return evaluate_fn(snapshot)
-    if (not isinstance(profile, dict) or profile.get('kind') != KIND
-            or not _number(profile.get('minRamGiB')) or not 6 <= profile['minRamGiB'] <= 12
+    kind = profile.get('kind') if isinstance(profile, dict) else None
+    if (not isinstance(profile, dict) or kind not in (KIND, LEARNED_KIND)
+            or not _number(profile.get('minRamGiB'))
+            or not (8 if kind == LEARNED_KIND else 6) <= profile['minRamGiB'] <= 12
             or profile.get('minDiskGiB') != 20 or type(profile.get('minDiskGiB')) not in (int, float)
             or profile.get('maxCommitPercent') != 90 or type(profile.get('maxCommitPercent')) not in (int, float)
             or profile.get('hostReserveGiB') != 4 or type(profile.get('hostReserveGiB')) not in (int, float)
             or not _number(profile.get('taskReserveGiB')) or profile['taskReserveGiB'] < 2
             or profile['hostReserveGiB'] + profile['taskReserveGiB'] != profile['minRamGiB']
-            or profile.get('modelLoaded') is not False):
+            or (profile.get('modelLoaded') is not None if kind == LEARNED_KIND
+                else profile.get('modelLoaded') is not False)):
         raise ValueError('route_reconstruction_resource_profile')
     result = list(evaluate_fn(snapshot, min_ram_gib=profile['minRamGiB'],
                               min_disk_gib=profile['minDiskGiB'],

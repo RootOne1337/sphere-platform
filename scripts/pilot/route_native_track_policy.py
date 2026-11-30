@@ -8,11 +8,20 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import re
 from pathlib import Path
 
 MAX_IMAGES = 240
 MAX_POINTS = 100_000
 MAX_OBSERVATIONS = 2_000_000
+
+
+class NativeTrackMeasuredSupportError(ValueError):
+    """Rejected measured support with bounded, non-authoritative evidence."""
+
+    def __init__(self, diagnostic):
+        super().__init__("native_track_measured_support_failed")
+        self.diagnostic = diagnostic
 
 
 def _array_hash(value):
@@ -156,7 +165,7 @@ def audit_native_model(rec, *, check=lambda: None):
     from scripts.pilot.route_component_merge import structural_audit
 
     structural = structural_audit(rec, check=check)
-    residuals, physical_residuals, support = [], [], []
+    residuals, physical_residuals, support, frames = [], [], [], []
     for identity in rec.reg_image_ids():
         check()
         image = rec.images[identity]
@@ -184,7 +193,15 @@ def audit_native_model(rec, *, check=lambda: None):
             physical[key] = max(physical.get(key, 0.0), float(error))
         unique_errors = np.asarray(list(physical.values()))
         physical_residuals.extend(unique_errors.tolist())
-        support.append(int((unique_errors <= 4.0).sum()))
+        count = int((unique_errors <= 4.0).sum())
+        support.append(count)
+        image_name = getattr(image, "name", None)
+        name = image_name if isinstance(image_name, str) and re.fullmatch(r"[0-9]{8}\.png", image_name) else None
+        frames.append(
+            dict(image_id=int(identity), image=name, unique_observations=len(unique_errors),
+                 support_4px=count, p95_px=float(np.percentile(unique_errors, 95)),
+                 maximum_px=float(unique_errors.max()))
+        )
 
     def summary(values):
         values = np.asarray(values)
@@ -202,7 +219,20 @@ def audit_native_model(rec, *, check=lambda: None):
         or measured["p95"] > 4.0
         or measured["maximum"] > 8.0
     ):
-        raise ValueError("native_track_measured_support_failed")
+        worst = sorted(frames, key=lambda row: (row['support_4px'], -row['p95_px'], row['image_id']))
+        raise NativeTrackMeasuredSupportError(dict(
+            schema="sphere-native-measured-support-failure-v1",
+            execution_qualified=False,
+            admission_effect="rejected",
+            thresholds=dict(minimum_camera_support_4px=15, mean_px=3.0, p95_px=4.0, maximum_px=8.0),
+            minimum_camera_support_4px=min(support),
+            cameras_below_minimum=sum(value < 15 for value in support),
+            actual_reprojection_px=measured,
+            frame_count=len(frames), worst_frames=worst[:12], worst_frames_truncated=len(worst) > 12,
+            highest_p95_frame=max(frames, key=lambda row: (row['p95_px'], -row['image_id'])),
+            highest_maximum_frame=max(frames, key=lambda row: (row['maximum_px'], -row['image_id'])),
+            support_policy="unique_exact_xy_per_camera_worst_residual",
+        ))
     return dict(
         structural=structural,
         actual_reprojection_px=measured,

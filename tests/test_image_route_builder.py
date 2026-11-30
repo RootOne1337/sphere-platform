@@ -309,6 +309,133 @@ def test_nearby_references_are_unchecked_not_failed_matches(source):
         assert not evidence["checked"].any() and not evidence["scores"].any()
 
 
+def test_solver_error_withholds_only_affected_query_and_preserves_evidence(source, monkeypatch):
+    job, _ = source
+    calls = 0
+
+    def verify(*_args):
+        nonlocal calls
+        calls += 1
+        return None if calls == 1 else 0.9
+
+    monkeypatch.setattr(builder, "_verify", verify)
+    result = build(job)
+    assert result["verification_degraded"] is True and result["verification_errors"] == 1
+    producer = json.loads((job / "image-route-review/producer.json").read_bytes())
+    assert producer["verification"]["errors"] == 1
+    assert producer["verification"]["incomplete_queries"] == 1
+    query = next(i for i, row in enumerate(producer["queries"])
+                 if row["verification_error_reference_ticks_90k"])
+    sample = json.loads(read_image_route_review(job))["samples"][query]
+    assert sample["raw_score"] == 0.0 and sample["raw_reference_ticks_90k"] is None
+    assert sample["sequence_status"] == "unknown" and sample["sequence_reference_ticks_90k"] is None
+    with np.load(job / "image-route-review/evidence.npz", allow_pickle=False) as evidence:
+        assert evidence["checked"][query].any()  # Other pairs really were verified.
+        assert not evidence["sequence_checked"][query].any()
+        failed_tick = producer["queries"][query]["verification_error_reference_ticks_90k"][0]
+        refs = json.loads(read_image_route_review(job))["reference_ticks_90k"]
+        assert not evidence["checked"][query, refs.index(failed_tick)]
+
+
+def test_repeated_solver_errors_fail_without_publishing(source, monkeypatch):
+    job, _ = source
+    monkeypatch.setattr(builder, "_verify", lambda *_args: None)
+    events = []
+    with pytest.raises(RuntimeError, match="image_route_verification_error_limit"):
+        build(job, progress=events.append)
+    assert events[-1]["phase"] == "verification_error"
+    assert events[-1]["reason"] == "opencv_fundamental_matrix_error"
+    assert events[-1]["completed"] == builder.MAX_FUNDAMENTAL_ERRORS + 1
+    assert_no_partial(job)
+
+
+def test_opencv_fundamental_exception_is_unverified(monkeypatch):
+    import cv2
+
+    rng = np.random.default_rng(714)
+    points = rng.uniform([1, 1], [950, 530], (30, 2)).astype(np.float32)
+    descriptors = rng.random((30, 128)).astype(np.float32)
+    coarse = np.zeros(191, np.float32)
+
+    def fail(*_args):
+        raise cv2.error("fundamental solver failed")
+
+    monkeypatch.setattr(cv2, "findFundamentalMat", fail)
+    assert builder._verify((points, descriptors, coarse), (points + [10, 5], descriptors.copy(), coarse),
+                           (540, 960), cv2, np) is None
+
+
+def test_near_stationary_correspondences_are_unverified_without_solver(monkeypatch):
+    import cv2
+
+    rng = np.random.default_rng(715)
+    points = rng.uniform([1, 1], [950, 530], (30, 2)).astype(np.float32)
+    descriptors = rng.random((30, 128)).astype(np.float32)
+    coarse = np.zeros(191, np.float32)
+
+    def fail(*_args):
+        pytest.fail("stationary pairs must not reach the fundamental solver")
+
+    monkeypatch.setattr(cv2, "findFundamentalMat", fail)
+    assert builder._verify((points, descriptors, coarse), (points.copy(), descriptors.copy(), coarse),
+                           (540, 960), cv2, np) == builder.STATIONARY_UNVERIFIED
+
+
+@pytest.mark.parametrize("motion", ["compression_noise", "subpixel_motion", "rotation"])
+def test_stationary_filter_reports_uncertainty_and_allows_larger_motion(monkeypatch, motion):
+    import cv2
+
+    rng = np.random.default_rng(716)
+    points = rng.uniform([80, 80], [880, 460], (60, 2)).astype(np.float32)
+    descriptors = rng.random((60, 128)).astype(np.float32)
+    coarse = np.zeros(191, np.float32)
+    if motion == "compression_noise":
+        other = points + rng.uniform(-0.05, 0.05, points.shape).astype(np.float32)
+    elif motion == "subpixel_motion":
+        other = points + np.array([0.35, 0.0], np.float32)
+    else:
+        angle = np.deg2rad(2.0)
+        rotation = np.array([[np.cos(angle), -np.sin(angle)],
+                             [np.sin(angle), np.cos(angle)]], np.float32)
+        other = (points - [480, 270]) @ rotation.T + [480, 270]
+    called = []
+
+    def no_geometry(*_args):
+        called.append(True)
+        return None, None
+
+    monkeypatch.setattr(cv2, "findFundamentalMat", no_geometry)
+    score = builder._verify((points, descriptors, coarse),
+                            (other.astype(np.float32), descriptors.copy(), coarse),
+                            (540, 960), cv2, np)
+    if motion == "compression_noise":
+        assert score == builder.STATIONARY_UNVERIFIED and called == []
+    else:
+        assert score == 0.0 and called == [True]
+
+
+def test_stationary_pair_marks_query_unverified_without_counting_solver_error(source, monkeypatch):
+    job, _ = source
+    calls = 0
+
+    def verify(*_args):
+        nonlocal calls
+        calls += 1
+        return builder.STATIONARY_UNVERIFIED if calls == 1 else 0.9
+
+    monkeypatch.setattr(builder, "_verify", verify)
+    result = build(job)
+    producer = json.loads((job / "image-route-review/producer.json").read_bytes())
+    assert result["verification_degraded"] is True and result["verification_errors"] == 0
+    assert producer["verification"]["near_stationary_pairs"] == 1
+    query = next(i for i, row in enumerate(producer["queries"])
+                 if row["near_stationary_reference_ticks_90k"])
+    sample = json.loads(read_image_route_review(job))["samples"][query]
+    assert sample["sequence_status"] == "unknown" and sample["raw_reference_ticks_90k"] is None
+    with np.load(job / "image-route-review/evidence.npz", allow_pickle=False) as evidence:
+        assert evidence["checked"][query].any() and not evidence["sequence_checked"][query].any()
+
+
 def test_uniform_pts_plan_uses_all_capture_extent_without_handpicked_indices():
     rows = tuple(
         dict(index=i, relative_ticks_90k=t)

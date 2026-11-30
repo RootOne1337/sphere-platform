@@ -22,8 +22,7 @@ EPISODE = "f3867238-d651-4ce0-9e71-e892ce6e28fb"
 GOAL = "7be1db61-acab-4c6b-8bea-b5330594fdcf"
 
 
-@unittest.skipUnless(AVAILABLE, "optional CPU vision dependencies required")
-class AnchoredTrackingTests(unittest.TestCase):
+class AnchoredTrackingFixture:
     def setUp(self):
         import cv2
         import numpy as np
@@ -76,6 +75,9 @@ class AnchoredTrackingTests(unittest.TestCase):
             self.assertEqual(pose.state, "localized" if i == 2 else "confirming")
             self.assertEqual(self.tracker.last_diagnostic["method"], "descriptor_pnp")
 
+
+@unittest.skipUnless(AVAILABLE, "optional CPU vision dependencies required")
+class AnchoredTrackingTests(AnchoredTrackingFixture, unittest.TestCase):
     def test_actual_lk_and_pnp_follow_existing_landmarks_without_new_descriptors(self):
         self.confirm()
         pose, center = self.observe()
@@ -181,56 +183,6 @@ class AnchoredTrackingTests(unittest.TestCase):
         self.assertGreaterEqual(pose.inliers, 24)
         self.assertEqual(self.tracker.last_diagnostic['method'], 'descriptor_pnp')
         self.assertEqual(self.tracker.last_diagnostic['flowBelowRequiredInliers'], 23)
-
-    def test_thinning_flow_refreshes_with_more_agreeing_current_anchors(self):
-        from unittest.mock import patch
-
-        self.confirm()
-        self.tracker.REFRESH_WEAK_FLOW = True
-        self.tracker._descriptor_at = self.now - .34
-        flow = self.tracker._flow
-
-        def thinning_flow():
-            center, rotation, _, error, ids, pixels = flow()
-            return center, rotation, 32, error, ids[:32], pixels[:32]
-
-        with patch.object(self.tracker, '_flow', side_effect=thinning_flow):
-            pose, _ = self.observe()
-
-        self.assertEqual(pose.state, "localized")
-        self.assertGreater(pose.inliers, 32)
-        self.assertIs(self.tracker.last_diagnostic["weakFlowRefreshAccepted"], True)
-        self.assertEqual(self.tracker.last_diagnostic["method"], "descriptor_pnp")
-        self.assertEqual(self.tracker._descriptor_at, self.now)
-
-    def test_disagreeing_refresh_does_not_replace_verified_flow_or_retry_on_every_frame(self):
-        from unittest.mock import patch
-
-        self.confirm()
-        self.tracker.REFRESH_WEAK_FLOW = True
-        descriptor_at = self.tracker._descriptor_at = self.now - .34
-        flow = self.tracker._flow
-
-        def thinning_flow():
-            center, rotation, _, error, ids, pixels = flow()
-            return center, rotation, 32, error, ids[:32], pixels[:32]
-
-        def disagreeing_descriptors():
-            center, rotation, _, error, ids, pixels = flow()
-            return center + [50., 0., 0.], rotation, len(ids), error, ids, pixels
-
-        with patch.object(self.tracker, '_flow', side_effect=thinning_flow), \
-                patch.object(self.tracker, '_solve_descriptors', side_effect=disagreeing_descriptors) as refresh:
-            pose, _ = self.observe()
-            self.assertIs(self.tracker.last_diagnostic["weakFlowRefreshAccepted"], False)
-            self.assertEqual(pose.state, "localized")
-            pose, _ = self.observe()
-            self.assertNotIn("weakFlowRefreshAccepted", self.tracker.last_diagnostic)
-            refresh.assert_called_once()
-
-        self.assertEqual(pose.state, "localized")
-        self.assertEqual(self.tracker.last_diagnostic["method"], "map_anchored_flow")
-        self.assertEqual(self.tracker._descriptor_at, descriptor_at)
 
     def test_spatial_retry_requires_a_recent_confirmed_reference_and_no_global_candidate(self):
         from unittest.mock import patch
@@ -385,3 +337,58 @@ class AnchoredTrackingTests(unittest.TestCase):
         self.assertEqual(self.tracker.candidate_limit, 3)
         self.assertIsNone(self.tracker.previous)
         self.assertIsNone(self.tracker._anchors)
+
+
+@unittest.skipUnless(AVAILABLE, "optional CPU vision dependencies required")
+class SynchronousWeakFlowRefreshTests(AnchoredTrackingFixture, unittest.TestCase):
+    """Current-frame descriptor refresh is specific to the synchronous tracker."""
+
+    def test_thinning_flow_refreshes_with_more_agreeing_current_anchors(self):
+        from unittest.mock import patch
+
+        self.confirm()
+        self.tracker.REFRESH_WEAK_FLOW = True
+        self.tracker._descriptor_at = self.now - .34
+        flow = self.tracker._flow
+
+        def thinning_flow():
+            center, rotation, _, error, ids, pixels = flow()
+            return center, rotation, 32, error, ids[:32], pixels[:32]
+
+        with patch.object(self.tracker, '_flow', side_effect=thinning_flow):
+            pose, _ = self.observe()
+
+        self.assertEqual(pose.state, "localized")
+        self.assertGreater(pose.inliers, 32)
+        self.assertIs(self.tracker.last_diagnostic["weakFlowRefreshAccepted"], True)
+        self.assertEqual(self.tracker.last_diagnostic["method"], "descriptor_pnp")
+        self.assertEqual(self.tracker._descriptor_at, self.now)
+
+    def test_disagreeing_refresh_does_not_replace_verified_flow_or_retry_on_every_frame(self):
+        from unittest.mock import patch
+
+        self.confirm()
+        self.tracker.REFRESH_WEAK_FLOW = True
+        descriptor_at = self.tracker._descriptor_at = self.now - .34
+        flow = self.tracker._flow
+
+        def thinning_flow():
+            center, rotation, _, error, ids, pixels = flow()
+            return center, rotation, 32, error, ids[:32], pixels[:32]
+
+        def disagreeing_descriptors():
+            center, rotation, _, error, ids, pixels = flow()
+            return center + [50., 0., 0.], rotation, len(ids), error, ids, pixels
+
+        with patch.object(self.tracker, '_flow', side_effect=thinning_flow), \
+                patch.object(self.tracker, '_solve_descriptors', side_effect=disagreeing_descriptors) as refresh:
+            pose, _ = self.observe()
+            self.assertIs(self.tracker.last_diagnostic["weakFlowRefreshAccepted"], False)
+            self.assertEqual(pose.state, "localized")
+            pose, _ = self.observe()
+            self.assertNotIn("weakFlowRefreshAccepted", self.tracker.last_diagnostic)
+            refresh.assert_called_once()
+
+        self.assertEqual(pose.state, "localized")
+        self.assertEqual(self.tracker.last_diagnostic["method"], "map_anchored_flow")
+        self.assertEqual(self.tracker._descriptor_at, descriptor_at)

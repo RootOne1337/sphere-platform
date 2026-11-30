@@ -129,10 +129,11 @@ def recover_with_learned(job, prepared, baseline, selected, source_start, source
                   selected=selected, models=[], baseline=None, chosen_model=None,
                   source_modified=False, poses_interpolated=False, physical_actions=0,
                   execution_qualified=False, network_downloads=False,
-                  device='cpu', max_features=1024)
+                  device=None, max_features=1024)
     write_json(folder / 'intent.json', dict(schema='sphere-learned-route-recovery-intent-v1',
                scope='OFFLINE_GEOMETRY_ONLY', selected=selected, physical_actions=0,
-               total_seconds=TOTAL_SECONDS, mapping_seconds=180, device='cpu', max_features=1024))
+               total_seconds=TOTAL_SECONDS, mapping_seconds=180, device='auto', max_features=1024,
+               gpu_memory_fraction=0.15))
     began = time.monotonic()
     token = None
     finished = threading.Event()
@@ -184,7 +185,8 @@ def recover_with_learned(job, prepared, baseline, selected, source_start, source
             bounded()
             progress('features', 0, selected)
             extract_and_match(ROOT, folder, folder / 'database.db', reader, token, bounded,
-                              progress=progress, max_features=1024, device=report['device'],filter_stationary=True)
+                              progress=progress, max_features=1024, device=report['device'],filter_stationary=True,
+                              memory_fraction=0.15)
             bounded()
             progress('cameras', 0, selected)
             (folder / 'models').mkdir()

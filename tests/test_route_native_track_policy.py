@@ -120,8 +120,15 @@ def test_actual_observation_audit_does_not_trust_low_cached_point_errors():
         for feature in image.points2D:
             feature.xy += [20.0, 0.0]
     assert all(point.error == 0.0 for point in rec.points3D.values())
-    with pytest.raises(ValueError, match="native_track_measured_support_failed"):
+    with pytest.raises(policy.NativeTrackMeasuredSupportError, match="native_track_measured_support_failed") as failure:
         policy.audit_native_model(rec)
+    diagnostic = failure.value.diagnostic
+    assert diagnostic["admission_effect"] == "rejected"
+    assert diagnostic["minimum_camera_support_4px"] == 0
+    assert diagnostic["cameras_below_minimum"] == 4
+    assert diagnostic["actual_reprojection_px"]["p95"] == pytest.approx(20.0)
+    assert diagnostic["actual_reprojection_px"]["maximum"] == pytest.approx(20.0)
+    assert diagnostic["worst_frames"][0]["image"] == "00000001.png"
 
 
 def test_cross_family_same_pixel_rows_do_not_inflate_independent_camera_support():
@@ -133,8 +140,60 @@ def test_cross_family_same_pixel_rows_do_not_inflate_independent_camera_support(
     assert policy.filter_whole_tracks(rec)["removed_count"] == 0
     # Every raw row has a valid reciprocal track, positive depth and zero
     # residual, but 20 raw rows measure only ten independent pixels/camera.
-    with pytest.raises(ValueError, match="native_track_measured_support_failed"):
+    with pytest.raises(policy.NativeTrackMeasuredSupportError, match="native_track_measured_support_failed") as failure:
         policy.audit_native_model(rec)
+    assert failure.value.diagnostic["minimum_camera_support_4px"] == 10
+    assert failure.value.diagnostic["actual_reprojection_px"]["maximum"] < 1e-10
+
+
+def test_one_bad_observation_rejects_even_with_sufficient_camera_support():
+    import json
+
+    rec = model()
+    rec.images[3].points2D[0].xy += [8.1, 0.0]
+    before = policy.native_identity_signature(rec)
+    with pytest.raises(policy.NativeTrackMeasuredSupportError) as failure:
+        policy.audit_native_model(rec)
+    diagnostic = failure.value.diagnostic
+    assert diagnostic["minimum_camera_support_4px"] == 19
+    assert diagnostic["cameras_below_minimum"] == 0
+    assert diagnostic["actual_reprojection_px"]["maximum"] == pytest.approx(8.1)
+    assert diagnostic["worst_frames"][0]["image_id"] == 3
+    assert diagnostic["thresholds"] == dict(minimum_camera_support_4px=15, mean_px=3.0, p95_px=4.0, maximum_px=8.0)
+    json.dumps(diagnostic, allow_nan=False)
+    assert policy.native_identity_signature(rec) == before
+
+
+def test_rejection_diagnostics_bound_frame_list_and_do_not_expose_paths():
+    import copy
+    import json
+
+    rec = model()
+    for identity in range(5, 16):
+        image = copy.deepcopy(rec.images[1])
+        image.image_id = identity
+        image.name = f"{identity:08}.png"
+        rec.images[identity] = image
+        for point in rec.points3D.values():
+            point.track.elements.append(SimpleNamespace(image_id=identity, point2D_idx=point.track.elements[0].point2D_idx))
+    rec.images[1].name = "../../private.png"
+    for image in rec.images.values():
+        for feature in image.points2D:
+            feature.xy += [20.0, 0.0]
+    for feature in rec.images[15].points2D:
+        feature.xy -= [20.0, 0.0]
+    rec.images[15].points2D[0].xy += [100.1, 0.0]
+    with pytest.raises(policy.NativeTrackMeasuredSupportError) as failure:
+        policy.audit_native_model(rec)
+    diagnostic = failure.value.diagnostic
+    assert diagnostic["frame_count"] == 15
+    assert len(diagnostic["worst_frames"]) == 12
+    assert diagnostic["worst_frames_truncated"] is True
+    assert diagnostic["worst_frames"][0]["image"] is None
+    assert all(row["image_id"] != 15 for row in diagnostic["worst_frames"])
+    assert diagnostic["highest_maximum_frame"]["image_id"] == 15
+    assert diagnostic["highest_maximum_frame"]["maximum_px"] == pytest.approx(100.1)
+    assert "private" not in json.dumps(diagnostic, allow_nan=False)
 
 
 def test_physical_pixel_aliases_are_measured_without_editing_rows_or_points():

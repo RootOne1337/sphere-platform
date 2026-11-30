@@ -14,12 +14,27 @@ for(const code of ['route_alternative_native_binding','route_alternative_native_
 for(const code of ['route_preparation_source_changed','route_preparation_intent_source_changed'])errorLabels[code]='привязка карты к выбранной геометрии изменилась';
 export const navigationPhaseLabel=(phase:string|null|undefined)=>phase?(phaseLabels[phase]??'состояние уточняется'):'не прочитана';
 export const navigationErrorLabel=(code:string)=>errorLabels[code]??'причину можно проверить в диагностике';
+const resourceFindingLabels:Record<string,string>={commit_headroom_low:'не хватило запаса выделенной виртуальной памяти Windows (commit)',ram_headroom_low:'не хватило доступной физической ОЗУ',disk_headroom_low:'не хватило свободного места на диске',memory_measurement_unavailable:'замер ОЗУ недоступен',commit_measurement_unavailable:'замер commit недоступен',disk_measurement_unavailable:'замер свободного места недоступен',volume_health_unavailable:'проверка тома недоступна',volume_not_ready:'том не готов',unsupported_host:'платформа не поддерживается'};
+/** Saved reason codes are evidence from the attempt, never a current measurement. */
+export function resourceFindingsDetail(codes:unknown):string {
+  if(codes==null)return '';
+  if(!Array.isArray(codes))return ' Причину ресурсной проверки не удалось расшифровать.';
+  const labels:string[]=[];let unknown=codes.length>32;
+  for(const code of codes.slice(0,32)){
+    if(typeof code==='string'&&Object.prototype.hasOwnProperty.call(resourceFindingLabels,code)){
+      const label=resourceFindingLabels[code];if(!labels.includes(label))labels.push(label);
+    }else unknown=true;
+  }
+  return `${labels.length?` Во время обработки зафиксировано: ${labels.join('; ')}.`:''}${unknown?' Не все причины ресурсной проверки удалось расшифровать.':''}`;
+}
 export function routeReadinessIssue(source:ReconstructionState|null,assets:NavigationState|null):string|null {
   if(assets?.phase==='ready')return null;
   if(!assets)return 'Проверяем состояние обработки выбранной записи…';
   if(assets.phase==='awaiting_qualification')return 'Карта построена. Проверка узнавания новых кадров ещё не подтверждена; движение не запускается.';
   if(['pending_auto_prepare','preparing','features'].includes(assets.phase))return 'Запись обрабатывается автоматически. Карта ориентиров ещё строится.';
-  if(source?.phase==='failed'&&source.error==='resource_guard')return 'Подготовка выбранной попытки остановлена ресурсной проверкой. Это сохранённый результат проверки, а не текущий замер свободной ОЗУ. Карта управления этой попытки не создана. Если схема сохранена, она доступна для просмотра. Исходное видео сохранено. Откройте «Библиотека», чтобы проверить или подготовить отдельную попытку.';
+  if(source?.phase==='failed'&&source.error==='resource_guard'){
+    return `Подготовка выбранной попытки остановлена ресурсной проверкой.${resourceFindingsDetail(source.resource_findings)} Это сохранённый результат проверки, а не текущий замер свободной ОЗУ или commit. Карта управления этой попытки не создана. Если схема сохранена, она доступна для просмотра. Исходное видео сохранено. Откройте «Библиотека», чтобы проверить или подготовить отдельную попытку.`;
+  }
   const quality=source?.quality,coverage=quality?` Восстановлено ${quality.registered} из ${quality.selected} ракурсов.`:'';
   if(assets.error==='route_camera_motion_requires_review'||cameraMotionRequiresReview(source?.camera_motion))return `Автоматическая подготовка остановлена: восстановленная траектория содержит подозрительные скачки.${coverage} Исходное видео сохранено; требуется восстановление геометрии, а не повторное нажатие подготовки.`;
   if(assets.error)return `Карта не готова: ${navigationErrorLabel(assets.error)}.${coverage} Исходное видео сохранено.`;

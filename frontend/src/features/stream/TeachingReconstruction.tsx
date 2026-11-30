@@ -7,7 +7,7 @@ import {Button} from '@/components/ui/button';
 import {boundHudTelemetry,hudChart,processingSurface,reconstructionRequest,ReconstructionResponseError,terminalReconstruction,uploadReconstruction,type ReconstructionJob,type ReconstructionState} from './reconstructionClient';
 import {automaticReconstructionStopped,ensureAutomaticReconstructionLink,listReconstructionLinks,readReconstructionLink,saveReconstructionLink,stopAutomaticReconstruction,validReconstructionJob} from './reconstructionLink';
 import ReferenceComparison from './ReferenceComparison';
-import {cameraMotionRequiresReview,navigationErrorLabel,navigationPhaseLabel,routeCoverageLabel,prepareRoute as prepareRouteIntent,preparationError,preparationQuotaReached} from './routePreparation';
+import {cameraMotionRequiresReview,navigationErrorLabel,navigationPhaseLabel,resourceFindingsDetail,routeCoverageLabel,prepareRoute as prepareRouteIntent,preparationError,preparationQuotaReached} from './routePreparation';
 import {newAutomaticReconstruction,queueWait,recordingPreparationMask} from './teachingQueue';
 import type {TeachingLibraryRecord} from './teachingLibrary';
 import {assertReconstructionSource,routeSourceMismatch} from './routeSourceBinding';
@@ -52,6 +52,10 @@ reasons.lightglue_source_mismatch='Версия локального инстр�
 reasons.lightglue_gpu_unavailable='GPU для сопоставления ракурсов недоступен. Запись сохранена.';
 reasons.learned_matching_timeout='Сопоставление ракурсов достигло лимита времени. Промежуточные материалы сохранены.';
 reasons.reference_evaluation_failed='Не удалось завершить проверку рендера по исходным ракурсам. Качество не подтверждено.';
+function reconstructionErrorLabel(status:ReconstructionState):string {
+  if(status.error==='resource_guard')return `Ресурсная проверка остановила эту попытку обработки.${resourceFindingsDetail(status.resource_findings)} Это сохранённый результат проверки, а не текущий замер свободной памяти.`;
+  return reasons[status.error??'']??status.error??'';
+}
 export function TeachingReconstruction({clip,scope,folder,complete,hudHidden=false,hudHiddenView,onBusyChange,onRouteChange,visible=true,sourceManifestSha=null,selectedTicks=null,onSeekCamera,validTicks,sourcePreview,alternativeCameraCount=null,autoPrepare=false,onAutoPrepareConsumed,manageAutomaticPreparation=true,processingJobId,presentation='full',selectedGeometry,sceneContainer}:{clip:string;scope:string;folder:()=>FileSystemDirectoryHandle|null;complete:boolean;hudHidden?:boolean;hudHiddenView?:TeachingLibraryRecord['hudHiddenView'];onBusyChange:(busy:boolean)=>void;onRouteChange?:(job:ReconstructionJob|null)=>void;visible?:boolean;sourceManifestSha?:string|null;selectedTicks?:number|null;onSeekCamera?:(ticks:number)=>void;validTicks?:ReadonlySet<number>;sourcePreview?:ReactNode;alternativeCameraCount?:number|null;autoPrepare?:boolean;onAutoPrepareConsumed?:()=>void;manageAutomaticPreparation?:boolean;processingJobId?:string;presentation?:'full'|'compact';selectedGeometry?:SceneGeometrySelection|null;sceneContainer?:HTMLElement|null}) {
   const [job,setJob]=useState<ReconstructionJob|null>(null),[storedStatus,setStoredStatus]=useState<ReconstructionState|null>(null),[statusIdentity,setStatusIdentity]=useState<string|null>(null),[error,setError]=useState<string|null>(null);
   const jobIdentity=job?`${job.id}:${job.key}`:null;
@@ -302,7 +306,7 @@ export function TeachingReconstruction({clip,scope,folder,complete,hudHidden=fal
       notices={<>
         {error&&<p role="alert" className="text-destructive">{error}</p>}
         {preparationNotice&&preparationNotice.jobId===job?.id&&<p role="alert" className="text-destructive">{preparationNotice.message}</p>}
-        {status?.error&&<p role="alert" className="text-destructive">{reasons[status.error]??status.error} Исходное видео сохранено.</p>}
+        {status?.error&&<p role="alert" className="text-destructive">{reconstructionErrorLabel(status)} Исходное видео сохранено.</p>}
         {mayInspectPrior&&priorResults.length>0&&<section aria-label="Сохранённые результаты предыдущих попыток" className="space-y-2 rounded-lg border border-cyan-500/25 bg-cyan-500/5 p-3">
           <p className="font-medium">Предыдущий результат этой записи сохранён</p><p>Новая попытка не заменила его. Можно открыть результат без повторной обработки.</p>
           {priorResults.map(item=><div key={item.job.id} className="space-y-1 border-t border-border pt-2">
@@ -370,7 +374,7 @@ export function TeachingReconstruction({clip,scope,folder,complete,hudHidden=fal
     <HudSpeedCard telemetry={status?.telemetry} sourceManifestSha={sourceManifestSha}/>
     {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}
     {preparationNotice&&preparationNotice.jobId===job?.id&&<p role="alert" className="text-sm text-destructive">{preparationNotice.message}</p>}
-    {status?.error&&<p role="alert" className="text-sm text-destructive">{reasons[status.error]??status.error} Исходное видео не изменено.</p>}
+    {status?.error&&<p role="alert" className="text-sm text-destructive">{reconstructionErrorLabel(status)} Исходное видео не изменено.</p>}
     {status?.dense_partial_available&&status.checkpoint&&<p role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm">Доступна проверенная промежуточная сцена: {status.checkpoint.steps} / {status.checkpoint.target_steps} итераций. Обработка не завершена успешно; это не окончательный результат.</p>}
     {status?.quality&&<p className="text-xs text-muted-foreground">Камеры {status.quality.registered}/{status.quality.selected} · покрытие {(status.quality.coverage*100).toFixed(0)}% · ошибка {status.quality.mean_reprojection_px.toFixed(2)} px</p>}
     {cameraMotionRequiresReview(status?.camera_motion)&&<p role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs leading-5 text-amber-500">Расчёт камер дал неоднозначный путь{status?.camera_motion?.rapid_reversals?`: ${status.camera_motion.rapid_reversals} подозрительных обратных скачка`:''}. Это диагностика восстановленных поз, а не утверждение о ваших движениях. Исходное видео сохранено. Движение по этой версии карты пока выключено.</p>}

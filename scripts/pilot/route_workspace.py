@@ -68,7 +68,7 @@ def route_resource_profile(job, kind='features'):
         required = max(6., math.ceil((4+1.5+(3*size+tables)/1024**3)*4)/4)
     return dict(kind='route_features', minRamGiB=required, hostReserveGiB=4.,
                 sourceVideoBytes=size, maxViews=256, maxFeaturesPerView=2048,
-                modelLoaded=False, maxCommitPercent=85)
+                modelLoaded=False, maxCommitPercent=90)
 
 
 def resource_checkpoint(folder, *, profile=None, snapshot=None):
@@ -95,7 +95,7 @@ def resource_checkpoint(folder, *, profile=None, snapshot=None):
         raise ValueError('route_resource_profile')
     commit_max=85 if profile is None else profile.get('maxCommitPercent',85)
     if (type(commit_max) not in {int,float} or not 0<commit_max<=90
-            or commit_max!=85 and (profile is None or profile.get('kind')!='route_live')):
+            or commit_max!=85 and (profile is None or profile.get('kind') not in {'route_live', 'route_features'})):
         raise ValueError('route_resource_profile')
     findings = evaluate(snapshot, min_ram_gib=minimum, min_disk_gib=disk_minimum,max_commit_percent=commit_max)
     if (snapshot.get('system')=='Windows' and type(snapshot.get('committedBytes'))is int

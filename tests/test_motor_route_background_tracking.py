@@ -1,5 +1,6 @@
 """Current-image PnP stays mandatory while the one global query runs."""
 from concurrent.futures import Future
+from unittest.mock import patch
 
 from motor_worker.route_background_tracking import BackgroundVerifiedRouteLocalizer
 from tests import test_motor_route_tracking as base
@@ -48,6 +49,25 @@ class BackgroundTrackingTests(base.AnchoredTrackingTests):
         self.assertEqual(len(self.executor.calls), 1)
         self.assertEqual(self.global_calls, 3)
         self.np.testing.assert_allclose(pose.center, center, atol=.04)
+
+    def test_thinning_flow_uses_current_pose_while_descriptor_verification_waits(self):
+        self.confirm()
+        descriptor_at = self.tracker._descriptor_at = self.now - .34
+        flow = self.tracker._flow
+
+        def thinning_flow():
+            center, rotation, _, error, ids, pixels = flow()
+            return center, rotation, 32, error, ids[:32], pixels[:32]
+
+        with patch.object(self.tracker, '_flow', side_effect=thinning_flow):
+            pose, center = self.observe()
+
+        self.assertEqual((pose.state, pose.inliers), ('localized', 32))
+        self.np.testing.assert_allclose(pose.center, center, atol=.04)
+        self.assertTrue(self.tracker.last_diagnostic['backgroundSubmitted'])
+        self.assertEqual(self.tracker._descriptor_at, descriptor_at)
+        self.assertEqual(self.global_calls, 3)
+        self.assertEqual(len(self.executor.calls), 1)
 
     def test_success_reanchors_old_query_then_solves_current_image(self):
         pending = self.pending()

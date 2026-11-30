@@ -23,6 +23,7 @@ def test_isolated_decoder_is_available_to_hud_before_image_indexing_or_sfm(
     monkeypatch.delitem(sys.modules, 'av', raising=False)
     monkeypatch.setattr(reconstruct_route, 'TOOLS', tools)
     monkeypatch.setattr(reconstruct_route, 'checkpoint', lambda _: None)
+    monkeypatch.setattr(reconstruct_route, 'make_observation_checkpoint', lambda _: lambda: calls.append('hud_checkpoint'))
     monkeypatch.setattr(reconstruct_route, 'state', lambda *a, **k: None)
     monkeypatch.setattr(reconstruct_route, 'validate_browser', lambda _: SimpleNamespace(
         frames=[{'relative_ticks_90k': 10*90000}]))
@@ -40,7 +41,8 @@ def test_isolated_decoder_is_available_to_hud_before_image_indexing_or_sfm(
     monkeypatch.setattr(reconstruct_route, '_reconstruct', lambda *a, **k: calls.append('sfm'))
     try:
         reconstruct_route._reconstruct_with_telemetry(tmp_path, 'game', 30000, route_only=route_only)
-        assert calls == (['hud_decoder', 'sfm'] if route_only else ['hud_decoder', 'image_index', 'sfm'])
+        assert calls == (['hud_checkpoint', 'hud_decoder', 'sfm'] if route_only
+                         else ['hud_checkpoint', 'hud_decoder', 'image_index', 'sfm'])
         reconstruct_route.initialize_reconstruction_tools()
         assert sys.path.count(str(isolated)) == 1
     finally:

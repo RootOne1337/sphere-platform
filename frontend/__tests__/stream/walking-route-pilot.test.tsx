@@ -469,23 +469,35 @@ test('camera mode blocks start until its separate free-screen area is calibrated
 });
 
 test('negotiated binary JPEG avoids base64 and keeps session/epoch/sequence binding',async()=>{
+  jest.spyOn(performance,'now').mockReturnValue(1000);
+  const reader=jest.spyOn(FileReader.prototype,'readAsDataURL');
   const original=jest.mocked(reconstructionRequest).getMockImplementation()!;
   jest.mocked(reconstructionRequest).mockImplementation(async(path,target,init)=>{
     if(path.endsWith('/observe-jpeg')){
       const h=new Headers(init?.headers);
-      expect(init?.body).toBeInstanceOf(Blob);expect(h.get('Content-Type')).toBe('image/jpeg');
-      expect(h.get('X-Route-Session')).toBe('c'.repeat(32));expect(h.get('X-Capture-Epoch')).toBe(binding.captureEpoch);
       return original(path.replace('/observe-jpeg','/observe'),target,{body:JSON.stringify({sequence:Number(h.get('X-Frame-Sequence'))})});
     }
     const response=await original(path,target,init);
     if(!path.endsWith('/walk-start'))return response;
     return {json:async()=>({...await response.json(),observationProtocol:'jpeg_binary_v1'})} as Response;
   });
-  const reader=jest.spyOn(FileReader.prototype,'readAsDataURL');view();
-  fireEvent.click(screen.getByRole('checkbox',{name:/Диагностика: до 60 кадров/}));start();
-  await waitFor(()=>expect(lease.set).toHaveBeenCalled());
+  view();
+  const diagnosticFrames=screen.getByRole('checkbox',{name:/Диагностика: до 60 кадров/});
+  fireEvent.click(diagnosticFrames);
+  expect(diagnosticFrames).not.toBeChecked();
+  start();
+  await waitFor(()=>expect(lease.set).toHaveBeenCalledWith([.05,-.2]));
+  const calls=jest.mocked(reconstructionRequest).mock.calls;
+  const request=calls.find(([path])=>path.endsWith('/observe-jpeg'));
+  expect(request).toBeDefined();
+  expect(calls.some(([path])=>path.endsWith('/observe'))).toBe(false);
+  const init=request?.[2],headers=new Headers(init?.headers);
+  expect(init?.body).toBeInstanceOf(Blob);
+  expect(headers.get('Content-Type')).toBe('image/jpeg');
+  expect(headers.get('X-Route-Session')).toBe('c'.repeat(32));
+  expect(headers.get('X-Capture-Epoch')).toBe(binding.captureEpoch);
+  expect(headers.get('X-Frame-Sequence')).toBe('1');
   expect(reader).not.toHaveBeenCalled();
-  expect(jest.mocked(reconstructionRequest).mock.calls.some(([path])=>path.endsWith('/observe-jpeg'))).toBe(true);
   fireEvent.keyDown(window,{code:'Escape'});await screen.findByText('Освобождение: CLOSED');
 });
 test('camera pulse is a separate acknowledged operation while the movement stick is neutral',async()=>{

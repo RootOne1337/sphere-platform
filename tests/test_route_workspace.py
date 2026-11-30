@@ -40,6 +40,25 @@ class RouteWorkspaceTests(unittest.TestCase):
         snapshot['committedBytes']=90*2**30
         self.assertIn('commit_headroom_low',evaluate(snapshot,min_ram_gib=profile['minRamGiB']))
 
+    def test_features_allow_recorded_commit_pressure_only_with_absolute_reserves(self):
+        (self.job/'input/video.h264').write_bytes(b'x'*1024)
+        profile=route_resource_profile(self.job)
+        self.assertEqual(profile['maxCommitPercent'],90)
+        snapshot=dict(system='Windows',freeDiskBytes=33041375232,availableRamBytes=13671186432,
+            totalRamBytes=50668236800,committedBytes=81136599040,commitLimitBytes=93490872320,
+            volumeHealthStatus='Healthy',volumeOperationalStatus=['OK'])
+        resource_checkpoint(self.job,profile=profile,snapshot=snapshot)
+        # Percentage alone cannot waive the independent absolute commit reserve.
+        small_limit=snapshot|{'committedBytes':17*2**30,'commitLimitBytes':20*2**30}
+        with self.assertRaisesRegex(RuntimeError,'resource_guard'):
+            resource_checkpoint(self.job,profile=profile,snapshot=small_limit)
+        with self.assertRaisesRegex(RuntimeError,'resource_guard'):
+            resource_checkpoint(self.job,profile=profile,snapshot=snapshot|{'availableRamBytes':int(profile['minRamGiB']*2**30)-1})
+        with self.assertRaisesRegex(RuntimeError,'resource_guard'):
+            resource_checkpoint(self.job,profile=profile,snapshot=snapshot|{'committedBytes':int(.9*snapshot['commitLimitBytes'])+1})
+        with self.assertRaisesRegex(ValueError,'route_resource_profile'):
+            resource_checkpoint(self.job,profile=profile|{'maxCommitPercent':91},snapshot=snapshot)
+
     def test_unknown_or_large_capture_keeps_a_conservative_budget(self):
         self.assertEqual(route_resource_profile(self.job)['minRamGiB'],12)
         with patch.object(Path,'stat',return_value=type('Stat',(),{'st_size':2**31,'st_mode':0o100644})()):

@@ -155,6 +155,7 @@ test('a selected local geometry file opens the matching route and rejects other 
   const makeFile=(value:unknown)=>{const content=JSON.stringify(value),result=new File([content],'geometry.json',{type:'application/json'});Object.defineProperty(result,'text',{value:async()=>content});return result;};
   fireEvent.change(picker,{target:{files:[makeFile(scene)]}});
   fireEvent.click(await screen.findByRole('button',{name:/исходный кадр 2/i}));
+  expect(screen.queryByText(/Движение камеры требует проверки/)).not.toBeInTheDocument();
   await waitFor(()=>expect(screen.getByLabelText('Время записи импортированной схемы')).toHaveValue('1'));
   expect(screen.getByLabelText('Время записанного прохода')).toHaveValue('1');
   fireEvent.change(picker,{target:{files:[makeFile({...scene,source_manifest_sha256:'f'.repeat(64)})]}});
@@ -188,6 +189,34 @@ test('a saved alternative opens automatically from the linked job without a file
     `/jobs/${job.id}/geometry-alternatives`,`/jobs/${job.id}`,`/jobs/${job.id}/geometry-alternatives/improved-v1`]);
 });
 
+test('a resource-blocked primary remains diagnostic without inventing a motion warning',async()=>{
+  const {manifest}=await library(),source=await hash(manifest),job={id:'c'.repeat(32),key:'d'.repeat(64)};
+  const scene={schema:'sphere-recovered-scene-v1',source_manifest_sha256:source,
+    cameras:[{center:[0,0,0],ticks_90k:0},{center:[1,0,0],ticks_90k:90000}],points:[[1,2,3,255,255,255]]};
+  jest.mocked(reconstructionRequest).mockImplementation(async(path)=>({json:async()=>path.endsWith('/geometry-alternatives')?
+    {alternatives:[]}:path===`/jobs/${job.id}`?{source_manifest_sha256:source,navigation:{phase:'failed',error:'resource_guard'},geometry_available:true}:scene}) as Response);
+  function Linked(props:Parameters<typeof TeachingReconstruction>[0]){React.useEffect(()=>{props.onRouteChange?.(job);},[props.onRouteChange]);return <></>;}
+  jest.mocked(TeachingReconstruction).mockImplementation(props=><Linked {...props}/>);
+  render(<TeachingReview selected={id} refresh={0} onSelect={jest.fn()} storageScope={scope}/>);
+  await screen.findByText('Текущая реконструкция связана с исходной записью.');
+  expect(screen.getByLabelText('Источник геометрии всех просмотров')).toHaveTextContent('Основная реконструкция · проверка');
+  expect(screen.queryByText(/Движение камеры требует проверки/)).not.toBeInTheDocument();
+  expect(screen.getByLabelText('Обзор ориентиров и камер').querySelector('line[stroke-dasharray="3 6"]')).not.toBeInTheDocument();
+});
+
+test('a measured primary camera motion warning is still displayed',async()=>{
+  const {manifest}=await library(),source=await hash(manifest),job={id:'c'.repeat(32),key:'d'.repeat(64)};
+  const scene={schema:'sphere-recovered-scene-v1',source_manifest_sha256:source,
+    cameras:[{center:[0,0,0],ticks_90k:0},{center:[1,0,0],ticks_90k:90000}],points:[[1,2,3,255,255,255]]};
+  jest.mocked(reconstructionRequest).mockImplementation(async(path)=>({json:async()=>path.endsWith('/geometry-alternatives')?
+    {alternatives:[]}:path===`/jobs/${job.id}`?{source_manifest_sha256:source,navigation:{phase:'failed'},geometry_available:true,camera_motion:{warning:null,rapid_reversals:1}}:scene}) as Response);
+  function Linked(props:Parameters<typeof TeachingReconstruction>[0]){React.useEffect(()=>{props.onRouteChange?.(job);},[props.onRouteChange]);return <></>;}
+  jest.mocked(TeachingReconstruction).mockImplementation(props=><Linked {...props}/>);
+  render(<TeachingReview selected={id} refresh={0} onSelect={jest.fn()} storageScope={scope}/>);
+  expect(await screen.findByText(/Движение камеры требует проверки/)).toBeInTheDocument();
+  expect(screen.getByLabelText('Обзор ориентиров и камер').querySelector('line[stroke-dasharray="3 6"]')).toBeInTheDocument();
+});
+
 test('the current prepared map takes precedence over a stale experimental geometry',async()=>{
   const {manifest}=await library(),source=await hash(manifest),job={id:'c'.repeat(32),key:'d'.repeat(64)};
   const scene={schema:'sphere-recovered-scene-v1',source_manifest_sha256:source,
@@ -199,14 +228,18 @@ test('the current prepared map takes precedence over a stale experimental geomet
   jest.mocked(TeachingReconstruction).mockImplementation(props=><Linked {...props}/>);
   render(<TeachingReview selected={id} refresh={0} onSelect={jest.fn()} storageScope={scope}/>);
   await screen.findByText('Текущая реконструкция связана с исходной записью.');
+  expect(screen.queryByText(/Движение камеры требует проверки/)).not.toBeInTheDocument();
   const select=screen.getByLabelText('Сохранённая схема ориентиров');
   expect(select).toHaveValue('primary');
   expect(jest.mocked(reconstructionRequest).mock.calls.map(call=>call[0])).toContain(`/jobs/${job.id}/geometry`);
   expect(jest.mocked(reconstructionRequest).mock.calls.map(call=>call[0])).not.toContain(`/jobs/${job.id}/geometry-alternatives/old-experiment`);
   fireEvent.change(select,{target:{value:'old-experiment'}});
   await screen.findByText('Сохранённая экспериментальная схема связана с исходной записью.');
+  expect(screen.queryByText(/Движение камеры требует проверки/)).not.toBeInTheDocument();
+  expect(screen.getByLabelText('Обзор ориентиров и камер').querySelector('line[stroke-dasharray="3 6"]')).not.toBeInTheDocument();
   fireEvent.change(select,{target:{value:'primary'}});
   await screen.findByText('Текущая реконструкция связана с исходной записью.');
+  expect(screen.queryByText(/Движение камеры требует проверки/)).not.toBeInTheDocument();
 });
 test('recommendation is explicit and never overrides operator or an accepted primary',()=>{
   const items=[{id:'old',cameras:163,points:5544},{id:'new',cameras:163,points:15041}];

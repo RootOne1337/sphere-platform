@@ -273,6 +273,88 @@ def test_refused_optional_model_load_keeps_first_pass_evidence(tmp_path,monkeypa
     assert not (job/'sparse-receipt.json').exists()
 
 
+def test_learned_refusal_can_finish_only_with_cpu_admitted_complete_endpoint_candidate(tmp_path, monkeypatch):
+    from scripts.pilot import route_endpoint_resection, route_learned_recovery
+    job, calls = setup_pipeline(tmp_path, monkeypatch)
+    baseline = sys.modules['pycolmap'].incremental_mapping()[0]
+    baseline.num_reg_images = lambda: 10
+    candidate = SimpleNamespace(num_reg_images=lambda: 12, num_points3D=lambda: 650,
+        compute_mean_reprojection_error=lambda: .9,
+        write=lambda _: calls.append('write_model'), export_PLY=lambda _: calls.append('write_points'))
+    original = pipeline.model_assessment
+    def assess(model, *args, **kwargs):
+        geometry, report = original(model, *args, **kwargs)
+        if model is candidate:
+            report.update(route_admissible=True, scene_admissible=True, conditioning=dict(passed=True))
+        return geometry, report
+    monkeypatch.setattr(pipeline, 'model_assessment', assess)
+    monkeypatch.setattr(route_learned_recovery, 'recover_with_learned',
+                        lambda *a, **k: (_ for _ in ()).throw(RuntimeError('resource_guard')))
+    checks = []
+    monkeypatch.setattr(pipeline, 'checkpoint', lambda _job: checks.append('cpu'))
+    def endpoints(_job, _prepared, model, *args, **kwargs):
+        assert model is baseline and checks
+        calls.append('endpoint_resection')
+        return candidate, dict(accepted=True, frames=[dict(accepted=True)],
+            namespace='ENDPOINT_LK', further_original_db_matching=False,
+            poses_interpolated=False, execution_qualified=False)
+    monkeypatch.setattr(route_endpoint_resection, 'repair_endpoints', endpoints)
+    pipeline.reconstruct(job, 'game', 30000, route_only=True)
+    assert calls == ['endpoint_resection', 'write_model', 'write_points', 'sealed']
+    quality = json.loads((job / 'quality.json').read_text())
+    assert quality['selection']['route_admissible']
+    assert quality['learned_recovery']['reason'] == 'resource_guard_cpu_endpoint_accepted'
+    assert quality['learned_recovery']['error_code'] == 'resource_guard'
+    assert quality['endpoint_resection']['accepted'] is True
+
+
+@pytest.mark.parametrize('outcome', ['cpu_refused', 'endpoint_rejected', 'candidate_unqualified', 'cancelled'])
+def test_learned_refusal_never_seals_unqualified_or_unadmitted_cpu_fallback(tmp_path, monkeypatch, outcome):
+    from scripts.pilot import route_endpoint_resection, route_learned_recovery
+    job, calls = setup_pipeline(tmp_path, monkeypatch)
+    baseline = sys.modules['pycolmap'].incremental_mapping()[0]
+    baseline.num_reg_images = lambda: 10
+    reason = 'cancelled' if outcome == 'cancelled' else 'resource_guard'
+    def refused(*args, **kwargs):
+        if outcome == 'cpu_refused':
+            monkeypatch.setattr(pipeline, 'checkpoint', lambda _: (_ for _ in ()).throw(RuntimeError('resource_guard')))
+        raise RuntimeError(reason)
+    monkeypatch.setattr(route_learned_recovery, 'recover_with_learned', refused)
+    def endpoints(*args, **kwargs):
+        calls.append('endpoint_resection')
+        return baseline, dict(accepted=outcome == 'candidate_unqualified', frames=[])
+    monkeypatch.setattr(route_endpoint_resection, 'repair_endpoints', endpoints)
+    with pytest.raises(RuntimeError, match=reason):
+        pipeline.reconstruct(job, 'game', 30000, route_only=True)
+    assert calls == (['endpoint_resection'] if outcome in {'endpoint_rejected', 'candidate_unqualified'} else [])
+    assert json.loads((job / 'quality.json').read_text())['first_pass_only']
+    assert not (job / 'sparse-receipt.json').exists()
+
+
+def test_learned_refusal_skips_endpoint_when_its_maximum_cannot_reach_quality_gate(tmp_path, monkeypatch):
+    from scripts.pilot import route_endpoint_resection, route_learned_recovery
+    job, calls = setup_pipeline(tmp_path, monkeypatch)
+    baseline = sys.modules['pycolmap'].incremental_mapping()[0]
+    baseline.num_reg_images = lambda: 10
+    original_prepare = pipeline.prepare_browser
+    def prepare(*args, **kwargs):
+        original_prepare(*args, **kwargs)
+        images = args[1] / 'images'
+        for index in range(12, 30):
+            (images / f'{index:08}.png').write_bytes(b'RGB')
+    monkeypatch.setattr(pipeline, 'prepare_browser', prepare)
+    monkeypatch.setattr(route_learned_recovery, 'recover_with_learned',
+                        lambda *a, **k: (_ for _ in ()).throw(RuntimeError('resource_guard')))
+    monkeypatch.setattr(route_endpoint_resection, 'repair_endpoints',
+                        lambda *a, **k: pytest.fail('10 + at most 8 cannot cover 70% of 30 views'))
+    with pytest.raises(RuntimeError, match='resource_guard'):
+        pipeline.reconstruct(job, 'game', 30000, route_only=True)
+    assert not calls
+    assert (job / 'geometry.json').is_file()
+    assert json.loads((job / 'quality.json').read_text())['first_pass_only']
+    assert not (job / 'sparse-receipt.json').exists()
+
+
 def test_recovery_mutating_same_model_forces_reassessment(tmp_path, monkeypatch):
     from scripts.pilot import route_learned_recovery
     job, calls = setup_pipeline(tmp_path, monkeypatch)

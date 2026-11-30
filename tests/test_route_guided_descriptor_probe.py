@@ -18,7 +18,8 @@ def fixture():
     world = (np.column_stack((pixels, np.ones(len(pixels)))) @ np.linalg.inv(camera).T) * depth
     descriptors = np.eye(len(indices), 128, dtype=np.float32)
     localizer = SimpleNamespace(cv=cv, np=np, xyz=world, K=camera, descriptors=descriptors,
-                               visibility=np.ones((4, len(indices))), lengths=np.array([.4, .4, .4]))
+                               visibility=np.ones((4, len(indices))), lengths=np.array([.4, .4, .4]),
+                               last_diagnostic={})
     localizer._nearest = lambda center: (0, 0., 0.)
     localizer._verify_correspondences = lambda xyz, xy: RouteLocalizer._verify_correspondences(localizer, xyz, xy)
     seed = (np.zeros(3), np.eye(3), 24, 0., indices[:24], pixels[:24])

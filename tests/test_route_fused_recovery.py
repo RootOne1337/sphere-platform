@@ -554,6 +554,29 @@ def orchestration(
     return job, prepared, baseline, candidate, calls, run
 
 
+def test_measured_support_rejection_preserves_baseline_and_saves_diagnostic(tmp_path, monkeypatch):
+    from scripts.pilot import route_native_track_policy as policy
+
+    job, prepared, baseline, _, _, run = orchestration(tmp_path, monkeypatch)
+    source_hash = hashlib.sha256((prepared / "database.db").read_bytes()).hexdigest()
+    diagnostic = dict(schema="sphere-native-measured-support-failure-v1", admission_effect="rejected",
+                      execution_qualified=False, minimum_camera_support_4px=14,
+                      actual_reprojection_px=dict(mean=1.0, median=1.0, p95=2.0, maximum=3.0),
+                      worst_frames=[dict(image_id=1, image="00000001.png", support_4px=14)])
+
+    def refuse(*args, **kwargs):
+        raise policy.NativeTrackMeasuredSupportError(diagnostic)
+
+    monkeypatch.setattr(policy, "audit_native_model", refuse)
+    chosen, report = run()
+    saved = json.loads((prepared / "fused-recovery/result.json").read_bytes())
+    assert chosen is baseline and report["accepted"] is False
+    assert report["reason"] == "native_track_measured_support_failed"
+    assert saved["native_track_failure_diagnostic"] == diagnostic
+    assert saved["source_modified"] is False
+    assert hashlib.sha256((prepared / "database.db").read_bytes()).hexdigest() == source_hash
+
+
 def test_successful_engine_uses_existing_admission_and_seals_native_bundle_without_source_video_copy(
     tmp_path, monkeypatch
 ):
@@ -562,6 +585,14 @@ def test_successful_engine_uses_existing_admission_and_seals_native_bundle_witho
     assert chosen is candidate and chosen is not baseline and report["accepted"]
     assert report["source_modified"] is False and report["execution_qualified"] is False
     assert [row[0] for row in calls] == ["verify", "calibrate", "global-map", "fixed-k-ba"]
+    assert [(row[0], row[2]) for row in calls] == [
+        ("verify", 45), ("calibrate", 120), ("global-map", 300), ("fixed-k-ba", 60)
+    ]
+    intent = json.loads((prepared / "fused-recovery/intent.json").read_bytes())
+    assert intent["maximum_seconds"] == 900
+    assert intent["calibration_seconds"] == 120
+    assert intent["native_global_seconds"] == 300
+    assert intent["fixed_k_ba_seconds"] == 60
     global_arguments = [str(v) for v in calls[2][1]]
     assert global_arguments[global_arguments.index("--GlobalMapper.gp_use_gpu") + 1] == "0"
     assert global_arguments[global_arguments.index("--GlobalMapper.ba_ceres_use_gpu") + 1] == "0"

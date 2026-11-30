@@ -3,7 +3,7 @@ import copy
 import pytest
 
 from scripts.pilot.resource_guard import evaluate
-from scripts.pilot.route_reconstruction_resources import GIB, findings, profile
+from scripts.pilot.route_reconstruction_resources import GIB, findings, learned_profile, profile
 
 
 def snapshot(**changes):
@@ -100,6 +100,67 @@ def test_cpu_route_can_admit_eighty_six_percent_with_sufficient_absolute_reserve
     state = snapshot()
     assert findings(state, budget) == []
     assert 'commit_headroom_low' in evaluate(state)
+
+
+def test_learned_route_admits_recorded_86_percent_only_with_independent_headroom(tmp_path):
+    job = source(tmp_path, 40825272)
+    budget = learned_profile(job, route_only=True)
+    assert budget['kind'] == 'route_reconstruction_learned'
+    assert budget['minRamGiB'] == 8 and budget['hostReserveGiB'] == 4
+    assert budget['taskReserveGiB'] == 4 and budget['maxCommitPercent'] == 90
+    assert budget['modelLoaded'] is None
+    # This saved skuter3 receipt is historical, not a current machine reading.
+    state = snapshot(availableRamBytes=10577072128, totalRamBytes=50668236800,
+                     committedBytes=80872378368, commitLimitBytes=93490872320)
+    assert findings(state, budget) == []
+    assert 'commit_headroom_low' in evaluate(state)
+
+
+def test_learned_route_enforces_absolute_ram_commit_and_percentage_independently(tmp_path):
+    budget = learned_profile(source(tmp_path, 40825272), route_only=True)
+    assert findings(snapshot(availableRamBytes=8 * GIB, committedBytes=44 * GIB,
+                             commitLimitBytes=52 * GIB), budget) == []
+    assert 'ram_headroom_low' in findings(snapshot(availableRamBytes=8 * GIB - 1), budget)
+    assert 'commit_headroom_low' in findings(snapshot(committedBytes=44 * GIB + 1,
+                                                       commitLimitBytes=52 * GIB), budget)
+    assert 'commit_headroom_low' in findings(snapshot(committedBytes=90 * GIB), budget)
+    assert 'volume_not_ready' in findings(snapshot(volumeHealthStatus='Warning'), budget)
+    assert 'disk_headroom_low' in findings(snapshot(freeDiskBytes=19 * GIB), budget)
+
+
+def test_learned_scope_preserves_larger_video_budget_and_legacy_dense(tmp_path):
+    job = source(tmp_path, 2 * GIB)
+    budget = learned_profile(job, route_only=True)
+    assert budget['minRamGiB'] == 11.5 and budget['taskReserveGiB'] == 7.5
+    assert learned_profile(job, route_only=False) is None
+    assert 'commit_headroom_low' in findings(snapshot(), learned_profile(job, route_only=False))
+
+
+def test_reconstruction_checkpoint_applies_learned_profile_only_to_route_scope(tmp_path):
+    import json
+    from scripts.pilot.reconstruct_route import _checkpoint_snapshot
+    job = source(tmp_path, 40825272)
+    (job / 'control.json').write_text(json.dumps({'route_only': True}))
+    state = snapshot(availableRamBytes=13 * GIB)
+    _checkpoint_snapshot(job, state, learned=True)
+    low = snapshot(availableRamBytes=7 * GIB)
+    with pytest.raises(RuntimeError, match='resource_guard'):
+        _checkpoint_snapshot(job, low, learned=True)
+    refusal = json.loads((job / 'resource-refusal.json').read_text())
+    assert refusal['findings'] == ['ram_headroom_low']
+    assert refusal['profile']['kind'] == 'route_reconstruction_learned'
+    (job / 'control.json').write_text(json.dumps({'route_only': False}))
+    with pytest.raises(RuntimeError, match='resource_guard'):
+        _checkpoint_snapshot(job, state, learned=True)
+
+
+@pytest.mark.parametrize('change', [dict(minRamGiB=7.75),dict(maxCommitPercent=91),
+                                    dict(modelLoaded=False),dict(taskReserveGiB=3)])
+def test_learned_profile_rejects_weakened_or_inconsistent_budget(tmp_path, change):
+    budget = learned_profile(source(tmp_path, 40825272), route_only=True)
+    budget.update(change)
+    with pytest.raises(ValueError, match='route_reconstruction_resource_profile'):
+        findings(snapshot(), budget)
 
 
 def test_abundant_ram_does_not_waive_commit_pressure(tmp_path):

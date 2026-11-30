@@ -38,6 +38,10 @@ MAX_REVIEW_BYTES = 256 * 1024
 MAX_PRODUCER_BYTES = 512 * 1024
 MAX_FEATURES = 1024
 MAX_SECONDS = 180.0
+MAX_FUNDAMENTAL_ERRORS = 16
+STATIONARY_PIXEL_THRESHOLD = 0.25
+STATIONARY_MATCH_FRACTION = 0.90
+STATIONARY_UNVERIFIED = "near_stationary_correspondences"
 SOURCE_FILES = ("manifest.json", "frames.jsonl", "inputs.jsonl", "video.h264", "COMPLETE")
 SCHEMA = "sphere-image-route-producer-v1"
 
@@ -269,8 +273,18 @@ def _verify(query, reference, shape, cv, np):
         return 0.0
     a = np.asarray([qp[m.queryIdx] for m in good], np.float32)
     b = np.asarray([rp[m.trainIdx] for m in good], np.float32)
+    # An almost identical pair provides no useful parallax for fundamental
+    # geometry. Do not treat solver output (or a solver failure) as evidence.
+    displacement = np.linalg.norm(a - b, axis=1)
+    if float(np.mean(displacement < STATIONARY_PIXEL_THRESHOLD)) >= STATIONARY_MATCH_FRACTION:
+        return STATIONARY_UNVERIFIED
     cv.setRNGSeed(17)
-    matrix, mask = cv.findFundamentalMat(a, b, cv.FM_RANSAC, 1.5, 0.999, 2000)
+    try:
+        matrix, mask = cv.findFundamentalMat(a, b, cv.FM_RANSAC, 1.5, 0.999, 2000)
+    except cv.error:
+        # Some degenerate image pairs make OpenCV's solver raise instead of
+        # returning no matrix. This pair was not verified, not a negative match.
+        return None
     if (
         matrix is None
         or mask is None
@@ -576,8 +590,10 @@ def run(job, mask="game", *, check=None, progress=None, limits=Limits(), detache
         beam = CausalSequenceBeam(tuple(t / 90000 for t in ref_ticks))
         selected_queries = {row["index"] for row in queries}
         samples, source_rows = [], []
+        verification_attempts = verification_errors = stationary_pairs = incomplete_queries = 0
         all_scores = np.zeros((len(queries), len(references)), np.float32)
         all_checked = np.zeros(all_scores.shape, bool)
+        all_sequence_checked = np.zeros(all_scores.shape, bool)
         ref_rgb = set(ref_hashes.values())
         for count, (row, frame) in enumerate(decoded_browser(capture), 1):
             checkpoint()
@@ -589,6 +605,8 @@ def run(job, mask="game", *, check=None, progress=None, limits=Limits(), detache
             bgr_sha = hashlib.sha256(bgr.tobytes()).hexdigest()
             scores = [0.0] * len(references)
             checked = [False] * len(references)
+            failed_ticks = []
+            stationary_ticks = []
             if bgr_sha not in ref_rgb:
                 gray, allowed = _analysis(bgr, mask, capture.manifest, cv, np)
                 value = _features(gray, allowed, cv, np)
@@ -603,12 +621,35 @@ def run(job, mask="game", *, check=None, progress=None, limits=Limits(), detache
                 )[:8]
                 for i in ranked:
                     checkpoint()
+                    verification_attempts += 1
+                    score = _verify(value, ref_values[i], gray.shape, cv, np)
+                    if score == STATIONARY_UNVERIFIED:
+                        stationary_pairs += 1
+                        stationary_ticks.append(ref_ticks[i])
+                        continue
+                    if score is None:
+                        verification_errors += 1
+                        failed_ticks.append(ref_ticks[i])
+                        if progress is not None:
+                            progress(dict(phase="verification_error", completed=verification_errors,
+                                          total=MAX_FUNDAMENTAL_ERRORS, cache_bytes=cache_bytes,
+                                          reason="opencv_fundamental_matrix_error"))
+                        if verification_errors > MAX_FUNDAMENTAL_ERRORS:
+                            raise RuntimeError("image_route_verification_error_limit")
+                        continue
                     checked[i] = True
-                    scores[i] = float(_verify(value, ref_values[i], gray.shape, cv, np))
+                    scores[i] = float(score)
             tick = row["relative_ticks_90k"]
+            # A failed shortlisted pair could hide a competing match. Preserve
+            # the actual checked evidence, but withhold this entire query from
+            # the sequence filter and from raw reference selection.
+            incomplete = bool(failed_ticks or stationary_ticks)
+            sequence_checked = [False] * len(checked) if incomplete else checked
+            if incomplete:
+                incomplete_queries += 1
             evidence = beam.update(
                 scores,
-                checked=checked,
+                checked=sequence_checked,
                 source_sequence=row["index"],
                 received_at=tick / 90000,
                 now=tick / 90000,
@@ -619,8 +660,8 @@ def run(job, mask="game", *, check=None, progress=None, limits=Limits(), detache
                 dict(
                     source_index=row["index"],
                     ticks_90k=tick,
-                    raw_score=scores[best],
-                    raw_reference_ticks_90k=ref_ticks[best] if scores[best] > 0 else None,
+                    raw_score=0.0 if incomplete else scores[best],
+                    raw_reference_ticks_90k=ref_ticks[best] if not incomplete and scores[best] > 0 else None,
                     sequence_reference_ticks_90k=ref_ticks[evidence.index]
                     if evidence.index is not None
                     else None,
@@ -630,12 +671,16 @@ def run(job, mask="game", *, check=None, progress=None, limits=Limits(), detache
             at = len(samples) - 1
             all_scores[at] = scores
             all_checked[at] = checked
+            all_sequence_checked[at] = sequence_checked
             source_rows.append(
                 dict(
                     source_index=row["index"],
                     ticks_90k=tick,
                     bgr_sha256=bgr_sha,
                     checked=sum(checked),
+                    sequence_checked=sum(sequence_checked),
+                    verification_error_reference_ticks_90k=failed_ticks,
+                    near_stationary_reference_ticks_90k=stationary_ticks,
                     exact_reference_repeat=bgr_sha in ref_rgb,
                 )
             )
@@ -668,7 +713,8 @@ def run(job, mask="game", *, check=None, progress=None, limits=Limits(), detache
             frames_sha256=before["frames.jsonl"],
         )
         _json(temporary / "receipt.json", receipt, 4096)
-        np.savez_compressed(temporary / "evidence.npz", scores=all_scores, checked=all_checked)
+        np.savez_compressed(temporary / "evidence.npz", scores=all_scores, checked=all_checked,
+                            sequence_checked=all_sequence_checked)
         producer = dict(
             schema=SCHEMA,
             pipeline_sha256=recipe_sha,
@@ -690,6 +736,14 @@ def run(job, mask="game", *, check=None, progress=None, limits=Limits(), detache
             queries=source_rows,
             cache_bytes=cache_bytes,
             cache_limit_bytes=limits.cache_bytes,
+            verification=dict(attempts=verification_attempts, errors=verification_errors,
+                              near_stationary_pairs=stationary_pairs,
+                              incomplete_queries=incomplete_queries,
+                              error_reason="opencv_fundamental_matrix_error",
+                              stationary_reason=STATIONARY_UNVERIFIED,
+                              stationary_pixel_threshold=STATIONARY_PIXEL_THRESHOLD,
+                              stationary_match_fraction=STATIONARY_MATCH_FRACTION,
+                              error_limit=MAX_FUNDAMENTAL_ERRORS),
             runtime=dict(opencv=cv.__version__, numpy=np.__version__),
             feature_settings=dict(
                 detector="SIFT",

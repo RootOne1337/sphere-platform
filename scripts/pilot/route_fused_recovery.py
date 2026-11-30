@@ -25,6 +25,7 @@ from pathlib import Path
 from scripts.pilot.atomic_json import write_json
 from scripts.pilot.route_component_merge import COLMAP, COLMAP_SHA256, _child_affinity
 from scripts.pilot.route_geometry_selection import candidate_rank
+from scripts.pilot.route_native_track_policy import NativeTrackMeasuredSupportError
 from scripts.pilot.route_owned_process import spawn_owned
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -33,7 +34,9 @@ MAX_FEATURES = 1024
 MAX_PAIRS = 1800
 MAX_MATCHES = 2_000_000
 MAX_BYTES = 384 * 1024**2
-MAX_SECONDS = 360
+MAX_SECONDS = 900
+CALIBRATION_SECONDS = 120
+GLOBAL_MAPPING_SECONDS = 300
 PAIR_ID_BASE = 2147483647
 TEMPORAL_LAGS = (1, 2, 3, 5, 8)
 LOOP_MIN_SEPARATION = 16
@@ -1110,7 +1113,8 @@ def recover_fused(
             selected_views=selected,
             maximum_seconds=MAX_SECONDS,
             max_workspace_bytes=MAX_BYTES,
-            native_global_seconds=150,
+            calibration_seconds=CALIBRATION_SECONDS,
+            native_global_seconds=GLOBAL_MAPPING_SECONDS,
             fixed_k_ba_seconds=60,
         ),
     )
@@ -1267,7 +1271,7 @@ def recover_fused(
                 ],
                 folder,
                 "calibrate",
-                45,
+                CALIBRATION_SECONDS,
                 bounded,
             )
             calibration["status"] = "completed"
@@ -1310,7 +1314,7 @@ def recover_fused(
             ],
             folder,
             "global-map",
-            150,
+            GLOBAL_MAPPING_SECONDS,
             bounded,
         )
         _native_database_boundary(folder, "after_global_map", bounded)
@@ -1444,6 +1448,8 @@ def recover_fused(
             else "fused_candidate_failed",
             error_type=type(error).__name__,
         )
+        if isinstance(error, NativeTrackMeasuredSupportError):
+            report["native_track_failure_diagnostic"] = error.diagnostic
         chosen = baseline
     finally:
         report["seconds"] = time.monotonic() - began

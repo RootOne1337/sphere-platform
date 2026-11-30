@@ -40,7 +40,7 @@ def environment(tmp_path, monkeypatch):
         originals={'manifest.json': manifest_bytes},
         frames=[dict(relative_ticks_90k=0), dict(relative_ticks_90k=90000)])
     monkeypatch.setattr(browser_teach, 'validate_browser', lambda _: capture)
-    env = dict(root=tmp_path, monitors=[], sequences=[], export_hook=None, calls=[])
+    env = dict(monitors=[], sequences=[], export_hook=None, calls=[])
 
     class Monitor:
         def __init__(self, root):
@@ -105,7 +105,7 @@ def test_preparation_uses_one_monitor_and_fresh_snapshot_for_every_callback(envi
     preparation.prepare(job, attempt)
     assert len(env['monitors']) == 1
     monitor = env['monitors'][0]
-    assert monitor.root == env['root'] and monitor.close_count == 1
+    assert monitor.root == folder.resolve(strict=True) and monitor.close_count == 1
     assert len(monitor.samples) == 13  # admission, ten callbacks, two publication fences
     assert len({s['memoryObservedAt'] for s in monitor.samples}) == 13
     assert json.loads((folder/'state.json').read_text())['phase'] == 'ready'
