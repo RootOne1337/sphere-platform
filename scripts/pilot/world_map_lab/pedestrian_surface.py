@@ -1,5 +1,7 @@
 """Local steering against the same source solids and walking floors as the world route."""
 
+import hashlib
+import json
 import math
 from dataclasses import dataclass
 from pathlib import Path
@@ -13,10 +15,13 @@ from scripts.pilot.world_map_lab.pedestrian_clearance import (
     continuous_pavement,
 )
 from scripts.pilot.world_map_lab.pedestrian_crossing import (
+    ROUTE_SAMPLE_STEP,
     crossing_target,
+    on_verified_samples,
     surface_kind,
     transverse_exit,
     verified_crossings,
+    walk_surface_profile,
 )
 from scripts.pilot.world_map_lab.pedestrian_scene import plausible_walk_height
 from scripts.pilot.world_map_lab.pedestrian_visibility import PedestrianVisibility
@@ -33,14 +38,30 @@ class GroundSupport:
 class FootSurface:
     pavement = False
 
-    def __init__(self, folder, road, *, pavement=False, check_visibility=True):
+    def __init__(self, folder, road, *, pavement=False, check_visibility=True, material_overlay=None):
         self.road = road
         self.pavement = pavement
-        geometry = Path(folder) / "world-geometry.bin"
-        self.data = np.memmap(geometry, dtype="u1", mode="r")
+        self.geometry_path = Path(folder) / "world-geometry.bin"
+        self.data = np.memmap(self.geometry_path, dtype="u1", mode="r")
         bounds = road.meta["bounds"]
+        if material_overlay is not None:
+            path = Path(material_overlay)
+            info = json.loads(path.with_suffix(".json").read_bytes())
+            if (info["revision"] != road.meta["placementRevision"]
+                    or hashlib.sha256(self.data).hexdigest() != info["baseGeometrySHA256"]):
+                raise ValueError("pedestrian overlay does not match this world geometry")
+            addition = np.memmap(path, dtype="u1", mode="r")
+            if hashlib.sha256(addition).hexdigest() != info["sha256"]:
+                raise ValueError("pedestrian overlay checksum mismatch")
+            _, parts = spatial_index(addition, bounds)
+            if (not parts or any(kind != 5 for _, _, kind, _, _ in parts)
+                    or sum(count for _, count, _, _, _ in parts) != info["faces"]):
+                raise ValueError("expected only source pedestrian triangles in the overlay")
+            self.data = np.concatenate((self.data, addition[8:]))
         self.index, self.chunks = spatial_index(self.data, bounds)
         self.origin = bounds[0], bounds[3]
+        from scripts.pilot.world_map_lab.walk_geometry_index import WalkGeometryIndex, njit
+        self.walk_index = WalkGeometryIndex(self) if njit is not None else None
         detail = Path(folder) / "detail-scene.sqlite"
         self.visibility = (
             PedestrianVisibility(detail, road.meta["placementRevision"])
@@ -49,10 +70,17 @@ class FootSurface:
         )
 
     def close(self):
+        if getattr(self, "walk_index", None) is not None:
+            self.walk_index.bounds.cache_clear()
+            self.walk_index.nearby.cache_clear()
+            self.walk_index = None
         if self.visibility:
             self.visibility.close()
 
     def _measure(self, start, end, *, samples=17):
+        walk_index = getattr(self, "walk_index", None)
+        if walk_index is not None and max(abs(start[i]-end[i]) for i in (0,1)) < 48:
+            return walk_index.walk(start, end, samples)
         return measure(
             dict(a=start, b=end, mode="walk", samples=samples),
             self.data,
@@ -66,10 +94,12 @@ class FootSurface:
         supported = continuous_pavement(row) if self.pavement else continuous_floor(row)
         return row["bodyIntersections"], supported
 
-    def sweep_route(self, start, end, crossings, entry):
+    def sweep_route(self, start, end, crossings, entry, *, shoulders=()):
         """Check a steering step against collision and the approved walking surfaces."""
         distance = math.dist(start[:2], end[:2])
-        row = self._measure(start, end, samples=max(3, math.ceil(distance / 0.25) + 1))
+        row = walk_surface_profile(
+            start, end, self._measure, samples=max(3, math.ceil(distance / ROUTE_SAMPLE_STEP) + 1)
+        )
         if row["bodyIntersections"] or not continuous_floor(row):
             return False
 
@@ -94,6 +124,10 @@ class FootSurface:
                 continue
             if entry is not None and within_strip(point, entry):
                 continue
+            if kind is None and on_verified_samples(point, shoulders):
+                continue
+            if kind == "road" and on_verified_samples(point, crossings):
+                continue
             if kind != "road" or not any(within_strip(point, segment) for segment in crossings):
                 return False
         return True
@@ -106,6 +140,18 @@ class FootSurface:
             self.sweep(a, b) == (0, True) for a, b in zip(points[:-1], points[1:])
         )
 
+    def straighten_pavement(self, points):
+        """Remove mesh stair steps when source floor and collision allow a chord."""
+        arc = np.r_[0., np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
+        selected = [0]
+        while selected[-1] < len(points) - 1:
+            origin = selected[-1]
+            limit = min(origin + 16, int(np.searchsorted(arc, arc[origin] + 10., side="right")) - 1)
+            endpoint = next((j for j in range(limit, origin + 1, -1)
+                             if self.sweep_route(points[origin], points[j], (), None)), origin + 1)
+            selected.append(endpoint)
+        return points[selected]
+
     def crossings_on(self, path, *, on_unclassified=None):
         return verified_crossings(
             np.asarray(path, dtype=float), self._measure, on_unclassified=on_unclassified,
@@ -115,12 +161,26 @@ class FootSurface:
         start = np.array([*eye[:2], eye[2] - height])
         return crossing_target(start, crossing["entry"], crossing["exit"], self._measure)
 
+    def supports_camera_level(self, eye, level):
+        if plausible_walk_height(eye[2], (level,)):
+            return True
+        if not .65 < eye[2] - level <= .85:
+            return False
+        # The route mesh rounds the paved floor to a height cell. Verify low
+        # cameras against source collision instead of rounding the eye.
+        contact = np.array([*eye[:2], level])
+        row = self._measure(contact, contact, samples=3)
+        sample = row["profile"][0]
+        return (not row["bodyIntersections"] and continuous_floor(row)
+                and surface_kind(sample) is not None and abs(sample["floor"] - level) <= .20
+                and plausible_walk_height(eye[2], (sample["floor"],)))
+
     def ground_support(self, eye, camera_height):
         """Use the original floor to confirm a pose just outside the eroded walk mesh."""
         expected = eye[2] - camera_height
         levels = self.road.levels(*eye[:2], mode="walk")
         if levels:
-            close = [z for z in levels if plausible_walk_height(eye[2], (z,))]
+            close = [z for z in levels if self.supports_camera_level(eye, z)]
             return (
                 GroundSupport(min(close, key=lambda z: abs(z - expected)), True) if close else None
             )

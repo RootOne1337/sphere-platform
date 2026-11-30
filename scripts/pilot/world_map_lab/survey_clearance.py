@@ -24,7 +24,7 @@ def clip(poly, axis, limit, sign):
     return out
 
 
-def measure(row, data, index, chunks, origin=(-3072, 3584)):
+def measure(row, data, index, chunks, origin=(-3072, 3584), *, candidates=None):
     a, b = np.array(row["a"]), np.array(row["b"])
     length = np.linalg.norm((b - a)[:2])
     if length < 0.001:
@@ -35,43 +35,56 @@ def measure(row, data, index, chunks, origin=(-3072, 3584)):
     side = np.array([-direction[1], direction[0]])
     radius = 1.5 if row["mode"] == "drive" else 0.5
     height = 2 if row["mode"] == "drive" else 1.875
-    lo = np.minimum(a, b) - radius - 1
-    hi = np.maximum(a, b) + radius + 1
-    selected = set()
-    for tx in range(
-        math.floor((lo[0] - origin[0]) / TILE), math.floor((hi[0] - origin[0]) / TILE) + 1
-    ):
-        for ty in range(
-            math.floor((origin[1] - hi[1]) / TILE), math.floor((origin[1] - lo[1]) / TILE) + 1
+    if candidates is None:
+        lo = np.minimum(a, b) - radius - 1
+        hi = np.maximum(a, b) + radius + 1
+        selected = set()
+        for tx in range(
+            math.floor((lo[0] - origin[0]) / TILE), math.floor((hi[0] - origin[0]) / TILE) + 1
         ):
-            selected.update(index.get((tx, ty), ()))
-    batch = []
-    kinds = []
-    for i in sorted(selected):
-        off, n, k, zmin, zmax = chunks[i]
-        if zmax < lo[2] - 3 or zmin > hi[2] + 12:
-            continue
-        t = np.ndarray((n, 3, 3), "<f4", data, off)
-        mask = np.all(
-            (t[:, :, :2].max(axis=1) >= lo[:2]) & (t[:, :, :2].min(axis=1) <= hi[:2]), axis=1
-        )
-        if mask.any():
-            batch.extend(t[mask])
-            kinds.extend([k] * int(mask.sum()))
-    t = np.asarray(batch, dtype=float).reshape(-1, 3, 3)
-    kinds = np.asarray(kinds)
+            for ty in range(
+                math.floor((origin[1] - hi[1]) / TILE), math.floor((origin[1] - lo[1]) / TILE) + 1
+            ):
+                selected.update(index.get((tx, ty), ()))
+        batch = []
+        kinds = []
+        for i in sorted(selected):
+            off, n, k, zmin, zmax = chunks[i]
+            if zmax < lo[2] - 3 or zmin > hi[2] + 12:
+                continue
+            t = np.ndarray((n, 3, 3), "<f4", data, off)
+            mask = np.all(
+                (t[:, :, :2].max(axis=1) >= lo[:2]) & (t[:, :, :2].min(axis=1) <= hi[:2]), axis=1
+            )
+            if mask.any():
+                faces = t[mask]
+                batch.append(faces)
+                kinds.append(np.full(len(faces), k, dtype=np.uint8))
+        t = np.concatenate(batch, dtype=float) if batch else np.empty((0, 3, 3), dtype=float)
+        kinds = np.concatenate(kinds) if kinds else np.empty(0, dtype=np.uint8)
+    else:
+        t, kinds = candidates
     cross = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
     normal = cross[:, 2] / np.maximum(1e-8, np.linalg.norm(cross, axis=1))
     ab = t[:, 1] - t[:, 0]
     ac = t[:, 2] - t[:, 0]
     det = cross[:, 2]
+    valid = abs(det) > 1e-7
+    denominator = np.where(valid, det, 1)
+    types = {
+        "floor": (kinds == 0) & (normal > 0.7),
+        "road": kinds == 3,
+        "paving": kinds == 4,
+        "footpath": kinds == 5,
+        "water": kinds == 2,
+    }
     prof = []
     for f in np.linspace(0, 1, row.get("samples", 17)) if length else (0,):
         p = a + (b - a) * f
         offset = p[:2] - t[:, 0, :2]
-        u = (offset[:, 0] * ac[:, 1] - offset[:, 1] * ac[:, 0]) / np.where(abs(det) > 1e-7, det, 1)
-        v = (ab[:, 0] * offset[:, 1] - ab[:, 1] * offset[:, 0]) / np.where(abs(det) > 1e-7, det, 1)
-        inside = (abs(det) > 1e-7) & (u >= -1e-7) & (v >= -1e-7) & (u + v <= 1.0000001)
+        u = (offset[:, 0] * ac[:, 1] - offset[:, 1] * ac[:, 0]) / denominator
+        v = (ab[:, 0] * offset[:, 1] - ab[:, 1] * offset[:, 0]) / denominator
+        inside = valid & (u >= -1e-7) & (v >= -1e-7) & (u + v <= 1.0000001)
         z = t[:, 0, 2] + ab[:, 2] * u + ac[:, 2] * v
 
         def near(mask):
@@ -81,11 +94,7 @@ def measure(row, data, index, chunks, origin=(-3072, 3584)):
         prof.append(
             {
                 "referenceZ": round(float(p[2]), 3),
-                "floor": near((kinds == 0) & (normal > 0.7)),
-                "road": near(kinds == 3),
-                "paving": near(kinds == 4),
-                "footpath": near(kinds == 5),
-                "water": near(kinds == 2),
+                **{name: near(group) for name, group in types.items()},
             }
         )
     # Intersect each blocking face with the swept body above the nominal floor line.

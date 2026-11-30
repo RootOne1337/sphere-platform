@@ -29,16 +29,29 @@ def code_digest():
         "journey_scene.mjs",
         "destination_itinerary.py",
         "world_scene_acquisition.py",
+        "world_survey_clip.py",
+        "walk_frame_archive.py",
+        "stationary_walk_views.py",
+        "source_block_locator.py",
+        "source_pavement_support.py",
+        "source_place_aliases.py",
+        "visual_sweep.py",
+        "stream_sweep.py",
         "world_scene_retrieval.py",
+        "world_material_search.py",
+        "world_material_pose.py",
         "render_world_search_views.py",
         "observe_world_journey.mjs",
         "verify_world_scene_candidates.py",
         "verify_world_scene_sparse.py",
         "scooter_road_access.py",
         "walking_mesh_tracker.py",
+        "walking_camera_rotation.py",
         "world_walk_trip.py",
         "pedestrian_surface.py",
         "pedestrian_crossing.py",
+        "pedestrian_corridor.py",
+        "survey_clearance.py",
         "serve_world_navmesh.py",
     ):
         digest.update(hashlib.sha256((folder / name).read_bytes()).digest())
@@ -46,10 +59,10 @@ def code_digest():
     return digest.hexdigest()
 
 
-def get(url):
+def get(url, *, origin="http://127.0.0.1:3015"):
     try:
         with urlopen(
-            Request(url, headers={"Origin": "http://127.0.0.1:3015"}), timeout=2
+            Request(url, headers={"Origin": origin}), timeout=2
         ) as response:
             return json.load(response)
     except (URLError, TimeoutError):
@@ -97,6 +110,10 @@ def main():
         "--water", type=Path, help="Source data/water.dat for detailed street map tiles"
     )
     parser.add_argument("--world-search-config", type=Path)
+    parser.add_argument("--source-block-index", type=Path)
+    parser.add_argument("--source-knn-backend", choices=("flann", "hip"), default="flann")
+    parser.add_argument("--pedestrian-material-overlay", type=Path)
+    parser.add_argument("--survey-worker", type=Path, help="Browser panorama worker for world search")
     parser.add_argument("--texture-pack", type=Path)
     parser.add_argument("--terrain-overview", type=Path)
     parser.add_argument("--menu-background", type=Path)
@@ -104,12 +121,16 @@ def main():
     parser.add_argument("--search-hfov", action="append", type=float, default=[])
     parser.add_argument("--preview-origin", action="append", default=[])
     args = parser.parse_args()
+    if args.source_knn_backend != "flann" and not args.source_block_index:
+        parser.error("--source-knn-backend hip requires --source-block-index")
     folder = args.map_folder.resolve(strict=True)
     atlas = args.atlas.resolve(strict=True)
     adapter = (folder / "journey/ariane-nav.dll").resolve(strict=True)
     logs = args.logs.resolve()
     logs.mkdir(parents=True, exist_ok=True)
     texture_pack = args.texture_pack.resolve(strict=True) if args.texture_pack else None
+    overlay = args.pedestrian_material_overlay.resolve(strict=True) if args.pedestrian_material_overlay else None
+    overlay_signature = json.loads(overlay.with_suffix(".json").read_bytes())["sha256"] if overlay else None
     road = start(
         "scripts.pilot.world_map_lab.serve_world_navmesh",
         [
@@ -120,6 +141,7 @@ def main():
             "--port",
             "8817",
             *(["--detail-folder", texture_pack] if texture_pack else []),
+            *(["--pedestrian-material-overlay", overlay] if overlay else []),
         ],
         "http://127.0.0.1:8817/api/world",
         logs,
@@ -128,6 +150,17 @@ def main():
     if appearance and road.get("detailAppearance") != appearance:
         raise ValueError("The map server is still serving a different texture pack")
     search_args = []
+    if road.get("pedestrianMaterialOverlay") != overlay_signature:
+        raise ValueError("the planner is using a different pedestrian material overlay")
+    if overlay:
+        search_args.extend(["--pedestrian-material-overlay", overlay])
+    index_signature = None
+    if args.source_block_index:
+        if not args.world_search_config:
+            parser.error("--source-block-index requires --world-search-config")
+        index = args.source_block_index.resolve(strict=True)
+        index_signature = hashlib.sha256((index / "index.json").read_bytes()).hexdigest()
+        search_args.extend(["--source-block-index", index, "--source-knn-backend", args.source_knn_backend])
     for angle in args.search_hfov:
         search_args.extend(["--search-hfov", str(angle)])
     for origin in args.preview_origin:
@@ -135,6 +168,10 @@ def main():
     for name in args.drive_region:
         search_args.extend(["--drive-region", name])
     expected_config = None
+    if args.survey_worker:
+        if not args.world_search_config:
+            parser.error("--survey-worker requires --world-search-config")
+        search_args.extend(["--survey-worker", args.survey_worker.resolve(strict=True)])
     if args.world_search_config:
         config = args.world_search_config.resolve(strict=True)
         search_args.extend(["--world-search-config", config])
@@ -168,11 +205,18 @@ def main():
         "http://127.0.0.1:8849/world",
         logs,
     )
+    for origin in args.preview_origin:
+        if get("http://127.0.0.1:8849/world", origin=origin) is None:
+            raise ValueError(f"The running visual service does not admit preview origin {origin}")
     with atlas.open("rb") as f:
         digest = hashlib.file_digest(f, "sha256").hexdigest()
     if (
         visual.get("codeDigest") != code_digest()
+        or visual.get("sourceBlockIndex") != index_signature
+        or visual.get("sourceLocalBackend") != (args.source_knn_backend if index_signature else None)
+        or visual.get("pedestrianMaterialOverlay") != overlay_signature
         or (visual.get("worldSearch") or {}).get("config") != expected_config
+        or bool((visual.get("worldSearch") or {}).get("surveyClip")) != bool(args.survey_worker)
         or visual.get("searchCameraHfovs", []) != args.search_hfov
         or visual.get("searchAtlases", {}) != expected
         or visual.get("walkWeatherAtlases", {}) != expected_weather

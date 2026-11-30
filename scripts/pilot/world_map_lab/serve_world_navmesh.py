@@ -8,10 +8,12 @@ import mimetypes
 import os
 import re
 import shutil
+from collections import OrderedDict
 from contextlib import ExitStack
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from types import SimpleNamespace
+from threading import Lock
 from urllib.parse import parse_qs, urlsplit
 
 import numpy as np
@@ -22,6 +24,7 @@ from scripts.pilot.world_map_lab.detail_scene_service import (
     scene_files,
 )
 from scripts.pilot.world_map_lab.journey_runs import JourneyRuns
+from scripts.pilot.world_map_lab.pedestrian_corridor import PedestrianCorridors
 from scripts.pilot.world_map_lab.pedestrian_surface import FootSurface
 from scripts.pilot.world_map_lab.taxi_surface import TaxiSurface
 from scripts.pilot.world_map_lab.world_navmesh import FLOATS, Network, checksum
@@ -84,6 +87,16 @@ class PlannerServer(ThreadingHTTPServer):
     request_queue_size = 64
 
 
+def separate_walk_components(nav, start, end):
+    """Return both component IDs only when the indexed body mesh proves separation."""
+    if nav.labels is None:
+        return None
+    a, b = nav.component(start), nav.component(end)
+    if a is None or b is None or a == b:
+        return None
+    return {"reason": "different_walk_components", "start": a, "end": b}
+
+
 def pedestrian_release(folder):
     selection = folder / "pedestrian-release.json"
     if not selection.is_file():
@@ -102,6 +115,7 @@ def source_verified_crossing_route(nav, pavement, start, end, *, detour=True):
     primary = nav.route(start, end, pavement=True, crossings=True)
     rejected = False
     gaps = []
+    checked_paths = []
     for index, candidate in enumerate((primary, None)):
         # Polygon flags are sampled during the mesh bake and can omit a
         # narrow landing. The unfiltered mesh offers another corridor, but
@@ -110,6 +124,9 @@ def source_verified_crossing_route(nav, pavement, start, end, *, detour=True):
             candidate = nav.route(start, end)
         if candidate["status"] != "complete":
             continue
+        if candidate["path"] in checked_paths:
+            continue
+        checked_paths.append(candidate["path"])
         crossings = pavement.crossings_on(
             [start, *candidate["path"], end],
             on_unclassified=gaps.append if detour and index == 0 else None,
@@ -121,6 +138,16 @@ def source_verified_crossing_route(nav, pavement, start, end, *, detour=True):
         result = pavement_detour(nav, pavement, start, end, gaps[0], primary["length"])
         if result is not None:
             return result
+    if detour and rejected and primary["status"] == "complete" and primary["length"] <= 800:
+        # The funnel can choose a different edge around a bend from the other
+        # end. The candidate still has to pass the forward source checks.
+        reverse = nav.route(end, start, pavement=True, crossings=True)
+        if reverse["status"] == "complete" and reverse["length"] <= primary["length"] * 1.35:
+            path = reverse["path"][::-1]
+            if path not in checked_paths:
+                crossings = pavement.crossings_on([start, *path, end], on_unclassified=None)
+                if crossings is not None:
+                    return dict(reverse, path=path, crossings=crossings)
     return dict(status="surface_unconfirmed", length=0, path=[]) if rejected else primary
 
 
@@ -156,7 +183,7 @@ def pavement_detour(nav, pavement, start, end, gap, primary_length):
     return None
 
 
-def serve(folder, port, adapter=None, *, walk_folder=None, detail_folder=None):
+def serve(folder, port, adapter=None, *, walk_folder=None, detail_folder=None, corridor_files=(), material_overlay=None):
     walk_folder = pedestrian_release(folder) if walk_folder is None else walk_folder
     with ExitStack() as stack:
         nets = {
@@ -174,11 +201,26 @@ def serve(folder, port, adapter=None, *, walk_folder=None, detail_folder=None):
         accessible = TaxiSurface(trip)
         walk = nets["walk"]
         pavement = None
-        if walk.meta.get("walkMaterialVersion") and hasattr(walk.dll, "query_pavement_path"):
+        overlay_signature = json.loads(Path(material_overlay).with_suffix(".json").read_bytes())["sha256"] if material_overlay else None
+        if material_overlay is not None and not (walk.meta.get("walkMaterialVersion") and hasattr(walk.dll, "query_pavement_path")):
+            raise ValueError("pedestrian overlay requires a material-aware pedestrian mesh")
+        if material_overlay is not None:
+            from scripts.pilot.world_map_lab.source_pavement_support import MeshSupportedFootSurface
+
+            pavement = MeshSupportedFootSurface(
+                folder, SimpleNamespace(meta=walk.meta), pavement=True, check_visibility=False,
+                material_overlay=material_overlay,
+            )
+            pavement.bind(walk)
+            stack.callback(pavement.close)
+        elif walk.meta.get("walkMaterialVersion") and hasattr(walk.dll, "query_pavement_path"):
             pavement = FootSurface(
                 folder, SimpleNamespace(meta=walk.meta), pavement=True, check_visibility=False
             )
             stack.callback(pavement.close)
+        if corridor_files and pavement is None:
+            raise ValueError("pedestrian corridors need a classified walking mesh")
+        corridors = PedestrianCorridors(walk, pavement, corridor_files) if corridor_files else None
         files = {
             "/": Path(__file__).with_name("world_nav_planner.html"),
             "/world.png": folder / "atlas/ariane-world-top.png",
@@ -271,7 +313,16 @@ def serve(folder, port, adapter=None, *, walk_folder=None, detail_folder=None):
         runs = JourneyRuns(folder, port, adapter)
         stack.callback(runs.close)
 
+        # Scoped to this running, immutable map and pedestrian overlay. Only complete plans
+        # are retained. A new pose or direction must have its own route.
+        verified_plans = OrderedDict()
+        plan_lock = Lock()
+
         class Handler(BaseHTTPRequestHandler):
+            def log_request(self, code="-", size="-"):
+                if str(code).startswith(("4", "5")):
+                    super().log_request(code, size)
+
             disable_nagle_algorithm = True
             protocol_version = "HTTP/1.1"
             timeout = 15
@@ -417,6 +468,7 @@ def serve(folder, port, adapter=None, *, walk_folder=None, detail_folder=None):
                             **{m: n.meta for m, n in nets.items()},
                             "examples": list(examples),
                             "pavement": pavement is not None,
+                            "pedestrianMaterialOverlay": overlay_signature,
                             "pedestrianCrossings": pavement is not None
                             and hasattr(walk.dll, "query_crossing_path"),
                             "parkedVehicle": parked,
@@ -515,6 +567,43 @@ def serve(folder, port, adapter=None, *, walk_folder=None, detail_folder=None):
                         if vehicle and mode != "trip":
                             raise ValueError("vehicle requires mixed mode")
                         surface = args.get("surface")
+                        allow_shoulder = surface == ["sidewalk_or_shoulder"]
+                        if allow_shoulder:
+                            if mode != "walk" or material_overlay is None:
+                                raise ValueError("expected pedestrian overlay on a walking request")
+                            if any(len(p) != 3 or not all(map(math.isfinite, p)) for p in ends):
+                                raise ValueError("expected two finite walking positions")
+                            plan_key = tuple(tuple(p) for p in ends)
+                            with plan_lock:
+                                cached = verified_plans.get(plan_key)
+                                if cached is not None:
+                                    verified_plans.move_to_end(plan_key)
+                            if cached is not None:
+                                self.send_json(dict(cached, cached=True))
+                                return
+                            for point in ends:
+                                on_level = any(abs(z - point[2]) < 0.4 for z in nav.levels(*point[:2]))
+                                if not on_level or not pavement.paved_route([point]):
+                                    self.send_json({
+                                        "status": "surface_unconfirmed", "length": 0, "path": [],
+                                        "search": {"endpoint": {"reason": "no_supported_endpoint", "point": point}},
+                                    })
+                                    return
+                            if ends[0] == ends[1]:
+                                self.send_json(dict(status="complete", length=0, path=[ends[0]],
+                                                    crossings=[], shoulders=[], cached=False))
+                                return
+                            # All verified shoulder and crossing legs must be executable by
+                            # movement_step on this walk mesh. A material overlay can refine
+                            # its surface labels but cannot connect two isolated mesh components.
+                            separation = separate_walk_components(nav, *ends)
+                            if separation is not None:
+                                self.send_json({
+                                    "status": "surface_unconfirmed", "length": 0, "path": [],
+                                    "search": {"component": separation},
+                                })
+                                return
+                            surface = ["crossings"]
                         if surface is not None and (
                             mode != "walk" or surface not in (["pavement"], ["crossings"])
                         ):
@@ -538,6 +627,30 @@ def serve(folder, port, adapter=None, *, walk_folder=None, detail_folder=None):
                             result = dict(status="surface_unconfirmed", length=0, path=[])
                         if surface == ["crossings"] and result["status"] != "complete" and pavement:
                             result = source_verified_crossing_route(nav, pavement, *ends)
+                            if result["status"] != "complete" and corridors is not None:
+                                result = corridors.route(*ends) or result
+                        if surface == ["crossings"] and material_overlay is not None:
+                            from scripts.pilot.world_map_lab.district_pavement import overlay_walking_route
+
+                            result = overlay_walking_route(pavement, nav, *ends, result) or dict(
+                                status="surface_unconfirmed", length=0, path=[]
+                            )
+                        if allow_shoulder:
+                            from scripts.pilot.world_map_lab.walk_roadside import motion_fault, roadside_detour
+
+                            if result["status"] != "complete" or motion_fault(pavement, nav, *ends, result):
+                                detour, diagnostic = roadside_detour(pavement, nav, *ends)
+                                result = dict(
+                                    detour or dict(status="surface_unconfirmed", length=0, path=[]),
+                                    search=diagnostic,
+                                )
+                        if allow_shoulder and result["status"] == "complete":
+                            with plan_lock:
+                                verified_plans[plan_key] = result
+                                verified_plans.move_to_end(plan_key)
+                                if len(verified_plans) > 96:
+                                    verified_plans.popitem(last=False)
+                            result = dict(result, cached=False)
                         self.send_json(result)
                 except (KeyError, TypeError, ValueError, OverflowError):
                     self.send_json({"error": "invalid query"}, 400)
@@ -552,11 +665,16 @@ if __name__ == "__main__":
     parser.add_argument("--folder", type=Path, required=True)
     parser.add_argument("--port", type=int, default=8817)
     parser.add_argument("--adapter", type=Path)
+    parser.add_argument("--pedestrian-material-overlay", type=Path, help="Load reviewed source footway geometry for this map build")
     parser.add_argument(
         "--walk-folder", type=Path, help="Preview a separately baked pedestrian release"
     )
     parser.add_argument(
         "--detail-folder", type=Path, help="Preview a detail pack for this map revision"
+    )
+    parser.add_argument(
+        "--pedestrian-corridor", type=Path, action="append", default=[],
+        help="Use a source-bound pavement corridor pack as an alternate walking route",
     )
     args = parser.parse_args()
     serve(
@@ -565,4 +683,6 @@ if __name__ == "__main__":
         args.adapter,
         walk_folder=args.walk_folder,
         detail_folder=args.detail_folder,
+        corridor_files=args.pedestrian_corridor,
+        material_overlay=args.pedestrian_material_overlay,
     )

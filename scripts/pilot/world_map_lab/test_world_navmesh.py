@@ -5,6 +5,7 @@ import os
 import shutil
 from argparse import Namespace
 from collections import Counter
+from types import SimpleNamespace
 
 import pytest
 
@@ -39,6 +40,30 @@ def test_crossing_fallback_requires_source_verification():
     assert route["crossings"] == []
     pavement.allow_alternate = False
     assert source_verified_crossing_route(Nav(), pavement, start, goal)["status"] == "surface_unconfirmed"
+
+
+def test_reverse_corridor_is_rechecked_forward_before_it_can_rescue_a_bend():
+    start, goal = [0, 0, 0], [10, 0, 0]
+    forward = [start, [5, 0, 0], goal]
+    safe = [start, [5, 2, 0], goal]
+
+    class Nav:
+        def route(self, a, b, **flags):
+            if a == goal and flags.get("crossings"):
+                return dict(status="complete", length=11, path=safe[::-1])
+            return dict(status="complete", length=10, path=forward)
+
+    class Surface:
+        accept = True
+
+        def crossings_on(self, points, *, on_unclassified):
+            return [] if points == [start, *safe, goal] and self.accept else None
+
+    surface = Surface()
+    route = source_verified_crossing_route(Nav(), surface, start, goal)
+    assert route["path"] == safe and route["crossings"] == []
+    surface.accept = False
+    assert source_verified_crossing_route(Nav(), surface, start, goal)["status"] == "surface_unconfirmed"
 
 
 def deck(x0, y0, x1, y1, z):
@@ -285,3 +310,69 @@ def test_pavement_only_uses_painted_walkways_and_refuses_unmarked_floor(meshes):
         rejected = foot.route([223, 90, 0], [230, 90, 0], pavement=True)
         assert rejected["status"] == "endpoint_unavailable"
         assert not rejected["path"]
+
+
+def test_baked_pavement_corridor_stays_off_unmarked_floor(meshes, tmp_path):
+    from scripts.pilot.world_map_lab.pedestrian_corridor import PedestrianCorridors, bake_zone
+    from scripts.pilot.world_map_lab.pedestrian_surface import FootSurface
+
+    with Network(meshes, "walk") as nav:
+        surface = FootSurface(meshes, SimpleNamespace(meta=nav.meta), pavement=True, check_visibility=False)
+        start, end = [216, 90, 0], [230, 90, 0]
+        assert surface.crossings_on([start, end]) is None
+        pack = tmp_path / "test-foot.npz"
+        bake_zone(nav, surface, [208, 82, -.75, 248, 126, .75], pack)
+        corridors = PedestrianCorridors(nav, surface, [pack])
+        route = corridors.route(start, end)
+        assert route is not None
+        assert route["length"] > 50
+        assert surface.crossings_on(route["path"]) == []
+        assert corridors.route([223, 90, 0], end) is None
+        stale = SimpleNamespace(meta={**nav.meta, "geometrySha256": "different"})
+        with pytest.raises(ValueError, match="different source geometry"):
+            PedestrianCorridors(stale, surface, [pack])
+
+
+def test_crossing_bake_checks_another_road_section_and_lower_deck():
+    from scripts.pilot.world_map_lab.pedestrian_corridor import SPACING, verified_chords
+
+    checks = []
+
+    def crossing(points):
+        a, b = points
+        checks.append(points)
+        # The near pavement is obstructed at both heights. The second
+        # section has a crossing at ground level under an elevated deck.
+        return [{}] if a[0] >= 24 * SPACING and a[2] == b[2] == 0.0 else None
+
+    near = {(2, column, 10, column) for column in range(6)}
+    far = (2, 27, 12, 27)
+    nav = SimpleNamespace(levels=lambda *_: [12.0, 0.0])
+    surface = SimpleNamespace(crossings_on=crossing)
+    bounds = (0, 0, -1, 40, 40, 20)
+    result = verified_chords(nav, surface, bounds, {(1, 2): near | {far}})
+    assert result.tolist() == [list(far)]
+    assert any(a[2] == b[2] == 12.0 for a, b in checks)
+    assert checks[2][0][0] == far[1] * SPACING
+
+
+def test_crossing_router_retains_second_geometry_pack_after_first_budget(monkeypatch):
+    from scripts.pilot.world_map_lab import pedestrian_corridor
+
+    corridors = pedestrian_corridor.PedestrianCorridors.__new__(pedestrian_corridor.PedestrianCorridors)
+    meta = {"bounds": [-1, -1, -1, 12, 12, 1]}
+    corridors.zones = [("revised", meta), ("prior", meta)]
+    times = iter((10, 10, 14))
+    monkeypatch.setattr(pedestrian_corridor.time, "monotonic", lambda: next(times))
+    deadlines = []
+
+    def load(index):
+        def route(start, end, *, deadline):
+            deadlines.append(deadline)
+            return {"status": "complete", "path": [start, end]} if index == 1 else None
+
+        return SimpleNamespace(route=route)
+
+    corridors.load = load
+    assert corridors.route([0, 0, 0], [10, 0, 0])["status"] == "complete"
+    assert deadlines == [14, 18]

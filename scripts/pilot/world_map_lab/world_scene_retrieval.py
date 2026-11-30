@@ -62,7 +62,46 @@ class Encoder:
             return torch.nn.functional.normalize(vec.reshape(len(images), -1)).cpu().numpy()
 
 
-def infer_rotations(images):
+def pitch_from_verticals(segments, focal):
+    # For a level-roll camera, world verticals converge on x = cx.
+    # Vote on their plane elevation instead of using the horizon behind a wall.
+    if segments is None:
+        return None
+    x, y, a, b = np.asarray(segments, dtype=np.float64).reshape(-1, 4).T
+    run, rise = a - x, b - y
+    offset = (x + a) / 2 - 319.5
+    keep = (np.abs(rise) >= 13) & (np.abs(offset) >= 64) & (np.abs(run) <= .35 * np.abs(rise))
+    if keep.sum() < 5:
+        return None
+    run, rise, offset, y, b = (values[keep] for values in (run, rise, offset, y, b))
+    denom = run * ((y + b) / 2 - 179.5) - rise * offset
+    valid = np.abs(denom) > 1
+    tilt = -np.degrees(np.arctan(focal * run[valid] / denom[valid]))
+    strength, columns = np.abs(rise[valid]), ((offset[valid] + 319.5) // 32).astype(int)
+    valid_angle = (tilt >= -40) & (tilt <= 35)
+    tilt, strength, columns = tilt[valid_angle], strength[valid_angle], columns[valid_angle]
+    if len(tilt) < 5:
+        return None
+    deviations = np.abs(tilt[None] - np.arange(-40, 36)[:, None]) <= 4
+    cluster = deviations[(deviations @ strength).argmax()]
+    total = strength[cluster].sum()
+    if cluster.sum() < 5 or total < max(100, .55 * strength.sum()) or len(np.unique(columns[cluster])) < 3:
+        return None
+    return math.radians(float(np.average(tilt[cluster], weights=strength[cluster])))
+
+
+def infer_frame_pitches(images, focal):
+    lines = cv2.createLineSegmentDetector(cv2.LSD_REFINE_STD)
+    contrast = cv2.createCLAHE(2.0, (8, 8))
+    pitches = []
+    for image in images:
+        small = cv2.resize(image, (640, 360), interpolation=cv2.INTER_AREA)
+        gray = contrast.apply(cv2.cvtColor(small, cv2.COLOR_BGR2GRAY))
+        pitches.append(pitch_from_verticals(lines.detect(gray)[0], focal))
+    return pitches
+
+
+def infer_rotations(images, calibrated_focal=None):
     detector = cv2.SIFT_create(nfeatures=1700, contrastThreshold=0.017)
     features = []
     for im in images:
@@ -107,13 +146,15 @@ def infer_rotations(images):
         )
         return float(err), math.atan2(r[0, 2], r[2, 2])
 
-    lenses = []
-    for _, _, x, y in pairs:
-        if np.linalg.norm(np.median(y - x, axis=0)) > 32:
-            f = min(range(120, 601, 4), key=lambda focal: fit(focal, x, y)[0])
-            if 120 < f < 600:
-                lenses.append(f)
-    focal = float(np.median(lenses)) if lenses else None
+    focal = calibrated_focal
+    if focal is None:
+        lenses = []
+        for _, _, x, y in pairs:
+            if np.linalg.norm(np.median(y - x, axis=0)) > 32:
+                f = min(range(120, 601, 4), key=lambda lens: fit(lens, x, y)[0])
+                if 120 < f < 600:
+                    lenses.append(f)
+        focal = float(np.median(lenses)) if lenses else None
     graph = [[] for _ in images]
     for j, i, x, y in pairs:
         error, angle = fit(focal or 320, x, y)
@@ -145,7 +186,7 @@ def encoding_signature(manifest):
     ).hexdigest()
 
 
-def index(args, encoder):
+def index(args, encoder, *, check_cancelled=None):
     manifest = (args.gallery / "survey.json").read_bytes()
     survey = json.loads(manifest)
     width, height = survey["width"], survey["height"]
@@ -171,6 +212,8 @@ def index(args, encoder):
     completed = start
     batch_sites = 4 if encoder.device == "cuda" else 1
     while completed < n:
+        if check_cancelled is not None:
+            check_cancelled()
         end = min(n, completed + batch_sites, (completed // 50 + 1) * 50)
         images = []
         for i in range(completed, end):
@@ -193,11 +236,13 @@ def index(args, encoder):
             tmp.write_text(json.dumps(dict(signature=signature, completed=completed)), encoding="utf8")
             tmp.replace(stamp)
     del out
+    if check_cancelled is not None:
+        check_cancelled()
     cache.replace(args.output)
     print("Indexed", n * 8, encoder.device, flush=True)
 
 
-def retrieve(args, encoder):
+def retrieve(args, encoder, *, check_cancelled=None):
     manifest = (args.gallery / "survey.json").read_bytes()
     survey = json.loads(manifest)
     vectors = np.load(args.index, allow_pickle=False, mmap_mode="r")
@@ -212,25 +257,43 @@ def retrieve(args, encoder):
     images = [cv2.imread(str(f)) for f in args.frames]
     if any(im is None for im in images):
         raise ValueError("missing query image")
-    groups, focal = infer_rotations(images)
+    calibrated_focal = getattr(args, "calibrated_focal", None)
+    groups, focal = infer_rotations(images, calibrated_focal)
+    if check_cancelled is not None:
+        check_cancelled()
     focal = focal or getattr(args, "stream_focal", None)
-    crops = []
-    for im in images:
+    frame_pitches = infer_frame_pitches(images, calibrated_focal) if calibrated_focal else None
+    # Older galleries use a vertical FOV of 62 degrees. Calibrated local
+    # surveys are rendered with the same lens as the walking stream.
+    reference_focal = survey.get("focalAt640", 180 / math.tan(math.radians(31)))
+    factor = min(1.0, (focal or 320) / reference_focal)
+    separation = survey.get("candidateSeparation", min(70.0, survey["spacing"] * 0.75))
+    crops, alternate = [], {}
+    ref_pitch = survey.get("pitchRadians", -0.015)
+    for i, im in enumerate(images):
         h, w = im.shape[:2]
-        # Sources have vertical FOV 62 degrees. Retain the whole view when a single
-        # frame does not supply enough information to estimate the lens.
-        factor = min(1.0, (focal or 320) / (180 / math.tan(math.radians(31))))
         x = int((1 - factor) * w / 2)
         y = int((1 - factor) * h / 2)
         crops.append(im[y : h - y, x : w - x])
-    query = np.vstack([encoder.encode(crops[i : i + 12]) for i in range(0, len(crops), 12)])
+        pitch = frame_pitches[i] if frame_pitches else None
+        if pitch is not None and y and abs(pitch - ref_pitch) > .10:
+            offset = round(math.tan(pitch - ref_pitch) * focal * h / 360)
+            top = max(0, min(2 * y, y + offset))
+            if top != y:
+                alternate[i] = im[top : top + h - 2 * y, x : w - x]
+    combined = crops + list(alternate.values())
+    query = np.vstack([encoder.encode(combined[i : i + 12]) for i in range(0, len(combined), 12)])
     parts = [
         np.asarray(vectors[i : i + 64], np.float32) @ query.T for i in range(0, len(vectors), 64)
     ]
     sim = np.concatenate(parts)
     sim = (sim - sim.mean(axis=(0, 1))) / np.maximum(sim.std(axis=(0, 1)), 1e-5)
+    for j, i in enumerate(alternate, start=len(crops)):
+        sim[:, :, i] = np.maximum(sim[:, :, i], sim[:, :, j] - .12)
     result = []
     for group in groups:
+        if check_cancelled is not None:
+            check_cancelled()
         # One vote per direction; duplicate images must not outvote the rest of a panorama.
         headings = {}
         for k, a in group.items():
@@ -250,7 +313,7 @@ def retrieve(args, encoder):
         for idx in np.argsort(-quality):
             eye = survey["eyes"][idx]
             if any(
-                math.dist(eye[:2], v["eye"][:2]) < min(70.0, survey["spacing"] * 0.75)
+                math.dist(eye[:2], v["eye"][:2]) < separation
                 for v in candidates
             ):
                 continue
@@ -279,6 +342,7 @@ def retrieve(args, encoder):
                 sourceViews=len(vectors) * 8,
                 frameDigests=[hashlib.sha256(p.read_bytes()).hexdigest() for p in args.frames],
                 focalAt640=focal,
+                **({"framePitchRadians": frame_pitches} if frame_pitches else {}),
                 results=result,
             )
         ),
@@ -301,6 +365,7 @@ if __name__ == "__main__":
         search.add_argument("index", type=Path)
         search.add_argument("output", type=Path)
         search.add_argument("--stream-focal", type=float, help="calibrated focal length at 640 px wide")
+        search.add_argument("--calibrated-focal", type=float, help="fixed calibrated lens for the input stream")
         search.add_argument("frames", type=Path, nargs="+")
     args = parser.parse_args()
     encoder = Encoder(args.source, args.weights)

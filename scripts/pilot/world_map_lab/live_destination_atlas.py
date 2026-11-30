@@ -10,6 +10,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from scripts.pilot.world_map_lab.export_full_game_world import digest
+from scripts.pilot.world_map_lab.walking_camera_rotation import projected_turn, yaw_projection
 
 SIZE = (640, 360)
 
@@ -234,7 +235,7 @@ class Locator:
         view = cv2.resize(gray, (160, 90), interpolation=cv2.INTER_AREA)[8:78, 5:155]
         return view, cv2.Laplacian(view, cv2.CV_32F)
 
-    def locate_near_verified_view(self, gray):
+    def locate_near_verified_view(self, gray, *, inliers=None, continuity=None):
         """Check the latest frame against geometrically verified reference pixels."""
         if not self.verified_views:
             return None
@@ -243,28 +244,63 @@ class Locator:
             return None
         current = cv2.resize(gray, SIZE, interpolation=cv2.INTER_AREA)
         for i, prior, (reference, ref_edge) in self.verified_views:
-            if (
-                cv2.matchTemplate(view, reference, cv2.TM_CCOEFF_NORMED)[0, 0] < 0.95
-                or cv2.matchTemplate(edge, ref_edge, cv2.TM_CCOEFF_NORMED)[0, 0] < 0.73
+            adjoining = continuity is not None and math.dist(prior["eye"], continuity[0]) <= 6.0
+            appearance = cv2.matchTemplate(view, reference, cv2.TM_CCOEFF_NORMED)[0, 0]
+            edge_match = cv2.matchTemplate(edge, ref_edge, cv2.TM_CCOEFF_NORMED)[0, 0]
+            same_angle = appearance >= 0.95 and edge_match >= 0.73
+            if not same_angle and (appearance < 0.80 or edge_match < 0.16) and (
+                not adjoining or appearance < 0.68 or edge_match < 0.10
             ):
                 continue
             start, end = self.track_offsets[i : i + 2]
             pixels = self.track_pixels[start:end]
-            opts = dict(winSize=(21, 21), maxLevel=2)
+            opts = (dict(winSize=(25, 25), maxLevel=4) if adjoining else
+                    dict(winSize=(21, 21), maxLevel=2) if same_angle else
+                    dict(winSize=(25, 25), maxLevel=3))
             moved, ok, _ = cv2.calcOpticalFlowPyrLK(self.views[i], current, pixels, None, **opts)
+            if moved is None or ok is None:
+                continue
             back, seen, _ = cv2.calcOpticalFlowPyrLK(current, self.views[i], moved, None, **opts)
+            if back is None or seen is None:
+                continue
+            displacement = 72 if adjoining else 12 if same_angle else 48
             good = (
                 ok.ravel().astype(bool)
                 & seen.ravel().astype(bool)
                 & (np.linalg.norm(back - pixels, axis=1) < 0.65)
-                & (np.linalg.norm(moved - pixels, axis=1) < 12)
+                & (np.linalg.norm(moved - pixels, axis=1) < displacement)
             )
-            if good.sum() < max(36, 0.60 * len(pixels)):
+            minimum = max(100, 0.33 * len(pixels)) if adjoining else max(
+                36 if same_angle else 60, 0.60 * len(pixels)
+            )
+            if good.sum() < minimum:
                 continue
-            found = self.solve_with_camera(self.k, self.track_xyz[start:end][good], moved[good], None)
-            if (found and math.dist(found["eye"], prior["eye"]) <= 1.0
-                    and abs(math.remainder(found["heading"] - prior["heading"], math.tau)) <= 0.07):
-                return found
+            matches = {} if inliers is not None else None
+            found = self.solve_with_camera(
+                self.k, self.track_xyz[start:end][good], moved[good], None, inliers=matches
+            )
+            if found is None:
+                continue
+            same_station = (
+                math.dist(found["eye"], prior["eye"]) <= (1.0 if same_angle else 0.60)
+                and abs(math.remainder(found["heading"] - prior["heading"], math.tau))
+                <= (0.07 if same_angle else 0.15)
+            )
+            if not same_station:
+                if not adjoining:
+                    continue
+                previous_eye, previous_yaw, elapsed = continuity
+                if (
+                    found["supports"] < 100
+                    or math.dist(found["eye"], prior["eye"]) > 6.0
+                    or math.dist(found["eye"], previous_eye) > 0.28 + 3.6 * elapsed
+                    or abs(found["eye"][2] - previous_eye[2]) > 0.30 + 0.18 * elapsed
+                    or abs(math.remainder(found["heading"] - previous_yaw, math.tau)) > 0.18 + elapsed
+                ):
+                    continue
+            if inliers is not None:
+                inliers.update(matches)
+            return found
         return None
 
     def covers(self, path):
@@ -291,7 +327,7 @@ class Locator:
         observed = self.describe(gray)
         return self.locate_features(gray, *observed) if observed is not None else None
 
-    def locate_features(self, gray, uv, desc):
+    def locate_features(self, gray, uv, desc, *, inliers=None, camera=None, proposals=None):
         if len(uv) < 24:
             return None
         matches = self.matcher.knnMatch(desc, k=8)
@@ -312,7 +348,7 @@ class Locator:
         obj = np.array([self.relative[m.trainIdx] for m in picked.values()])
         px = np.array([uv[m.queryIdx] for m in picked.values()])
         if len(obj) >= 26:
-            result = self.solve(obj, px)
+            result = self.solve(obj, px, inliers=inliers, camera=camera, proposals=proposals)
             if result:
                 return result
         votes = np.bincount(
@@ -327,7 +363,11 @@ class Locator:
             ref = self.track_pixels[start:end]
             opts = dict(winSize=(21, 21), maxLevel=3)
             nxt, ok, _ = cv2.calcOpticalFlowPyrLK(self.views[view], gray, ref, None, **opts)
+            if nxt is None or ok is None:
+                continue
             back, again, _ = cv2.calcOpticalFlowPyrLK(gray, self.views[view], nxt, None, **opts)
+            if back is None or again is None:
+                continue
             keep = (
                 ok.ravel().astype(bool)
                 & again.ravel().astype(bool)
@@ -337,7 +377,10 @@ class Locator:
                 continue
             # Optical flow alone can lock onto a repeated facade. Require independent
             # descriptor matches in this live image to reproject into the same pose.
-            result = self.solve(self.track_xyz[start:end][keep], nxt[keep], (obj, px))
+            result = self.solve(
+                self.track_xyz[start:end][keep], nxt[keep], (obj, px), inliers=inliers,
+                camera=camera, proposals=proposals,
+            )
             if result:
                 return result
         return None
@@ -357,25 +400,43 @@ class Locator:
                 lenses.append(camera)
         self.search_lenses = lenses
 
-    def solve(self, obj, px, descriptor_check=None):
+    def solve(self, obj, px, descriptor_check=None, *, inliers=None, camera=None, proposals=None):
+        if camera is not None:
+            options = {"proposals": proposals} if proposals is not None else {}
+            return self.solve_with_camera(camera, obj, px, descriptor_check, inliers=inliers, **options)
         cameras = getattr(self, "search_lenses", None)
         if not cameras:
-            return self.solve_with_camera(self.k, obj, px, descriptor_check)
+            return self.solve_with_camera(self.k, obj, px, descriptor_check, inliers=inliers)
         solutions = []
         for camera in cameras:
-            pose = self.solve_with_camera(camera, obj, px, descriptor_check)
+            matches = {} if inliers is not None else None
+            pose = self.solve_with_camera(camera, obj, px, descriptor_check, inliers=matches)
             if pose is None:
                 continue
-            for other in solutions:
+            for other, _ in solutions:
                 if (
                     math.dist(other["eye"], pose["eye"]) > 1.0
                     or math.cos(other["heading"] - pose["heading"]) < 0.9925
                 ):
                     return None
-            solutions.append(pose)
-        return max(solutions, key=lambda p: p["supports"], default=None)
+            solutions.append((pose, matches))
+        best = max(solutions, key=lambda solution: solution[0]["supports"], default=None)
+        if best is None:
+            return None
+        pose, matches = best
+        if inliers is not None:
+            inliers.update(matches)
+        return pose
 
-    def solve_with_camera(self, camera, obj, px, descriptor_check, *, inliers=None):
+    def solve_with_camera(
+        self, camera, obj, px, descriptor_check, *, inliers=None, diagnostics=None,
+        tracked_surface=False, proposals=None,
+    ):
+        def reject(reason):
+            if diagnostics is not None:
+                diagnostics["rejection"] = reason
+            return None
+
         ok, r, t, idx = cv2.solvePnPRansac(
             obj,
             px,
@@ -386,35 +447,40 @@ class Locator:
             confidence=0.999,
             flags=cv2.SOLVEPNP_AP3P,
         )
-        if not ok or idx is None or len(idx) < 24 or len(idx) < 0.30 * len(obj):
-            return None
+        count = 0 if idx is None else len(idx)
+        if diagnostics is not None:
+            diagnostics["geometricInliers"] = count
+        if not ok or count < 24 or count < 0.30 * len(obj):
+            return reject("insufficient_pnp_inliers")
         obj, px = obj[idx.ravel()], px[idx.ravel()]
-        if self.meta.get("source") == "source-map-grid" and not distributed_surface_support(
-            obj, px
-        ):
-            return None
+        proposal_only = (
+            not tracked_surface and self.meta.get("source") == "source-map-grid"
+            and not distributed_surface_support(obj, px)
+        )
+        if proposal_only and (proposals is None or count < 48):
+            return reject("insufficient_surface_spread")
         if cv2.contourArea(cv2.convexHull(px)) < 0.05 * math.prod(SIZE):
-            return None
+            return reject("insufficient_image_coverage")
         r, t = cv2.solvePnPRefineLM(obj, px, camera, None, r, t)
         R = cv2.Rodrigues(r)[0]
         # In the map Z is up and the image y-axis is down. An upside-down frame
         # can have excellent descriptor matches but reverses the steering convention.
         if R[1, 2] > -0.65 or abs(R[2, 2]) > 0.65:
-            return None
+            return reject("invalid_camera_orientation")
         eye = -R.T @ t[:, 0]
-        if self.meta.get("independentScenery"):
+        if self.meta.get("independentScenery") and not tracked_surface and not proposal_only:
             depth = (obj - eye) @ R[2]
             # Two walls on one nearby kiosk can constrain a precise but wrong pose.
             # Verify street context beyond that object before accepting a cold fix.
             background = px[depth > max(10.0, np.percentile(depth, 15) + 4.0)]
             if len(background) < 6 or len(np.unique((background // 64).astype(int), axis=0)) < 3:
-                return None
+                return reject("insufficient_background")
         reproj = cv2.projectPoints(obj, r, t, camera, None)[0][:, 0]
         if (
             np.median(np.linalg.norm(reproj - px, axis=1)) > 1.7
             or np.mean(obj @ R[2] + t[2, 0] > 0) < 0.98
         ):
-            return None
+            return reject("reprojection")
         if descriptor_check is not None:
             verify_points, verify_px = descriptor_check
             projected = cv2.projectPoints(verify_points, r, t, camera, None)[0][:, 0]
@@ -424,7 +490,7 @@ class Locator:
             if supported.sum() < max(18, 0.20 * len(verify_points)) or cv2.contourArea(
                 cv2.convexHull(verify_px[supported])
             ) < 0.015 * math.prod(SIZE):
-                return None
+                return reject("insufficient_descriptor_confirmation")
             ok, vr, vt = cv2.solvePnP(
                 verify_points[supported],
                 verify_px[supported],
@@ -433,31 +499,123 @@ class Locator:
                 flags=cv2.SOLVEPNP_SQPNP,
             )
             if not ok:
-                return None
+                return reject("descriptor_pose_failed")
             verified_rotation = cv2.Rodrigues(vr)[0]
             if (
                 np.linalg.norm(-verified_rotation.T @ vt[:, 0] - eye) > 0.65
                 or verified_rotation[2] @ R[2] < 0.9985
             ):
-                return None
+                return reject("descriptor_pose_disagrees")
         pattern = (px[:, 0] // 64 + px[:, 1] // 48) % 2 == 0
         for mask in (pattern, ~pattern):
             if mask.sum() < 8:
-                return None
+                return reject("insufficient_independent_cells")
             ok, rr, tt = cv2.solvePnP(obj[mask], px[mask], camera, None, flags=cv2.SOLVEPNP_SQPNP)
             if not ok:
-                return None
+                return reject("cell_pose_failed")
             q = cv2.Rodrigues(rr)[0]
             if np.linalg.norm(-q.T @ tt[:, 0] - eye) > 0.72 or q[2] @ R[2] < 0.998:
-                return None
-        if inliers is not None:
-            keep = (np.linalg.norm(reproj - px, axis=1) <= 1.8) & (obj @ R[2] + t[2, 0] > 0)
-            inliers.update(pixels=px[keep], world=(obj[keep] + self.origin).astype(np.float32))
-        return dict(
+                return reject("cell_pose_disagrees")
+        pose = dict(
             eye=(eye + self.origin).tolist(),
             heading=math.atan2(R[2, 1], R[2, 0]),
+            pitch=math.asin(float(np.clip(R[2, 2], -1, 1))),
+            focalAt640=float(camera[0, 0]),
             supports=len(obj),
         )
+        if proposal_only:
+            proposals.append(pose)
+            return reject("insufficient_surface_spread")
+        if inliers is not None:
+            keep = (np.linalg.norm(reproj - px, axis=1) <= 1.8) & (obj @ R[2] + t[2, 0] > 0)
+            inliers.update(pixels=px[keep], world=(obj[keep] + self.origin).astype(np.float32), camera=camera)
+        return pose
+
+
+class WalkingReferenceTrack:
+    """Track verified source-map points across small, consecutive camera changes."""
+
+    def __init__(self):
+        self.anchor = None
+        self.frame = None
+
+    def clear(self):
+        self.anchor = self.frame = None
+
+    def seed(self, gray, bank, pose, points, clock):
+        anchor_age = points.get("anchorAge", 0.0)
+        if len(points.get("pixels", ())) < 24 or anchor_age >= 4.0:
+            return
+        if bank is None:
+            # The local mesh tracker returns absolute points in the same map frame.
+            bank = Locator.__new__(Locator)
+            bank.origin = np.asarray(pose["eye"])
+            bank.trace = np.array([pose["eye"]])
+            bank.meta = dict(source="source-map-grid", independentScenery=True, coverageRadius=4.0)
+        self.anchor = clock - anchor_age, pose, bank, points["camera"]
+        self.frame = clock, pose, gray, dict(points)
+
+    def locate(self, gray, clock):
+        if self.anchor is None:
+            return None
+        started, initial, bank, camera = self.anchor
+        stamp, previous, old, matches = self.frame
+        elapsed = clock - stamp
+        if not 0 < elapsed <= 0.9 or clock - started > 4.0:
+            self.clear()
+            return None
+        if gray.shape != old.shape:
+            self.clear()
+            return None
+        pixels = np.ascontiguousarray(matches["pixels"], dtype=np.float32)
+        opts = dict(winSize=(25, 25), maxLevel=3)
+        cylinder = yaw_projection(float(camera[0, 0]))
+        measured_yaw = cylinder.delta(cylinder.strip(old), cylinder.strip(gray))
+        rotating = measured_yaw is not None and abs(measured_yaw) >= .035
+        if rotating:
+            opts["flags"] = cv2.OPTFLOW_USE_INITIAL_FLOW
+        prediction = projected_turn(pixels, camera, measured_yaw) if rotating else None
+        moved, forward, _ = cv2.calcOpticalFlowPyrLK(old, gray, pixels, prediction, **opts)
+        if moved is None or forward is None:
+            return None
+        prediction = projected_turn(moved, camera, -measured_yaw) if rotating else None
+        returned, backward, _ = cv2.calcOpticalFlowPyrLK(gray, old, moved, prediction, **opts)
+        if returned is None or backward is None:
+            return None
+        keep = forward.ravel().astype(bool) & backward.ravel().astype(bool)
+        keep &= np.linalg.norm(returned - pixels, axis=1) <= 0.85
+        if keep.sum() < max(24, 0.5 * len(pixels)):
+            return None
+        fit = {}
+        world = (matches["world"][keep] - bank.origin).astype(np.float32)
+        pose = bank.solve_with_camera(camera, world, moved[keep], None, inliers=fit)
+        if pose is None and clock - started <= 2.5 and keep.sum() >= 64:
+            # These are still the original absolute 3D points. A weak view can
+            # extend a verified track briefly, with no new world-point assignment.
+            pose = bank.solve_with_camera(
+                camera, world, moved[keep], None, inliers=fit, tracked_surface=True,
+            )
+            if pose is not None and (
+                pose["supports"] < 60
+                or math.dist(pose["eye"], previous["eye"]) > 0.14 + 2.2 * elapsed
+                or abs(math.remainder(pose["heading"] - previous["heading"], math.tau)) > 0.09 + elapsed
+            ):
+                return None
+        if pose is None or len(fit["pixels"]) < 24:
+            return None
+        eye = pose["eye"]
+        angle = math.remainder(pose["heading"] - previous["heading"], math.tau)
+        agrees_with_image = rotating and abs(angle - measured_yaw) <= .055
+        if (
+            math.dist(eye, previous["eye"]) > 0.25 + 2.8 * elapsed
+            or abs(eye[2] - previous["eye"][2]) > 0.35
+            or math.dist(eye, initial["eye"]) > 4.0
+            or (abs(angle) > 0.18 + elapsed and not agrees_with_image)
+            or not bank.covers([[eye[0], eye[1], eye[2] - 1.45]])
+        ):
+            return None
+        self.frame = clock, pose, gray, fit
+        return pose
 
 
 if __name__ == "__main__":

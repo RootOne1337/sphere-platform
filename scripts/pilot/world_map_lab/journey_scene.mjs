@@ -55,7 +55,18 @@ export async function createWorld(canvas, settings, model = "faggio") {
         missing = resource;
       };
       try {
-        model = await new GLTFLoader(manager).loadAsync(
+        const loader = new GLTFLoader(manager);
+        if (attempt === 2) {
+          // A valid PNG can still fail in the ImageBitmap decoder. The final
+          // attempt uses the browser's image element and the same asset URL.
+          loader.register((parser) => {
+            parser.textureLoader = new T.TextureLoader(manager);
+            parser.textureLoader.setCrossOrigin(parser.options.crossOrigin);
+            parser.textureLoader.setRequestHeader(parser.options.requestHeader);
+            return { name: "ArianeImageElement" };
+          });
+        }
+        model = await loader.loadAsync(
           new URL(url, location.href).href,
         );
         if (!missing) {
@@ -149,9 +160,11 @@ export async function createWorld(canvas, settings, model = "faggio") {
   scene.add(new T.Mesh(g, distant));
   const cache = new Map();
   let group = new T.Group(),
+    active = new Set(),
     anchor = null,
     pending = null,
-    sectors = 0;
+    sectors = 0,
+    sectorRetries = 0;
   scene.add(group);
   function disposeModel(a) {
     const geo = new Set(),
@@ -185,18 +198,37 @@ export async function createWorld(canvas, settings, model = "faggio") {
       );
     return cache.get(id);
   }
-  async function zone(x, y, z) {
+  function disposeInstances(layer) {
+    layer.traverse((m) => {
+      if (m.isInstancedMesh) m.dispose();
+    });
+  }
+  async function retainAssets(ids) {
+    for (const [id, promise] of cache) {
+      if (ids.has(id)) continue;
+      cache.delete(id);
+      disposeModel(await promise);
+    }
+  }
+  async function zone(x, y, z, parallelism) {
     const data = await get(
       "/api/neighborhood?" + new URLSearchParams({ x, y, z, radius: detailRadius }),
       "json",
     );
     const next = new T.Group(),
-      keep = new Set(data.map((v) => v.id));
+      keep = new Set(data.map((v) => v.id)),
+      failures = [];
     let cursor = 0;
     async function worker() {
       while (cursor < data.length) {
-        const e = data[cursor++],
+        const e = data[cursor++];
+        let a;
+        try {
           a = await asset(e.id);
+        } catch (error) {
+          failures.push(`${e.id}: ${error?.message ?? error}`);
+          continue;
+        }
         a.scene.updateMatrixWorld(true);
         a.scene.traverse((mesh) => {
           if (!mesh.isMesh) return;
@@ -229,23 +261,25 @@ export async function createWorld(canvas, settings, model = "faggio") {
       }
     }
     const done = await Promise.allSettled(
-      Array.from({ length: Math.min(7, data.length) }, worker),
+      Array.from({ length: Math.min(parallelism, data.length) }, worker),
     );
 
-    if (done.some((v) => v.status === "rejected"))
-      throw Error("Не все ресурсы сектора загружены");
+    for (const result of done)
+      if (result.status === "rejected")
+        failures.push(String(result.reason));
+    if (failures.length) {
+      disposeInstances(next);
+      await retainAssets(active);
+      const error = new Error(`Не загружены ресурсы сектора (${failures.length}). ${failures.slice(0, 4).join("; ")}`);
+      error.name = "SectorResourceError";
+      throw error;
+    }
     scene.remove(group);
-    group.traverse((m) => {
-      if (m.isInstancedMesh) m.dispose();
-    });
+    disposeInstances(group);
     group = next;
     scene.add(group);
-    for (const [id, promise] of cache) {
-      if (keep.has(id)) continue;
-      const a = await promise;
-      disposeModel(a);
-      cache.delete(id);
-    }
+    active = keep;
+    await retainAssets(active);
     anchor = [x, y, z];
     sectors++;
   }
@@ -256,13 +290,18 @@ export async function createWorld(canvas, settings, model = "faggio") {
       Math.abs(z - anchor[2]) < 36
     )
       return;
-    if (pending) await pending;
+    while (pending) await pending;
     if (
       !anchor ||
       Math.hypot(x - anchor[0], y - anchor[1]) >= reloadDistance ||
       Math.abs(z - anchor[2]) >= 36
     ) {
-      pending = zone(x, y, z);
+      pending = zone(x, y, z, 7).catch(async (error) => {
+        if (error.name !== "SectorResourceError") throw error;
+        sectorRetries++;
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        return zone(x, y, z, 2);
+      });
       try {
         await pending;
       } finally {
@@ -319,6 +358,6 @@ export async function createWorld(canvas, settings, model = "faggio") {
     camera,
     scene,
     renderer,
-    stats: () => ({ sectors, models: cache.size, detailRadius, anisotropy }),
+    stats: () => ({ sectors, sectorRetries, models: cache.size, detailRadius, anisotropy }),
   };
 }

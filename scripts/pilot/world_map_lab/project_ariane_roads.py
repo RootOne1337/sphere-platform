@@ -45,7 +45,9 @@ PEDESTRIAN_MATERIAL = re.compile(
     r"bys_sandytropa[1-4]|arz_trot_[23]|egorovkatropa2|"
     # Verified in the original Arzamas sidewalk and park models with their TXD materials.
     r"lf_arztrot[12]|arzpark_tile[234]|arzpark_brick[2567]|arzbrusch1|"
-    r"srd_bruschatka2|rsn_ql_paving_0002)"
+    r"srd_bruschatka2|rsn_ql_paving_0002|"
+    # Batyrevo's paved footway, verified against the original TXD and placed DFF faces.
+    r"nbt_trt1_a889)"
 )
 PIXELS_PER_UNIT = 0.35
 

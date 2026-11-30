@@ -13,7 +13,7 @@ def fmt(point):
 def plan(road, stops, mode, covers, *, surface=None):
     if mode not in MODES or not isinstance(stops, list) or not 2 <= len(stops) <= MAX_STOPS:
         raise ValueError("invalid_goal")
-    if surface is not None and (mode != "walk" or surface not in ("pavement", "crossings")):
+    if surface is not None and (mode != "walk" or surface not in ("pavement", "crossings", "sidewalk_or_shoulder")):
         raise ValueError("invalid_goal")
     mesh = "drive" if mode == "drive" else "walk"
     level_filter = {"surface": "pavement"} if surface else {}
@@ -51,6 +51,8 @@ def plan(road, stops, mode, covers, *, surface=None):
             item = dict(mode=leg["mode"], path=path, distance=length, fromIndex=i)
             if result.get("crossings"):
                 item["crossings"] = result["crossings"]
+            if result.get("shoulders"):
+                item["shoulders"] = result["shoulders"]
             legs.append(item)
             distance += length
             covered = covered and covers(path)

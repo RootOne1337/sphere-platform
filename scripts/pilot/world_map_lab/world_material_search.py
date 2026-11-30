@@ -114,7 +114,7 @@ def build(scene, output):
     }
 
 
-def verify_material(uv, desc, qxy, qindex):
+def verify_material(uv, desc, qxy, qindex, *, points=False):
     if len(desc) < 9:
         return None
     idx, ds = qindex.knnSearch(desc, 2, params={"checks": 64})
@@ -147,10 +147,13 @@ def verify_material(uv, desc, qxy, qindex):
     z = src @ h[2, :2] + h[2, 2]
     if z.min() * z.max() <= 0 or np.linalg.svd(dst - dst.mean(0), compute_uv=False)[1] < 8:
         return None
-    return dict(inliers=len(dst), area=round(hull, 1))
+    result = dict(inliers=len(dst), area=round(hull, 1))
+    if points:
+        result.update(uv=src.tolist(), pixels=dst.tolist())
+    return result
 
 
-def search(folder, files, *, query_width=1280):
+def search(folder, files, *, query_width=1280, points=False, foreground=False):
     cv2.setNumThreads(3)
     meta = json.loads((folder / "manifest.json").read_bytes())
     offsets = np.load(folder / "offsets.npy", allow_pickle=False)
@@ -166,7 +169,40 @@ def search(folder, files, *, query_width=1280):
     for mid, x, y, w in instances:
         for key in meta["modelMaterials"][str(int(mid))]:
             centers[key].append((float(x), float(y), float(w), int(mid)))
-    frames, strongest = [], {}
+    def patch_matches(gray):
+        qxy, qd = features(gray, 3200)
+        matches = {}
+        if len(qd) < 9:
+            return matches
+        qd = qd.astype(np.float32)
+        nn, dist = index.knnSearch(qd, 8, params={"checks": 96})
+        owners = np.searchsorted(offsets[1:], nn, side="right")
+        # Each feature gets one vote per material, even on repeated façades.
+        weights = 1 / (1 + dist / 950.0)
+        votes = np.zeros(len(offsets) - 1)
+        for i in range(8):
+            distinct = (owners[:, :i] != owners[:, i, None]).all(axis=1)
+            np.add.at(votes, owners[distinct, i], weights[distinct, i])
+        qindex = cv2.flann_Index(qd, dict(algorithm=1, trees=3))
+        for key in votes.argsort()[-160:][::-1]:
+            start, end = offsets[key : key + 2]
+            result = verify_material(uv[start:end], desc[start:end], qxy, qindex, points=points)
+            if result:
+                matches[int(key)] = result
+        return matches
+
+    def update_matches(matches, patch, x, y, sx=1.0, sy=1.0):
+        for key, result in patch_matches(patch).items():
+            if key in matches and matches[key]["inliers"] >= result["inliers"]:
+                continue
+            if points:
+                result["pixels"] = [
+                    [(px + .5) * sx - .5 + x, (py + .5) * sy - .5 + y]
+                    for px, py in result["pixels"]
+                ]
+            matches[key] = result
+
+    frames, full_images = [], []
     for file in files:
         t = time.monotonic()
         gray = cv2.imread(str(file), cv2.IMREAD_GRAYSCALE)
@@ -174,27 +210,11 @@ def search(folder, files, *, query_width=1280):
             raise ValueError("missing frame " + str(file))
         h, w = gray.shape
         width = min(w, query_width)
-        gray = cv2.resize(gray, (width, max(1, round(h * width / w))), interpolation=cv2.INTER_AREA)
-        qxy, qd = features(gray, 3200)
+        resized = cv2.resize(gray, (width, max(1, round(h * width / w))), interpolation=cv2.INTER_AREA)
         matches = {}
-        if len(qd) >= 9:
-            qd = qd.astype(np.float32)
-            nn, dist = index.knnSearch(qd, 8, params={"checks": 96})
-            owners = np.searchsorted(offsets[1:], nn, side="right")
-            # Each feature gets one vote per material, even on repeated façades.
-            weights = 1 / (1 + dist / 950.0)
-            votes = np.zeros(len(offsets) - 1)
-            for i in range(8):
-                distinct = (owners[:, :i] != owners[:, i, None]).all(axis=1)
-                np.add.at(votes, owners[distinct, i], weights[distinct, i])
-            qindex = cv2.flann_Index(qd, dict(algorithm=1, trees=3))
-            for key in votes.argsort()[-160:][::-1]:
-                start, end = offsets[key : key + 2]
-                result = verify_material(uv[start:end], desc[start:end], qxy, qindex)
-                if result:
-                    key = int(key)
-                    matches[key] = result
-                    strongest[key] = max(strongest.get(key, 0), result["inliers"])
+        update_matches(matches, resized, 0, 0, w / width, h / resized.shape[0])
+        if foreground and w >= 1280:
+            full_images.append((len(frames), gray))
         frames.append(
             dict(
                 file=file.name,
@@ -203,6 +223,28 @@ def search(folder, files, *, query_width=1280):
                 materials=matches,
             )
         )
+        if points:
+            frames[-1]["imageSize"] = [w, h]
+    if full_images:
+        # Refine only the strongest full-frame material detection. Three
+        # overlapping tiles preserve small signs without tripling every search.
+        def strength(item):
+            i, _ = item
+            matches = frames[i]["materials"].values()
+            return max((entry["inliers"] for entry in matches), default=0), i
+
+        i, gray = max(full_images, key=strength)
+        started = time.monotonic()
+        h, w = gray.shape
+        matches = frames[i]["materials"]
+        for x0, x1, y0, y1 in ((0, .54, .06, .58), (.23, .77, .05, .56), (.46, 1, .06, .58)):
+            x, y = int(x0 * w), int(y0 * h)
+            update_matches(matches, gray[y:int(y1 * h), x:int(x1 * w)], x, y)
+        frames[i]["ms"] += round(1000 * (time.monotonic() - started))
+    strongest = {}
+    for frame in frames:
+        for key, result in frame["materials"].items():
+            strongest[key] = max(strongest.get(key, 0), result["inliers"])
     cells = defaultdict(dict)
     for key, inliers in strongest.items():
         places = centers[key]

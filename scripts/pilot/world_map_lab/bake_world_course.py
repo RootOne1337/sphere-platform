@@ -29,7 +29,7 @@ def pose_for(lane, station, side=0.0, angle=0.0, pitch=-0.045):
     return [*eye, yaw + angle, pitch]
 
 
-def renderer(browser, url, route, size=SIZE):
+def renderer(browser, url, route, size=SIZE, *, focal_at_640=None):
     config = json.loads(route.read_bytes())
     with urlopen(url + "/api/world", timeout=10) as stream:
         info = json.load(stream)
@@ -50,7 +50,14 @@ def renderer(browser, url, route, size=SIZE):
     )
     page.goto(url + "/world-reference-eye")
     source = Path(__file__).with_name("observe_world_journey.mjs").read_text(encoding="utf8")
-    f = page.evaluate(source, dict(width=size[0], height=size[1], model="faggio"))
+    options = dict(width=size[0], height=size[1], model="faggio")
+    if focal_at_640 is not None:
+        options.update(
+            verticalFov=math.degrees(2 * math.atan(180 / focal_at_640)),
+            detailRadius=320,
+            asyncReadback=True,
+        )
+    f = page.evaluate(source, options)
     return page, f
 
 

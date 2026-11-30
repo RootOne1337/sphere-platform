@@ -17,8 +17,8 @@ class StationaryWalkViews:
         keys, desc = self.detector.detectAndCompute(gray, None)
         return np.float32([k.pt for k in keys]).reshape(-1, 2), desc
 
-    def locate(self, gray, anchor):
-        live, desc = self.features(gray)
+    def locate(self, gray, anchor, *, inliers=None, observed=None):
+        live, desc = observed if observed is not None else self.features(gray)
         if desc is None or len(desc) < 24:
             return None
         proposals = []
@@ -73,9 +73,13 @@ class StationaryWalkViews:
                 continue
             # Fit the measured world points to the independently tracked live pixels.
             # The view homography proposes correspondences and never supplies the pose.
+            points = {} if inliers is not None else None
             answer = self.bank.solve_with_camera(
-                self.bank.k, self.bank.track_xyz[start:end][inside][keep], moved[keep], None
+                self.bank.k, self.bank.track_xyz[start:end][inside][keep], moved[keep], None,
+                **({"inliers": points} if points is not None else {}),
             )
             if answer and math.dist(answer["eye"], anchor) <= 1.25:
+                if inliers is not None:
+                    inliers.update(points)
                 return answer
         return None

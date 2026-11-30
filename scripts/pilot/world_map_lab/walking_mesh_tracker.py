@@ -11,61 +11,9 @@ from playwright.sync_api import sync_playwright
 from scripts.pilot.route_roma_runtime import RomaProcess, Runtime
 from scripts.pilot.world_map_lab.bake_world_course import renderer
 from scripts.pilot.world_map_lab.live_destination_atlas import SIZE, Locator
+from scripts.pilot.world_map_lab.stationary_walk_views import StationaryWalkViews
 from scripts.pilot.world_map_lab.verify_world_scene_candidates import source_observation
-
-
-class WalkingYawHint:
-    """Predict the next reference angle from RGB without publishing a map pose."""
-
-    def __init__(self, focal):
-        width, height = 192, 80
-        extent = min(0.82, math.atan(313 / focal))
-        slope = np.tan(np.linspace(-extent, extent, width, dtype=np.float32))
-        vertical = min(0.32, 171 / (focal * math.sqrt(1 + float(slope[-1]) ** 2)))
-        rows = np.linspace(-vertical, vertical, height, dtype=np.float32)
-        self.x = np.broadcast_to(319.5 + focal * slope, (height, width)).copy()
-        self.y = (179.5 + focal * rows[:, None] * np.sqrt(1 + slope[None, :] ** 2)).astype(
-            np.float32
-        )
-        self.window = cv2.createHanningWindow((width, height), cv2.CV_32F)
-        self.step = 2 * extent / (width - 1)
-        self.reset()
-
-    def reset(self):
-        self.previous = self.heading = None
-        self.timestamp = self.confirmed_at = -math.inf
-
-    def confirm(self, heading, now):
-        self.heading, self.confirmed_at = heading, now
-
-    def observe(self, gray, now, verified_heading=None):
-        strip = cv2.remap(gray, self.x, self.y, cv2.INTER_LINEAR).astype(np.float32)
-        if verified_heading is not None:
-            self.confirm(verified_heading, now)
-        elif (
-            self.heading is not None
-            and self.previous is not None
-            and 0 < now - self.timestamp <= 0.45
-            and now - self.confirmed_at <= 2.5
-        ):
-            (dx, dy), score = cv2.phaseCorrelate(self.previous, strip, self.window)
-            yaw = dx * self.step
-            self.heading = (
-                math.remainder(self.heading + yaw, math.tau)
-                if score >= 0.32 and abs(dy) <= 5 and abs(yaw) <= 0.48
-                else None
-            )
-        else:
-            self.heading = None
-        self.previous, self.timestamp = strip, now
-
-
-def projected_turn(pixels, camera, yaw):
-    c, s = math.cos(yaw), math.sin(yaw)
-    rotation = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
-    return cv2.perspectiveTransform(
-        pixels.reshape(-1, 1, 2), camera @ rotation @ np.linalg.inv(camera)
-    ).reshape(-1, 2)
+from scripts.pilot.world_map_lab.walking_camera_rotation import WalkingYawHint, projected_turn
 
 
 class WalkingMeshTracker:
@@ -76,8 +24,11 @@ class WalkingMeshTracker:
         self.yaw_hint = WalkingYawHint(focal)
         self.lock = threading.Condition()
         self.pending = self.refresh = self.track = None
+        self.verified_view = None
+        self.next_view_check = -math.inf
         self.closed = False
         self.failed = None
+        self.phase = "model_loading"
         self.attempts = 0
         self.observation = None
         self.ready = threading.Event()
@@ -86,12 +37,12 @@ class WalkingMeshTracker:
         self.thread = threading.Thread(target=self._worker, daemon=True)
         self.thread.start()
 
-    def submit(self, bgr, pose):
+    def submit(self, bgr, pose, *, recover_actor=None):
         now = time.monotonic()
         with self.lock:
             if self.closed or self.failed or now - self.last_submit < 0.40:
                 return
-            self.pending = (bgr, pose, now)
+            self.pending = (bgr, pose, now, recover_actor)
             self.last_submit = now
             self.lock.notify()
 
@@ -100,14 +51,19 @@ class WalkingMeshTracker:
         with self.lock:
             self.invalid_before = time.monotonic()
             self.track = self.refresh = self.pending = None
+            self.verified_view = None
+            self.next_view_check = -math.inf
             self.yaw_hint.reset()
 
-    def _solve(self, points, pixels, origin, *, verified_tracks=False):
+    def note_fix(self, gray, pose, now):
+        self.yaw_hint.observe(gray, now, verified_heading=pose["heading"])
+
+    def _solve(self, points, pixels, origin, *, verified_tracks=False, independent=True):
         if len(points) < 24:
             return None
         solver = Locator.__new__(Locator)
         solver.meta = (
-            {} if verified_tracks else dict(source="source-map-grid", independentScenery=True)
+            {} if verified_tracks else dict(source="source-map-grid", independentScenery=independent)
         )
         solver.origin = np.asarray(origin, dtype=np.float64)
         inliers = {}
@@ -128,7 +84,8 @@ class WalkingMeshTracker:
                 matcher.poll()
                 time.sleep(0.02)
             if not matcher.available:
-                raise RuntimeError("mesh matcher unavailable")
+                raise RuntimeError(f"mesh matcher unavailable: {matcher.failure}")
+            self.phase = "renderer_loading"
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(
                     headless=True, args=["--enable-gpu", "--use-angle=d3d11"]
@@ -137,6 +94,7 @@ class WalkingMeshTracker:
                     browser, self.planner, self.cfg["folder"] / "journey/route.json", SIZE
                 )
                 self.ready.set()
+                self.phase = "ready"
                 zoom = fr / self.camera[0, 0]
                 shift = np.float32([[zoom, 0, (1 - zoom) * 479.5], [0, zoom, (1 - zoom) * 269.5]])
                 while True:
@@ -144,7 +102,7 @@ class WalkingMeshTracker:
                         self.lock.wait_for(lambda: self.closed or self.pending is not None)
                         if self.closed:
                             break
-                        bgr, initial, stamp = self.pending
+                        bgr, initial, stamp, recover_actor = self.pending
                         self.pending = None
                     obs = source_observation(
                         page,
@@ -181,6 +139,13 @@ class WalkingMeshTracker:
                     xy = ((xy - [479.5, 269.5]) / zoom + [479.5, 269.5] + 0.5) / 1.5 - 0.5
                     _, idx = np.unique(np.floor(xy / 6).astype(int), axis=0, return_index=True)
                     solved = self._solve(world[ids[idx]], xy[idx], initial["eye"])
+                    independent = solved is not None
+                    if not solved and recover_actor is not None and len(idx) >= 96:
+                        local = self._solve(
+                            world[ids[idx]], xy[idx], initial["eye"], independent=False
+                        )
+                        if local and local[0]["supports"] >= 96 and recover_actor(local[0]):
+                            solved = local
                     with self.lock:
                         self.attempts += 1
                         self.observation = {
@@ -200,22 +165,63 @@ class WalkingMeshTracker:
                     gray = cv2.cvtColor(
                         cv2.resize(bgr, SIZE, interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY
                     )
+                    reference = None
+                    if independent and pose["supports"] >= 60:
+                        reference = self.make_view(gray, xyz, uv, pose, stamp)
                     with self.lock:
                         if stamp > self.invalid_before:
                             self.refresh = (gray, xyz, uv, pose, stamp, stamp)
+                            if reference is not None:
+                                self.verified_view = reference
                 browser.close()
         except Exception as error:
             self.failed = repr(error)
+            self.phase = "failed"
         finally:
             if matcher:
                 matcher.close()
             self.ready.set()
 
-    def locate(self, bgr):
-        gray = cv2.cvtColor(cv2.resize(bgr, SIZE, interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
+    def make_view(self, gray, xyz, uv, pose, stamp):
+        bank = Locator.__new__(Locator)
+        bank.origin = np.asarray(pose["eye"])
+        bank.trace = np.asarray([bank.origin])
+        bank.meta = dict(source="source-map-grid", independentScenery=True, coverageRadius=4.)
+        bank.k, bank.views = self.camera, [gray]
+        bank.track_offsets, bank.track_pixels = [0, len(uv)], uv
+        bank.track_xyz = (xyz - bank.origin).astype(np.float32)
+        bank.verified_views = [(0, pose, bank._appearance(gray))]
+        return stamp, pose, bank, StationaryWalkViews(bank)
+
+    def locate_in_view(self, gray, now, heading, inliers):
+        with self.lock:
+            view = getattr(self, "verified_view", None)
+        if view is None or now - view[0] > 12 or now < self.next_view_check:
+            return None
+        self.next_view_check = now + .18
+        _, prior, bank, rotated = view
+        matches = {}
+        pose = bank.locate_near_verified_view(gray, inliers=matches)
+        if not pose:
+            pose = rotated.locate(gray, bank.origin, inliers=matches)
+        if (not pose or pose["supports"] < 60 or math.dist(pose["eye"], bank.origin) > 1.
+                or abs(math.remainder(pose["heading"] - prior["heading"], math.tau)) > .65
+                or (heading is not None and abs(math.remainder(pose["heading"] - heading, math.tau)) > .28)):
+            return None
+        # A reference may have been rendered seconds ago. Only a new PnP fit
+        # against this image, checked on original mesh points, starts a fresh track.
+        self.track = (gray, matches["world"], matches["pixels"], pose, now, now)
+        self.note_fix(gray, pose, now)
+        if inliers is not None:
+            inliers.update(matches)
+        return pose
+
+    def locate(self, gray, *, inliers=None):
         now = time.monotonic()
         self.yaw_hint.observe(gray, now)
         heading = self.yaw_hint.heading
+        if heading is None:
+            return self.locate_in_view(gray, now, heading, inliers)
         with self.lock:
             fresh = self.refresh
             self.refresh = None
@@ -268,12 +274,17 @@ class WalkingMeshTracker:
             if not solved:
                 continue
             pose, xyz, uv = solved
-            if math.dist(pose["eye"], prior["eye"]) > 0.9 + 8 * (now - stamp):
+            if (
+                math.dist(pose["eye"], prior["eye"]) > 0.9 + 8 * (now - stamp)
+                or abs(math.remainder(pose["heading"] - heading, math.tau)) > 0.28
+            ):
                 continue
             self.track = (gray, xyz, uv, pose, now, baked)
             self.yaw_hint.confirm(pose["heading"], now)
+            if inliers is not None:
+                inliers.update(world=xyz, pixels=uv, camera=self.camera, anchorAge=now - baked)
             return pose
-        return None
+        return self.locate_in_view(gray, now, heading, inliers)
 
     def heading_suggestion(self):
         return self.yaw_hint.heading

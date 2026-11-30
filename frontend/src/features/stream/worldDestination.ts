@@ -1,5 +1,8 @@
+import { worldFrameMetrics, worldFrameSampler, type WorldFrameMetrics } from "./worldFrameSampler";
 import type { WalkInputLease } from "./walkPilot";
 import type { VehicleCommand, VehicleInputLease } from "./vehiclePilot";
+
+export { worldFrameSampler };
 
 export const worldService = "http://127.0.0.1:8849";
 export type XYZ = [number, number, number];
@@ -26,6 +29,7 @@ export type Decision = VehicleCommand & {
   stopIndex?: number;
   remaining: number | null;
   computeMs: number;
+  frameMetrics?: WorldFrameMetrics;
   pose: { eye: XYZ; heading: number; supports: number } | null;
   path?: XYZ[];
 };
@@ -94,81 +98,6 @@ export function usableDecision(
   );
 }
 
-export function worldFrameSampler(video: HTMLVideoElement) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 640;
-  canvas.height = 360;
-  const ctx = canvas.getContext("2d", { alpha: false });
-  if (!ctx || typeof video.requestVideoFrameCallback !== "function")
-    throw Error("video_unsupported");
-  return (signal: AbortSignal, lastSequence: number, detailed = false) => {
-    if (signal.aborted) throw Error("stream_stopped");
-    return new Promise<{
-      seq: number;
-      mediaTime: number;
-      captured: number;
-      blob: Promise<Blob>;
-    }>((resolve, reject) => {
-      const cleanup = () => {
-        clearTimeout(timeout);
-        signal.removeEventListener("abort", cancelled);
-      };
-      const cancelled = () => {
-        video.cancelVideoFrameCallback(id);
-        cleanup();
-        reject(Error("stream_stopped"));
-      };
-      const timeout = setTimeout(() => {
-        video.cancelVideoFrameCallback(id);
-        cleanup();
-        reject(Error("frame_timeout"));
-      }, 3500);
-      const id = video.requestVideoFrameCallback((now, meta) => {
-        cleanup();
-        if (
-          signal.aborted ||
-          document.hidden ||
-          video.paused ||
-          Math.abs(video.videoWidth / video.videoHeight - 16 / 9) > 0.012 ||
-          !Number.isFinite(meta.presentationTime) ||
-          meta.presentedFrames <= lastSequence
-        ) {
-          reject(Error("stream_geometry_or_clock"));
-          return;
-        }
-        try {
-          const width = detailed && video.videoWidth >= 1280
-            ? (video.videoWidth >= 1920 ? 1920 : 1280) : 640;
-          if (canvas.width !== width) {
-            canvas.width = width;
-            canvas.height = width * 9 / 16;
-          }
-          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-          const blob = new Promise<Blob>((accept, fail) =>
-            canvas.toBlob(
-              (b) => (b ? accept(b) : fail(Error("frame_encode"))),
-              "image/jpeg",
-              detailed ? 0.96 : 0.91,
-            ),
-          );
-          const capture = (
-            meta as VideoFrameCallbackMetadata & { captureTime?: number }
-          ).captureTime;
-          resolve({
-            seq: meta.presentedFrames,
-            mediaTime: meta.mediaTime,
-            captured: Math.min(now, meta.presentationTime, capture ?? now),
-            blob,
-          });
-        } catch (err) {
-          reject(err);
-        }
-      });
-      signal.addEventListener("abort", cancelled, { once: true });
-    });
-  };
-}
-
 type ProbeProgress = {
   frames: number;
   secondsLeft: number;
@@ -200,7 +129,7 @@ function detailSampler(allowWhileSearching = false) {
   let last = -Infinity;
   return (state?: SearchState) => {
     const now = performance.now();
-    if (!state?.detailWidth || now - last < 650 || state.phase === "tracking" ||
+    if (!state?.detailWidth || now - last < (allowWhileSearching ? 450 : 650) || state.phase === "tracking" ||
       (!allowWhileSearching && state.phase !== "collecting_views")) return false;
     last = now;
     return true;
@@ -356,8 +285,10 @@ export async function runWorldTrip(
       if (performance.now() - lastFix >= acquireMs)
         throw Error("position_timeout");
       const frame = await sample(signal, lastSequence, detail(searchState));
+      if (!frame) { lease?.neutral?.(); continue; }
       lastSequence = frame.seq;
       const jpeg = await frame.blob;
+      const frameMetrics = worldFrameMetrics(frame, jpeg);
       if (signal.aborted) break;
       if (performance.now() - frame.captured >= 320) {
         lease?.neutral?.();
@@ -375,7 +306,7 @@ export async function runWorldTrip(
       if (signal.aborted) break;
       if (d.sequence !== frame.seq) throw Error("frame_sequence");
       searchState = d.worldSearch;
-      update(d, Math.round(performance.now() - frame.captured));
+      update({ ...d, frameMetrics }, Math.round(performance.now() - frame.captured));
       if (d.reason === "arrived" || d.reason === "no_motion" || d.reason === "menu_backdrop") return;
       if (lease && (!lease.active() || lease.failure?.()))
         throw Error("input_closed");

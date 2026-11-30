@@ -70,6 +70,9 @@ def correct(pose, images, focal, descriptors=False, *, sparse_scene=False):
         else np.frombuffer(base64.b64decode(x), dtype="<u2" if i == 1 else "u1").reshape(H, W)
         for i, x in enumerate(images)
     ]
+    if ref.ndim != 2 or ref.shape != dep.shape or ref.shape != live.shape:
+        raise ValueError("reference, depth and live image must have the same 2D shape")
+    height, width = ref.shape
     dep = dep.astype(np.float32) / 128.0
     # Far surfaces on an incline can vary by several map units across three
     # pixels. Keep close depth boundaries masked in both tracking passes.
@@ -80,7 +83,7 @@ def correct(pose, images, focal, descriptors=False, *, sparse_scene=False):
         )
         * 255
     )
-    mask[int(H * 0.78) :] = 0
+    mask[int(height * 0.78) :] = 0
     if descriptors:
         detector = cv2.SIFT_create(nfeatures=600, contrastThreshold=0.018)
         k1, d1 = detector.detectAndCompute(ref, mask)
@@ -119,7 +122,7 @@ def correct(pose, images, focal, descriptors=False, *, sparse_scene=False):
         return None
     y, x = np.rint(xy).astype(int).T[::-1]
     z = dep[y, x]
-    cx, cy = (W - 1) / 2, (H - 1) / 2
+    cx, cy = (width - 1) / 2, (height - 1) / 2
     xyz = np.column_stack([(xy[:, 0] - cx) * z / focal, (xy[:, 1] - cy) * z / focal, z])
     k = np.array([[focal, 0, cx], [0, focal, cy], [0, 0, 1]], np.float64)
     valid, r, t, ids = cv2.solvePnPRansac(
@@ -135,7 +138,7 @@ def correct(pose, images, focal, descriptors=False, *, sparse_scene=False):
     if not valid or ids is None or len(ids) < 10:
         return None
     ids = ids.ravel()
-    if np.ptp(uv[ids, 0]) < 0.14 * W or np.ptp(uv[ids, 1]) < 0.09 * H:
+    if np.ptp(uv[ids, 0]) < 0.14 * width or np.ptp(uv[ids, 1]) < 0.09 * height:
         return None
     r, t = cv2.solvePnPRefineLM(xyz[ids], uv[ids], k, None, r, t)
     rot = cv2.Rodrigues(r)[0]
