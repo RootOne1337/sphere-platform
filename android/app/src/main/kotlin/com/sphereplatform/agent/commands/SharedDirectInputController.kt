@@ -48,7 +48,7 @@ internal class SharedDirectInputController(
     private val admission = Any()
     private val nativeLifecycle = Mutex()
     private val keyboardLifecycle = Mutex()
-    private val keyboardOwners = ConcurrentHashMap.newKeySet<String>()
+    private val keyboardOwners = java.util.Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
     private class Automation(val taskId: String, var state: String = "preparing")
     @Volatile private var automation: Automation? = null
     private var availabilityRevision = 0L

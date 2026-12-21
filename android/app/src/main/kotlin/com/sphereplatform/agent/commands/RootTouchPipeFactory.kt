@@ -1,5 +1,8 @@
 package com.sphereplatform.agent.commands
 
+import com.sphereplatform.agent.compat.awaitExit
+import com.sphereplatform.agent.compat.running
+import com.sphereplatform.agent.compat.terminate
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -33,7 +36,7 @@ internal class RootTouchPipeFactory(private val context: Context) : TouchPipeFac
         val process = ProcessBuilder("su", "-c", command).start()
         val pipe = try { ProcessTouchPipe(process) } catch (failure: Exception) {
             runCatching { process.outputStream.close() }
-            runCatching { process.destroyForcibly() }
+            runCatching { process.terminate() }
             throw TouchPipeCleanupUnknownException()
         }
         awaitTouchPipeStartup(pipe)
@@ -127,7 +130,7 @@ internal class ProcessTouchPipe(private val process: Process) : TouchPipe {
                 if (value == '\n'.code) return RootTouchWire.readAck(ByteArrayInputStream(line.toByteArray()))
             } else {
                 drainStderr()
-                if (!process.isAlive) throw IOException("touch_process_exited")
+                if (!process.running()) throw IOException("touch_process_exited")
                 delay(2)
             }
         }
@@ -175,7 +178,7 @@ internal class ProcessTouchPipe(private val process: Process) : TouchPipe {
         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(2)
         // EOF asks the helper to cancel before exiting. Force-kill is cleanup, not release confirmation.
         var outputBytes = 0
-        while (process.isAlive && System.nanoTime() < deadline) {
+        while (process.running() && System.nanoTime() < deadline) {
             runCatching { drainStderr() }
             runCatching {
                 val count = stdout.available()
@@ -189,11 +192,11 @@ internal class ProcessTouchPipe(private val process: Process) : TouchPipe {
         // close stdout/stderr between isAlive and available(); that drain race
         // must not turn a proven exit0 into a permanent input fence. A nonzero
         // exit, deadline or force-kill still never confirms native release.
-        val confirmed = !process.isAlive && runCatching { process.exitValue() == expectedExit }.getOrDefault(false)
-        if (process.isAlive) runCatching { process.destroyForcibly() }
+        val confirmed = !process.running() && runCatching { process.exitValue() == expectedExit }.getOrDefault(false)
+        if (process.running()) runCatching { process.terminate() }
         runCatching { stdout.close() }
         runCatching { stderr.close() }
-        if (process.isAlive) runCatching { process.waitFor(250, TimeUnit.MILLISECONDS) }
+        if (process.running()) runCatching { process.awaitExit(250, TimeUnit.MILLISECONDS) }
         confirmed
     }
 }

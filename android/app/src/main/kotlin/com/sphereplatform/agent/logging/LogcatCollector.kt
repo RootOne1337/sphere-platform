@@ -1,5 +1,7 @@
 package com.sphereplatform.agent.logging
 
+import com.sphereplatform.agent.compat.awaitExit
+import com.sphereplatform.agent.compat.terminate
 import timber.log.Timber
 import java.io.IOException
 import java.io.InputStream
@@ -71,8 +73,8 @@ class LogcatCollector @Inject constructor() {
             isDaemon = true
             start()
         }
-        if (!process.waitFor(PROCESS_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-            process.destroyForcibly()
+        if (!process.awaitExit(PROCESS_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+            process.terminate()
             reader.join(1_000)
             throw IOException("logcat command timed out")
         }

@@ -1,5 +1,6 @@
 package com.sphereplatform.agent.commands
 
+import com.sphereplatform.agent.compat.running
 import kotlinx.coroutines.ensureActive
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -41,7 +42,7 @@ internal object RootCommandAcknowledgement {
                 if (count > 0) drained += count
                 if (drained > 256 * 1024) throw IOException("input_clear_ack_output_budget")
             }
-            if (!process.isAlive && stdout.available() == 0) throw IOException("input_clear_ack_process_exited")
+            if (!process.running() && stdout.available() == 0) throw IOException("input_clear_ack_process_exited")
             // Runs under the root ownership lock on Dispatchers.IO, not the UI/event loop.
             Thread.sleep(10)
         }

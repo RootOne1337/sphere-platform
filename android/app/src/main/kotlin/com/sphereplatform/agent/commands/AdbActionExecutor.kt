@@ -1,5 +1,8 @@
 package com.sphereplatform.agent.commands
 
+import com.sphereplatform.agent.compat.awaitExit
+import com.sphereplatform.agent.compat.running
+import com.sphereplatform.agent.compat.terminate
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -95,7 +98,7 @@ class AdbActionExecutor @Inject constructor(
     /** Called only while holding rootLock, when a privileged action is requested. */
     private fun ensureRootAlive(): java.io.DataOutputStream {
         val existing = rootProcess
-        if (existing != null && existing.isAlive) return checkNotNull(rootStream)
+        if (existing != null && existing.running()) return checkNotNull(rootStream)
         if (existing != null && rootInputPending) rootInputOutcomeUnknown = true
         runCatching { rootStream?.close() }
         rootStream = null
@@ -105,7 +108,7 @@ class AdbActionExecutor @Inject constructor(
         val stream = try {
             java.io.DataOutputStream(next.outputStream)
         } catch (e: Exception) {
-            runCatching { next.destroyForcibly() }
+            runCatching { next.terminate() }
             throw e
         }
         rootProcess = next
@@ -155,7 +158,7 @@ class AdbActionExecutor @Inject constructor(
                     rootInputOutcomeUnknown = true
                     Timber.w("Root input write failed; command outcome is unknown")
                     runCatching { stream.close() }
-                    runCatching { process.destroyForcibly() }
+                    runCatching { process.terminate() }
                     // Even a flush error may follow delivery of the full command.
                     // Reopen only for a subsequent explicit command, never replay.
                     throw RootCommandOutcomeUnknownException()
@@ -183,7 +186,7 @@ class AdbActionExecutor @Inject constructor(
             // Never use this fast path to clear an already unknown outcome.
             if (!rootInputPending) return@synchronized
             val process = rootProcess ?: return@synchronized
-            if (!process.isAlive) {
+            if (!process.running()) {
                 if (rootInputPending) {
                     rootInputOutcomeUnknown = true
                     throw RootCommandOutcomeUnknownException("input_handoff_unknown")
@@ -253,16 +256,16 @@ class AdbActionExecutor @Inject constructor(
             try {
                 stream?.writeBytes("exit\n")
                 stream?.flush()
-                if (!process.waitFor(250, TimeUnit.MILLISECONDS)) {
+                if (!process.awaitExit(250, TimeUnit.MILLISECONDS)) {
                     if (rootInputPending) rootInputOutcomeUnknown = true
-                    process.destroyForcibly()
+                    process.terminate()
                 } else {
                     rootInputPending = false
                 }
                 Timber.i("Root session closed")
             } catch (e: Exception) {
                 if (rootInputPending) rootInputOutcomeUnknown = true
-                runCatching { process.destroyForcibly() }
+                runCatching { process.terminate() }
                 Timber.w("Root session cleanup failed")
             } finally {
                 runCatching { stream?.close() }
@@ -325,7 +328,7 @@ class AdbActionExecutor @Inject constructor(
                     rootStream = null
                     rootInputOutcomeUnknown = true
                     runCatching { stream.close() }
-                    runCatching { process.destroyForcibly() }
+                    runCatching { process.terminate() }
                     if (failure is kotlinx.coroutines.CancellationException) throw failure
                     throw RootCommandOutcomeUnknownException("input_clear_outcome_unknown")
                 }
@@ -372,7 +375,7 @@ class AdbActionExecutor @Inject constructor(
                     rootProcess = null
                     rootStream = null
                     runCatching { stream.close() }
-                    runCatching { process.destroyForcibly() }
+                    runCatching { process.terminate() }
                     if (failure is kotlinx.coroutines.CancellationException) throw failure
                     throw RootCommandOutcomeUnknownException("screenshot_capture_outcome_unknown")
                 }

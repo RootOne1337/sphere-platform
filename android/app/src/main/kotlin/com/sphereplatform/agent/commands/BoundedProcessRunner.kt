@@ -1,5 +1,8 @@
 package com.sphereplatform.agent.commands
 
+import com.sphereplatform.agent.compat.awaitExit
+import com.sphereplatform.agent.compat.running
+import com.sphereplatform.agent.compat.terminate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
@@ -55,7 +58,7 @@ internal class BoundedProcessRunner {
                 process.outputStream.close() // This API has no interactive stdin.
                 drain(process.inputStream, stdoutLimit, out, "sphere-command-stdout")
                 drain(process.errorStream, stderrLimit, err, "sphere-command-stderr")
-                while (process.isAlive || readers.any { it.isAlive }) {
+                while (process.running() || readers.any { it.isAlive }) {
                     coroutineContext.ensureActive()
                     if (failure.get() != null) throw ProcessOutputIncompleteException("output_read_failed")
                     if (System.nanoTime() >= deadline) throw ProcessOutputIncompleteException("execution_read_timeout")
@@ -76,14 +79,14 @@ internal class BoundedProcessRunner {
                 // Cancellation must not leave readers or the directly owned process behind.
                 // A root shell's descendants need separate device-level lifecycle acceptance.
                 withContext(NonCancellable + Dispatchers.IO) {
-                    if (process.isAlive) runCatching { process.destroyForcibly() }
+                    if (process.running()) runCatching { process.terminate() }
                     runCatching { process.outputStream.close() }
                     runCatching { process.inputStream.close() }
                     runCatching { process.errorStream.close() }
                     readers.forEach { it.interrupt() }
                     readers.forEach { it.join(250) }
-                    if (process.isAlive) runCatching { process.waitFor(250, TimeUnit.MILLISECONDS) }
-                    if (readers.any { it.isAlive } || process.isAlive) {
+                    if (process.running()) runCatching { process.awaitExit(250, TimeUnit.MILLISECONDS) }
+                    if (readers.any { it.isAlive } || process.running()) {
                         val incomplete = ProcessOutputIncompleteException("owned_process_cleanup_incomplete")
                         if (outcome != null) outcome.addSuppressed(incomplete) else throw incomplete
                     }
