@@ -90,7 +90,7 @@ def live_command(page,cam,bank,name,roads,nav,surface,vehicles,goals,video):
                 video=video,requested=goals,inventory=vehicles)
     return data,clock
 
-def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,metre=False,fast=False,crossings=False,damped=False,strips=False):
+def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,metre=False,fast=False,crossings=False,damped=False,strips=False,split=False):
     if crossings and not network:raise ValueError('Bridges require the road network')
     if fast and not metre:raise ValueError('Fast scheduling requires the metre index')
     if network and not world:raise ValueError('Dynamic routing requires the global visual map')
@@ -110,7 +110,7 @@ def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,
     del stocks
     from Field.sa_roads import Streets,road_nav
     volumes()
-    bank=visual_bank(not world,1,None if world else np.vstack([fixtures(),STANDS]),metre=metre)
+    bank=visual_bank(not world,1,None if world else np.vstack([fixtures(),STANDS]),metre=metre,split=split)
     if fast:
         from Field.sa_fast import search
         bank.locate=lambda sw:search(bank,sw)
@@ -136,7 +136,7 @@ def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,
             cam.strips=sa_strip_ncc
         data,clock=live_command(page,cam,bank,name,roads,nav,surface,positions,goals,video)
         if damped:data['seed'].update(response=cam.damping.sha)
-        data['seed'].update(metre=metre,parallel=fast,roadTexture=strips)
+        data['seed'].update(metre=metre,parallel=fast,roadTexture=strips,correctedRows=bank.metre.rebound if split else 0)
         data.update(status=status(page),**obs.export(clock))
         for sequence in (data['rows'],data['foot'],data['tail']):
             for item in sequence:
@@ -161,10 +161,11 @@ if __name__=='__main__':
     parser.add_argument('--crossings',action='store_true')
     parser.add_argument('--damped',action='store_true')
     parser.add_argument('--strips',action='store_true')
+    parser.add_argument('--split',action='store_true')
     parser.add_argument('--metre',action='store_true')
     parser.add_argument('--fast',action='store_true')
     opt=parser.parse_args()
-    if opt.strips and opt.site is None:parser.error('Select a surveyed site for --strips')
+    if (opt.strips or opt.split)and opt.site is None:parser.error('Select a surveyed site for --strips or --split')
     if (opt.crossings or opt.damped)and opt.site is None:parser.error('Select a surveyed site for --crossings or --damped')
     if opt.checkins:
         if opt.site is None or opt.go:raise ValueError('Select a single registered command')
@@ -173,7 +174,7 @@ if __name__=='__main__':
     if not re.fullmatch('[a-z0-9-]+',opt.name):raise ValueError('Invalid trial id')
     if opt.site is not None:
         if opt.zone:raise ValueError('Select one fixture')
-        delivery(opt.name,opt.site,opt.go,opt.hour,opt.weather,opt.video,True,True,opt.metre,opt.fast,opt.crossings,opt.damped,opt.strips)
+        delivery(opt.name,opt.site,opt.go,opt.hour,opt.weather,opt.video,True,True,opt.metre,opt.fast,opt.crossings,opt.damped,opt.strips,opt.split)
     elif not opt.zone:score_mission(opt.name)
     else:
         task=TASKS[opt.zone]
