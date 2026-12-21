@@ -76,6 +76,7 @@ def search(bank,sw,budget=5.56):
             separated(scene,sw,result)
             longitudinal(scene,sw,result)
             repeat_check(scene,sw,result)
+            if hasattr(bank,'evidence'):bank.evidence(sw,result)
             attempts.append(result)
             if result['accept']:
                 fix={k:result['test'][k] for k in ('eye','heading','pitch')}
@@ -83,7 +84,8 @@ def search(bank,sw,budget=5.56):
     stage('reproject',rows,1)
     if not fix:
         with ThreadPoolExecutor(max_workers=1)as executor:
-            optional=executor.submit(proposals,bank,sw)
+            compact=hasattr(bank,'supplement')
+            optional=executor.submit(bank.supplement,sw) if compact else executor.submit(proposals,bank,sw)
             if len(points)and left()>.66:
                 v,_,_=order_set(scene,sw,points,144,LAT)
                 stage('surface',v,2,.135)
@@ -100,7 +102,10 @@ def search(bank,sw,budget=5.56):
                 v,e,_=order_set(scene,sw,other,144,LAT)
                 stage('fine bearings',v,4,.195)
             extra,details['angular']=optional.result()
-        if not fix and left()>.55:
+        if compact and not fix and left()>.87:
+            reduced=bank.rank(sw,extra,src)
+            stage('metre',reduced,5,.090)
+        if not compact and not fix and left()>.55:
             v,e=angular(scene,sw,src,extra)
             if v[0,4]>.207:
                 stage('grid',v,2,.203)

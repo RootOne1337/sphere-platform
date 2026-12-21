@@ -79,7 +79,7 @@ def live_command(page,cam,bank,name,roads,nav,surface,vehicles,goals,video):
                 video=video,requested=goals,inventory=vehicles)
     return data,clock
 
-def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False):
+def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,metre=False):
     if network and not world:raise ValueError('Dynamic routing requires the global visual map')
     if not re.fullmatch('[a-z0-9-]+',name)or any((NATIVE/f'{name}{z}').exists()for z in ('.json','.webm','-reject.json')):raise ValueError(name)
     if isinstance(zone,int)and network:
@@ -97,7 +97,7 @@ def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False)
     del stocks
     from Field.sa_roads import Streets,road_nav
     volumes()
-    bank=visual_bank(not world,1,None if world else np.vstack([fixtures(),STANDS]))
+    bank=visual_bank(not world,1,None if world else np.vstack([fixtures(),STANDS]),metre=metre)
     obs=Observer()
     import contextlib
     life=contextlib.closing(bank)if hasattr(bank,'close')else contextlib.nullcontext()
@@ -127,6 +127,7 @@ if __name__=='__main__':
     parser.add_argument('--world',action='store_true')
     parser.add_argument('--video',action='store_true')
     parser.add_argument('--network',action='store_true')
+    parser.add_argument('--metre',action='store_true')
     opt=parser.parse_args()
     if opt.checkins:
         if opt.site is None or opt.go:raise ValueError('Select a single registered command')
@@ -135,8 +136,8 @@ if __name__=='__main__':
     if not re.fullmatch('[a-z0-9-]+',opt.name):raise ValueError('Invalid trial id')
     if opt.site is not None:
         if opt.zone:raise ValueError('Select one fixture')
-        delivery(opt.name,opt.site,opt.go,opt.hour,opt.weather,opt.video,True,True)
+        delivery(opt.name,opt.site,opt.go,opt.hour,opt.weather,opt.video,True,True,opt.metre)
     elif not opt.zone:score_mission(opt.name)
     else:
         task=TASKS[opt.zone]
-        delivery(opt.name,opt.zone,opt.go or [*task['via'],task['goal']],opt.hour,opt.weather,opt.video,opt.world or opt.network,opt.network)
+        delivery(opt.name,opt.zone,opt.go or [*task['via'],task['goal']],opt.hour,opt.weather,opt.video,opt.world or opt.network or opt.metre,opt.network,opt.metre)

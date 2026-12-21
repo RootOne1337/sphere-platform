@@ -34,14 +34,17 @@ def confirm(scene,sw,out,peers=()):
     hold=out['hold'];area=out['context'];pose=out['test'];m=hold['check']
     if not m['accepted']or m['views']<4 or m['ratio']<.915 or m['residual']>.52:return
     if np.linalg.norm(m['shift'][:3])>.014 or abs(m['shift'][3])>.004:return
-    if not clear_body(out)or area.get('total',0)<.435 or area['positive']<12:return
+    if not clear_body(out)or area.get('total',0)<.435:return
     def good(k,n,ratio,spread,error):
         p=hold[k]
         return p['agree']>=n and p['ratio']>=ratio and p['spread']>=spread and p['median']<=error
     if not good('all',2300,.915,10,.53)or not good('near',1550,.91,8,.53):return
     z=[(w.get('total')or 0.)for w in area['witnesses']]
-    if z[0]<.16 or max(z[1:3])<.255 or z[3]<.34:return
     strong=good('above',110,.85,4,.63)and good('far',60,.80,3,.68)
+    geometric=strong and good('all',2800,.975,11,.45)and good('far',95,.935,5,.65)
+    if geometric:
+        if area['positive']<10 or max(z[1:3])<.15 or z[3]<.44:return
+    elif area['positive']<12 or z[0]<.16 or max(z[1:3])<.255 or z[3]<.34:return
     sparse=good('above',30,.60,2,.61)and good('far',8,.55,0,.72)and z[2]>.29 and hold['all']['ratio']>=.946
     if not strong and not sparse:return
     unused=set(range(len(sw.original[0])))-set(indices(sw))-set(indices(sw,phase=.5))-set(hold['views'])
@@ -54,6 +57,12 @@ def confirm(scene,sw,out,peers=()):
     check=competition(scene,sw,pose,peers)
     out['translations']=check
     score=check['score'];gap=check['difference']
+    if geometric and q['ratio']>=.96 and q['residual']<=.35 and q['sectors']>=10:
+        # Strong 3-D support in at least five distant sectors and little photometric
+        # agreement (glare or fog). Require a unique winner in three separate scores.
+        if check['rank']==1 and min(gap[0],gap[2],gap[3])>.075 and check['count']>=36:
+            out.update(accept=True,distinct='long-range geometry and displaced terrain')
+            return
     if check['rank']!=1 or score[0]<.27 or gap[0]<.050 or gap[2]<.042 or gap[3]<.039:return
     if score[5]<.109 or gap[5]<-.016:return
     if not strong and (gap[0]<.077 or score[0]<.34 or score[5]<.17):return
