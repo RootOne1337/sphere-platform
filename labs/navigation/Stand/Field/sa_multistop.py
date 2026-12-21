@@ -7,7 +7,7 @@ from Field.sa_roads import audit
 from Field.arc import Arc
 
 TASKS=RESULTS/'summary-sa-multistop.json'
-BRIDGES=RESULTS/'summary-sa-bridge-commands.json'
+BRIDGES=RESULTS/'summary-sa-bridge-commands-v2.json'
 def locations(ride,n):
     if not 0<=n<=30:raise ValueError(n)
     points=[]

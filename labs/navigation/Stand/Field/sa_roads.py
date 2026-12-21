@@ -30,7 +30,12 @@ class Streets:
         self.length=np.linalg.norm(ds[:,:2],axis=1)
         self.xyz=A;self.dir=ds/self.length[:,None]
         self.yaw=np.arctan2(ds[:,1],ds[:,0])
-        self.tree=cKDTree(((A+B)*.5)[:,:2])
+        # A query near the end of a bridge can be far from the midpoint of
+        # its (long) edge. Index subspans, retaining the original directed id.
+        n=np.maximum(1,np.ceil(self.length/36.).astype(int))
+        idx=self.samples=np.repeat(np.arange(len(A)),n)
+        t=(np.arange(len(idx))-np.repeat(np.cumsum(n)-n,n)+.5)/n[idx]
+        self.tree=cKDTree(A[idx,:2]+ds[idx,:2]*t[:,None])
         self.succ={};self.pred={}
         for i,(a,b)in enumerate(self.edges):
             self.succ.setdefault(a,[]).append(i)
@@ -43,7 +48,7 @@ class Streets:
     def attachment(self,p,kind):
         # A destination must lie to the right of a directed centreline on the right floor.
         offsets={'park':(3.76,8.93),'via':(2.48,7.65),'walk':(6.,11.25)}[kind]
-        sample=np.array(p,'d');near=self.tree.query_ball_point(sample[:2],32.)
+        sample=np.array(p,'d');near=np.unique(self.samples[self.tree.query_ball_point(sample[:2],32.)]).tolist()
         if not near:raise ValueError('No mapped vehicle street nearby')
         d=sample-self.xyz[near];u=self.dir[near]
         side=d[:,0]*u[:,1]-d[:,1]*u[:,0]
