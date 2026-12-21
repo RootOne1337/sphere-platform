@@ -5,7 +5,7 @@ vehicle inventory, route, district list, time, weather or the capture's evaluati
 """
 import math
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor,Future
 from threading import Event
 
 import numpy as np
@@ -15,7 +15,7 @@ from Field.sa_focus import plane,unique,order_set,LAT,FINE,spaced,ring,grid
 
 def fine(scene,sw,src):
     other=unique(np.vstack([src['slope'][:206],src['scaled'][:90],
-                       src['hedges'][:75],src['nedges'][:60],src['color'][:50,:6]]),398)
+                       src['hedges'][:75],src['nedges'][:60]]),398)
     v,e,_=order_set(scene,sw,other,144,LAT)
     return v
 
@@ -72,11 +72,20 @@ def search(bank,sw,budget=5.56):
     with ThreadPoolExecutor(max_workers=2)as pool:
         future=pool.submit(bank.material.search,sw)
         data,info=bank.supplement(sw)
-        worker=pool.submit(collect,bank,sw,stop=trial.stop)
+        peaks=Future()
+        def broad():
+            try:return collect(bank,sw,stop=trial.stop,peaks=peaks.set_result)
+            finally:
+                if not peaks.done():peaks.set_result(None)
+        worker=pool.submit(broad)
         t=left()
         fast=bank.rank(sw,data,{})
         trial.detail.update(angular=info,denseRank=scale(t-left()))
-        stage('metre',fast,5,.090)
+        stage('metre',fast,6,.090)
+        if not trial.fix and left()>1.35:
+            # Search a second radius as well. Corridors can have a strong neighbouring
+            # peak up to two metres away with the right heading and the wrong phase.
+            stage('dense neighbours',coarse(scene,sw,fast),5,.125)
         try:points,surface=future.result()
         except ValueError as ex:
             if str(ex)!='No visual features':raise
@@ -85,17 +94,17 @@ def search(bank,sw,budget=5.56):
         if not trial.fix and len(points)and left()>.66:
             v,_,_=order_set(scene,sw,points,144,LAT)
             stage('surface',v,2,.135)
+        early=peaks.result()
+        if not trial.fix and early is not None and left()>.63:
+            anchors=fine(scene,sw,early)
+            stage('fine bearings',anchors,3,.195)
+            if not trial.fix and left()>.61 and anchors[0,4]>.148:
+                stage('sparse neighbours',coarse(scene,sw,anchors[:14]),5,.108)
         raw=worker.result()
     if trial.fix:return trial.answer()
     first,rows,details,src=raw
     trial.detail.update(details)
     stage('reproject',rows,1)
-    if not trial.fix and left()>.58:
-        peaks=fine(scene,sw,src)
-        stage('fine bearings',peaks,3,.195)
-        if not trial.fix and left()>.61 and peaks[0,4]>.148:
-            corrected=coarse(scene,sw,peaks[:14])
-            stage('sparse neighbours',corrected,4,.119)
     if not trial.fix and left()>.71:
         v,s,_=consensus(src)
         trial.detail['votes']=scale(s[0])
@@ -103,7 +112,7 @@ def search(bank,sw,budget=5.56):
         stage('votes',ranked,4,.122)
     if not trial.fix and left()>.77:
         # Distinct headings can survive only in the second grid on textureless highways.
-        stage('reserve',fast[5:],5,.084)
+        stage('reserve',fast[6:],5,.084)
         stage('second',rows[1:],5)
     return trial.answer()
 

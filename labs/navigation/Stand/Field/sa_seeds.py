@@ -28,7 +28,7 @@ class Enhanced(Live):
         self.init=scale(time.perf_counter()-started)
         self.deviceBytes+=self.vertical.bytes
 
-def collect(bank,sw,k=140,*,stop=None):
+def collect(bank,sw,k=140,*,stop=None,peaks=None):
     tick=time.perf_counter()
     first,record,extra=global_pool(bank,sw)
     if stop is not None and stop.is_set():return None
@@ -46,6 +46,7 @@ def collect(bank,sw,k=140,*,stop=None):
     pts=unique(np.vstack([base,record['slope'][:640],record['scaled']]),2150)
     indexed=time.perf_counter()
     if stop is not None and stop.is_set():return None
+    if peaks is not None:peaks(dict(record))
     result,delay,samples=bank.map.locate(pts,sw,return_samples=True)
     if stop is not None and stop.is_set():return None
     candidates=cull(result,bank.per_channel)
