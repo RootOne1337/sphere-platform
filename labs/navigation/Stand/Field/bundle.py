@@ -20,7 +20,7 @@ def unit_rays(px,az,pitch,f):
     c=np.cos(az);s=np.sin(az);ca=np.cos(pitch);sa=np.sin(pitch)
     return unit(np.column_stack((c*(ca+y*sa)+s*x,s*(ca+y*sa)-c*x,sa-y*ca)))
 
-def adjust(images,initial):
+def adjust(images,initial,*,gap_limit=106):
     n=len(images)
     key=[features(gray(im))for im in images]
     matches=[];counts=[]
@@ -64,7 +64,7 @@ def adjust(images,initial):
     gap=np.max(np.diff(np.r_[np.sort(a%math.tau),np.min(a%math.tau)+math.tau]))
     if len(seen)!=n:raise ValueError('disconnected_overlap')
     if not 135<f<390 or max(abs(b))>.7:raise ValueError('bad_intrinsics')
-    if gap>math.radians(106)or len(err)<130 or np.median(err)>.008:raise ValueError('insufficient_coverage')
+    if gap>math.radians(gap_limit)or len(err)<130 or np.median(err)>.008:raise ValueError('insufficient_coverage')
     return a,b,f,dict(focal=scale(f),angles=np.degrees(a).round(3).tolist(),pitch=b.round(5).tolist(),edges=len(edges),
               matches=len(err),p50px=scale(np.median(err)*f),maxGapDeg=scale(math.degrees(gap)))
 
