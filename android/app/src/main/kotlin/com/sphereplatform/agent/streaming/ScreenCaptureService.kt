@@ -34,12 +34,10 @@ import timber.log.Timber
 @AndroidEntryPoint
 class ScreenCaptureService : Service() {
     companion object {
-        const val ACTION_START = "action.START_CAPTURE"
+        const val ACTION_START = "action.APPROVED_WEB_SCREEN"
         const val ACTION_STOP = "action.STOP_CAPTURE"
         const val EXTRA_RESULT_CODE = "result_code"
         const val EXTRA_RESULT_DATA = "result_data"
-        const val EXTRA_CONTINUOUS = "allow_viewer_reconnect"
-        const val EXTRA_REQUEST = "request_epoch"
         const val NOTIFICATION_ID = 1001
         const val CHANNEL_ID = "screen_capture"
 
@@ -59,7 +57,6 @@ class ScreenCaptureService : Service() {
     private val queued = AtomicBoolean()
     private var projection: MediaProjection? = null
     private var owner: Any? = null
-    private var ongoing = false
 
     override fun onBind(intent: Intent?) = null
 
@@ -82,11 +79,10 @@ class ScreenCaptureService : Service() {
             stopSelf()
             return
         }
-        ongoing = intent.getBooleanExtra(EXTRA_CONTINUOUS, false)
         val identity = Any()
         try {
             ensureChannel()
-            if (ongoing && !notificationsAvailable(this)) {
+            if (!notificationsAvailable(this)) {
                 Timber.w("Capture standby requires visible notifications")
                 stopSelf()
                 return
@@ -94,9 +90,7 @@ class ScreenCaptureService : Service() {
             val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(R.string.capture_starting),
                 if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION else 0)
-            val mode = if (ongoing) ScreenShareSession.Mode.UNTIL_STOPPED else ScreenShareSession.Mode.ONCE
-            val epoch = intent.getLongExtra(EXTRA_REQUEST, -1L)
-            if (!session.attach(identity, mode, epoch) { scheduleUpdate(identity) }) {
+            if (!session.attach(identity) { scheduleUpdate(identity) }) {
                 end()
                 return
             }
@@ -108,21 +102,10 @@ class ScreenCaptureService : Service() {
             streamingManager.onCaptureFailure {
                 main.post { if (owner === identity) fail("capture_output_unavailable") }
             }
-            if (ongoing) {
-                streamingManager.prepareStandby(grant)
-                health.mark(AgentHealth.Event.CAPTURE_READY)
-                publish(R.string.capture_waiting)
-                update(identity)
-            } else {
-                if (session.next(identity, false) != ScreenShareSession.Next.SEND) {
-                    end()
-                    return
-                }
-                streamingManager.start(grant)
-                check(streamingManager.isActive())
-                health.mark(AgentHealth.Event.CAPTURE_ON)
-                publish(R.string.dashboard_capture_live)
-            }
+            streamingManager.prepareStandby(grant)
+            health.mark(AgentHealth.Event.CAPTURE_READY)
+            publish(R.string.capture_waiting)
+            update(identity)
         } catch (failure: Exception) {
             fail(failure.javaClass.simpleName)
         } finally {
@@ -141,7 +124,7 @@ class ScreenCaptureService : Service() {
     private fun update(identity: Any) {
         if (owner !== identity || projection == null) return
         try {
-            if (ongoing && !notificationsAvailable(this)) {
+            if (!notificationsAvailable(this)) {
                 end()
                 return
             }
@@ -215,8 +198,7 @@ class ScreenCaptureService : Service() {
     private fun publish(label: Int) {
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(
                 this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            check(!ongoing)
-            return
+            error("notification_permission_revoked")
         }
         NotificationManagerCompat.from(this).notify(NOTIFICATION_ID, notification(label))
     }
@@ -229,7 +211,7 @@ class ScreenCaptureService : Service() {
         val open = PendingIntent.getActivity(this, 13, Intent(this, SetupActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP), flags)
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_screen_share)
+            .setSmallIcon(if (label == R.string.dashboard_capture_live) R.drawable.ic_screen_share else R.drawable.ic_status_sphere)
             .setContentTitle(text.getString(R.string.capture_title))
             .setContentText(text.getString(label))
             .setStyle(NotificationCompat.BigTextStyle().bigText(text.getString(label)))

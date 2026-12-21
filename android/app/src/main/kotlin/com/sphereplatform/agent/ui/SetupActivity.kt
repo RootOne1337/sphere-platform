@@ -131,7 +131,7 @@ class SetupActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.action == REVIEW_SCREEN) {
-            dashboard?.reviewScreenRequest(::askForNotifications)
+            dashboard?.reviewScreenRequest()
             return
         }
         handleEnrollIntent(intent)
@@ -400,7 +400,7 @@ class SetupActivity : AppCompatActivity() {
         protectSystemBars(findViewById(R.id.homeScroll))
         if (intent?.action == REVIEW_SCREEN) {
             intent.action = null
-            home.reviewScreenRequest(::askForNotifications)
+            home.reviewScreenRequest()
         }
     }
 

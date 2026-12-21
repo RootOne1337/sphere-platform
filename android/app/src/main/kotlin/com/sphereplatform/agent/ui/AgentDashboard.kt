@@ -105,8 +105,8 @@ class AgentDashboard @Inject constructor(
         screenRow = row(R.drawable.home_screen, R.string.dashboard_screen) {
             when {
                 sharing.isOpen() || stream.isActive() ->
-                    activity.stopService(Intent(owner, ScreenCaptureService::class.java))
-                socket.isConnected -> chooseSharing(notifications)
+                    manageScreenAccess()
+                socket.isConnected -> enableWebViewing(notifications)
                 else -> Toast.makeText(owner, R.string.dashboard_offline, Toast.LENGTH_SHORT).show()
             }
         }
@@ -251,7 +251,7 @@ class AgentDashboard @Inject constructor(
         else serviceValue.label(R.string.dashboard_inactive, WARNING)
         if (stream.isActive()) screenRow.label(R.string.dashboard_screen_active, GOOD)
         else if (sharing.isOpen()) screenRow.label(R.string.capture_waiting_row, GOOD)
-        else if (connected && (sharing.pendingRequest() != null || consent.isPending(Kind.SCREEN))) screenRow.label(R.string.dashboard_review, WARNING)
+        else if (connected && sharing.viewerRequested()) screenRow.label(R.string.capture_requested, WARNING)
         else screenRow.label(R.string.dashboard_screen_inactive)
         renderTunnel()
     }
@@ -323,38 +323,42 @@ class AgentDashboard @Inject constructor(
         }
     }
 
-    /** A notification tap opens choices only while that viewer request is pending. */
-    fun reviewScreenRequest(notifications: () -> Unit) {
-        if (socket.isConnected && !sharing.isOpen() && sharing.pendingRequest() != null &&
-            consent.isPending(Kind.SCREEN)) chooseSharing(notifications)
-    }
-
-    private fun chooseSharing(notifications: () -> Unit) {
-        val epoch = sharing.pendingRequest()
-        val dialog = MaterialAlertDialogBuilder(activity)
-            .setTitle(R.string.capture_choice_title)
-            .setMessage(R.string.capture_choice_text)
-            .setPositiveButton(R.string.capture_choice_ongoing) { _, _ ->
-                if (ScreenCaptureService.notificationsAvailable(activity)) requestProjection(true, null)
-                else notificationSettings(notifications, forSharing = true)
+    /** A notification can only navigate to the control, never launch the OS dialog. */
+    fun reviewScreenRequest() {
+        if (socket.isConnected && !sharing.isOpen() && sharing.viewerRequested() &&
+            consent.isPending(Kind.SCREEN)) {
+            view<android.widget.ScrollView>(R.id.homeScroll).post {
+                if (!activity.isFinishing && !activity.isDestroyed) {
+                    view<android.widget.ScrollView>(R.id.homeScroll).smoothScrollTo(0, 0)
+                    render()
+                }
             }
-            .setNegativeButton(android.R.string.cancel, null)
-        if (epoch != null) {
-            dialog.setNeutralButton(R.string.capture_choice_once) { _, _ -> requestProjection(false, epoch) }
         }
-        dialog.create().showFor(activity)
     }
 
-    private fun requestProjection(continuous: Boolean, epoch: Long?) {
+    private fun enableWebViewing(notifications: () -> Unit) {
+        if (ScreenCaptureService.notificationsAvailable(activity)) requestProjection()
+        else notificationSettings(notifications, forSharing = true)
+    }
+
+    private fun requestProjection() {
         if (sharing.isOpen()) return
-        if (!socket.isConnected || (!continuous && (epoch == null || epoch != sharing.pendingRequest()))) {
-            Toast.makeText(activity, R.string.capture_denied, Toast.LENGTH_SHORT).show()
+        if (!socket.isConnected) {
+            Toast.makeText(activity, R.string.dashboard_offline, Toast.LENGTH_SHORT).show()
             return
         }
         consent.clear(Kind.SCREEN)
-        open(Intent(activity, ScreenCaptureRequestActivity::class.java)
-            .putExtra(ScreenCaptureService.EXTRA_CONTINUOUS, continuous)
-            .putExtra(ScreenCaptureService.EXTRA_REQUEST, epoch ?: -1L))
+        open(Intent(activity, ScreenCaptureRequestActivity::class.java))
+    }
+
+    private fun manageScreenAccess() {
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.capture_title)
+            .setMessage(R.string.capture_access_info)
+            .setPositiveButton(android.R.string.ok, null)
+            .setNegativeButton(R.string.dashboard_capture_stop) { _, _ ->
+                activity.stopService(Intent(activity, ScreenCaptureService::class.java))
+            }.create().showFor(activity)
     }
 
     fun notificationResult(granted: Boolean) {
@@ -363,7 +367,7 @@ class AgentDashboard @Inject constructor(
         refreshPermissions()
         if (!proceed) return
         if (granted && ScreenCaptureService.notificationsAvailable(activity)) {
-            requestProjection(true, null)
+            requestProjection()
         } else Toast.makeText(activity, R.string.capture_enable_notifications, Toast.LENGTH_LONG).show()
     }
 

@@ -30,10 +30,10 @@
     <string name="dashboard_root_verified">Last check passed</string>
     <string name="dashboard_root_not_verified">Access not confirmed</string>
     <string name="dashboard_screen">Screen sharing</string>
-    <string name="dashboard_screen_inactive">Choose how to share</string>
-    <string name="dashboard_screen_active">Sharing • Tap to stop</string>
+    <string name="dashboard_screen_inactive">Allow repeated viewing from Sphere</string>
+    <string name="dashboard_screen_active">Live on Sphere</string>
     <string name="dashboard_screen_request">Screen share request</string>
-    <string name="dashboard_screen_action">Tap to choose how to share</string>
+    <string name="dashboard_screen_action">Tap Screen sharing in the agent and confirm Android access</string>
     <string name="dashboard_vpn">App VPN</string>
     <string name="dashboard_vpn_na">Requires Android 6 or later</string>
     <string name="dashboard_vpn_disabled">Not in this build</string>
@@ -60,6 +60,6 @@
     <string name="dashboard_review">Review request</string>
     <string name="dashboard_approval_channel">Permission requests</string>
     <string name="dashboard_capture_channel">Screen sharing</string>
-    <string name="dashboard_capture_live">Sharing your screen</string>
-    <string name="dashboard_capture_stop">Stop</string>
+    <string name="dashboard_capture_live">Sharing live on Sphere</string>
+    <string name="dashboard_capture_stop">Revoke access</string>
 </resources>

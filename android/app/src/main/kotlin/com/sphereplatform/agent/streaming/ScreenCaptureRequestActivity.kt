@@ -20,9 +20,6 @@ class ScreenCaptureRequestActivity : AppCompatActivity() {
                 action = ScreenCaptureService.ACTION_START
                 putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, result.resultCode)
                 putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, result.data)
-                putExtra(ScreenCaptureService.EXTRA_CONTINUOUS, intent.getBooleanExtra(
-                    ScreenCaptureService.EXTRA_CONTINUOUS, false))
-                putExtra(ScreenCaptureService.EXTRA_REQUEST, intent.getLongExtra(ScreenCaptureService.EXTRA_REQUEST, -1L))
             }
             try { ContextCompat.startForegroundService(this, service) }
             catch (_: RuntimeException) { denied() }

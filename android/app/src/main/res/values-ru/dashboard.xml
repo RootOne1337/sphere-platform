@@ -30,10 +30,10 @@
     <string name="dashboard_root_verified">Последняя проверка успешна</string>
     <string name="dashboard_root_not_verified">Доступ не подтверждён</string>
     <string name="dashboard_screen">Показ экрана</string>
-    <string name="dashboard_screen_inactive">Выбрать режим просмотра</string>
-    <string name="dashboard_screen_active">Экран передаётся · Остановить</string>
+    <string name="dashboard_screen_inactive">Разрешить повторные подключения с сайта</string>
+    <string name="dashboard_screen_active">Идёт трансляция на сайт</string>
     <string name="dashboard_screen_request">Запрос показа экрана</string>
-    <string name="dashboard_screen_action">Нажмите, чтобы выбрать режим</string>
+    <string name="dashboard_screen_action">Нажмите «Показ экрана» в агенте и подтвердите доступ Android</string>
     <string name="dashboard_vpn">VPN приложений</string>
     <string name="dashboard_vpn_na">Нужен Android 6 или новее</string>
     <string name="dashboard_vpn_disabled">Нет в этой сборке</string>
@@ -81,6 +81,6 @@
     <string name="dashboard_review">Нажмите, чтобы проверить запрос</string>
     <string name="dashboard_approval_channel">Запросы разрешений</string>
     <string name="dashboard_capture_channel">Показ экрана</string>
-    <string name="dashboard_capture_live">Идёт показ экрана</string>
-    <string name="dashboard_capture_stop">Остановить</string>
+    <string name="dashboard_capture_live">Идёт трансляция на сайт</string>
+    <string name="dashboard_capture_stop">Отозвать доступ</string>
 </resources>

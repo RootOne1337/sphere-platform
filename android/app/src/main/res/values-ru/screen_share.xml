@@ -1,15 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="capture_title">Sphere Agent · Показ экрана</string>
-    <string name="capture_starting">Подготовка показа экрана</string>
-    <string name="capture_waiting">Готов к просмотру из Sphere · Видео не передаётся</string>
-    <string name="capture_waiting_row">Ожидает зрителя · Завершить сеанс</string>
-    <string name="capture_choice_title">Показ экрана в Sphere</string>
-    <string name="capture_choice_text">«До остановки» разрешает зрителям с доступом к устройству подключаться повторно. Видео идёт, пока Sphere запрашивает показ.\n\nЗавершить сеанс можно здесь или в шторке. Android может прервать его при блокировке или перезагрузке.</string>
-    <string name="capture_choice_ongoing">До остановки</string>
-    <string name="capture_choice_once">На этот запрос</string>
-    <string name="capture_enable_notifications">Для повторных подключений разрешите уведомления. В шторке будет виден статус и кнопка остановки. Затем снова нажмите «Показ экрана».</string>
+    <string name="capture_title">Доступ к экрану</string>
+    <string name="capture_starting">Настраиваем доступ к экрану</string>
+    <string name="capture_waiting">Видео выключено. При открытии просмотра на сайте трансляция начнётся автоматически.</string>
+    <string name="capture_waiting_row">Видео выключено · Доступ разрешён</string>
+    <string name="capture_enable_notifications">Разрешите уведомления для показа экрана. В шторке можно проверить статус и отозвать доступ.</string>
     <string name="capture_denied">Показ экрана не запущен</string>
     <string name="health_ev_capture_ready">Показ экрана разрешён</string>
     <string name="health_ev_capture_paused">Видео приостановлено</string>
+    <string name="capture_requested">Сайт запрашивает экран · Разрешить повторные подключения</string>
+    <string name="capture_access_info">Пользователи Sphere с доступом к устройству могут подключаться повторно. Когда последний зритель закроет просмотр, передача видео прекратится.\n\nЕсли отозвать доступ, Android снова запросит разрешение при следующем подключении.</string>
 </resources>

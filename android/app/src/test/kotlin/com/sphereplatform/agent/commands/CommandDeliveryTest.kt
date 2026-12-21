@@ -298,8 +298,7 @@ class CommandDeliveryTest {
         val session = com.sphereplatform.agent.streaming.ScreenShareSession()
         val owner = Any()
         val events = mutableListOf<Boolean>()
-        assertTrue(session.attach(owner, com.sphereplatform.agent.streaming.ScreenShareSession.Mode.UNTIL_STOPPED,
-            null) { events.add(session.pendingRequest() != null) })
+        assertTrue(session.attach(owner) { events.add(session.viewerRequested()) })
         val dispatcher = dispatcher(backgroundScope, session = session)
         try {
             listOf("start_stream", "start_stream", "stop_stream", "start_stream").forEach { type ->
