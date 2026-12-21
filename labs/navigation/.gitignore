@@ -1,0 +1,17 @@
+# Runtime, imported data, browser state and generated deliverables stay outside Git.
+*
+!/.gitignore
+!/.gitattributes
+!/*.cmd
+!/README.md
+!/Stand/
+!/Stand/*.py
+!/Stand/*.html
+!/Stand/Tracking/
+!/Stand/Tracking/*.py
+!/records/
+!/records/*.md
+!/results/
+!/results/summary-*.json
+!/reports/
+!/reports/*.html
