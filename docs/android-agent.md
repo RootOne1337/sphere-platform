@@ -1,5 +1,7 @@
 # Android Agent
 
+**21 декабря 2026 · Sphere Agent 1.3.1 / 10301.** [Совместимость, автозапуск, диагностика и проверка APK](operations/ANDROID-AGENT-1.3.1.md). Для LDPlayer используется отдельная сборка devDebug. Исторические результаты ниже относятся к указанным в них версиям.
+
 **Исторический адресный canary, 22 октября 2026:** APK **1.2.85-dev / 10285** был
 установлен на PH010/PH011/PH025/PH030: completed OTA и независимый SHA подтверждены на каждом в этом срезе.
 17 offline не обновлены, обычный Android-канал сохранён. Полный Android CI прошёл
@@ -137,16 +139,20 @@ WorkManager's short recovery work still uses `dataSync` and remains subject to
 Android execution quotas. Watchdogs and foreground declarations are recovery
 mechanisms, not an uptime guarantee.
 
-The current build declares **minSdk 26**, **targetSdk/compileSdk 35**. These are
-build settings, not proof of operation on every OS/OEM. Root input and the VPN
-adapter require privileged device capabilities; an ordinary unrooted phone is
-not yet a verified replacement for a prepared emulator. Boot/background/timeout,
-permission and power-management behavior needs device runtime testing.
+The current build declares **minSdk 21**, **targetSdk/compileSdk 35**.
+The app-scoped VPN requires API 23+ for Android Keystore and the verified
+native provider. The optional privileged operations require a separately
+authorized device. Check the [1.3.1 compatibility notes](operations/ANDROID-AGENT-1.3.1.md)
+for test scope, enrollment, recovery and release limitations.
 
 ## 2. Architecture
 
 | Component | Current responsibility |
 | --- | --- |
+| `ScreenShareSession` / `ScreenCaptureService` | Coordinate viewer demand, local approval, pause and final stop |
+| `SetupActivity` / `AgentDashboard` | Show enrollment or device status when opened manually |
+| `AgentHealth` / `AgentDiagnostics` | Keep eight process-local events and sample diagnostics on demand |
+| `BootReceiver` / `BootRecoveryJobService` | Request background recovery without launching the menu |
 | `SphereAgentService` | Starts the dispatcher, network monitor, management WS and config watchdog; closes service resources on destruction |
 | `DeviceCommandHandler` | Compatibility facade around `CommandDispatcher` |
 | `SphereWebSocketClient` | Management connection, target-bound server auth acknowledgement, reconnect and stale-listener fencing |
@@ -415,6 +421,12 @@ Streaming control is handled separately: `start_stream`, `stop_stream`,
 
 ## 8. VPN Integration
 
+The optional app-scoped provider uses a separate process and a user-approved
+Android VPN service. APK 10301 rejects managed VPN configuration below API 23.
+A system grant alone does not establish a tunnel. Verify the provider phase,
+a fresh peer handshake, scoped routing and actual data transfer independently.
+A retained guard with unknown or inconsistent state needs reconciliation.
+
 `VPN_CONNECT` carries plaintext tunnel configuration in `payload.config` and
 optionally `payload.endpoint` for the kill-switch setup. Disconnect/reconnect use
 `VPN_DISCONNECT` / `VPN_RECONNECT`. `SphereVpnManager` writes app-private config,
@@ -427,6 +439,22 @@ success does not establish a device tunnel. Follow the
 [VPN lease design and residual risks](audits/2026-09-05/VPN-LEASE-DESIGN.md).
 
 ## 9. H.264 Streaming
+
+The operator can request video while the connection is online. If no projection
+is open, the device shows a dashboard action and a short-lived notification when
+Android allows it. A tap opens the choices while the request is current.
+Background restoration never starts projection or opens this menu.
+
+* **This request** is tied to the current server request. An explicit stop from
+  Sphere or loss of the control connection ends it. Several browser tabs can
+  share this request. The server normally waits two seconds after the last
+  viewer disconnects before sending a stop if nobody has reconnected.
+* **Until stopped** requires a local choice, enabled notifications and an
+  [Android projection grant](https://developer.android.com/media/grow/media-projection#user_consent).
+  A server stop or connection loss detaches the display surface and
+  releases the encoder. A later authorized request can resume the same display.
+  Stop in the dashboard or notification ends the session. A system stop,
+  process death or reboot requires fresh approval. Tokens stay in memory.
 
 Screen capture runs through `ScreenCaptureRequestActivity`, `ScreenCaptureService`
 and `StreamingManagerImpl`, with MediaProjection and MediaCodec. The dispatcher
@@ -484,13 +512,18 @@ file. Broader buffers need a separately authorized root/MDM collector or
 host-side ADB access. See
 [Android's permission model](https://developer.android.com/reference/android/Manifest.permission#READ_LOGS).
 
-Root recovery is package-scoped. It does not install a resident shell daemon,
-clear Android's stopped state, or edit init/system partitions. Boot recovery
-uses Android-managed receivers/jobs/WorkManager and is best-effort: Doze, OEM
-policy, force-stop, revoked permissions, and foreground-service rules can delay
-or prevent restart. Older APKs may already have left system-level root hooks;
-the new APK detects some known artifacts and reports them but does not remove
-them automatically.
+The agent uses Android receivers, a persisted job, WorkManager and an
+inexact alarm for recovery. A stopped package, background restrictions,
+Doze or an OEM policy can delay or prevent a restart. Startup does not invoke
+the old root setup or grant projection access. A user can request a read-only
+root check from the dashboard. Prior device-level changes from older versions
+are outside this update.
+
+The local rotating log holds five 512 KiB segments. The separate lifecycle
+log is capped at 64 KiB and the crash log at 256 KiB. Queue overflow and
+write errors have independent process counters. Common credential fields
+are masked before storage and upload. Treat log tails as sensitive even
+after filtering. See [retention and diagnostic scope](operations/ANDROID-AGENT-1.3.1.md).
 
 ## 10. Troubleshooting
 
@@ -501,7 +534,7 @@ them automatically.
 | Duplicate DAG appears stuck | Existing active/durable receipt, busy/full journal and pending backend commit acknowledgement |
 | Cancel/pause appears ineffective | Target UUID/control receipt, action checkpoint, current root/Lua call and node/global timeouts |
 | Task failed after pipe error | Unknown root delivery; reconcile device state before scheduling a new action |
-| Device connected but video absent | Capture permission/service, encoder state and viewer/keyframe flow |
+| Device connected but video absent | Check Screen sharing, app and channel notifications, then check viewer demand, service and keyframes |
 | VPN SQL row exists but no tunnel | Publisher implementation, router inventory, root/wg-quick and actual device interface |
 | OTA command accepted but old version runs | Installed package/flavor, signer, installer outcome and post-update enrollment/reconnect |
 
