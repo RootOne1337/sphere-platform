@@ -25,6 +25,13 @@ if __name__=='__main__':
   args.extend(['--search-atlas',label,RESULTS/({'district-grid':'2026-11-22-south-market-run/scenery/district-grid.npz','whole-world-sparse':'2026-11-22-south-market-run/whole-world-sparse.npz','market':'2026-11-22-market-acquisition/market.npz'}[name])])
  for label in ['haze','dark-haze','short-dark-haze','dusk-reference','night-reference']:
   args.extend(['--walk-weather-atlas',label,RUN/'weather-walk'/('references-k01-'+label+'.npz')])
+ if '--isolated' in sys.argv:
+  isolated=Path(sys.argv[sys.argv.index('--isolated')+1]).resolve(strict=True)
+  if isolated.parent!=TEMP or not isolated.name.startswith('cycle-'):raise RuntimeError('Test directory outside lab')
+  logs=isolated/'empty-sessions'
+  logs.mkdir()
+  for key,val in [('--source-block-index',TEMP/'coverage-index'),('--port','8838' if '--loop' in sys.argv else '8837'),('--logs',logs)]:
+   args[args.index(key)+1]=val
  import track
  track.activate()
  sys.argv=list(map(str,args))
