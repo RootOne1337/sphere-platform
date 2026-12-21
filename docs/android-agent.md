@@ -1,6 +1,6 @@
 # Android Agent
 
-**21 декабря 2026 · Sphere Agent 1.3.1 / 10301.** [Совместимость, автозапуск, диагностика и проверка APK](operations/ANDROID-AGENT-1.3.1.md). Для LDPlayer используется отдельная сборка devDebug. Исторические результаты ниже относятся к указанным в них версиям.
+**21 декабря 2026 · Sphere Agent 1.3.3 / 10303.** [Совместимость, автозапуск, диагностика и проверка APK](operations/ANDROID-AGENT-1.3.3.md). Для LDPlayer используется отдельная сборка devDebug. Исторические результаты ниже относятся к указанным в них версиям.
 
 **Исторический адресный canary, 22 октября 2026:** APK **1.2.85-dev / 10285** был
 установлен на PH010/PH011/PH025/PH030: completed OTA и независимый SHA подтверждены на каждом в этом срезе.
@@ -142,7 +142,7 @@ mechanisms, not an uptime guarantee.
 The current build declares **minSdk 21**, **targetSdk/compileSdk 35**.
 The app-scoped VPN requires API 23+ for Android Keystore and the verified
 native provider. The optional privileged operations require a separately
-authorized device. Check the [1.3.1 compatibility notes](operations/ANDROID-AGENT-1.3.1.md)
+authorized device. Check the [1.3.3 compatibility notes](operations/ANDROID-AGENT-1.3.3.md)
 for test scope, enrollment, recovery and release limitations.
 
 ## 2. Architecture
@@ -440,21 +440,20 @@ success does not establish a device tunnel. Follow the
 
 ## 9. H.264 Streaming
 
-The operator can request video while the connection is online. If no projection
+The site can request video while the agent is online. If no approved projection
 is open, the device shows a dashboard action and a short-lived notification when
-Android allows it. A tap opens the choices while the request is current.
-Background restoration never starts projection or opens this menu.
+Android allows it. Open **Screen sharing** locally and approve Android's prompt.
+Background recovery leaves the dashboard and permission prompts closed.
 
-* **This request** is tied to the current server request. An explicit stop from
-  Sphere or loss of the control connection ends it. Several browser tabs can
-  share this request. The server normally waits two seconds after the last
-  viewer disconnects before sending a stop if nobody has reconnected.
-* **Until stopped** requires a local choice, enabled notifications and an
-  [Android projection grant](https://developer.android.com/media/grow/media-projection#user_consent).
-  A server stop or connection loss detaches the display surface and
-  releases the encoder. A later authorized request can resume the same display.
-  Stop in the dashboard or notification ends the session. A system stop,
-  process death or reboot requires fresh approval. Tokens stay in memory.
+* One visible [projection session](https://developer.android.com/media/grow/media-projection#user_consent)
+  supports repeated authorized connections. Several viewers share the same video.
+  The server normally waits two seconds after the final viewer disconnects before
+  sending a stop if nobody has reconnected.
+* A server stop or control connection loss detaches the display surface, releases
+  the encoder and updates the notification. A later viewer request can resume
+  delivery on that virtual display without a new prompt.
+* Revoke access on the dashboard or in the notification to end the session.
+  A system stop, process death or reboot requires fresh approval. Tokens stay in memory.
 
 Screen capture runs through `ScreenCaptureRequestActivity`, `ScreenCaptureService`
 and `StreamingManagerImpl`, with MediaProjection and MediaCodec. The dispatcher
@@ -523,7 +522,7 @@ The local rotating log holds five 512 KiB segments. The separate lifecycle
 log is capped at 64 KiB and the crash log at 256 KiB. Queue overflow and
 write errors have independent process counters. Common credential fields
 are masked before storage and upload. Treat log tails as sensitive even
-after filtering. See [retention and diagnostic scope](operations/ANDROID-AGENT-1.3.1.md).
+after filtering. See [retention and diagnostic scope](operations/ANDROID-AGENT-1.3.3.md).
 
 ## 10. Troubleshooting
 
