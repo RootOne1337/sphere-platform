@@ -8,11 +8,13 @@ from Field.sa_session import NATIVE
 from datetime import datetime,timezone
 import json,re
 
-def evaluate(name,method=global_hybrid,bank_class=Live):
+def evaluate(name,method=global_hybrid,bank_class=Live,config=CONFIG):
     if not re.fullmatch('[a-z0-9-]+',name):raise ValueError(name)
-    source=RESULTS/f'summary-{TAG}-packets.json'
+    group_id=read(config)['tag']
+    if not re.fullmatch('sa-districts-[0-9]+',group_id):raise ValueError(group_id)
+    source=RESULTS/f'summary-{group_id}-packets.json'
     shots=read(source)
-    if shots['plan']!=digest(CONFIG)or len(shots['packets'])!=24:raise ValueError('Incomplete survey')
+    if shots['plan']!=digest(config)or len(shots['packets'])!=24:raise ValueError('Incomplete survey')
     files=[f.name for f in SOURCE.glob('*.py') if f.name not in ('board.py','board_test.py','sa_panel.py')]
     fingerprint=dict(packets=digest(source),map=REV,run=name,
                      files={f:digest(SOURCE/f)for f in sorted(files)},bank=bank_class.__name__,algorithm=method.__name__)
@@ -20,7 +22,7 @@ def evaluate(name,method=global_hybrid,bank_class=Live):
     if seal.exists():
         if fingerprint!=read(seal):raise ValueError('Recorded sources changed')
     else:
-        if list(NATIVE.glob('district-??-'+name+'.json')):raise ValueError('Decisions already exist')
+        if any((NATIVE/(q['id']+'-'+name+'.json')).exists()for q in shots['packets']):raise ValueError('Decisions already exist')
         write(seal,fingerprint)
     names=[s['id']for s in shots['packets']]
     before=time.perf_counter();bank=bank_class();startup=scale(time.perf_counter()-before)
@@ -29,12 +31,13 @@ def evaluate(name,method=global_hybrid,bank_class=Live):
         if digest(NATIVE/(key+'-ring.npz'))!=spec['sha256']:raise ValueError('Different camera packet')
         if (NATIVE/f'{key}-{name}.json').exists():continue
         decide_case(bank,key,name,method)
+    if hasattr(bank,'close'):bank.close()
     if any(digest(SOURCE/f)!=a for f,a in fingerprint['files'].items()):raise RuntimeError('Code changed')
     # The first use of a starting location or an independent body trace is below this point.
     result=summarize(name,names)
     failures={q['id']for q in shots['captureIssues']}
     first=[r for r in result['trials']if r['id']not in failures]
-    plan=read(CONFIG)['plan']
+    plan=read(config)['plan']
     def group(rows):
         return dict(n=len(rows),onTime=sum(1 for r in rows if r['onTime']),
             false=sum(1 for r in rows if r['accepted']and not r['accurate']),
