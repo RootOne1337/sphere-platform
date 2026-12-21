@@ -1,6 +1,7 @@
 package com.sphereplatform.agent.streaming
 
 import android.media.MediaCodec
+import android.media.MediaFormat
 import android.view.Surface
 import io.mockk.*
 import org.junit.After
@@ -24,6 +25,20 @@ class EncoderResourceOwnershipTest {
         every { codec.createInputSurface() } returns surface
     }
     @After fun cleanup() { encoder.stop(); unmockkAll() }
+
+    @Test
+    @Config(sdk = [34], manifest = Config.NONE)
+    fun `AVC encoder never receives a decoder-only low latency request`() {
+        val format = slot<MediaFormat>()
+        encoder.start()
+        verify(exactly = 1) {
+            codec.configure(capture(format), null, null as android.media.MediaCrypto?, MediaCodec.CONFIGURE_FLAG_ENCODE)
+        }
+        assertFalse(format.captured.containsKey(MediaFormat.KEY_LOW_LATENCY))
+        assertEquals(720, format.captured.getInteger(MediaFormat.KEY_WIDTH))
+        assertEquals(1280, format.captured.getInteger(MediaFormat.KEY_HEIGHT))
+        assertEquals(30, format.captured.getInteger(MediaFormat.KEY_FRAME_RATE))
+    }
 
     @Test fun `failed configure releases the newly created codec`() {
         every { codec.configure(any(), any(), null as android.media.MediaCrypto?, any()) } throws IllegalStateException("configure failed")

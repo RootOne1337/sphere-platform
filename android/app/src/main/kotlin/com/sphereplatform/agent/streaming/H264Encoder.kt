@@ -14,7 +14,6 @@ import java.util.concurrent.ArrayBlockingQueue
  * Asynchronous H.264 encoder using [MediaCodec] surface input mode.
  *
  * - Baseline profile; AVC level covers source size, cadence and bitrate ceiling
- * - [MediaFormat.KEY_LOW_LATENCY] = 1 (API 30+) for real-time streaming
  * - CBR for predictable bitrate over the network
  * - SPS/PPS cached and replayed when a new viewer connects
  *
@@ -141,11 +140,8 @@ class H264Encoder(
                 setInteger(MediaFormat.KEY_PRIORITY, 0) // Real-time priority
             }
 
-            // Critical for real-time streaming (API 30+)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
-            }
-
+            // KEY_LOW_LATENCY is decoder-only. Android 11 OMX rejects this key
+            // during encoder configuration, before the first frame can be sent.
             if (planar && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT601_NTSC)
                 setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
