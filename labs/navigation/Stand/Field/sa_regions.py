@@ -12,7 +12,7 @@ TAG='sa-districts-01'
 CONFIG=RESULTS/f'summary-{TAG}.json'
 LIGHTS=((12,1),(8,9),(22,8),(17,4))
 REGIMES=('sparse','medium','dense')
-def propose(seed=183040736,*,exclude=(),prefix='district',tag=TAG,lights=LIGHTS,pool_size=40000):
+def propose(seed=183040736,*,exclude=(),prefix='district',tag=TAG,lights=LIGHTS,pool_size=40000,dense_first=False,modes=(2,),ground=('footpath','paving')):
     rng=np.random.default_rng(seed)
     plan=[]
     previous=[p[:2].tolist()for p in fixtures()]
@@ -22,13 +22,15 @@ def propose(seed=183040736,*,exclude=(),prefix='district',tag=TAG,lights=LIGHTS,
     previous.extend(p[:2]for p in exclude)
     zone=np.asarray(previous)
     with np.load(WORLD/'stations.npz',allow_pickle=False)as data:
-        xyz=data['xyz'];ids=np.flatnonzero(data['modes']==2)
+        xyz=data['xyz'];ids=np.flatnonzero(np.isin(data['modes'],modes))
         pool=xyz[rng.choice(ids,size=min(len(ids),pool_size),replace=False)].astype('d')
-    density=landmarks().query_ball_point(pool[:,:2],85.,return_length=True)
+    centres=landmarks()
+    density=centres.query_ball_point(pool[:,:2],85.,return_length=True)
     label=np.select([density<=12,density>=57],[0,2],default=1)
     groups=[list(np.where(label==i)[0])for i in range(3)]
     sequence=[(i,j)for i in range(3)for j in range(4)]*2
     rng.shuffle(sequence)
+    if dense_first:sequence.sort(key=lambda slot:-slot[0])
     from Field.sa_solids import volumes
     blocks=volumes()
     with walking_mesh()as nav,pavement(nav)as surface:
@@ -38,6 +40,10 @@ def propose(seed=183040736,*,exclude=(),prefix='district',tag=TAG,lights=LIGHTS,
                 raw=pool[index].copy();raw[:2]+=rng.uniform(-.42,.42,2)
                 if np.linalg.norm(zone-raw[:2],axis=1).min()<100:continue
                 if any(xy(e['start'],raw)<220. for e in plan):continue
+                if dense_first:
+                    nearby=centres.query_ball_point(raw[:2],85.,return_length=True)
+                    if (0 if nearby<=12 else 2 if nearby>=57 else 1)!=i:continue
+                    density[index]=nearby
                 try:start=surface_height(nav,raw)
                 except ValueError:continue
                 yaw=rng.uniform(-math.pi,math.pi)
@@ -45,11 +51,12 @@ def propose(seed=183040736,*,exclude=(),prefix='district',tag=TAG,lights=LIGHTS,
                 except ValueError:continue
                 if blocks.blocked([start,edge]):continue
                 access=surface._measure(start,edge,samples=6)
-                if access['bodyIntersections']or not all(type_at(p)in('footpath','paving')for p in access['profile']):continue
+                if access['bodyIntersections']or not all(type_at(p)in ground for p in access['profile']):continue
                 plan.append(dict(id=f'{prefix}-{len(plan):02d}',start=start,light=list(lights[j]),density=REGIMES[i],
                      nearby=int(density[index]),yaw=scale(yaw),optics=1,previous=scale(np.linalg.norm(zone-raw[:2],axis=1).min())))
+                if dense_first:plan[-1]['surface']=type_at(access['profile'][0])
                 break
-            else:raise ValueError('Insufficient sites '+str(i))
+            else:raise ValueError('Insufficient sites '+str(i)+' after '+str(len(plan))+' placements')
     return dict(tag=tag,revision=REV,seed=seed,plan=plan,
         densityDefinition='Large object centres within 85 m. Sparse up to 12, dense from 57. Sites separated by at least 220 m.',
         thresholds=dict(seconds=10.,xy=2.,heading=5.),engine='Local desktop test runtime with mobile tables. No Android world or traffic.',

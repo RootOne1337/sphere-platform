@@ -52,12 +52,13 @@ def counts(rows):
         totalSeconds=stats([r['combined']for r in rows]),confirmedSeconds=stats([r['combined']for r in right]),
         metres=stats([r['error']for r in right]),degrees=stats([r['degrees']for r in right]))
 
-def analyse(version,trial,problems,*,config=configuration):
+def analyse(version,trial,problems,*,config=configuration,hours=HOURS):
+    if len(hours)!=4 or len(set(hours))!=4:raise ValueError('Four different exposures required')
     jobs={}
     for i in range(4):
         for j in read(config(i))['plan']:jobs[j['id']]=j
     if len(jobs)!=96 or set(jobs)!={r['id']for r in trial}or len(trial)!=96:raise ValueError('Unmatched observations')
-    codes={p:i for i,p in enumerate(HOURS)}
+    codes={p:i for i,p in enumerate(hours)}
     conditions={k:[]for k in range(4)}
     sites={k:{}for k in range(24)}
     densities={}
@@ -89,11 +90,11 @@ def analyse(version,trial,problems,*,config=configuration):
         return dict(total=len(rows),first=counts(usable),acquisitionFailures=len(rows)-len(usable),afterRetry=counts(rows))
     return dict(version=version,sites=24,packets=96,first=counts(first),acquisitionFailures=sorted(problems),
         afterRetry=counts(trial),always=int(matrix.all(1).sum()),never=int((~matrix.any(1)).sum()),
-        exposures=[dict(hour=h,weather=w,**compare(conditions[i]))for i,(h,w)in enumerate(HOURS)],
+        exposures=[dict(hour=h,weather=w,**compare(conditions[i]))for i,(h,w)in enumerate(hours)],
         density={k:compare(v)for k,v in densities.items()},siteResults=paired,contrasts=contrasts,
         limits='Paired offline captures. The same 24 starting poses recur four times. Compare joint time/weather regimes. First-pass numerator excludes retries and denominator includes all attempts. Warm total includes rotation, frame decoding and search. No in-game deployment claim.')
 
-def evaluate(version,method=search,bank_class=Global,external=None,warm=prime,*,config=configuration,prefix='pair'):
+def evaluate(version,method=search,bank_class=Global,external=None,warm=prime,*,config=configuration,prefix='pair',hours=HOURS):
     groups,records,problems=survey(config=config,prefix=prefix)
     tag='sa-paired-'+version
     if (RESULTS/f'summary-{tag}.json').exists():raise FileExistsError(tag)
@@ -117,7 +118,7 @@ def evaluate(version,method=search,bank_class=Global,external=None,warm=prime,*,
     if not all((NATIVE/f'{k}-{version}.json').exists()for k,_ in records):raise ValueError('Incomplete run')
     # No observation, intended site, environmental label or physical pose is graded before this barrier.
     report=summarize(version,[k for k,_ in records])
-    result=analyse(version,report['trials'],problems,config=config)
+    result=analyse(version,report['trials'],problems,config=config,hours=hours)
     result.update(registration=digest(path),startup=duration,completed=datetime.now(timezone.utc).isoformat())
     save(tag,result)
     print('paired',result['first'],result['always'],result['never'],flush=True)
