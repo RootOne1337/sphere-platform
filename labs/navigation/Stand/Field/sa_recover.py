@@ -46,7 +46,10 @@ def relock(page,cam,v,line,s,held,origin,changes,trace,archive):
         page.wait_for_timeout(int(limit(1000.*(v.speed-1.6)/28.,45,185)))
         buttons(page,[],held,origin,changes)
     page.wait_for_timeout(480)
-    for attempt in range(3):
+    # Let the simulator roll to a stop on a slope. A slow, consistent motion can be
+    # tracked between images, but cannot itself authorise resumed throttle.
+    for attempt in range(4):
+        if time.perf_counter()-tick>4.6:break
         t,im=cam.get()
         # Last confirmed frame precedes braking. A turning scooter commonly continues
         # along its final tangent as it coasts. Bias only the seed, never a steering command.
@@ -66,11 +69,29 @@ def relock(page,cam,v,line,s,held,origin,changes,trace,archive):
         r=(alignment(v.scene,full[0],pos,h,TILT,448,field=full[1])if proof['periphery']and full is not None
            else alignment(v.scene,img,pos,h,TILT,384))
         rec.update(check=r,interval=scale(u-t))
+        if valid(r,True) and .095<np.linalg.norm(r['shift'][:3])<.24 and abs(r['shift'][3])<.014:
+            rec['coast']=[]
+            for _ in range(3):
+                new=pos+np.asarray(r['shift'][:3])
+                hnext=angle(h+r['shift'][3])
+                if xy(new,v.eye)>5.75 or abs(new[2]-pos[2])>.085:break
+                pos,h=new,hnext
+                t,im=u,img
+                page.wait_for_timeout(175)
+                u,img=cam.get();full=getattr(cam,'observed',None)
+                archive[:]=[im,img]
+                r=(alignment(v.scene,full[0],pos,h,TILT,448,field=full[1])if proof['periphery']and full is not None
+                   else alignment(v.scene,img,pos,h,TILT,384))
+                rec['coast'].append(dict(t=scale(u-origin),interval=scale(u-t),check=r))
+                if not valid(r,True)or abs(r['shift'][3])>.014 or np.linalg.norm(r['shift'][:3])<=.095:break
         if not valid(r,True)or np.linalg.norm(r['shift'][:3])>.095 or abs(r['shift'][3])>.014:continue
+        if u-t<.105:continue
         distance,progress,lateral=line.project(pos-.16*bearing(h),near=s,back=2.,ahead=6.)
         rec.update(state='checked',offset=scale(distance),course=scale(abs(angle(h-line.heading(progress,3.)))))
         if distance>2.15 or abs(angle(h-line.heading(progress,3.)))>1.06:return
+        was_wide=v.prefer_wide
         v.__init__(v.scene,pos,h)
+        v.prefer_wide=was_wide or proof['periphery']
         v.prev=sensor_gray(img);v.time=u-origin;v.qtime=u-origin
         proof.update(seconds=scale(time.perf_counter()-tick),check=r['inliers'],along=scale(progress),
                      lateral=scale(lateral),interval=scale(u-t))

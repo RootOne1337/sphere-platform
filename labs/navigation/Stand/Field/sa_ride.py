@@ -107,10 +107,14 @@ def command(page,cam,v,line,name,rows,origin,changes,limit_s):
                 if abs(tangent)>.156 or abs(lateral)>.65:
                     target=min(target,4.38)
                 if abs(v.rot)>.68:target=min(target,4.18)
+                grade=(line.at(s+7.)[2]-line.at(s-3.)[2])*.1
+                # Downhill coast outlasts the level-ground brake fit. Limit speed before
+                # a long run-out leaves the small visual search neighbourhood.
+                if grade<-.028:target=min(target,max(4.5,6.65+26.*grade))
                 desire=min(target,math.sqrt(max(0.,17.*(remain-.70))))
                 anticipate=e-v.rot*(.25+lag)
                 row.update(s=scale(s),lateral=scale(lateral),course=scale(e),aim=scale(aim),target=scale(desire),
-                           peak=scale(sharp),near=scale(near),tight=tight,recover=recover,bend=bend,tail=tail,tangent=scale(tangent),look=scale(look))
+                           peak=scale(sharp),near=scale(near),tight=tight,recover=recover,bend=bend,tail=tail,grade=scale(grade),tangent=scale(tangent),look=scale(look))
                 if d>2.32:return 'off lane'
                 if t-last>3.5 and remain>1.8:return 'no progress'
                 if lag>.25:
