@@ -62,3 +62,31 @@ def prime(mesh):
     points=np.array([[0.,0.,0.],[1.,0.,0.]])
     supported(mesh,points)
     lateral(Axis(Arc(points)),points)
+
+def points_at(arc,at):
+    p=np.asarray(arc.p)
+    s=np.asarray(arc.s)
+    index=(np.searchsorted(s,at,side='right')-1).clip(0,len(s)-2)
+    start=p[index]
+    ratio=((at-s[index])/(s[index+1]-s[index])).clip(0.,1.)
+    return start+(p[index+1]-start)*ratio[:,None]
+
+def samples(arc,step,width=None):
+    t=np.linspace(0.,arc.total,1+math.ceil(arc.total/step))
+    p=points_at(arc,t)
+    if width is None:return p
+    change=points_at(arc,np.minimum(t+.5*width,arc.total))-points_at(arc,np.maximum(t-.5*width,0.))
+    return p,np.arctan2(change[:,1],change[:,0]),t
+
+def reference(streets,meta):
+    nodes=tuple(tuple(k)for k in meta['axis']['nodes'])
+    # One entry per immutable street network. Do not retain route histories, and
+    # never share geometry across a different road, mesh or paint survey.
+    key=(nodes,id(streets.v),id(streets.mesh),id(streets.paint))
+    old=getattr(streets,'_road_check',None)
+    if old is not None and old[0]==key:return old[1:]
+    ref,survey,_=streets.paint.trace(nodes,streets.v,streets.mesh)
+    for arr in survey.values():
+        if isinstance(arr,np.ndarray):arr.flags.writeable=False
+    streets._road_check=(key,ref,survey)
+    return ref,survey

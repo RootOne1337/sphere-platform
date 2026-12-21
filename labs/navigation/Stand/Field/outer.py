@@ -55,7 +55,7 @@ def path(mesh,ref,parts):
     line=Arc(shifted)
     return adapt(mesh,line)
 
-def inspect(trace,ref,parts,survey):
+def inspect(trace,ref,parts,survey,*,projector=None):
     a=np.asarray(trace)
     axis=Axis(ref);p=a[:,1:3]
     side=np.c_[np.sin(a[:,4]),-np.cos(a[:,4])]
@@ -63,9 +63,12 @@ def inspect(trace,ref,parts,survey):
     length=BIKE['size'][1]/2
     pts=[p]+[p+side*i+forward*j for i in (-HALF,HALF)for j in (-length,0,length)]
     q=np.concatenate(pts)
-    rows=[axis.audit(q[i:i+512])for i in range(0,len(q),512)]
-    lat=np.hstack([r[0]for r in rows]).reshape(len(pts),-1)
-    along=np.hstack([r[1]for r in rows]).reshape(len(pts),-1)
+    if projector is None:
+        rows=[axis.audit(q[i:i+512])for i in range(0,len(q),512)]
+        lat=np.hstack([r[0]for r in rows]).reshape(len(pts),-1)
+        along=np.hstack([r[1]for r in rows]).reshape(len(pts),-1)
+    else:
+        lat,along=(r.reshape(len(pts),-1)for r in projector(axis,q))
     progress=along[0];u=survey['s']
     idx=np.minimum(len(u)-1,np.maximum(0,np.rint((along-u[0])/(u[1]-u[0])).astype(int)))
     amount,desired,parts_mask=trend(progress,parts)

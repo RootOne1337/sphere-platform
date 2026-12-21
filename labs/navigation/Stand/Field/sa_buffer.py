@@ -2,14 +2,13 @@
 from Field.arc import Arc
 from Field import *
 from Field.sa_clearance import shape,passes,Axis
-from Field.sa_checks import lateral
+from Field.sa_checks import lateral,reference,samples
 from Field.sa_solids import volumes
 from scipy.ndimage import maximum_filter1d,gaussian_filter1d
 
 def stations(streets,line,meta):
-    nodes=[tuple(k)for k in meta['axis']['nodes']]
-    ref,survey,_=streets.paint.trace(nodes,streets.v,streets.mesh)
-    axis=Axis(ref);p=np.asarray(line.samples(.35))
+    ref,survey=reference(streets,meta)
+    axis=Axis(ref);p=samples(line,.35)
     lat,s=lateral(axis,p)
     u=survey['s'];ix=np.clip(np.rint((s-u[0])/(u[1]-u[0])).astype(int),0,len(u)-1)
     known=survey['centerKnown'][ix]

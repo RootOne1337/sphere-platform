@@ -1,19 +1,17 @@
 """Check a plan against the local mesh and paint, including nine points on the scooter."""
 from Field import *
 from Field.outer import inspect as paint_inspection,Axis
-from Field.sa_checks import lateral as batch_lateral,supported
+from Field.sa_checks import lateral as batch_lateral,supported,samples,reference
 from Field.scooter import BIKE,HALF
 
 def shape(network,ride,meta):
-    nodes=[tuple(k)for k in meta['axis']['nodes']]
-    ref,survey,_=network.paint.trace(nodes,network.v,network.mesh)
-    positions=np.array(ride.samples(.57));n=len(positions)
+    ref,survey=reference(network,meta)
+    positions,h,t=samples(ride,.57,1.6);n=len(positions)
     track=np.zeros((n,11))
     track[:,1:3]=positions[:,:2]
-    h=np.array([ride.heading(t,1.6)for t in np.linspace(0,ride.total,n)])
-    track[:,4]=h;track[:,7]=np.linspace(0,ride.total,n)
+    track[:,4]=h;track[:,7]=t
     signed=np.diff(np.unwrap(h))*180/math.pi
-    paint=paint_inspection(track,ref,meta['axis']['sections'],survey)
+    paint=paint_inspection(track,ref,meta['axis']['sections'],survey,projector=batch_lateral)
     axis=Axis(ref)
     along=np.c_[np.cos(h),np.sin(h),np.zeros(n)]
     side=np.c_[np.sin(h),-np.cos(h),np.zeros(n)]
