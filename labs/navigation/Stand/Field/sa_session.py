@@ -43,8 +43,9 @@ def server_files(profile,overlay=None,bone=False):
             paths['/game/'+rel]=p
             item.update(size=p.stat().st_size,mtime=int(p.stat().st_mtime))
     if any(paths.get('/game/'+k)!=p for k,p in overlay.items()):raise ValueError('Missing base file')
-    if 'data/maps/brworld/brworld.ide' in overlay:
-        paths['/mods/'+MODNAME+'/brworld.ide']=overlay['data/maps/brworld/brworld.ide']
+    if profile=='range' or 'data/maps/brworld/brworld.ide' in overlay:
+        # The bundled mod also has a legacy capped copy. Match the actual game range file.
+        paths['/mods/'+MODNAME+'/brworld.ide']=paths['/game/data/maps/brworld/brworld.ide']
     if bone:
         module=CACHE/'eye-build/wasm32-unknown-unknown/release/sphere_eye.wasm'
         for f in [SOURCE/'Eye/mod.toml',module]:

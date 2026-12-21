@@ -1,0 +1,33 @@
+{
+  "shot": "7004446bbf2da1b7d605b96573e3c56b924fa016f7983aa97f86bde2be5ce2d5",
+  "t": 68.13766,
+  "facade": "b003834",
+  "instances": [
+    3932,
+    3933
+  ],
+  "positions": [
+    [
+      2556.00977,
+      -2517.91992,
+      31.6406
+    ],
+    [
+      2556.00977,
+      -2612.05029,
+      31.6406
+    ]
+  ],
+  "depthMetres": 84.4922,
+  "modelMobile": "ayhouse_crbv60",
+  "previousDistance": 150.0,
+  "distance": 500.0,
+  "sha256": "c1aa1ab01c9dd98d495b69951b3f685387c77c2e03c8bc327d2093c3b55cdaf7",
+  "triangles": 502,
+  "vertices": 1004,
+  "atlasMatches": true,
+  "upperTriangles": 76,
+  "horizontalArea": 992.1321,
+  "verticalSpan": 0.5611,
+  "limits": "Direct geometry equality is between lab DFF and lookup GLB. The Android table confirms identity, placement and distance, not triangle-level equivalence or identical lighting."
+}

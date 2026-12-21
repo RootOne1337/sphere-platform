@@ -3,11 +3,12 @@ from Field.sa_motion import motion
 from Field.sa_inputs import *
 from Field.sa_session import MODNAME
 
-IDE=CLEAN/'world-release-mods'/MODNAME/'brworld.ide'
+LEGACY_IDE=CLEAN/'world-release-mods'/MODNAME/'brworld.ide'
+IDE=SOURCE_GAME/'data/maps/brworld/brworld.ide'
 LEAVES={'b001499':16797,'b015681':4699}
 def leaf_order():
     """Order the two confirmed cutouts after opaque objects. Do not change their range or geometry."""
-    if digest(IDE)!='3547ecdeab7a0260d7534095394244c09d74de9b43156377fd92170205d0aede':
+    if digest(IDE)!='3e7ea048c613d50e3f3e6728db9395cbfb06863232bb112db2957d24528fe7e2':
         raise ValueError('Recheck foliage IDs against this build')
     src=IDE.read_bytes()
     lines=src.splitlines(keepends=True)
@@ -23,7 +24,7 @@ def leaf_order():
     out=b''.join(lines)
     if len(src)!=len(out)or sum(x!=y for x,y in zip(src,out))!=2:raise ValueError('Other bytes differ')
     path=NATIVE/'test-input';path.mkdir(exist_ok=True)
-    f=path/'foliage.ide';f.write_bytes(out)
+    f=path/'range-foliage.ide';f.write_bytes(out)
     return {'data/maps/brworld/brworld.ide':f},dict(sha256=digest(IDE),result=digest(f),changed=found)
 
 def lighting(mode='base'):
