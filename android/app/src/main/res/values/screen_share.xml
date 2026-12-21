@@ -5,9 +5,9 @@
     <string name="capture_waiting">Ready for Sphere viewers · No video is being sent</string>
     <string name="capture_waiting_row">Ready for viewers · End session</string>
     <string name="capture_choice_title">Share this screen with Sphere</string>
-    <string name="capture_choice_text">Until stopped lets authorized viewers reconnect. No video is sent without a viewer.\n\nEnd sharing here or in the notification. Android may ask again after a restart or screen lock.</string>
+    <string name="capture_choice_text">Until stopped lets authorized viewers request video again from Sphere. Video pauses when Sphere sends a stop command.\n\nEnd sharing here or in the notification. Android can also end the session on lock or restart.</string>
     <string name="capture_choice_ongoing">Until stopped</string>
-    <string name="capture_choice_once">One view</string>
+    <string name="capture_choice_once">This request</string>
     <string name="capture_enable_notifications">Allow notifications for ongoing sharing so you can see the status and stop the session. Then tap Screen sharing again.</string>
     <string name="capture_denied">Screen sharing was not started</string>
     <string name="health_ev_capture_ready">Screen sharing ready</string>
