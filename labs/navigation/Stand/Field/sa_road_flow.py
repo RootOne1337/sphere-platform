@@ -62,11 +62,14 @@ def match(previous,image,field,turn,grade,expected):
 
 def advance(previous,im,field,turn,grade,expected,dt):
     current=frame(im)
-    if previous is None or not 0.<dt<.245 or expected<0. or expected>2. or abs(grade)>.135:
+    if previous is None or not all(math.isfinite(x)for x in (field,turn,grade,expected,dt)):
+        return current,None
+    if not 0.<dt<.245 or not 0.<=expected<=2. or abs(grade)>.135 or not 1.<field<179.:
         return current,None
     hit=match(previous,current,field,turn,grade,expected)
     if not hit:return current,None
     t,yaw,proof=hit
+    if not all(math.isfinite(x)for x in (t,yaw,proof[0],proof[1])):return current,None
     if proof[0]<.46 or proof[1]<.145 or abs(t-expected)>.82 or t<-.06 or abs(yaw-turn)>.027:
         return current,None
     return current,dict(metres=round(t,5),radians=round(yaw,6),support=proof,prior=round(expected,5))

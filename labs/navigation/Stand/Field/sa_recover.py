@@ -65,6 +65,9 @@ def estimate(scene,frame,eye,last_yaw,hint,travel,*,budget=.92,line=None,s=0.,fu
 def needs_brake(v,line,s):
     observed=abs(getattr(v,'slope',0.))
     planned=abs(line.at(s+4.)[2]-line.at(s-3.)[2])/7.
+    # A previous camera update can still be in the delivery queue while
+    # throttle is released. Hold the brake through the stationary recheck.
+    if hasattr(getattr(v,'strips',None),'advance')and getattr(v,'fail',0)>=3:return True
     return max(observed,planned)>.052
 
 def relock(page,cam,v,line,s,held,origin,changes,trace,archive):
@@ -92,6 +95,18 @@ def relock(page,cam,v,line,s,held,origin,changes,trace,archive):
         if not check:continue
         pos,h,proof=check
         rec.update(state='candidate',eye=pos.tolist(),heading=scale(h),score=proof.copy())
+        reproved=False
+        if hasattr(getattr(v,'strips',None),'advance')and getattr(cam,'observed',None) is not None:
+            from Field.sa_road_witness import confirm
+            approved,audit=confirm(v.scene,cam.observed,pos,h,v.eye,v.yaw)
+            rec.update(streetscape=audit)
+            if not approved:
+                rec['state']='unconfirmed streetscape'
+                continue
+            pos,h=approved
+            reproved=audit['state']=='corrected'
+            proof.update(streetscape=audit['state'],shift=scale(xy(pos,v.eye)))
+            rec.update(eye=pos.tolist(),heading=scale(h))
         # The second observation independently verifies direction and rest before a restart.
         page.wait_for_timeout(128)
         u,img=cam.get();archive.append(img)
@@ -116,7 +131,7 @@ def relock(page,cam,v,line,s,held,origin,changes,trace,archive):
                 if not valid(r,True)or abs(r['shift'][3])>.014 or np.linalg.norm(r['shift'][:3])<=.095:break
         if not valid(r,True)or np.linalg.norm(r['shift'][:3])>.095 or abs(r['shift'][3])>.014:continue
         if u-t<.105:continue
-        distance,progress,lateral=line.project(pos-.16*bearing(h),near=s,back=2.,ahead=6.)
+        distance,progress,lateral=line.project(pos-.16*bearing(h),near=s,back=2.,ahead=8.5 if reproved else 6.)
         rec.update(state='checked',offset=scale(distance),course=scale(abs(angle(h-line.heading(progress,3.)))))
         if distance>2.15 or abs(angle(h-line.heading(progress,3.)))>1.06:return
         reached=end_stop(line,pos,h,s,progress,u-t,float(np.linalg.norm(r['shift'][:3])))

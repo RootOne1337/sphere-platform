@@ -62,10 +62,10 @@ def validate(group,items,drive):
     return path,jobs
 
 
-def run(group,items,drive=False):
+def run(group,items,drive=False,*,flow=False):
     path,jobs=validate(group,items,drive)
     before=time.perf_counter()
-    report=dict(map=REV,drive=drive,requests=items,engine=digest(SOURCE/'sa_delivery.py'),rows=[],
+    report=dict(map=REV,drive=drive,flow=flow,requests=items,engine=digest(SOURCE/'sa_delivery.py'),rows=[],
         exterior=digest(SOURCE/'sa_water_scope.py'),paced=digest(SOURCE/'sa_paced.py'),
         limits='One warm visual map, independent engine launches. Fixtures create the scene only. Command latency excludes engine launch and index setup. Rejections stay in the denominator.')
     write(path,report)
@@ -87,7 +87,7 @@ def run(group,items,drive=False):
                     row=walk(**job,resources=resources,prepare_only=not drive)
                 else:
                     row=delivery(**job,world=True,network=True,crossings=True,damped=True,strips=True,
-                                 compact=True,resources=resources,prepare_only=not drive,exterior=True,paced=True)
+                                 compact=True,resources=resources,prepare_only=not drive,exterior=True,paced=True,flow=flow)
                 if job.get('automatic'):
                     decision=row['seed']['choice']
                     desc.update(mode=decision['chosen'],choice=decision)
@@ -115,10 +115,11 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('group')
     parser.add_argument('file',help='Name of a JSON request list inside the local missions directory')
+    parser.add_argument('--flow',action='store_true',help='Use frame-to-frame motion and parked object checks')
     parser.add_argument('--drive',action='store_true',help='Start the physical offline ride after checking its route')
     opt=parser.parse_args()
     if not re.fullmatch('[a-z0-9-]+[.]json',opt.file):parser.error('Bad mission file name')
     src=HOME/'missions'/opt.file
     if src.resolve()!=src or src.stat().st_size>131072:parser.error('Invalid local mission file')
-    report=run(opt.group,read(src),opt.drive)
+    report=run(opt.group,read(src),opt.drive,flow=opt.flow)
     if any(not q['planned']or (opt.drive and not q['arrived'])for q in report['rows']):raise SystemExit(2)

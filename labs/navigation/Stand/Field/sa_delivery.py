@@ -131,7 +131,8 @@ def navigation(*,world=True,network=True,metre=True,fast=True,crossings=True,spl
         yield bank,roads,nav,surface
 
 
-def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,metre=False,fast=False,crossings=False,damped=False,strips=False,split=False,adaptive=False,compact=False,*,resources=None,prepare_only=False,paced=False,exterior=False,automatic=False):
+def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,metre=False,fast=False,crossings=False,damped=False,strips=False,split=False,adaptive=False,compact=False,*,resources=None,prepare_only=False,paced=False,exterior=False,automatic=False,flow=False):
+    if flow and not strips:raise ValueError('Motion prediction requires road texture tracking')
     if automatic and not (compact and crossings and exterior):raise ValueError('Automatic travel requires exterior routing with a resident map')
     if paced:damped=True
     if compact:
@@ -170,7 +171,8 @@ def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,
             from Field.sa_damped import Damp
             cam.damping=Damp()
         if strips:
-            from Field import sa_strip_ncc
+            if flow:from Field import sa_road_flow as sa_strip_ncc
+            else:from Field import sa_strip_ncc
             sa_strip_ncc.preload()
             cam.strips=sa_strip_ncc
         if prepare_only and video:raise ValueError('Preview cannot record a trip')
@@ -196,6 +198,7 @@ def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,
                         departure=meta['departure'],safety=meta['clearance'])
         data,clock=live_command(page,cam,name,positions,goals,video,ready)
         if exterior:data['seed']['exterior']=digest(SOURCE/'sa_water_scope.py')
+        if flow:data['seed'].update(flow={key:digest(SOURCE/key) for key in ('sa_bike.py','sa_road_flow.py','sa_road_witness.py','sa_recover.py')})
         if video:data['seed'].update(captureSetup=capture_setup)
         if damped:data['seed'].update(response=cam.damping.sha)
         if paced:data['seed'].update(paced=digest(SOURCE/'sa_paced.py'))
