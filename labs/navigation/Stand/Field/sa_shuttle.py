@@ -135,6 +135,9 @@ def loop(tag,source,start,metres,hour=12,weather=1):
         page.wait_for_timeout(525)
         data=dict(name=tag,source=source,start=start,path=line.p,hour=hour,weather=weather,keys=changes,
             rows=rows,first=first,reason=reason,**obs.export(origin))
+        for sample in [first,*rows]:
+            for key,value in sample.items():
+                if isinstance(value,np.generic):sample[key]=value.item()
         write(NATIVE/f'{tag}.json',data)
     s=np.asarray([u for u in data['skeleton']if u[0]>=0])
     a=s[:,2:4];progress=0.;cross=[]
