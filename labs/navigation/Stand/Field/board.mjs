@@ -332,3 +332,57 @@ $('compare').oninput=e=>{const n=Number(e.target.value);$('raw').style.clipPath=
 playlist();movie(report.clips[0].label);if(!route)chooseRoute(report.tracks[0].name);compare(0);recount();
 new ResizeObserver(()=>{baseMap();coverage()}).observe($('route'));
 new ResizeObserver(coverage).observe($('city'));
+function startDistricts(){
+  const issue={acquisition:'Кадры не складываются в неподвижный обзор.',shortlist:'Не найден подходящий район среди проверенных мест.',order:'Ближайшая гипотеза не дошла до точной проверки.',fit:'Не подтверждена геометрия улицы.',verification:'Проверка по независимым ракурсам отклонила близкую позицию.',slow:'Позиция точная, ответ занял больше 10 секунд.',false:'Обнаружена ошибка в координатах или направлении.',no_test:'Нет проверенной гипотезы.',success:'Старт подтверждён.'};
+  const names={sparse:'Мало объектов',medium:'Средняя плотность',dense:'Плотная застройка'};
+  const light={1:'День',4:'Сумерки',9:'Туман',8:'Ночь'};
+  const series=report.metrics.districts;
+  let active=series.at(-1),selected=null;
+  function show(item){
+    selected=item.id;
+    const r=item.result;
+    highlight('districtCells',item.id);
+    set($('siteTitle'),'№ '+item.id.slice(-2)+'  ·  '+light[item.light[1]]+'  ·  '+names[item.district]);
+    set($('siteLabel'),num(r.combined,2)+' с');
+    $('districtFrames').replaceChildren();
+    item.frames.forEach((url,j)=>{
+      const link=make('a',$('districtFrames'));link.href=url;link.target='_blank';link.rel='noopener';
+      const frame=make('img',link);frame.alt='Точка '+selected.slice(-2)+', кадр '+(j+1);frame.src=url;
+    });
+    let text=issue[item.issue];
+    if(item.drift>.1)text+=' Камера сместилась по высоте на '+num(item.drift,2)+' м.';
+    if(r.accepted)text+=' Ошибка '+num(100*r.error,1)+' см по горизонтали и '+num(r.degrees,2)+'° по курсу.';
+    if(!item.first)text+=' Потребовалась повторная съёмка.';
+    set($('siteDetail'),text);
+    set($('siteSource'),'Эталонные координаты старта для проверки  ·  '+item.start.map(v=>num(v,2)).join('  /  ')+'  ·  Крупных объектов в 85 м  ·  '+item.nearby);
+  }
+  function draw(){
+    const filter=$('density').value;
+    const rows=active.rows.filter(x=>filter==='all'||filter===x.district);
+    $('districtCells').replaceChildren();$('districtStats').replaceChildren();
+    const counts=[rows.filter(x=>x.result.onTime&&x.first).length,rows.filter(x=>x.result.onTime).length,rows.filter(x=>!x.result.accepted).length,rows.filter(x=>x.result.accepted&&!x.result.accurate).length];
+    for(const [j,label] of ['За 10 с с первой съёмки','За 10 с с учётом пересъёмок','Без ответа','Ложный адрес'].entries()){
+      const cell=make('div',$('districtStats'));make('b',cell,counts[j]+' / '+rows.length);make('span',cell,label)
+    }
+    for(const item of rows){
+      const b=make('button',$('districtCells'));
+      b.value=item.id;
+      const r=item.result;
+      const verdict=r.onTime?'right':r.accepted&&!r.accurate?'wrong':'unknown';
+      b.style.setProperty('--flag',tint[verdict]);
+      make('span',b,'№ '+item.id.slice(-2)+(item.first?'':' *'));
+      make('b',b,r.accepted?num(r.combined,2)+' с':'Отказ');
+      make('span',b,light[item.light[1]]);
+      b.onclick=()=>show(item);
+    }
+    show(rows.find(x=>x.id===selected)||rows.find(x=>x.result.onTime)||rows[0]);
+    set($('districtLimits'),(active===series[0]?'Первый прогон. ':'Повтор на тех же кадрах после настройки. ')+'Звёздочкой помечена пересъёмка после разрыва потока. Для неё время отсчитывается заново. Загрузка карты '+num(active.verdict.startup,2)+' с отдельно. Условия заданы на офлайн-стенде.');
+  }
+  for(const [i,v]of series.entries()){
+    const b=make('button',$('districtRun'),i?'Повтор '+i:'Первый прогон');
+    b.value=v.id;
+  }
+  segment('districtRun',k=>{active=series.find(v=>v.id===k);draw()});
+  highlight('districtRun',active.id);$('density').onchange=draw;draw();
+}
+startDistricts();

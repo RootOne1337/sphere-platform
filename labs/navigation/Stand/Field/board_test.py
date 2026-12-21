@@ -34,6 +34,18 @@ def test(preview=False):
                     media.evaluate('v=>v.play()')
                     page.wait_for_function('document.querySelector("#film").currentTime>.08')
                     media.evaluate('v=>v.pause()')
+            assert page.locator('#districtCells button').count()==24
+            page.locator('#districtCells button[value="district-09"]').click()
+            assert '11,21' in page.locator('#siteDetail').inner_text()
+            for group in ('sparse','dense','medium','all'):
+                page.locator('#density').select_option(value=group)
+                assert page.locator('#districtCells button').count()==(24 if group=='all' else 8)
+                page.wait_for_function('()=>[...document.querySelectorAll("#districtFrames img")].every(i=>i.complete&&i.naturalWidth>700)')
+            assert 'undefined' not in page.locator('#districts').inner_text()
+            if preview:
+                page.locator('#districtCells button[value="district-05"]').click()
+                page.evaluate('document.querySelector("#districts").scrollIntoView()')
+                page.screenshot(path=str(CACHE/'board-districts.jpg'),quality=85)
             for name in ['leaf','ground','lens','sky']:
                 page.locator('#material button[value="'+name+'"]').click()
                 page.wait_for_function('m=>["before","corrected"].every(k=>{const f=document.getElementById(k);return f.complete && f.naturalWidth===(["lens","sky"].includes(m)?896:1920) && f.src.includes(m)})',arg=name)

@@ -119,7 +119,7 @@ def panel():
               ('journey-h','Без каталога · закат'),('journey-d','До исправления · город'),
               ('journey-c','До исправления · за городом')]
     runs=[trajectory(result(n),n,title)for n,title in examples if (RESULTS/f'summary-sa-{n}.json').exists()]
-    mixed=[('delivery-c','Запад · 5 точек и пеший финиш'),('delivery-a','Город · 3 точки и пеший финиш')]
+    mixed=[('delivery-i','Город · 7 точек и пеший финиш'),('delivery-c','Запад · 5 точек и пеший финиш'),('delivery-a','Город · 3 точки и пеший финиш')]
     runs=[delivery_view(n,title)for n,title in mixed]+runs
     for r,time_ in zip(result('layered')['runs'],('день','туман','ночь')):
         runs.append(trajectory(r,r['id'],f'Два поворота · {time_}'))
@@ -135,4 +135,37 @@ def panel():
     for item in metrics['cross']:
         meta=item['meta']
         if digest(HOME/'reports'/(meta['tag']+'.png'))!=meta['sha256']:raise ValueError(meta['tag'])
+    metrics['districts']=districts()
     return runs,metrics
+
+def districts():
+    plan=result('districts-01')['plan']
+    batch=result('districts-01-packets')
+    runs=[]
+    for tag in ['sites-first']:
+        trial=result('global-'+tag)
+        verdict=result('survey-'+tag)
+        notes=read(RESULTS/f'summary-diagnosis-{tag}.json')['rows']
+        if not (len(trial['trials'])==len(notes)==len(plan)==24):raise ValueError('Survey size')
+        rows=[]
+        for job,photo,measured,explained in zip(plan,batch['packets'],trial['trials'],notes):
+            key=job['id']
+            if not key==photo['id']==measured['id']==explained['id']:raise ValueError('Survey order')
+            source=NATIVE/(key+'-ring.npz')
+            if digest(source)!=photo['sha256']:raise ValueError('Image changed')
+            # Keep only three raw, unmodified camera samples per case for the interactive viewer.
+            with np.load(source,allow_pickle=False)as data:
+                indices=np.rint(np.arange(3)*(len(data.files)-1)/3).astype(int)
+                frames=[]
+                for j in indices:
+                    path=RUNS/f'{key}-sensor-{j}.jpg'
+                    blob=data[f'v{j}'].tobytes()
+                    if not path.exists():
+                        with path.open('xb')as io:io.write(blob)
+                    if path.is_symlink()or path.read_bytes()!=blob:raise ValueError('Frame changed')
+                    frames.append('../results/field/'+path.name)
+            rows.append(dict(id=key,frames=frames,light=job['light'],nearby=job['nearby'],district=job['density'],
+                start=np.round(job['start'],2).tolist(),result=measured,issue=explained['case'],
+                drift=explained['driftZ'],first=explained['firstCapture']))
+        runs.append(dict(id=tag,rows=rows,verdict=verdict))
+    return runs

@@ -8,10 +8,10 @@
 <body>
 <header><div class="wrap bar">
 <a class="brand" href="#top" aria-label="Sphere, наверх"><svg viewBox="0 0 42 42" width="36" height="36" fill="none" aria-hidden="true"><circle cx="21" cy="21" r="18" stroke="currentColor" stroke-width="2"/><path d="M29 10 24 24 10 30l6-14Z" fill="currentColor"/><circle cx="20" cy="20" r="3.3" fill="#0b1318"/></svg>SPHERE <i>/</i> NAV</a>
-<nav><a href="#clips">Записи</a><a href="#measure">Точность</a><a href="#tracks">Траектории</a><a href="#search">Покрытие</a><a href="#client">Запись игры</a><a href="#log">Журнал</a></nav>
+<nav><a href="#clips">Записи</a><a href="#districts">Точность</a><a href="#tracks">Траектории</a><a href="#search">Покрытие</a><a href="#client">Запись игры</a><a href="#log">Журнал</a></nav>
 <a href="overview.html" class="legacy">Архив 0.4 ↗</a></div></header>
 <main id="top" class="wrap">
-<div class="intro"><div><div class="kicker"><i></i>Лаборатория навигации &nbsp; / &nbsp; 0.8.0</div><h1>От первого лица</h1></div>
+<div class="intro"><div><div class="kicker"><i></i>Лаборатория навигации &nbsp; / &nbsp; 0.9.0</div><h1>От первого лица</h1></div>
 <p class="subtitle">20 декабря 2026<br>Офлайн-движок и архив Android</p></div>
 <section id="clips" class="viewer">
   <div class="cinema">
@@ -22,6 +22,23 @@
   </div>
   <div class="playbox"><div class="line"><h2>Испытания</h2><span id="clipCount" class="mono"></span></div>
   <div class="playlist" id="playlist"></div><p class="fine">На каждой записи указан источник. Android снят в ноябре. Проходы на движке выполнены локально с картой и материалами клиента.</p></div>
+</section>
+<section id="districts" aria-labelledby="districtTitle">
+<div class="sectionhead"><div><div class="kicker">Случайные места · Без списка стартов</div><h2 id="districtTitle">24 обзора карты</h2></div>
+<p>Каждая ячейка открывает три кадра одной съёмки. Время включает оборот камеры и поиск с уже загруженной картой. Допуск до 2 м и 5°.</p></div>
+<div class="line"><div id="districtRun" class="seg" aria-label="Версия поиска"></div>
+<label class="sr" for="density">Плотность</label><select id="density"><option value="all">Все участки</option><option value="sparse">Мало объектов</option><option value="medium">Средняя плотность</option><option value="dense">Плотная застройка</option></select></div>
+<div id="districtStats" class="numbers"></div>
+<div class="panel districtPanel">
+  <div class="sceneCards" id="districtCells" aria-label="Точки съёмки"></div>
+  <div id="districtInfo" aria-live="polite">
+    <div class="line"><h3 id="siteTitle"></h3><span class="mono" id="siteLabel"></span></div>
+    <div id="districtFrames"></div>
+    <p class="note" id="siteDetail"></p>
+    <p class="fine" id="siteSource"></p>
+  </div>
+</div>
+<p id="districtLimits" class="fine"></p>
 </section>
 <section id="measure">
 <div class="sectionhead"><div><div class="kicker">С одного оборота камеры</div><h2>Старт по изображению</h2></div>
@@ -135,7 +152,7 @@
 <a href="../records/NAV-20261220-008-weather.md"><b>08 &nbsp; Сравнение света</b><span>Три места, погода, экспозиция и подтверждённые расхождения ↗</span></a>
 <a href="../results/summary-field.json"><b>Сводка и контрольные суммы</b><span>Маршруты и исходные видео · JSON ↗</span></a>
 </div></section>
-<footer><span>SPHERE &nbsp; / &nbsp; NAV &nbsp; · &nbsp; 0.8.0</span><a href="#top">Наверх ↑</a></footer>
+<footer><span>SPHERE &nbsp; / &nbsp; NAV &nbsp; · &nbsp; 0.9.0</span><a href="#top">Наверх ↑</a></footer>
 </main>
 <script>const report=/*SNAPSHOT*/;
 /*APP*/</script></body></html>
