@@ -54,7 +54,7 @@ class ServiceWatchdog : BroadcastReceiver() {
          *   - [com.sphereplatform.agent.SphereApp.onCreate]
          */
         fun schedule(context: Context) {
-            val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
+            val alarmManager = androidx.core.content.ContextCompat.getSystemService(context, AlarmManager::class.java) ?: return
             val pendingIntent = buildPendingIntent(context)
 
             alarmManager.setInexactRepeating(
@@ -68,7 +68,7 @@ class ServiceWatchdog : BroadcastReceiver() {
 
         /** Отменяет watchdog alarm (для тестов или полного отключения агента). */
         fun cancel(context: Context) {
-            val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
+            val alarmManager = androidx.core.content.ContextCompat.getSystemService(context, AlarmManager::class.java) ?: return
             alarmManager.cancel(buildPendingIntent(context))
             Timber.i("ServiceWatchdog: alarm отменён")
         }
@@ -115,7 +115,7 @@ class ServiceWatchdog : BroadcastReceiver() {
          * API 24+ (всегда выполняется, т.к. minSdk=26).
          */
         private fun deviceProtectedPrefs(context: Context) =
-            context.createDeviceProtectedStorageContext()
+            (if (android.os.Build.VERSION.SDK_INT >= 24) context.createDeviceProtectedStorageContext() else context)
                 .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
         private fun buildPendingIntent(context: Context): PendingIntent {

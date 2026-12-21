@@ -23,13 +23,18 @@ class BootRecoveryJobService : JobService() {
         fun schedule(context: Context): Boolean = scheduleNext(context, null)
 
         internal fun scheduleNext(context: Context, runningId: Int?): Boolean = try {
-            val scheduler = context.getSystemService(JobScheduler::class.java)
+            val scheduler = androidx.core.content.ContextCompat.getSystemService(context, JobScheduler::class.java)
             val component = ComponentName(context, BootRecoveryJobService::class.java)
             val nextId = if (runningId == FIRST_JOB_ID) SECOND_JOB_ID else FIRST_JOB_ID
             if (scheduler == null) {
                 false
             } else {
-                val pending = listOf(FIRST_JOB_ID, SECOND_JOB_ID).mapNotNull(scheduler::getPendingJob)
+                val ids = listOf(FIRST_JOB_ID, SECOND_JOB_ID)
+                val pending = if (android.os.Build.VERSION.SDK_INT >= 24) {
+                    ids.mapNotNull { scheduler.getPendingJob(it) }
+                } else {
+                    scheduler.allPendingJobs.filter { it.id in ids }
+                }
                 if (pending.any { it.service != component }) {
                     Timber.e("Boot recovery: job ID conflict; existing job preserved")
                     false
