@@ -1,0 +1,107 @@
+{
+  "reason": "stale frame",
+  "label": "outer-long",
+  "start": 18.0,
+  "planned": 214.9968,
+  "approach": 6.4101,
+  "seconds": 15.8515,
+  "arrived": false,
+  "observations": 154,
+  "updates": 70,
+  "health": 100.1,
+  "seated": true,
+  "travel": 39.7843,
+  "endpoint": 165.4023,
+  "crossTrack": {
+    "min": 0.0007,
+    "p50": 0.1313,
+    "p90": 0.7992,
+    "p95": 0.8483,
+    "p99": 0.8992,
+    "max": 0.9092
+  },
+  "speed": {
+    "min": 0.0463,
+    "p50": 7.0461,
+    "p90": 7.4317,
+    "p95": 7.7247,
+    "p99": 8.0986,
+    "max": 8.1227
+  },
+  "endSpeed": 2.9796,
+  "furthest": 39.3624,
+  "vision": {
+    "valid": 70,
+    "samples": 70,
+    "error": {
+      "min": 0.002,
+      "p50": 0.0389,
+      "p90": 0.1156,
+      "p95": 0.1662,
+      "p99": 0.3457,
+      "max": 0.3602
+    },
+    "heading": {
+      "min": 0.0023,
+      "p50": 0.031,
+      "p90": 0.1863,
+      "p95": 0.2879,
+      "p99": 0.5251,
+      "max": 0.8344
+    },
+    "longestMiss": 0,
+    "gaps": {
+      "min": 0.0168,
+      "p50": 0.0824,
+      "p90": 0.0997,
+      "p95": 0.1004,
+      "p99": 0.1172,
+      "max": 0.1186
+    },
+    "processing": {
+      "min": 0.0226,
+      "p50": 0.0265,
+      "p90": 0.0294,
+      "p95": 0.0304,
+      "p99": 0.0643,
+      "max": 0.0649
+    }
+  },
+  "steer": 9,
+  "plannedTurns": {
+    "left": 0,
+    "right": 0,
+    "absoluteDeg": 58,
+    "maxDeg": 8
+  },
+  "paint": {
+    "trip": 39.7843,
+    "dual": 39.7843,
+    "steady": 39.7843,
+    "transition": 0.0,
+    "approach": 0.0,
+    "visible": 39.7843,
+    "unknown": 0.0,
+    "outside": 0.0,
+    "samples": 154,
+    "crossed": 0,
+    "body": {
+      "min": 1.1517,
+      "p50": 1.8234,
+      "p90": 2.0706,
+      "p95": 2.0808,
+      "p99": 2.0899,
+      "max": 2.0921
+    },
+    "uncoveredCruise": 0.0,
+    "lateral": {
+      "min": 6.7158,
+      "p50": 7.563,
+      "p90": 7.6961,
+      "p95": 7.7086,
+      "p99": 7.7406,
+      "max": 7.7406
+    },
+    "examples": []
+  }
+}

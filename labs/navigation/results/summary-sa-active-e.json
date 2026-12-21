@@ -1,0 +1,107 @@
+{
+  "reason": "arrived",
+  "label": "outer-long",
+  "start": 18.0,
+  "planned": 214.9968,
+  "approach": 5.9211,
+  "seconds": 43.8887,
+  "arrived": true,
+  "observations": 853,
+  "updates": 436,
+  "health": 100.1,
+  "seated": true,
+  "travel": 215.4073,
+  "endpoint": 0.3984,
+  "crossTrack": {
+    "min": 0.001,
+    "p50": 0.0934,
+    "p90": 0.2093,
+    "p95": 0.5616,
+    "p99": 1.0041,
+    "max": 1.0391
+  },
+  "speed": {
+    "min": 0.0044,
+    "p50": 6.8065,
+    "p90": 7.4586,
+    "p95": 7.5975,
+    "p99": 7.8723,
+    "max": 7.9927
+  },
+  "endSpeed": 0.0044,
+  "furthest": 214.6382,
+  "vision": {
+    "valid": 435,
+    "samples": 436,
+    "error": {
+      "min": 0.0002,
+      "p50": 0.0356,
+      "p90": 0.1146,
+      "p95": 0.1558,
+      "p99": 0.3011,
+      "max": 0.8978
+    },
+    "heading": {
+      "min": 0.0,
+      "p50": 0.0286,
+      "p90": 0.1063,
+      "p95": 0.1636,
+      "p99": 0.3434,
+      "max": 1.09
+    },
+    "longestMiss": 1,
+    "gaps": {
+      "min": 0.0164,
+      "p50": 0.0829,
+      "p90": 0.0999,
+      "p95": 0.1007,
+      "p99": 0.1172,
+      "max": 0.2998
+    },
+    "processing": {
+      "min": 0.018,
+      "p50": 0.0204,
+      "p90": 0.0239,
+      "p95": 0.0349,
+      "p99": 0.0544,
+      "max": 0.0572
+    }
+  },
+  "steer": 35,
+  "plannedTurns": {
+    "left": 0,
+    "right": 0,
+    "absoluteDeg": 58,
+    "maxDeg": 8
+  },
+  "paint": {
+    "trip": 215.4073,
+    "dual": 215.4073,
+    "steady": 215.4073,
+    "transition": 0.0,
+    "approach": 0.0,
+    "visible": 202.0902,
+    "unknown": 13.3171,
+    "outside": 0.0,
+    "samples": 807,
+    "crossed": 0,
+    "body": {
+      "min": 1.0105,
+      "p50": 1.9814,
+      "p90": 2.0701,
+      "p95": 2.0798,
+      "p99": 2.0937,
+      "max": 2.0988
+    },
+    "uncoveredCruise": 0.0,
+    "lateral": {
+      "min": 6.586,
+      "p50": 7.5475,
+      "p90": 7.6938,
+      "p95": 7.7227,
+      "p99": 7.7575,
+      "max": 7.7801
+    },
+    "examples": []
+  }
+}
