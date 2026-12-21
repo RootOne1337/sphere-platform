@@ -1,0 +1,394 @@
+{
+  "map": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "drive": false,
+  "requests": [
+    {
+      "name": "delivery-near",
+      "mode": "auto",
+      "site": 38,
+      "go": [
+        [
+          -2396.2311105353983,
+          267.6318972635505,
+          22.5
+        ]
+      ]
+    },
+    {
+      "name": "delivery-far",
+      "mode": "auto",
+      "site": 9,
+      "registered": true
+    }
+  ],
+  "engine": "f27849c6f98a8a5b0eeeed5f0316ac80a5b65aebb0ab4803bf0b5497642187a7",
+  "rows": [
+    {
+      "name": "delivery-near",
+      "mode": "walk",
+      "site": 38,
+      "hour": 12,
+      "weather": 1,
+      "arrived": false,
+      "planned": true,
+      "automatic": true,
+      "choice": {
+        "chosen": "walk",
+        "alternatives": {
+          "walk": {
+            "estimated": 7.8658,
+            "metres": 11.0121
+          },
+          "scooter": {
+            "skipped": "Slower direct estimate",
+            "optimistic": 13.6788
+          }
+        },
+        "speed": [
+          1.4,
+          6.1
+        ],
+        "transition": 6.8
+      },
+      "fix": 7.9747,
+      "ready": 8.0952,
+      "error": 0.018,
+      "plan": {
+        "name": "delivery-near",
+        "mode": "walk",
+        "seed": {
+          "pose": [
+            -2406.9079195312497,
+            265.99168535156247,
+            23.872686639404293,
+            0.1521163088321686,
+            -0.2927153143350474
+          ],
+          "load": 14.817,
+          "fromFirstFrame": 7.9747,
+          "inliers": 2981,
+          "landmarks": 3678365,
+          "mode": "world",
+          "places": 0,
+          "scan": 3.7372,
+          "calibration": {
+            "method": "cylinders",
+            "count": 22,
+            "edges": 45,
+            "bridged": 0,
+            "lowerBand": false,
+            "coverageGap": 31.6099,
+            "residualDeg": {
+              "min": 0.0008,
+              "p50": 0.011,
+              "p90": 0.0232,
+              "p95": 0.025,
+              "p99": 0.0303,
+              "max": 0.0307
+            },
+            "firstSource": 0,
+            "measuredDegrees": [
+              0.0,
+              0.01,
+              -11.67,
+              -20.4,
+              -50.68,
+              -68.21,
+              -88.87,
+              -97.7,
+              -129.31,
+              -141.73,
+              -164.46,
+              -180.85,
+              -198.48,
+              -211.72,
+              -238.09,
+              -251.95,
+              -269.44,
+              -290.5,
+              -308.03,
+              -325.61,
+              -343.19,
+              -357.56
+            ],
+            "seconds": 0.125,
+            "prepared": 0.1467,
+            "lens": 1
+          },
+          "ratio": 0.9838,
+          "residual": 0.3222,
+          "candidates": 18,
+          "optics": 1,
+          "choice": {
+            "chosen": "walk",
+            "alternatives": {
+              "walk": {
+                "estimated": 7.8658,
+                "metres": 11.0121
+              },
+              "scooter": {
+                "skipped": "Slower direct estimate",
+                "optimistic": 13.6788
+              }
+            },
+            "speed": [
+              1.4,
+              6.1
+            ],
+            "transition": 6.8
+          },
+          "prepared": 8.0952,
+          "exterior": "e17467ecee181d8d25fcae547ecef8b3fcd15031112df5f36ad03939bc3fd41c",
+          "singleMap": {
+            "gpuBytes": 7143389438,
+            "cpuGrowthMiB": 3558,
+            "mapLoad": 13.3904,
+            "metreLoad": 7.1114,
+            "stations": 3678365,
+            "patched": 41898,
+            "ready": 14.817
+          }
+        },
+        "wall": 8.0952,
+        "planned": 11.0121,
+        "stops": 1,
+        "requested": [
+          [
+            -2396.2311105353983,
+            267.6318972635505,
+            22.5
+          ]
+        ],
+        "walk": {
+          "time": 0.0221,
+          "length": 11.0121,
+          "marks": [
+            0.0,
+            11.012062082223506
+          ],
+          "direct": true,
+          "snap": [
+            0.38,
+            0.38
+          ]
+        },
+        "error": 0.018
+      },
+      "wall": 24.815
+    },
+    {
+      "name": "delivery-far",
+      "mode": "scooter",
+      "site": 9,
+      "hour": 12,
+      "weather": 1,
+      "arrived": false,
+      "planned": true,
+      "automatic": true,
+      "choice": {
+        "chosen": "scooter",
+        "alternatives": {
+          "scooter": {
+            "estimated": 732.0078,
+            "ride": 4333.47,
+            "foot": 20.7241
+          },
+          "walk": {
+            "skipped": "Slower direct estimate",
+            "optimistic": 2829.9547
+          }
+        },
+        "speed": [
+          1.4,
+          6.1
+        ],
+        "transition": 6.8
+      },
+      "fix": 7.6037,
+      "ready": 10.1115,
+      "error": 0.0158,
+      "plan": {
+        "name": "delivery-far",
+        "seed": {
+          "pose": [
+            -1541.4025000000001,
+            -1335.3203,
+            60.573299237060546,
+            2.689943784713745,
+            -0.29191531433504736
+          ],
+          "load": 14.817,
+          "fromFirstFrame": 7.6037,
+          "inliers": 3360,
+          "landmarks": 3678365,
+          "mode": "world",
+          "places": 0,
+          "scan": 3.7361,
+          "calibration": {
+            "method": "cylinders",
+            "count": 21,
+            "edges": 38,
+            "bridged": 0,
+            "lowerBand": false,
+            "coverageGap": 38.9445,
+            "residualDeg": {
+              "min": 0.0,
+              "p50": 0.0069,
+              "p90": 0.0181,
+              "p95": 0.0204,
+              "p99": 0.0355,
+              "max": 0.041
+            },
+            "firstSource": 0,
+            "measuredDegrees": [
+              0.0,
+              -0.22,
+              -10.1,
+              -27.59,
+              -45.17,
+              -66.36,
+              -105.31,
+              -122.86,
+              -140.41,
+              -157.99,
+              -175.57,
+              -193.19,
+              -210.73,
+              -228.21,
+              -254.38,
+              -271.85,
+              -289.4,
+              -307.03,
+              -324.65,
+              -342.2,
+              -359.08
+            ],
+            "seconds": 0.1099,
+            "prepared": 0.1356,
+            "lens": 1
+          },
+          "ratio": 0.985,
+          "residual": 0.363,
+          "candidates": 8,
+          "optics": 1,
+          "choice": {
+            "chosen": "scooter",
+            "alternatives": {
+              "scooter": {
+                "estimated": 732.0078,
+                "ride": 4333.47,
+                "foot": 20.7241
+              },
+              "walk": {
+                "skipped": "Slower direct estimate",
+                "optimistic": 2829.9547
+              }
+            },
+            "speed": [
+              1.4,
+              6.1
+            ],
+            "transition": 6.8
+          },
+          "prepared": 10.051,
+          "exterior": "e17467ecee181d8d25fcae547ecef8b3fcd15031112df5f36ad03939bc3fd41c"
+        },
+        "wall": 10.1115,
+        "planned": 4333.47,
+        "stops": 10,
+        "error": 0.0158,
+        "requested": [
+          [
+            -1849.66,
+            -1042.72,
+            48.21
+          ],
+          [
+            -2025.12,
+            -697.66,
+            40.25
+          ],
+          [
+            -2152.75,
+            -341.99,
+            27.91
+          ],
+          [
+            -2390.48,
+            -302.0,
+            28.25
+          ],
+          [
+            -2132.69,
+            -457.01,
+            34.48
+          ],
+          [
+            -1988.17,
+            -801.33,
+            42.92
+          ],
+          [
+            -1824.34,
+            -1158.49,
+            54.42
+          ],
+          [
+            -1519.96,
+            -1380.7,
+            59.49
+          ],
+          [
+            -1145.03,
+            -1482.39,
+            56.12
+          ],
+          [
+            -757.62,
+            -1534.97,
+            41.72
+          ],
+          [
+            -449.48547331677685,
+            -1385.6660466956405,
+            31.125
+          ]
+        ],
+        "approach": 13.047,
+        "departure": 7.6771,
+        "safety": {
+          "graphOverlap": 0.0,
+          "axisOverlap": 0.0,
+          "unknown": 1910.5342,
+          "unsupported": 0.0,
+          "outerCross": 0.0,
+          "wobble": 24.1125,
+          "minimum": 1.273,
+          "turns": {
+            "left": 8,
+            "right": 7,
+            "absoluteDeg": 1794,
+            "maxDeg": 63
+          },
+          "missingOuter": 0.0
+        }
+      },
+      "wall": 24.4548
+    }
+  ],
+  "exterior": "e17467ecee181d8d25fcae547ecef8b3fcd15031112df5f36ad03939bc3fd41c",
+  "paced": "d9c26698fd35af0124ec5624acc9a2b38c8e90f457cc7386854801a9febbbbae",
+  "limits": "One warm visual map, independent engine launches. Fixtures create the scene only. Command latency excludes engine launch and index setup. Rejections stay in the denominator.",
+  "setup": 18.9687,
+  "index": {
+    "gpuBytes": 7143389438,
+    "cpuGrowthMiB": 3558,
+    "mapLoad": 13.3904,
+    "metreLoad": 7.1114,
+    "stations": 3678365,
+    "patched": 41898,
+    "ready": 14.817
+  },
+  "complete": true,
+  "seconds": 68.5807
+}
