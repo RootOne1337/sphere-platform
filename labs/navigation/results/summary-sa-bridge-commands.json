@@ -1,0 +1,424 @@
+{
+  "map": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "survey": "57fa4ccbf94dc169d82f4c8989a1232d6fbb790f266f815394cc5c5cdac2d732",
+  "cases": [
+    {
+      "id": 17,
+      "via": 10,
+      "ready": false,
+      "initial": {
+        "graphOverlap": 0.0,
+        "axisOverlap": 0.0,
+        "unknown": 126.5388,
+        "unsupported": 0.0,
+        "outerCross": 0.0,
+        "wobble": 25.3916,
+        "minimum": 1.937,
+        "turns": {
+          "left": 3,
+          "right": 2,
+          "absoluteDeg": 720,
+          "maxDeg": 67
+        },
+        "missingOuter": 0.0
+      },
+      "metres": 2294.7974,
+      "destinations": [
+        [
+          -2129.09,
+          -432.62,
+          32.44
+        ],
+        [
+          -2107.82,
+          -230.23,
+          27.66
+        ],
+        [
+          -2075.16,
+          -25.6,
+          24.15
+        ],
+        [
+          -2153.94,
+          152.24,
+          18.71
+        ],
+        [
+          -2295.27,
+          290.34,
+          22.23
+        ],
+        [
+          -2489.78,
+          267.87,
+          20.12
+        ],
+        [
+          -2665.93,
+          262.0,
+          19.88
+        ],
+        [
+          -2658.52,
+          466.06,
+          19.75
+        ],
+        [
+          -2658.52,
+          667.95,
+          19.75
+        ],
+        [
+          -2658.42,
+          861.12,
+          12.96
+        ],
+        [
+          -2775.5410971944466,
+          977.9185170275455,
+          8.798954963684082
+        ]
+      ],
+      "reason": "No connected road ['No mapped vehicle street nearby']"
+    },
+    {
+      "id": 0,
+      "via": 9,
+      "ready": false,
+      "initial": {
+        "graphOverlap": 0.0,
+        "axisOverlap": 0.0,
+        "unknown": 194.3638,
+        "unsupported": 0.0,
+        "outerCross": 0.0,
+        "wobble": 26.273,
+        "minimum": 0.7937,
+        "turns": {
+          "left": 7,
+          "right": 4,
+          "absoluteDeg": 1045,
+          "maxDeg": 65
+        },
+        "missingOuter": 0.0
+      },
+      "metres": 2130.022,
+      "destinations": [
+        [
+          -2105.86,
+          44.12,
+          20.87
+        ],
+        [
+          -2195.54,
+          230.85,
+          18.65
+        ],
+        [
+          -2378.68,
+          288.83,
+          22.66
+        ],
+        [
+          -2578.78,
+          243.25,
+          19.88
+        ],
+        [
+          -2663.9,
+          364.12,
+          19.75
+        ],
+        [
+          -2658.52,
+          568.98,
+          19.75
+        ],
+        [
+          -2658.52,
+          766.59,
+          19.75
+        ],
+        [
+          -2619.36,
+          983.69,
+          8.62
+        ],
+        [
+          -2502.95,
+          1087.8,
+          8.62
+        ],
+        [
+          -2646.2488722464113,
+          989.5962071604088,
+          8.875
+        ]
+      ],
+      "reason": "No connected road ['No reliable via anchor on a directed road']"
+    },
+    {
+      "id": 12,
+      "via": 6,
+      "ready": true,
+      "initial": {
+        "graphOverlap": 0.0,
+        "axisOverlap": 0.0,
+        "unknown": 264.4327,
+        "unsupported": 0.0,
+        "outerCross": 0.0,
+        "wobble": 25.4049,
+        "minimum": 1.9324,
+        "turns": {
+          "left": 1,
+          "right": 6,
+          "absoluteDeg": 809,
+          "maxDeg": 62
+        },
+        "missingOuter": 0.0
+      },
+      "metres": 1628.1989,
+      "destinations": [
+        [
+          -2231.16,
+          2616.85,
+          56.75
+        ],
+        [
+          -2434.02,
+          2562.48,
+          56.75
+        ],
+        [
+          -2457.17,
+          2371.1,
+          49.41
+        ],
+        [
+          -2464.99,
+          2158.66,
+          27.09
+        ],
+        [
+          -2537.69,
+          1948.87,
+          19.75
+        ],
+        [
+          -2594.38,
+          1733.23,
+          15.08
+        ],
+        [
+          -2667.825,
+          1700.59375,
+          8.923861503601074
+        ]
+      ],
+      "planning": 0.2038,
+      "preflight": 0.0236,
+      "length": 1628.1989,
+      "deviation": {
+        "min": 0.0007,
+        "p50": 0.0018,
+        "p90": 0.0035,
+        "p95": 0.0036,
+        "p99": 0.0036,
+        "max": 0.0037
+      },
+      "nodes": 109,
+      "angles": {
+        "left": 1,
+        "right": 6,
+        "absoluteDeg": 809,
+        "maxDeg": 62
+      }
+    },
+    {
+      "id": 29,
+      "via": 10,
+      "ready": true,
+      "initial": {
+        "graphOverlap": 0.0,
+        "axisOverlap": 0.0,
+        "unknown": 352.7986,
+        "unsupported": 0.0,
+        "outerCross": 0.0,
+        "wobble": 31.9516,
+        "minimum": 0.9566,
+        "turns": {
+          "left": 4,
+          "right": 8,
+          "absoluteDeg": 1479,
+          "maxDeg": 79
+        },
+        "missingOuter": 0.0
+      },
+      "metres": 2886.223,
+      "destinations": [
+        [
+          -2050.7,
+          2025.47,
+          8.38
+        ],
+        [
+          -2219.07,
+          2097.77,
+          8.62
+        ],
+        [
+          -2206.71,
+          2353.13,
+          45.99
+        ],
+        [
+          -2267.75,
+          2590.98,
+          56.75
+        ],
+        [
+          -2032.65,
+          2654.99,
+          56.75
+        ],
+        [
+          -1891.11,
+          2816.73,
+          55.85
+        ],
+        [
+          -2082.68,
+          2881.74,
+          17.91
+        ],
+        [
+          -2357.21,
+          2881.57,
+          8.31
+        ],
+        [
+          -2611.56,
+          2867.97,
+          8.38
+        ],
+        [
+          -2838.87,
+          2757.35,
+          8.38
+        ],
+        [
+          -2896.953466472096,
+          2614.2875151765375,
+          8.625
+        ]
+      ],
+      "planning": 0.5195,
+      "preflight": 0.0704,
+      "length": 2886.223,
+      "deviation": {
+        "min": 0.0002,
+        "p50": 0.0028,
+        "p90": 0.0043,
+        "p95": 0.0045,
+        "p99": 0.0046,
+        "max": 0.0046
+      },
+      "nodes": 204,
+      "angles": {
+        "left": 4,
+        "right": 8,
+        "absoluteDeg": 1479,
+        "maxDeg": 79
+      }
+    },
+    {
+      "id": 30,
+      "via": 8,
+      "ready": true,
+      "initial": {
+        "graphOverlap": 0.0,
+        "axisOverlap": 0.0,
+        "unknown": 299.7634,
+        "unsupported": 0.0,
+        "outerCross": 0.0,
+        "wobble": 25.0545,
+        "minimum": 1.9194,
+        "turns": {
+          "left": 5,
+          "right": 4,
+          "absoluteDeg": 1252,
+          "maxDeg": 63
+        },
+        "missingOuter": 0.0
+      },
+      "metres": 1813.9675,
+      "destinations": [
+        [
+          -2478.18,
+          2545.01,
+          56.75
+        ],
+        [
+          -2456.63,
+          2349.11,
+          47.1
+        ],
+        [
+          -2462.56,
+          2165.96,
+          27.82
+        ],
+        [
+          -2525.51,
+          1984.22,
+          19.75
+        ],
+        [
+          -2550.87,
+          1798.1,
+          16.96
+        ],
+        [
+          -2376.91,
+          1783.92,
+          8.62
+        ],
+        [
+          -2234.15,
+          1665.24,
+          8.62
+        ],
+        [
+          -2227.87,
+          1491.11,
+          8.62
+        ],
+        [
+          -2232.6781653603457,
+          1381.6702081000617,
+          8.875
+        ]
+      ],
+      "planning": 0.8052,
+      "preflight": 0.0321,
+      "length": 1813.9675,
+      "deviation": {
+        "min": 0.0001,
+        "p50": 0.0025,
+        "p90": 0.0046,
+        "p95": 0.0047,
+        "p99": 0.0048,
+        "max": 0.0048
+      },
+      "nodes": 137,
+      "angles": {
+        "left": 5,
+        "right": 4,
+        "absoluteDeg": 1252,
+        "maxDeg": 63
+      }
+    }
+  ],
+  "planner": "NetworkAlternatives",
+  "limits": "Diagnostic check-ins chosen from initial endpoint-only plans. Re-solving includes all coordinates and a revised inventory order. This measures planning only."
+}

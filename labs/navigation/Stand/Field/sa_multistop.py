@@ -7,6 +7,7 @@ from Field.sa_roads import audit
 from Field.arc import Arc
 
 TASKS=RESULTS/'summary-sa-multistop.json'
+BRIDGES=RESULTS/'summary-sa-bridge-commands.json'
 def locations(ride,n):
     if not 0<=n<=30:raise ValueError(n)
     points=[]
@@ -19,11 +20,11 @@ def locations(ride,n):
         points.append(np.round(ride.at(k),2).tolist())
     return points
 
-def prepare(pairs=((45,10),(18,7),(20,6),(26,10),(27,9),(31,5),(22,7),(46,8))):
-    if TASKS.exists():raise FileExistsError(TASKS)
+def prepare(pairs=((45,10),(18,7),(20,6),(26,10),(27,9),(31,5),(22,7),(46,8)),*,factory=Streets,dest=TASKS):
+    if dest.exists():raise FileExistsError(dest)
     rows=[]
     with road_nav() as mesh,walking_mesh()as nav,pavement(nav)as surface:
-        roads=Streets(mesh);volumes()
+        roads=factory(mesh);volumes()
         for k,n in pairs:
             start,vehicles,goals=inputs(k)
             row=dict(id=k,via=n,ready=False)
@@ -46,10 +47,17 @@ def prepare(pairs=((45,10),(18,7),(20,6),(26,10),(27,9),(31,5),(22,7),(46,8))):
             except ValueError as ex:row.update(reason=str(ex)[:195])
             print(k,n,row['ready'],row.get('planning'),row.get('preflight'),row.get('reason'),flush=True)
             rows.append(row)
-    write(TASKS,dict(map=REV,survey=digest(MANIFEST),cases=rows,
+    write(dest,dict(map=REV,survey=digest(MANIFEST),cases=rows,planner=factory.__name__,
           limits='Diagnostic check-ins chosen from initial endpoint-only plans. Re-solving includes all coordinates and a revised inventory order. This measures planning only.'))
-def command(k):
-    tasks=read(TASKS)
+def command(k,*,bridges=False):
+    tasks=read(BRIDGES if bridges else TASKS)
     if tasks['map']!=REV or digest(MANIFEST)!=tasks['survey']:raise ValueError('Different map')
-    return next(row['destinations']for row in tasks['cases']if row['id']==k and row['ready'])
-if __name__=='__main__':prepare()
+    found=[row['destinations']for row in tasks['cases']if row['id']==k and row['ready']]
+    if not found and bridges:return command(k)
+    if len(found)!=1:raise ValueError('No unambiguous registered route')
+    return found[0]
+if __name__=='__main__':
+    if sys.argv[1:]==['bridges']:
+        from Field.sa_corridors import NetworkAlternatives
+        prepare([(17,10),(0,9),(12,6),(29,10),(30,8)],factory=NetworkAlternatives,dest=BRIDGES)
+    else:prepare()

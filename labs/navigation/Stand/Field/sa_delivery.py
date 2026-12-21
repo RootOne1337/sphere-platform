@@ -152,7 +152,7 @@ if __name__=='__main__':
     if opt.checkins:
         if opt.site is None or opt.go:raise ValueError('Select a single registered command')
         from Field.sa_multistop import command
-        opt.go=command(opt.site)
+        opt.go=command(opt.site,bridges=opt.crossings)
     if not re.fullmatch('[a-z0-9-]+',opt.name):raise ValueError('Invalid trial id')
     if opt.site is not None:
         if opt.zone:raise ValueError('Select one fixture')
