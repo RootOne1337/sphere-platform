@@ -142,10 +142,14 @@ def command(page,cam,v,line,name,rows,origin,changes,limit_s):
                             follow=angle(line.heading(s+look,2.4)-line.heading(s,2.4))
                             delta=e-v.rot*((.275 if abs(follow)<.25 else .205)+lag)
                             row['steerPredict']=scale(delta)
-                            if (tight or t>=free) and abs(delta)>.060 and delta*e>0:
+                            # Do not pulse-limit a sustained correction after the apex. A slow
+                            # damped yaw response can otherwise last through the entire exit.
+                            behind=abs(delta)>.175 and abs(tangent)>.12 and delta*tangent>0.
+                            if (tight or behind or t>=free) and abs(delta)>.060 and delta*e>0:
                                 driving=1 if delta>0 else -1
                                 keys.append('a'if driving>0 else'd')
                                 free=t+(.14 if tight else .23)
+                                row['sustained']=bool(behind)
                             else:driving=0
                         elif (bend or abs(tangent)>.14 or abs(lateral)>.68) and abs(anticipate)>.048 and anticipate*e>0.:
                             if t>=free or abs(anticipate)>.104:
