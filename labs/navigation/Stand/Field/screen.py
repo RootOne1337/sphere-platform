@@ -1,6 +1,7 @@
 """One-to-one replays with the last completed observation from the corresponding camera stream."""
 from Field.film import *
 CUTS={
+ 'turnback':('visual-city-day','day','АРЗАМАС','Разворот',252,541,14),
  'lanes':('lane-outer-city-fog','fog','ГОРОД','Перестроение',256,27.5,18),
  'sight':('visual-city-day','day','АРЗАМАС','По зрению',92,58,12),
  'country':('visual-lake-night','night','ОЗЕРО','По зрению',100,36,10),
@@ -9,7 +10,9 @@ CUTS={
 def replay(label):
     tag,weather,area,action,cover,t,dur=CUTS[label]
     job=read(RUNS/(tag+'.json'))
-    frames,meta=clip(tag,t,dur)
+    planted=label in ('turnback','crossing','bypass')
+    frames,meta=clip(tag,t,dur,settle=planted)
+    if planted:meta['gait']='stance-2'
     p=RUNS/(tag+'-observations.npz')
     events=np.load(p)['events']
     if job.get('widthFromAxis')=='variable':

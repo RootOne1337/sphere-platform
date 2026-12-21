@@ -58,7 +58,7 @@ def feet(scene,p,yaw,dist,side):
     roll=lift*(-.32+.54*(swing-.5))
     return np.c_[out,h,roll,swing],mask
 
-def prepare(a,mode='walk',camera='follow'):
+def prepare(a,mode='walk',camera='follow',*,settle=False):
     ride=mode=='bike'
     p=a[:,1:4].copy()
     if np.ptp(p[:,:2],axis=0).max()>245:raise ValueError('Limit any single clip to 245 m')
@@ -83,11 +83,19 @@ def prepare(a,mode='walk',camera='follow'):
         lean=filt(a[:,11],2.2);steer=a[:,10]
     else:
         p[:,2]=filt(p[:,2],2.7)
-        contacts=[feet(scene,p,heading,phase,s)[0]for s in (-1,1)]
+        if settle:
+            from Field.stance import gait_clock,contacts as planted
+            phase=gait_clock(t,speed,distance,heading)
+            contacts=[planted(scene,p,heading,phase,s)[0]for s in (-1,1)]
+        else:contacts=[feet(scene,p,heading,phase,s)[0]for s in (-1,1)]
         grade=lean=steer=np.zeros(len(t))
     # Camera has its own heading and vertical suspension; stride oscillation stays on the actor.
     path=filt(p,3.1 if ride else 4.6)
-    follow=filt(yaw,6.4 if ride else 8.5)
+    if settle and not ride:
+        # A reversal takes several planted steps. Let the observer pan over the turn,
+        # without directly following each short change in the actor's heading.
+        follow=filt(yaw,26.)
+    else:follow=filt(yaw,6.4 if ride else 8.5)
     sample=np.arange(len(t))
     delayed=np.interp(sample-(4.8 if ride else 2.4),sample,follow)
     if camera=='quarter':delayed-=.62
@@ -113,7 +121,7 @@ def prepare(a,mode='walk',camera='follow'):
                   phase=float(phase[i]*math.tau/1.382),feet=[v[i].tolist()for v in contacts],
                   camera=cam[i].tolist(),aim=aim[i].tolist(),goal=int(a[i,9]),progress=float(a[i,7])))
     return rows,info
-def clip(name,at,seconds,cam='follow'):
+def clip(name,at,seconds,cam='follow',*,settle=False):
     if not name.replace('-','').isalnum():raise ValueError(name)
     data=read(RUNS/(name+'.json'));path=RUNS/(name+'.npz')
     if digest(path)!=data['trace']['sha256']:raise ValueError('Invalid trace')
@@ -123,7 +131,7 @@ def clip(name,at,seconds,cam='follow'):
     if a<0 or b>len(trace):raise ValueError('Outside trace')
     mode='bike'if trace.shape[1]>=17 and 'road'in data else 'walk'
     lo=max(0,a-55);hi=min(len(trace),b+55)
-    rows,stats_=prepare(trace[lo:hi],mode,cam)
+    rows,stats_=prepare(trace[lo:hi],mode,cam,settle=settle)
     rows=rows[a-lo:b-lo]
     stats_.update(name=name,start=at,frames=len(rows),seconds=seconds,mode=mode,camera=cam,
                   traveled=scale(rows[-1]['s']-rows[0]['s']),trace=data['trace']['sha256'])
