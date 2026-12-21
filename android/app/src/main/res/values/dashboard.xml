@@ -17,7 +17,6 @@
     <string name="dashboard_unknown">Unknown</string>
     <string name="dashboard_retry">Reconnect</string>
     <string name="dashboard_start">Start service</string>
-    <string name="dashboard_return">Minimise</string>
     <string name="dashboard_actions">Access and controls</string>
     <string name="dashboard_notifications">Notifications</string>
     <string name="dashboard_notification_detail">Allow service alerts</string>
@@ -44,17 +43,12 @@
     <string name="dashboard_vpn_unknown">Protection not confirmed</string>
     <string name="dashboard_vpn_active">Handshake confirmed</string>
     <string name="dashboard_vpn_paused">Paused</string>
-    <string name="dashboard_vpn_stale">Checking VPN status</string>
     <string name="dashboard_vpn_explain">Android permission only allows Sphere to open a VPN. Select a profile in Sphere. Do not start the target app before the server confirms the connection.</string>
     <string name="dashboard_vpn_issue">Sphere could not verify the app network protection. Do not start the game. Review the VPN status in Sphere before retrying.</string>
     <string name="dashboard_check">Check</string>
     <string name="dashboard_checking">Checking…</string>
     <string name="dashboard_unavailable">This action is unavailable on the device.</string>
     <string name="dashboard_legacy">Android 5 lacks the Android Keystore support required for app VPN. Only use this version for testing.</string>
-    <string name="dashboard_native">Native VPN library</string>
-    <string name="dashboard_ready">Available</string>
-    <string name="dashboard_debug">Local test build</string>
-    <string name="dashboard_screen_failed">Could not start screen sharing. Open the agent and try again.</string>
     <string name="setup_discovering">Connecting to the configured server…</string>
     <string name="setup_missing_key">Enter the enrollment key issued by Sphere.</string>
     <string name="setup_connect_failed">Unable to connect. Check the server and enrollment key.</string>

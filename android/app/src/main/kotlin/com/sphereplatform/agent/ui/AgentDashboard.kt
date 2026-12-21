@@ -110,7 +110,7 @@ class AgentDashboard @Inject constructor(
         }
         powerRow = row(R.drawable.home_power, R.string.dashboard_battery) {
             if (Build.VERSION.SDK_INT >= 23 && !powerExempt()) {
-                open(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, packageUri))
+                open(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
             } else appSettings()
         }
         tunnelRow = row(R.drawable.home_shield, R.string.dashboard_vpn, supportsTunnel) {
