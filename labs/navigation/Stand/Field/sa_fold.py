@@ -7,7 +7,7 @@ FN=WIDTH//2
 BINS=FN*8
 SOURCE_CL=SOURCE/'sa_fold.cl'
 class Fold:
-    def __init__(self,limit=None,*,context=None,existing=0,modes=('contrast','relief')):
+    def __init__(self,limit=None,*,context=None,existing=0,modes=('contrast','relief'),overlay=None):
         start=time.perf_counter()
         eyes,key=origin()
         meta=read(STAMP)
@@ -37,7 +37,9 @@ class Fold:
                 check_block(b,item)
                 n=min(item['count'],self.count-total)
                 if n>BLOCK or total+n>self.count:raise ValueError('Unexpected block size')
-                cl.enqueue_copy(self.queue,data,b[:n*STEP])
+                pixels=b[:n*STEP]
+                if overlay is not None:pixels=overlay.apply(pixels,total,n)
+                cl.enqueue_copy(self.queue,data,pixels)
                 for name,(atlas,size)in self.channels.items():
                     decode(self.queue,(n*WIDTH,),(WIDTH,),data,ref,norm,np.int32(0),np.int32(MODES.index(name)))
                     fold(self.queue,(n*FN,),(FN,),ref,atlas,size,np.int32(total))
@@ -45,6 +47,8 @@ class Fold:
                 if total==self.count:break
         self.queue.finish()
         if total!=self.count:raise ValueError('Incomplete map read')
+        self.rebound=0 if overlay is None else int(overlay.patched)
+        if overlay is not None and self.rebound!=int(np.searchsorted(overlay.ids,total)):raise ValueError('Partial correction')
         self.seconds=scale(time.perf_counter()-start)
         print('folded ready',self.count,self.bytes,self.seconds,flush=True)
     @staticmethod

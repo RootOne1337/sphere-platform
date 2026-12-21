@@ -56,11 +56,15 @@ def ranking(scene,sw,proposals,src):
     return spaced(np.vstack([sorted_rows.reshape(-1,6),u[:8]]),10,.47,3.)
 
 class AllWeather(Global):
-    def __init__(self):
+    def __init__(self,*,split=False):
         started=time.perf_counter()
-        super().__init__()
+        if split:
+            from Field.sa_split_mesh import SplitRays
+            from Field.sa_split_index import Overlay
+            super().__init__(renderer=SplitRays)
+        else:super().__init__()
         try:
-            self.metre=Fold(context=self.shared.ctx,existing=self.deviceBytes)
+            self.metre=Fold(context=self.shared.ctx,existing=self.deviceBytes,overlay=Overlay()if split else None)
             volumes()
             twins()
             self.deviceBytes+=self.metre.bytes
@@ -76,6 +80,9 @@ class AllWeather(Global):
         if out.get('accept'):challenge(self.scene,sw,out)
     def supplement(self,sw):return prepare(self,sw)
     def rank(self,sw,data,src):return ranking(self.scene,sw,data,src)
+
+class Restored(AllWeather):
+    def __init__(self):super().__init__(split=True)
 
 def warm(bank):
     from Field.sa_warm import prime

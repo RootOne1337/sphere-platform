@@ -36,13 +36,13 @@ def longitudinal(scene,sw,out):
     out.update(accept=True,distinct='road translations')
 
 class Global(Enhanced):
-    def __init__(self):
+    def __init__(self,*,renderer=WorldRays):
         started=time.perf_counter()
         prepare_maps(self)
         self.material=Patch(SurfaceSearch())
         self.eyes=self.map.eyes
         network_segments()
-        self.scene=WorldRays()
+        self.scene=renderer()
         score_all(np.zeros((1,5,8,3),'f'),np.ones((1,5,8),'f'),np.zeros((5,8,3),'f'),LAT[:5],1)
         self.init=scale(time.perf_counter()-started)
         self.deviceBytes+=self.material.features.bank.size+self.material.features.norms.size
