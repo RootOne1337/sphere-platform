@@ -1,0 +1,23 @@
+{
+  "key": "season-a-19",
+  "manifest": "975de8f3fe969dca7c50453b044f22d2703ee48332fab5e8660df0757e64e0f0",
+  "interrupted": [
+    {
+      "id": "season-a-19",
+      "attempt": 1,
+      "reason": "Too few scan frames",
+      "phase": "capture"
+    },
+    {
+      "id": "season-a-19",
+      "attempt": 2,
+      "reason": "Too few scan frames",
+      "phase": "capture"
+    }
+  ],
+  "additionalWait": 5.46,
+  "limits": "Previously interrupted. Additional initial turn for streaming only. Excluded from first-pass hits in all cases.",
+  "complete": true,
+  "packet": "2aef62e72f3a1d51c230c8bdeaf54467607de50907e68d028b3d7b35fa9579e4",
+  "wall": 27.9261
+}
