@@ -1,0 +1,304 @@
+{
+  "seconds": 54.0,
+  "clips": [
+    {
+      "index": 5,
+      "seed": {
+        "eye": [
+          1806.291,
+          2447.3646,
+          16.6119
+        ],
+        "az": -2.673092996339432,
+        "pitch": 0.04249390581779254,
+        "focal": 203.1292,
+        "anchor": 152,
+        "time": 5.151,
+        "observed": 6.015,
+        "ready": 9.2481,
+        "source": "f424158d7fb47638f8e1c60cc6a23843c462a8849f5e1e42488ef54bf235c4a1",
+        "opening": "cda1c43ed1fa699e3d2cb92039e7f7546cc3dba3b92c197aed71245dd958c001"
+      },
+      "trace": "cd3a502707d99ada858d108179c47ea23a968c07bd259b366f92cc986d4f539f",
+      "stats": {
+        "total": 261,
+        "verified": 97,
+        "rate": 0.3716,
+        "optical": 260,
+        "seconds": {
+          "min": 0.0217,
+          "p50": 0.0377,
+          "p90": 0.1283,
+          "p95": 0.1323,
+          "p99": 0.1368,
+          "max": 0.1456
+        },
+        "largestGap": 34.202,
+        "last": 28.98,
+        "peakTranslation": 2.7868
+      }
+    },
+    {
+      "index": 1,
+      "seed": {
+        "eye": [
+          1807.325,
+          2444.8042,
+          16.4978
+        ],
+        "az": -2.730727598558306,
+        "pitch": 0.09229499302524279,
+        "focal": 203.0,
+        "anchor": 128,
+        "time": 4.544,
+        "observed": 4.544,
+        "ready": 7.9018,
+        "source": "953558f92f7765caaa7d21489d0aaa342bb40e5e6f9c18c9425d5081502cdc16",
+        "opening": "cda1c43ed1fa699e3d2cb92039e7f7546cc3dba3b92c197aed71245dd958c001"
+      },
+      "trace": "8695a2ee1999a29dcd860beadf32dda0852506c9ef9582821ad26edc8533aa40",
+      "stats": {
+        "total": 263,
+        "verified": 11,
+        "rate": 0.0418,
+        "optical": 262,
+        "seconds": {
+          "min": 0.0332,
+          "p50": 0.0379,
+          "p90": 0.1272,
+          "p95": 0.1319,
+          "p99": 0.1384,
+          "max": 0.145
+        },
+        "largestGap": 45.205,
+        "last": 16.573,
+        "peakTranslation": 0.7613
+      }
+    },
+    {
+      "index": 3,
+      "seed": {
+        "eye": [
+          -2929.7089,
+          2375.2374,
+          10.2282
+        ],
+        "az": 1.8424666171092416,
+        "pitch": -0.24953203472562746,
+        "focal": 204.4215,
+        "anchor": 165,
+        "time": 6.609,
+        "observed": 6.609,
+        "ready": 8.323,
+        "source": "ec867525517a7573c47b341ce895249eccf75a5cb77188bf01890716a0c40b8b",
+        "opening": "cda1c43ed1fa699e3d2cb92039e7f7546cc3dba3b92c197aed71245dd958c001"
+      },
+      "trace": "d2a4e9b678407665a5778478bc818c6ffa3101b540dcc9ccdfabc45eb48bfa26",
+      "stats": {
+        "total": 253,
+        "verified": 9,
+        "rate": 0.0356,
+        "optical": 251,
+        "seconds": {
+          "min": 0.0288,
+          "p50": 0.0342,
+          "p90": 0.0445,
+          "p95": 0.0695,
+          "p99": 0.0969,
+          "max": 0.1034
+        },
+        "largestGap": 52.096,
+        "last": 10.045,
+        "peakTranslation": 0.0377
+      }
+    },
+    {
+      "index": 6,
+      "seed": {
+        "eye": [
+          1807.3258,
+          2444.8037,
+          16.4983
+        ],
+        "az": 2.5473090949033628,
+        "pitch": 0.04333154050588487,
+        "focal": 203.0433,
+        "anchor": 183,
+        "time": 6.048,
+        "observed": 6.048,
+        "ready": 9.3296,
+        "source": "b0c1ebc2041def469fbc47311d803cfc08c574acd377a8aaca877d83da445a81",
+        "opening": "cda1c43ed1fa699e3d2cb92039e7f7546cc3dba3b92c197aed71245dd958c001"
+      },
+      "trace": "d8fee247b9f5045c570bda4551cfd076d14071fc2691d457f574e463e2ee2cd0",
+      "stats": {
+        "total": 264,
+        "verified": 253,
+        "rate": 0.9583,
+        "optical": 264,
+        "seconds": {
+          "min": 0.1009,
+          "p50": 0.112,
+          "p90": 0.1242,
+          "p95": 0.1321,
+          "p99": 0.1561,
+          "max": 0.1963
+        },
+        "largestGap": 1.686,
+        "last": 63.202,
+        "peakTranslation": 0.0315
+      }
+    },
+    {
+      "index": 7,
+      "seed": {
+        "eye": [
+          -2929.6782,
+          2375.2455,
+          10.2325
+        ],
+        "az": 0.338514988431567,
+        "pitch": -0.2551769524403288,
+        "focal": 203.6918,
+        "anchor": 129,
+        "time": 4.347,
+        "observed": 5.196,
+        "ready": 6.9412,
+        "source": "a0b1d8b46ce600d7b143e022970811255dda72130ea0bfb3ad821e8c957897ec",
+        "opening": "cda1c43ed1fa699e3d2cb92039e7f7546cc3dba3b92c197aed71245dd958c001"
+      },
+      "trace": "9a1de7aa020a3877098648bd87e08c91a40715783c191205559b2ab474dc24f2",
+      "stats": {
+        "total": 239,
+        "verified": 115,
+        "rate": 0.4812,
+        "optical": 237,
+        "seconds": {
+          "min": 0.0216,
+          "p50": 0.0416,
+          "p90": 0.1004,
+          "p95": 0.104,
+          "p99": 0.1108,
+          "max": 0.118
+        },
+        "largestGap": 27.293,
+        "last": 33.013,
+        "peakTranslation": 0.0659
+      }
+    },
+    {
+      "index": 16,
+      "seed": {
+        "eye": [
+          -2889.2768,
+          2393.763,
+          10.2313
+        ],
+        "az": -1.070362282809167,
+        "pitch": -0.2589311998546285,
+        "focal": 204.7867,
+        "anchor": 130,
+        "time": 4.091,
+        "observed": 4.091,
+        "ready": 6.0032,
+        "source": "6041237e864145bcc4938ccdfd31d679f2e9aee3149d2bd4abb788454fce384a",
+        "opening": "cda1c43ed1fa699e3d2cb92039e7f7546cc3dba3b92c197aed71245dd958c001"
+      },
+      "trace": "7d9f5edee1e0109f320afe6a25e5dd46318f866f16d7bed8f312b0955a9f4be3",
+      "stats": {
+        "total": 244,
+        "verified": 232,
+        "rate": 0.9508,
+        "optical": 244,
+        "seconds": {
+          "min": 0.0934,
+          "p50": 0.1114,
+          "p90": 0.1247,
+          "p95": 0.1319,
+          "p99": 0.1553,
+          "max": 0.2062
+        },
+        "largestGap": 1.467,
+        "last": 59.951,
+        "peakTranslation": 0.0411
+      }
+    },
+    {
+      "index": 18,
+      "seed": {
+        "eye": [
+          -2889.2619,
+          2393.7662,
+          10.2317
+        ],
+        "az": -0.7858925226162718,
+        "pitch": -0.2585239212205285,
+        "focal": 203.7963,
+        "anchor": 134,
+        "time": 4.396,
+        "observed": 5.247,
+        "ready": 7.0893,
+        "source": "22b91517bd84e5c096f4d6fdecbadb5f1310eba61fbfdb994c0ec14c46adb6a4",
+        "opening": "cda1c43ed1fa699e3d2cb92039e7f7546cc3dba3b92c197aed71245dd958c001"
+      },
+      "trace": "126ed822ab8e0f7b42ca544390bfeaed73bed26506f9341d2ddfb566e93153fa",
+      "stats": {
+        "total": 248,
+        "verified": 0,
+        "rate": 0.0,
+        "optical": 247,
+        "seconds": {
+          "min": 0.0269,
+          "p50": 0.0399,
+          "p90": 0.0484,
+          "p95": 0.052,
+          "p99": 0.0563,
+          "max": 0.0575
+        },
+        "largestGap": 53.8977,
+        "last": null,
+        "peakTranslation": 0.0
+      }
+    },
+    {
+      "index": 19,
+      "seed": {
+        "eye": [
+          -2889.2878,
+          2393.7609,
+          10.2317
+        ],
+        "az": -1.7046139179475985,
+        "pitch": -0.2600958128262579,
+        "focal": 206.0584,
+        "anchor": 185,
+        "time": 6.056,
+        "observed": 6.056,
+        "ready": 7.8543,
+        "source": "dd090f15769711016ff4306d70a75e960e2b143589db06a41e6cf27f36282912",
+        "opening": "cda1c43ed1fa699e3d2cb92039e7f7546cc3dba3b92c197aed71245dd958c001"
+      },
+      "trace": "6297b7d022cb110c5c65d118a9fb0d32ab797b2ec94365e0402a817ead1da19e",
+      "stats": {
+        "total": 243,
+        "verified": 238,
+        "rate": 0.9794,
+        "optical": 242,
+        "seconds": {
+          "min": 0.0878,
+          "p50": 0.1071,
+          "p90": 0.1161,
+          "p95": 0.1182,
+          "p99": 0.1267,
+          "max": 0.1347
+        },
+        "largestGap": 1.557,
+        "last": 61.768,
+        "peakTranslation": 0.0216
+      }
+    }
+  ],
+  "code": "50c39b4554bd2691c701e7f27eea34ba0e9fe6baf529ef6d412d0692af42b209",
+  "permitMotion": false,
+  "limits": "Offline replay. Reacquire from the same seed only. Unconfirmed positions omitted. Times are per update, excluding video decoding. No movement truth, position or steering derived from the game server."
+}
