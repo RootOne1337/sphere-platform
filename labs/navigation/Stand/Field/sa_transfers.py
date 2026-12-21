@@ -6,6 +6,17 @@ from Field.sa_ride import (course,command,grade,Rider,buttons,record,alignment,c
 from Field.sa_long import *
 from Field.sa_pavement import check as floor_check
 
+class FootLink:
+    """Stationary multi-view recovery for a short approach without a camera bank."""
+    look=Trip.look
+    def __init__(self):
+        from types import SimpleNamespace
+        self.map=SimpleNamespace(metres=0.)
+        self.rolls=[]
+    def update(self,vision,s,xte,im):
+        self.map.metres=s
+
+
 def right(h):
     return bearing(h-math.pi*.5)
 
@@ -136,7 +147,9 @@ def traverse(page,cam,v,line,route,name,video):
         path=[start.tolist(),*route['legs'][0]['path'][1:]]
         if xy(start,route['start'])>1.3:return done('unexpected measured origin')
         data['approach']=path
-        rs=control(page,cam,v,path,23,origin,changes,walk,None)
+        approach=FootLink()
+        data['approachSweeps']=approach.rolls
+        rs=control(page,cam,v,path,23,origin,changes,walk,None,approach)
         if rs!='arrived':return done('approach '+rs)
         page.wait_for_timeout(540)
         data['mount']=scale(time.perf_counter()-origin)
@@ -200,7 +213,9 @@ def traverse(page,cam,v,line,route,name,video):
         path=final_approach(foot,bike,route)
         data.update(depart=scale(time.perf_counter()-origin),departure=path)
         print('on foot',info['elapsed'],info['pose'],flush=True)
-        result=control(page,cam,foot,path,30,origin,changes,last,None)
+        departure=FootLink()
+        data['departureSweeps']=departure.rolls
+        result=control(page,cam,foot,path,30,origin,changes,last,None,departure)
         page.wait_for_timeout(580)
         return done('arrived'if result=='arrived'else'departure '+result)
 

@@ -1,0 +1,21 @@
+{
+  "map": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "drive": true,
+  "flow": true,
+  "requests": [
+    {
+      "name": "delivery-nightroad",
+      "mode": "auto",
+      "site": 14,
+      "registered": true,
+      "video": true,
+      "hour": 23,
+      "weather": 8
+    }
+  ],
+  "engine": "fc95b5a489310bcb449b751edefde96c8f0dbc87ee80211f38736246cef4af91",
+  "rows": [],
+  "exterior": "e17467ecee181d8d25fcae547ecef8b3fcd15031112df5f36ad03939bc3fd41c",
+  "paced": "d9c26698fd35af0124ec5624acc9a2b38c8e90f457cc7386854801a9febbbbae",
+  "limits": "One warm visual map, independent engine launches. Fixtures create the scene only. Command latency excludes engine launch and index setup. Rejections stay in the denominator."
+}

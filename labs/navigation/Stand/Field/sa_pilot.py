@@ -132,7 +132,7 @@ def control(page,cam,v,path,duration,origin,changes,rows,index,service=None):
                         checkpoint=last=time.perf_counter()
                         continue
                     return 'no fix'
-                if relocks>=3:return 'no fix'
+                if index is None or relocks>=3:return 'no fix'
                 try:recover,info=Vision.start(index,im)
                 except ValueError:return 'no fix'
                 if xy(v.pos,recover.pos)>2.25:return 'conflicting fixes'

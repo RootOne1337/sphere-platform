@@ -1,0 +1,18 @@
+{
+  "phase": "approach",
+  "input": "auto-night-v3.json",
+  "result": "interrupted before boarding",
+  "ready": 7.3775,
+  "video": "2c2cb9981a82b7d436073aeacf4af3f1de7f766f99b6f6971eaf01045f47b0fa",
+  "source": "e36d8179b8b71f6296cd8655dac6e3ec7d6003908d21759efffd45955e1825db",
+  "evidence": [
+    "chosen network 14 [-2928.8849999999998, 1343.25, 8.625] ready 7.3775",
+    "follow -0.0448 [-2871.3638, 2740.1558] -144.9 0.0 0.0304 0 63 0.0794",
+    "follow 1.5871 [-2873.0272, 2738.6183] -133.5 2.2346 0.0197 0 62 0.0266",
+    "follow 3.1198 [-2874.7105, 2736.8326] -133.5 4.6842 0.1279 0 53 0.0498",
+    "follow 4.6569 [-2876.3754, 2735.1229] -133.5 7.0682 0.2327 0 73 0.0748",
+    "follow 6.3533 [-2877.9147, 2733.299] -110.7 None None 0 0 0.0553",
+    "AttributeError: 'NoneType' object has no attribute 'seed'"
+  ],
+  "scope": "Partial log only. No observer report or time to fix was recovered."
+}
