@@ -116,8 +116,23 @@ def batch(scene,bank,init,tag,version):
         finish=scale(time.perf_counter()-tick)
         record=dict(index=item['index'],calibration=cal['seconds'],query=timing,rank=finish,
                     duration=item['origin']['span'],coverage=fraction,leading=refined.tolist())
-        record['proof']=seek(scene,sw,sw.client,refined)
-        record['total']=scale(cal['seconds']+finish+record['duration']+record['proof']['elapsed'])
+        proof=seek(scene,sw,sw.client,refined[:3],budget=.85)
+        if not proof['accepted']:
+            from Field.sa_streetscan import trace
+            start=time.perf_counter()
+            strips=trace(scene,sw,groups,measure)
+            extra=time.perf_counter()-start
+            record.update(strips=np.asarray(strips).tolist(),stripSeconds=scale(extra),
+                          rank=scale(finish+extra))
+            second=np.vstack([strips,refined[3:]])if len(strips)else refined[3:]
+            more=seek(scene,sw,sw.client,second,budget=2.05)
+            for attempt in more['attempts']:
+                attempt['stage']='line'if attempt['rank']<=len(strips)else 'next'
+            more.update(attempts=proof['attempts']+more['attempts'],seen=proof['seen']+more['seen'],
+                        elapsed=scale(proof['elapsed']+more['elapsed']))
+            proof=more
+        record['proof']=proof
+        record['total']=scale(cal['seconds']+time.perf_counter()-tick+record['duration'])
         records.append(record)
         print(record['index'],timing,finish,fraction,np.round(refined[0,:5],3).tolist(),record['total'],record['proof']['fix'],flush=True)
         np.savez(CACHE/f"mobile-votes-{version}-{item['index']:02d}.npz",**groups)

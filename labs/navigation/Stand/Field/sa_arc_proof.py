@@ -24,7 +24,9 @@ def approach(scene,sw,row):
 
 def validate(scene,sw,raw,pose):
     r=pose['checks'][-1]
-    if not r['accepted']or r['ratio']<.48 or r['residual']>.7 or r['inliers']<170:return
+    wide=r['residual']>.70
+    if not r['accepted']or r['ratio']<.48 or r['inliers']<170:return
+    if wide and (r['residual']>1.0 or r['ratio']<.62 or r['inliers']<750):return
     if not clear_body(dict(test=pose)):return
     eye=pose['eye'];h=pose['az']
     def each(j):
@@ -39,8 +41,9 @@ def validate(scene,sw,raw,pose):
     with ThreadPoolExecutor(max_workers=3)as workers:probes=list(workers.map(each,range(len(raw))))
     good=[r for r in probes if r['usable']]
     result=consensus(good)
+    if wide and (not result or len(result['frames'])<4 or result['diameter']>.11):result=None
     # Require at least one successful view outside the bearings used for the central fit.
-    if not any(not r['initial']for r in good):result=None
+    if result and not any(not r['initial']and r['frame']in result['frames']for r in good):result=None
     pose.update(probes=probes,agreement=result)
     return result
 
@@ -52,6 +55,7 @@ def seek(scene,sw,raw,leaders,budget=2.3):
         count+=1
         pose=approach(scene,sw,row)
         if not pose:continue
+        if any(xy(pose['eye'],p['eye'])<.13 and abs(angle(p['az']-pose['az']))<.009 for p in attempts):continue
         pose.update(rank=i+1)
         attempts.append(pose)
         test=validate(scene,sw,raw,pose)
