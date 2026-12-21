@@ -10,7 +10,7 @@ from Field.sa_landmarks import verify,evidence
 from Field.sa_twins import challenge
 from Field.sa_relief import inspect as structure_check,verify as relief
 
-def hypothesis(scene,sw,row):
+def hypothesis(scene,sw,row,*,calibrated=False):
     q=prove(scene,sw,row)
     separated(scene,sw,q)
     longitudinal(scene,sw,q)
@@ -18,6 +18,11 @@ def hypothesis(scene,sw,row):
     if q.get('hold')and clear_body(q):confirm(scene,sw,q)
     if not q['accept']:verify(scene,sw,q)
     if not q['accept']:relief(scene,sw,q)
+    if calibrated and not q['accept']:
+        from Field.sa_contour import verify as contour
+        from Field.sa_verge import verify as verge
+        contour(scene,sw,q)
+        if not q['accept']:verge(scene,sw,q)
     if q['accept']:challenge(scene,sw,q)
     if q['accept']:
         check=q['test']['checks'][-1]
@@ -37,23 +42,26 @@ def classify(name,tag):
         angle=scale(math.degrees(h)),pose=[scale(v)for v in x])
     return np.array([*x,h,0.,0.]),outcome
 
-def run(tag='real96-a'):
+def run(tag='real96-a',*,calibrated=False):
     from Field.sa_benchmark import grade
     from collections import Counter
     path=RESULTS/f'summary-sa-global-{tag}.json'
     saved=read(path)
     cases=[]
-    with closing(WorldRays(threads=3))as scene:
+    if calibrated:
+        from Field.sa_split_mesh import SplitRays as Renderer
+    else:Renderer=WorldRays
+    with closing(Renderer(threads=3))as scene:
         for record in saved['trials']:
             if record['accepted']:continue
             name=record['id']
             grade(name,tag)
             point,row=classify(name,tag)
             try:sw,cal=raw_sweep(*packet(name),1)
-            except ValueError:
-                row.update(stage='camera')
+            except ValueError as ex:
+                row.update(stage='camera',reason=str(ex))
             else:
-                q=hypothesis(scene,sw,point)
+                q=hypothesis(scene,sw,point,calibrated=calibrated)
                 pose=q['test']
                 solved=bool(q['accept']and xy(pose['eye'],point)<.5 and abs(angle(pose['heading']-point[3]))<.045)
                 row.update(oracleSolved=solved,decision=q,angles=cal['coverageGap'])
@@ -74,9 +82,13 @@ def run(tag='real96-a'):
             print(name,row['stage'],row.get('nearest'),row.get('best'),flush=True)
     stats=dict(Counter(r['stage']for r in cases))
     print(stats)
-    return dict(observed=digest(path),stage=stats,cases=cases,method=digest(Path(__file__)),
+    return dict(observed=digest(path),stage=stats,cases=cases,method=digest(Path(__file__)),calibrated=calibrated,
         limits='Observer hints used only after grade. This is diagnostic work on known failures and cannot count toward successful starts.')
 if __name__=='__main__':
     import psutil
     psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
-    if not (RESULTS/'summary-sa-post-real96-a.json').exists():save('sa-post-real96-a',run())
+    import re,sys
+    tag=sys.argv[1]if len(sys.argv)>1 else 'real96-a'
+    if not re.fullmatch('[a-z0-9-]+',tag):raise ValueError('Run ID')
+    if (RESULTS/f'summary-sa-post-{tag}.json').exists():raise FileExistsError(tag)
+    save('sa-post-'+tag,run(tag,calibrated='--calibrated'in sys.argv[2:]))
