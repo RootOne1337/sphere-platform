@@ -3,6 +3,7 @@ package com.sphereplatform.agent.streaming
 import android.media.MediaCodecInfo
 import android.media.MediaCodecList
 import android.media.MediaFormat
+import android.os.Build
 
 /** Capability admission is not a benchmark; observed capture/encoder FPS stay separate. */
 internal object StreamCodecCapability {
@@ -14,8 +15,11 @@ internal object StreamCodecCapability {
                 else infos.first { it.isEncoder && it.supportedTypes.any { type -> type.equals(MediaFormat.MIMETYPE_VIDEO_AVC, true) } }
             val caps = info.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC)
             val video = checkNotNull(caps.videoCapabilities)
-            val baselineLevels = caps.profileLevels.filter { it.profile == MediaCodecInfo.CodecProfileLevel.AVCProfileBaseline
-                || it.profile == MediaCodecInfo.CodecProfileLevel.AVCProfileConstrainedBaseline }.map { it.level }
+            val baselineLevels = caps.profileLevels.filter {
+                it.profile == MediaCodecInfo.CodecProfileLevel.AVCProfileBaseline ||
+                    (Build.VERSION.SDK_INT >= 27 &&
+                        it.profile == MediaCodecInfo.CodecProfileLevel.AVCProfileConstrainedBaseline)
+            }.map { it.level }
             val maxLevel = AvcLevel.entries.lastOrNull { level -> baselineLevels.any { it >= level.androidLevel } }
             val maxBitrate = minOf(video.bitrateRange.upper.coerceIn(100_000, 32_000_000), maxLevel?.bitrate ?: 14_000_000)
             val ceiling = (wanted.maximumFps downTo 1).first { fps ->

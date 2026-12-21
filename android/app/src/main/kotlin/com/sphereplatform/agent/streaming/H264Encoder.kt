@@ -135,25 +135,22 @@ class H264Encoder(
                 MediaFormat.KEY_PROFILE,
                 MediaCodecInfo.CodecProfileLevel.AVCProfileBaseline,
             )
-            setInteger(
-                MediaFormat.KEY_LEVEL,
-                config.avcLevel.androidLevel,
-            )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                setInteger(MediaFormat.KEY_LEVEL, config.avcLevel.androidLevel)
+                setInteger(MediaFormat.KEY_PRIORITY, 0) // Real-time priority
+            }
 
             // Critical for real-time streaming (API 30+)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
             }
 
-            // 0 = real-time priority (quality secondary)
-            setInteger(MediaFormat.KEY_PRIORITY, 0)
-
             // CBR — predictable bitrate for stable WS throughput
             setInteger(
                 MediaFormat.KEY_BITRATE_MODE,
                 MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR,
             )
-            if (planar) {
+            if (planar && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT601_NTSC)
                 setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
                 setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_SDR_VIDEO)
