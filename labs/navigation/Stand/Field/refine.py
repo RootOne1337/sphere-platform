@@ -63,7 +63,8 @@ def fit(parts,nearest=2.2,rot_limit=.17,robust=False):
     for thresh in thresholds:
         w=W.repeat(2)**.5
         a=A.reshape(-1,5)*w[:,None];y=b.reshape(-1)*w
-        lhs=a.T@a+np.diag([.01,.01,.3,.04,1.0])
+        prior=[.00001,.00001,.0003,.0001,.02] if robust else [.01,.01,.3,.04,1.0]
+        lhs=a.T@a+np.diag(prior)
         x=np.linalg.solve(lhs,a.T@y)
         err=np.linalg.norm(np.einsum('ijk,k->ij',A,x)-b,axis=1)
         W=(1+(err/thresh)**2)**-1.6
