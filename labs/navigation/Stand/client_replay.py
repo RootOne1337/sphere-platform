@@ -7,8 +7,14 @@ def window(m,raw):
  r=evaluate(m,raw)
  return dict(frames=len(raw),seconds=r['wall'],accepted=r['accepted'],fixes=len(r['fixes']),gap=r.get('gap'),reason=r.get('reason') or ('consensus' if r['accepted'] else 'insufficient_consensus'))
 def service():
- m=model()
- out=RES/'summary-replay.json';rows=[]
+ if '--sectors' in sys.argv:
+  from sector_index import INDEX,REV
+  m=SourceBlockLocator(INDEX,REV,201.)
+  out=RES/'summary-replay-sectors.json'
+ else:
+  m=model()
+  out=RES/'summary-replay.json'
+ rows=[]
  source=RUN/'live-preflight/3019-search-replay'
  profiles=read(STAND/'outdoor-appearance.json')['profiles']
  files=[source/profiles[k]['source'] for k in ('day','night')]

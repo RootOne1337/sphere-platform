@@ -1,0 +1,331 @@
+[
+  {
+    "kind": "video",
+    "id": "V1",
+    "windows": [
+      {
+        "frames": 8,
+        "seconds": 4.1501,
+        "accepted": false,
+        "fixes": 1,
+        "gap": 292.0485326743872,
+        "reason": "insufficient_consensus"
+      },
+      {
+        "frames": 8,
+        "seconds": 4.9654,
+        "accepted": true,
+        "fixes": 4,
+        "gap": 197.73446979089763,
+        "reason": "consensus"
+      }
+    ],
+    "sha256": "a0b1d8b46ce600d7b143e022970811255dda72130ea0bfb3ad821e8c957897ec",
+    "fps": 1000.0,
+    "size": [
+      1920,
+      1080
+    ],
+    "decoded": 289
+  },
+  {
+    "kind": "video",
+    "id": "V2",
+    "windows": [
+      {
+        "frames": 8,
+        "seconds": 0.3341,
+        "accepted": false,
+        "fixes": 0,
+        "gap": null,
+        "reason": "stationary_camera"
+      },
+      {
+        "frames": 8,
+        "seconds": 0.3534,
+        "accepted": false,
+        "fixes": 0,
+        "gap": null,
+        "reason": "stationary_camera"
+      }
+    ],
+    "sha256": "94f89bba3a04922c774d387b42f12e52e90c009d4d241df359a52b0257ef2e4d",
+    "fps": 1000.0,
+    "size": [
+      1920,
+      1080
+    ],
+    "decoded": 286
+  },
+  {
+    "kind": "video",
+    "id": "V3",
+    "windows": [
+      {
+        "frames": 8,
+        "seconds": 3.8473,
+        "accepted": false,
+        "fixes": 6,
+        "gap": 291.72834486425364,
+        "reason": "insufficient_consensus"
+      },
+      {
+        "frames": 8,
+        "seconds": 3.5337,
+        "accepted": false,
+        "fixes": 1,
+        "gap": 266.23219495683685,
+        "reason": "insufficient_consensus"
+      }
+    ],
+    "sha256": "dd090f15769711016ff4306d70a75e960e2b143589db06a41e6cf27f36282912",
+    "fps": 1000.0,
+    "size": [
+      1920,
+      1080
+    ],
+    "decoded": 293
+  },
+  {
+    "kind": "video",
+    "id": "V4",
+    "windows": [
+      {
+        "frames": 8,
+        "seconds": 1.2278,
+        "accepted": false,
+        "fixes": 0,
+        "gap": null,
+        "reason": "insufficient_connected_views"
+      },
+      {
+        "frames": 8,
+        "seconds": 1.7942,
+        "accepted": false,
+        "fixes": 0,
+        "gap": null,
+        "reason": "insufficient_connected_views"
+      }
+    ],
+    "sha256": "d09ca58b00e0b3e72b1145d04fcdb58e0ee2f6303b2473d700d421dfe88d6d9b",
+    "fps": 1000.0,
+    "size": [
+      1920,
+      1080
+    ],
+    "decoded": 288
+  },
+  {
+    "kind": "video",
+    "id": "V5",
+    "windows": [
+      {
+        "frames": 8,
+        "seconds": 0.3447,
+        "accepted": false,
+        "fixes": 0,
+        "gap": null,
+        "reason": "insufficient_observed_rotation"
+      },
+      {
+        "frames": 8,
+        "seconds": 0.3403,
+        "accepted": false,
+        "fixes": 0,
+        "gap": null,
+        "reason": "stationary_camera"
+      }
+    ],
+    "sha256": "f424158d7fb47638f8e1c60cc6a23843c462a8849f5e1e42488ef54bf235c4a1",
+    "fps": 1000.0,
+    "size": [
+      1920,
+      1080
+    ],
+    "decoded": 288
+  },
+  {
+    "kind": "archive",
+    "id": "562792",
+    "sha256": "15414b3f7ae4f0354de8d0b3b6119eafc9b982361c90708afd186ed3f9c537fa",
+    "windows": [
+      {
+        "frames": 6,
+        "seconds": 1.124,
+        "accepted": false,
+        "fixes": 0,
+        "gap": null,
+        "reason": "insufficient_connected_views"
+      },
+      {
+        "frames": 2,
+        "reason": "under_four",
+        "accepted": false
+      }
+    ]
+  },
+  {
+    "kind": "archive",
+    "id": "007887",
+    "sha256": "c5ba892b01fd7d15229edf5a5006629abc4cb3da3bce7eb186307f65eede0893",
+    "windows": [
+      {
+        "frames": 8,
+        "seconds": 3.5246,
+        "accepted": false,
+        "fixes": 0,
+        "gap": 213.69083013767917,
+        "reason": "insufficient_consensus"
+      }
+    ]
+  },
+  {
+    "kind": "archive",
+    "id": "17d920",
+    "sha256": "e76cb93af99156eebf90d0d3276324bd9e712776e773dc0bee775991443d052d",
+    "windows": [
+      {
+        "frames": 6,
+        "seconds": 2.6335,
+        "accepted": false,
+        "fixes": 0,
+        "gap": 228.915507837948,
+        "reason": "insufficient_consensus"
+      },
+      {
+        "frames": 2,
+        "reason": "under_four",
+        "accepted": false
+      }
+    ]
+  },
+  {
+    "kind": "archive",
+    "id": "949079",
+    "sha256": "a0236cebc6e898b61691255c795fd62f70892ba72b59028da720b32d804d8df8",
+    "windows": [
+      {
+        "frames": 6,
+        "seconds": 0.2407,
+        "accepted": false,
+        "fixes": 0,
+        "gap": null,
+        "reason": "rotation_axis_unconfirmed"
+      },
+      {
+        "frames": 1,
+        "reason": "under_four",
+        "accepted": false
+      },
+      {
+        "frames": 1,
+        "reason": "under_four",
+        "accepted": false
+      }
+    ]
+  },
+  {
+    "kind": "archive",
+    "id": "1725e2",
+    "sha256": "17641b6b3362905302873840805bd49d703c666d07361c504a4adaf8a84a4dcd",
+    "windows": [
+      {
+        "frames": 1,
+        "reason": "under_four",
+        "accepted": false
+      },
+      {
+        "frames": 2,
+        "reason": "under_four",
+        "accepted": false
+      },
+      {
+        "frames": 2,
+        "reason": "under_four",
+        "accepted": false
+      }
+    ]
+  },
+  {
+    "kind": "archive",
+    "id": "9b52aa",
+    "sha256": "fbfca2d1e891974486ee4ffaa126b2d899c4bad4ffdf13d8232ee140d82dc4d4",
+    "windows": [
+      {
+        "frames": 6,
+        "seconds": 1.2446,
+        "accepted": false,
+        "fixes": 0,
+        "gap": null,
+        "reason": "insufficient_connected_views"
+      },
+      {
+        "frames": 2,
+        "reason": "under_four",
+        "accepted": false
+      }
+    ]
+  },
+  {
+    "kind": "archive",
+    "id": "89449a",
+    "sha256": "90873561d06b8e6e596e8a746acb5f9706863990d253c316d46de929f2b700e7",
+    "windows": [
+      {
+        "frames": 2,
+        "reason": "under_four",
+        "accepted": false
+      },
+      {
+        "frames": 1,
+        "reason": "under_four",
+        "accepted": false
+      },
+      {
+        "frames": 1,
+        "reason": "under_four",
+        "accepted": false
+      },
+      {
+        "frames": 1,
+        "reason": "under_four",
+        "accepted": false
+      },
+      {
+        "frames": 1,
+        "reason": "under_four",
+        "accepted": false
+      },
+      {
+        "frames": 1,
+        "reason": "under_four",
+        "accepted": false
+      },
+      {
+        "frames": 1,
+        "reason": "under_four",
+        "accepted": false
+      }
+    ]
+  },
+  {
+    "kind": "archive",
+    "id": "2a5a08",
+    "sha256": "b619c880078be67fefab86a33f72d024d8310228feddcf25449eb09a6c88cb74",
+    "windows": [
+      {
+        "frames": 6,
+        "seconds": 2.9744,
+        "accepted": false,
+        "fixes": 0,
+        "gap": 251.19961390565757,
+        "reason": "insufficient_consensus"
+      },
+      {
+        "frames": 2,
+        "reason": "under_four",
+        "accepted": false
+      }
+    ]
+  }
+]
