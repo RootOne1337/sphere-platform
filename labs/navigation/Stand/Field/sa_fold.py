@@ -7,7 +7,7 @@ FN=WIDTH//2
 BINS=FN*8
 SOURCE_CL=SOURCE/'sa_fold.cl'
 class Fold:
-    def __init__(self,limit=None,*,context=None,existing=0,modes=('contrast','relief'),overlay=None):
+    def __init__(self,limit=None,*,context=None,existing=0,modes=('contrast','relief'),overlay=None,skyline=False):
         start=time.perf_counter()
         eyes,key=origin()
         meta=read(STAMP)
@@ -22,6 +22,11 @@ class Fold:
         if self.count*BINS>dev.max_mem_alloc_size or self.bytes+existing+48*2**20>dev.global_mem_size*.814:raise MemoryError('GPU buffer budget')
         self.ctx=cl.Context([dev])if context is None else context
         self.queue=cl.CommandQueue(self.ctx)
+        self.sky=None
+        if skyline:
+            from Field.sa_skyline import Skyline
+            self.sky=Skyline(self.count,context=self.ctx,existing=existing+self.bytes)
+            self.bytes+=self.sky.bytes
         self.prog=cl.Program(self.ctx,kernels()+'\n'+SOURCE_CL.read_text(encoding='utf8')).build(cache_dir=str(CACHE))
         decode=cl.Kernel(self.prog,'decode_tile');fold=cl.Kernel(self.prog,'fold')
         self.turn=cl.Kernel(self.prog,'rotate_folded')
@@ -40,6 +45,7 @@ class Fold:
                 pixels=b[:n*STEP]
                 if overlay is not None:pixels=overlay.apply(pixels,total,n)
                 cl.enqueue_copy(self.queue,data,pixels)
+                if self.sky is not None:self.sky.add(self.queue,data,n,total)
                 for name,(atlas,size)in self.channels.items():
                     decode(self.queue,(n*WIDTH,),(WIDTH,),data,ref,norm,np.int32(0),np.int32(MODES.index(name)))
                     fold(self.queue,(n*FN,),(FN,),ref,atlas,size,np.int32(total))

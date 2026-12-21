@@ -25,3 +25,16 @@ def extend(scene,sw,seeds,step=2.,n=3):
     options=plane(scene,grid(peaks,ring(.34,True)))
     v,t,_=order_set(scene,sw,options,320,FINE[::2],1)
     return shortlist(v,t,8,.50)
+
+def skyline(scene,sw,seeds):
+    # Keep multiple heights and bring the most promising silhouette votes to
+    # sub-metre precision. The appearance score alone never starts a journey.
+    anchor=plane(scene,seeds[:320])
+    v,t,_=order_set(scene,sw,anchor,144,LAT,2)
+    peers=spaced(np.vstack((anchor[:8],shortlist(v,t,32,1.4))),21,.85,6.)
+    q=plane(scene,grid(peers,ring(.49,True)))
+    c,r,_=order_set(scene,sw,q,256,FINE[::2],2)
+    values=shortlist(c,r,16,.47)
+    fine=plane(scene,grid(values[:6],ring(.22,True)))
+    v,t,_=order_set(scene,sw,fine,384,FINE,1)
+    return spaced(np.vstack((shortlist(v,t,5,.38),values[:6],anchor[:6])),10,.42,3.)

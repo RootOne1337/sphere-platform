@@ -56,7 +56,7 @@ def ranking(scene,sw,proposals,src):
     return spaced(np.vstack([sorted_rows.reshape(-1,6),u[:8]]),10,.47,3.)
 
 class AllWeather(Global):
-    def __init__(self,*,split=False):
+    def __init__(self,*,split=False,skyline=False):
         started=time.perf_counter()
         if split:
             from Field.sa_split_mesh import SplitRays
@@ -64,7 +64,7 @@ class AllWeather(Global):
             super().__init__(renderer=SplitRays)
         else:super().__init__()
         try:
-            self.metre=Fold(context=self.shared.ctx,existing=self.deviceBytes,overlay=Overlay()if split else None)
+            self.metre=Fold(context=self.shared.ctx,existing=self.deviceBytes,overlay=Overlay()if split else None,skyline=skyline)
             volumes()
             twins()
             self.deviceBytes+=self.metre.bytes
@@ -77,12 +77,28 @@ class AllWeather(Global):
         if out.get('hold')and clear_body(out):confirm(self.scene,sw,out)
         if not out['accept']:objects(self.scene,sw,out)
         if not out['accept']:relief(self.scene,sw,out)
+        if not out['accept']and self.metre.sky is not None:
+            from Field.sa_contour import verify
+            verify(self.scene,sw,out)
         if out.get('accept'):challenge(self.scene,sw,out)
     def supplement(self,sw):return prepare(self,sw)
     def rank(self,sw,data,src):return ranking(self.scene,sw,data,src)
 
 class Restored(AllWeather):
     def __init__(self):super().__init__(split=True)
+
+class Horizon(AllWeather):
+    def __init__(self):super().__init__(split=True,skyline=True)
+    def supplement(self,sw):
+        from Field.sa_skyline import measured,query
+        data,info=prepare(self,sw)
+        t=time.perf_counter()
+        scores,yaw=self.metre.sky.evaluate(query(measured(sw))[0])
+        data['skyline']=selected(self.metre.eyes,scores,yaw,700)
+        info.update(horizon=scale(time.perf_counter()-t),rebound=self.metre.rebound)
+        return data,info
+    def rank(self,sw,data,src):
+        return ranking(self.scene,sw,{k:v for k,v in data.items()if k!='skyline'},src)
 
 def warm(bank):
     from Field.sa_warm import prime
