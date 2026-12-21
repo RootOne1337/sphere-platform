@@ -43,7 +43,7 @@ def manifest():
    if digest(file)!=h:raise RuntimeError('Changed image')
    if k in keep:protected+=file.stat().st_size
    else:items.append((file,h,file.stat().st_size))
- return dict(id='NAV-20261219-002',sources=evidence,hold=sorted(keep),heldBytes=protected,captures=summary),items
+ return dict(id='NAV-20261219-002' if RES==HOME/'results' else RES.name,sources=evidence,hold=sorted(keep),heldBytes=protected,captures=summary),items
 def seal(apply=False):
  data,items=manifest()
  print('hold',data['hold'],'eligible',len(items),'bytes',sum(i[2] for i in items))

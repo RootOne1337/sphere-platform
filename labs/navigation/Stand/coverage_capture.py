@@ -4,9 +4,16 @@ from probe import browse,scene,preview
 import tempfile,random,base64,shutil,hashlib
 from playwright.sync_api import sync_playwright
 from urllib.request import urlopen
-OUT=HOME/'temp/matrix'
-OUT.mkdir(exist_ok=True)
 RES=HOME/'results'
+OUT=HOME/'temp/matrix'
+if os.environ.get('SPHERE_RUN_ID'):
+ import re
+ batch=os.environ['SPHERE_RUN_ID']
+ if not re.fullmatch(r'NAV-[0-9]{8}-[0-9]{6}',batch):raise RuntimeError('Invalid run ID')
+ RES=RES/'batches'/batch
+ if not RES.is_dir() or RES.resolve()!=RES:raise RuntimeError('Unexpected run directory')
+ OUT=RES/'matrix'
+OUT.mkdir(exist_ok=True)
 MODES=['day','night','fog','mobile-slot']
 def plan():
  a=json.load(urlopen('http://127.0.0.1:8937/scenarios.json',timeout=5))
