@@ -1,7 +1,7 @@
 """One reference for the lane tests, then a fresh view to check the full intersection."""
 from Field.sa_turn_flow import advance,estimate,coast,grade_seed,dark,preload,TILT,np,lights
 from Field.sa_turn_flow import propose,alignment,valid,bearing,angle
-from Field.sa_strip_ncc import part,peak,confirm
+from Field.sa_strip_ncc import part,peak,confirm,constrained
 import time
 
 
@@ -29,15 +29,31 @@ def verify(scene,frame,p,h,field,seed,q,kind,corr):
     return fix,yaw,pitch,a
 
 
-def junction(scene,frame,p,h,field,grade,allow,start):
+def consistent(step,tick,speed,braking,advance):
+    if braking or speed<2.8 or tick<=.018 or step<.095:return True
+    # A speed of 6 m/s followed by zero (or negative) progress over 34 ms
+    # on the flat is not evidence to accept from repeating paint alone.
+    threshold=max(.132,.34*step+.048)
+    return advance>.15*step and abs(advance-step)<=threshold
+
+
+def junction(scene,frame,p,h,field,grade,allow,start,*,motion=None):
     b,pts,f=part(scene,frame,p,h,field=field)
     if len(pts)<3400:return
     test=np.arange(len(pts))%3==0
     answer=peak(b,pts[~test],f)
     if not answer:return
     if allow:
+        v,corr,coarse=answer
+        def coherent(delta):
+            if motion is None:return True
+            return consistent(*motion,motion[0]+float(delta[1]))
+        if corr<.487 or not coherent(v):
+            local,quality=constrained(b,pts[~test],f,grade)
+            if coherent(local) and quality>corr+.008:
+                answer=local,quality,coarse
         accepted=confirm(b,pts,f,p,h,answer,test,grade)
-        if accepted:return accepted
+        if accepted and coherent(accepted[-1]['strip']['shift']):return accepted
     # Unlike a standalone strip, a poor correlation may still supply a search
     # origin, never a measurement. Reproject features across three or more sectors.
     v,corr,_=answer

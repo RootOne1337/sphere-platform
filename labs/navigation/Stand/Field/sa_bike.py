@@ -144,7 +144,9 @@ class Rider:
                   and abs(self.slope)<.065 and self.strips.dark(periphery[0]))
         if junction:
             used=True
-            best=self.strips.junction(self.scene,periphery[0],prediction,h,periphery[1],self.slope,available,start)
+            movement_check=(self.delta,tick,before,bool({'s','Space'}&set(keys)))if not self.fail and media is not None else None
+            best=self.strips.junction(self.scene,periphery[0],prediction,h,periphery[1],self.slope,available,start,
+                                      motion=movement_check)
             if best:peripheral=True
         elif available and self.strips.dark(periphery[0]):
             used=True

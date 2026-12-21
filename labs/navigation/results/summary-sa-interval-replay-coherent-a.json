@@ -1,0 +1,96 @@
+{
+  "input": "5e0162bb5dae8f2da7a0ac34b50f6d85a1bb94861d4bbcd1bd933cb183fcd864",
+  "frames": 108,
+  "results": {
+    "host": {
+      "valid": 105,
+      "samples": 108,
+      "error": {
+        "min": 0.0025,
+        "p50": 0.0335,
+        "p90": 0.1299,
+        "p95": 0.172,
+        "p99": 0.2504,
+        "max": 0.6147
+      },
+      "heading": {
+        "min": 0.0046,
+        "p50": 0.0677,
+        "p90": 0.1765,
+        "p95": 0.1986,
+        "p99": 0.3093,
+        "max": 0.4365
+      },
+      "longestMiss": 2,
+      "gaps": {
+        "min": 0.0171,
+        "p50": 0.0807,
+        "p90": 0.094,
+        "p95": 0.0998,
+        "p99": 0.1219,
+        "max": 0.2168
+      },
+      "processing": {
+        "min": 0.0175,
+        "p50": 0.0319,
+        "p90": 0.0455,
+        "p95": 0.0594,
+        "p99": 0.0783,
+        "max": 0.0819
+      },
+      "misses": [
+        0.0331,
+        3.4847,
+        3.5681
+      ],
+      "remaining": 0
+    },
+    "media": {
+      "valid": 107,
+      "samples": 108,
+      "error": {
+        "min": 0.0011,
+        "p50": 0.0307,
+        "p90": 0.1426,
+        "p95": 0.1908,
+        "p99": 0.2636,
+        "max": 0.6117
+      },
+      "heading": {
+        "min": 0.0011,
+        "p50": 0.0574,
+        "p90": 0.1846,
+        "p95": 0.2114,
+        "p99": 0.3221,
+        "max": 0.6371
+      },
+      "longestMiss": 1,
+      "gaps": {
+        "min": 0.0171,
+        "p50": 0.0804,
+        "p90": 0.084,
+        "p95": 0.0996,
+        "p99": 0.1031,
+        "max": 0.1225
+      },
+      "processing": {
+        "min": 0.0178,
+        "p50": 0.0316,
+        "p90": 0.0421,
+        "p95": 0.059,
+        "p99": 0.0778,
+        "max": 0.0825
+      },
+      "misses": [
+        0.0331
+      ],
+      "remaining": 0
+    }
+  },
+  "source": {
+    "sa_sensor": "28fa66c8a47b55d1719faff888060c65e52187f8b444933c784ed1c601e0d3e2",
+    "sa_bike": "bfaf6eeb80ddd88387a17dc373eeaf720182b36d43031a020d048e3bc859b7f3",
+    "sa_approach": "4f0accfd0a850380b8eb219e01c45ec4c1421d95a0ec572e1ec84b714c211369"
+  },
+  "limits": "Known parking site, original accelerator schedule. A timing ablation only. Frame count can vary slightly with processing budget."
+}
