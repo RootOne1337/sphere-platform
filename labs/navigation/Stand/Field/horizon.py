@@ -79,8 +79,10 @@ __kernel void rotate(__global const char16 *bank, __constant const float16 *q,
 """
 
 class Horizon:
-    def __init__(self,diagnostic_limit=None):
+    def __init__(self,diagnostic_limit=None,sky=218):
         start=time.perf_counter()
+        if not isinstance(sky,int) or not 1<=sky<=255:raise ValueError('Invalid sky')
+        self.sky=sky
         data,stamp=design()
         meta=read(META)
         if stamp!=meta['stamp']:raise RuntimeError('Unmatched survey')
@@ -96,7 +98,7 @@ class Horizon:
         if not dev.double_fp_config or dev.local_mem_size<24576:raise RuntimeError('FP64 required to decode cache')
         self.device=dev.name
         self.ctx=cl.Context([dev]);self.queue=cl.CommandQueue(self.ctx)
-        program=cl.Program(self.ctx,CODE).build(cache_dir=str(CACHE))
+        program=cl.Program(self.ctx,CODE.replace('(double16)218.0',f'(double16){sky}.0')).build(cache_dir=str(CACHE))
         decode=cl.Kernel(program,'build')
         self.kernel=cl.Kernel(program,'rotate')
         flags=cl.mem_flags
