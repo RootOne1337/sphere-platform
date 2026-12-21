@@ -54,6 +54,8 @@ minio_data
 docs/
 specs/
 reports/
+# Keep offline navigation data and machine-specific launchers out of backend builds.
+/labs/navigation/
 *.md
 !README.md
 

@@ -29,8 +29,7 @@
 !/records/*.md
 !/results/
 !/results/summary-*.json
-!/reports/
-!/reports/*.html
+# Generated viewers contain local paths and embedded geometry. Keep their source in Stand.
 !/Stand/Field/Eye/
 !/Stand/Field/Eye/Cargo.toml
 !/Stand/Field/Eye/Cargo.lock
