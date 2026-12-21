@@ -57,7 +57,7 @@ def loop(nav,cam,observer,line,road,marks,hz=6,top=TOP,terminal_solve=True,secon
     pilot=factory(line,marks,top)
     length=near=peak=changed=0.;proofs=[]
     trace=[];events=[];visits=[[0,0.,0.]];rejections=Counter()
-    next_tick=0;misses=0;holds=0;reason='budget'
+    next_tick=0;misses=0;holds=0;settled=0;reason='budget'
     cadence=round(30/hz)
     if cadence*hz!=30:raise ValueError('Observation rate must divide the physics rate')
     t=time.perf_counter()
@@ -88,7 +88,8 @@ def loop(nav,cam,observer,line,road,marks,hz=6,top=TOP,terminal_solve=True,secon
                       grade,side,near,err,v,*estimate.xyz,estimate.yaw,estimate.speed,estimate.rot,w))
         if pilot.state in ('arrived','overshot'):reason=pilot.state;break
         if seconds and now>=seconds:reason='test_limit';break
-        if misses>=8 and estimate.speed<.015:reason='lost_visual';break
+        settled=settled+1 if misses>1 and estimate.speed<.015 else 0
+        if misses>=8 and settled>=16:reason='lost_visual';break
         observer.advance(v,w)
         q,r=apply_bike(nav,p,*cam.perturb(v,w,now),grade,proofs=proofs)
         if q is None:reason=r;break
@@ -104,7 +105,8 @@ def loop(nav,cam,observer,line,road,marks,hz=6,top=TOP,terminal_solve=True,secon
         observationFrames=len(events),sensing=stats(ev[:,9]),meshRefresh=observer.rebuild,mapSeconds=scale(observer.total_load),
         scans=stats(ev[:,2]),xyError=stats(error),zError=stats(abs(ev[:,7])),yawError=stats(abs(ev[:,8])),
         worst=[scale(u)for u in a[error.argmax()]],last=[scale(u)for u in a[-1]],loads=cam.reloads,
-        evalOnly=True,initialPrior=False,actuatorBias=True)
+        evalOnly=True,initialPrior=False,actuatorBias=True,discardedAreas=observer.abandoned,
+        cacheWait=stats(observer.cache_wait),overBudget=int((ev[:,9]>1./hz).sum()))
     # The finite divider audit supersedes the older local normal diagnostic at corners.
     for k in ('offside','outsideJunction','axisOverlap','axisOverlapOutsideJunction','right'):
         row.pop(k,None)

@@ -48,7 +48,7 @@ def load_course(name):
 
 def walk_camera(nav,camera,observer,guide,marks,hz,limit_s):
     controller=Walker(guide,marks)
-    total=0.;last_progress=0.;peak=0.;stalled=0;missed=0;holds=0
+    total=0.;last_progress=0.;peak=0.;stalled=0;missed=0;holds=0;settled=0
     trace=[];events=[];visits=[[0,0.,0.]];reason='budget'
     cadence=round(30/hz);next_tick=0;start=time.perf_counter();cpu=0.
     for i in range(math.ceil(guide.total*2.7/DT)):
@@ -83,7 +83,9 @@ def walk_camera(nav,camera,observer,guide,marks,hz,limit_s):
             visits.append([controller.index,scale(now),scale(xy(actual.xyz,guide.at(marks[controller.index])))])
         trace.append((now,*actual.xyz,actual.yaw,actual.speed,actual.rot,total,controller.s,controller.index,
                *estimate.xyz,estimate.yaw,estimate.speed,estimate.rot,v,w))
-        if missed>8 and estimate.speed<.015:reason='lost_visual';break
+        # A biased actuator can take longer to brake than the command-only predictor.
+        settled=settled+1 if missed>1 and estimate.speed<.015 else 0
+        if missed>8 and settled>=16:reason='lost_visual';break
         if controller.state=='arrived':reason='arrived';break
         if limit_s and now>=limit_s:reason='test_limit';break
         observer.advance(v,w)
@@ -103,7 +105,8 @@ def walk_camera(nav,camera,observer,guide,marks,hz,limit_s):
         seconds=scale(timings),sensing=stats(ev[:,9]),meshRefresh=observer.rebuild,mapSeconds=scale(observer.total_load),
         scans=stats(ev[:,2]),xyError=stats(xyerr),zError=stats(abs(ev[:,7])),yawError=stats(abs(ev[:,8])),
         worst=[scale(u)for u in t[xyerr.argmax(),:14]],last=[scale(u)for u in t[-1,:14]],loads=camera.reloads,
-        evalOnly=True,initialPrior=False,actuatorBias=True)
+        evalOnly=True,initialPrior=False,actuatorBias=True,discardedAreas=observer.abandoned,
+        cacheWait=stats(observer.cache_wait),overBudget=int((ev[:,9]>1./hz).sum()))
     return trace,events,summary
 
 def run_trial(name,weather,tag,hz=3,width=288,duration=0,seed=5,camera_factory=Camera):

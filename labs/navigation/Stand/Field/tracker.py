@@ -45,25 +45,64 @@ def test_update(result):
     if np.linalg.norm(delta[:3])>.65 or abs(delta[2])>.34 or abs(delta[3])>.080 or abs(delta[4])>.040:return 'jump'
     return ''
 
+def staged_scene(target):
+    started=time.perf_counter()
+    scene=new_scene(target)
+    # Embree builds acceleration structures lazily. Include a warm-up ray off the image thread.
+    scene.sample(np.asarray([target],dtype='f'),np.array([[0,0,-1]],dtype='f'))
+    return scene,time.perf_counter()-started
+
 class Tracker:
-    def __init__(self,fix,scene,width=288,height=1.55):
+    def __init__(self,fix,scene,width=288,height=1.55,prefetch=True):
         self.height=height
         self.pose=Pose([fix['eye'][0],fix['eye'][1],fix['eye'][2]-height],fix['heading'])
         self.pitch=fix['pitch'];self.anchor=fix['eye'][:2]
         self.scene=scene;self.width=width
         self.workers=ThreadPoolExecutor(max_workers=1)
         self.rebuild=0;self.total_load=0.
+        self.loader=ThreadPoolExecutor(max_workers=1)if prefetch else None
+        self.pending=None
+        self.cache_wait=[];self.abandoned=0
     def close(self):
+        if self.loader:
+            self.loader.shutdown(wait=True,cancel_futures=True)
+            self.pending=None
         self.workers.shutdown(wait=True);self.scene=None
+    def refresh(self,eye):
+        offset=xy(eye,self.anchor)
+        if self.loader and self.pending is None and offset>31:
+            # At most one future block in memory. Predict from estimated pose, never from true pose.
+            if hasattr(self,'profile'):
+                target=np.array(self.profile.at(self.metres+60.))
+                target[2]+=self.height
+            else:
+                target=eye+np.array([math.cos(self.pose.yaw),math.sin(self.pose.yaw),0])*46.
+            self.pending=(target,self.loader.submit(staged_scene,target))
+        if self.pending:
+            target,task=self.pending
+            if task.done()or offset>98.:
+                if xy(target,eye)>offset+38. and offset<=98.:
+                    self.pending=None;self.abandoned+=1
+                elif offset>98. or (offset>66. and xy(target,eye)<38.):
+                    tick=time.perf_counter()
+                    fresh,cost=task.result()
+                    self.pending=None
+                    if xy(target,eye)<68.:
+                        self.scene=fresh;self.total_load+=cost;self.rebuild+=1
+                        self.anchor=target[:2].tolist();self.cache_wait.append(time.perf_counter()-tick)
+                        return
+                    self.abandoned+=1
+        if offset>98.:
+            tick=time.perf_counter()
+            self.scene,cost=staged_scene(eye)
+            self.anchor=eye[:2].tolist();self.rebuild+=1;self.total_load+=cost
+            self.cache_wait.append(time.perf_counter()-tick)
     def advance(self,v,w):
         self.pose=nominal(self.pose,v,w)
     def prepare(self,offset=0.,size=None):
         p=self.pose;width=size or self.width
         eye=np.asarray(p.xyz)+[0,0,self.height]
-        if xy(eye,self.anchor)>98.:
-            t=time.perf_counter()
-            self.scene=new_scene(eye)
-            self.anchor=eye[:2].tolist();self.rebuild+=1;self.total_load+=time.perf_counter()-t
+        self.refresh(eye)
         h=angle(p.yaw+offset)
         self.future=self.workers.submit(reference,self.scene,eye,h,self.pitch,width)
         self.request=(h,self.pitch,width,int(round(offset*180/math.pi)))
