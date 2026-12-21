@@ -13,14 +13,18 @@ def key(a,b):
     return (*a,*b)if a<b else(*b,*a)
 
 class Streets:
-    def __init__(self,mesh):
+    def __init__(self,mesh,expanded=True):
         tic=time.perf_counter()
         v,e,meta=read_vehicle_paths()
         g=graph(mesh,v,e)
         self.mesh=mesh
-        self.paint=PaintMap()
+        from Field.sa_connectors import Expanded
+        self.paint=Expanded(meta)if expanded else PaintMap()
+        self.expanded=expanded
         self.v=v
         self.edges=[(a,b)for a,b in g.edges if key(a,b)in self.paint.ids and e[a,b].forward]
+        self.regular=len(self.edges)
+        if expanded:self.edges+=sorted(self.paint.additional)
         A=np.array([v[a]for a,b in self.edges]);B=np.array([v[b]for a,b in self.edges])
         ds=B-A
         self.length=np.linalg.norm(ds[:,:2],axis=1)
@@ -31,6 +35,9 @@ class Streets:
         for i,(a,b)in enumerate(self.edges):
             self.succ.setdefault(a,[]).append(i)
             self.pred.setdefault(b,[]).append(i)
+        self.cost=self.length.copy()
+        for k in range(self.regular,len(self.edges)):
+            self.cost[k]*=1.10 if 2.48 in self.paint.additional[self.edges[k]]else 1.65
         self.seconds=scale(time.perf_counter()-tic)
         self.links=len(self.edges)
     def attachment(self,p,kind):
@@ -71,7 +78,7 @@ class Streets:
                 if self.edges[t][1]==a:continue
                 turn=angle(self.yaw[t]-self.yaw[k])
                 if abs(turn)>2.10:continue
-                cost=d+self.length[k]+(min(9.,abs(turn)*4.5)if abs(turn)>.43 else 0.)
+                cost=d+self.cost[k]+(min(9.,abs(turn)*4.5)if abs(turn)>.43 else 0.)
                 if cost>=distance.get(t,math.inf):continue
                 distance[t]=cost;parent[t]=k
                 h=xy(target,self.xyz[t])
@@ -108,9 +115,15 @@ class Streets:
     def road(self,bike,goals):
         nodes=self.centre(bike,goals)
         ref,survey,segments=self.paint.trace(nodes,self.v,self.mesh)
-        parts=timed_sections(segments,ref.total)
-        line=measured_path(self.mesh,ref,parts)
-        meta=dict(revision=REV,nodes=[list(k)for k in nodes],sections=parts)
+        if self.expanded:
+            from Field.sa_connectors import construct
+            line,parts,kind=construct(self.mesh,ref,segments)
+        else:
+            parts=timed_sections(segments,ref.total)
+            line=measured_path(self.mesh,ref,parts)
+            kind='legacy'
+        meta=dict(revision=REV,nodes=[list(k)for k in nodes],sections=parts,kind=kind)
+        if self.expanded:meta['survey']=self.paint.identity
         return line,meta
     def solve(self,nav,surface,origin,vehicles,goals):
         start=time.perf_counter()
@@ -138,11 +151,14 @@ def audit(data,mesh):
     if data['label']=='network':
         source=data['meta']['axis']
         if source['revision']!=REV:raise ValueError('Road version changed')
-        v,e,_=read_vehicle_paths()
+        v,e,meta=read_vehicle_paths()
         nodes=[tuple(k)for k in source['nodes']]
         if any((a,b)not in e or not e[a,b].forward for a,b in zip(nodes,nodes[1:])):raise ValueError('Unknown road')
-        ref,survey,splits=PaintMap().trace(nodes,v,mesh)
-        sections=timed_sections(splits,ref.total)
+        from Field.sa_connectors import Expanded,lanes
+        paint=Expanded(meta)if 'survey'in source else PaintMap()
+        if 'survey'in source and source['survey']!=paint.identity:raise ValueError('Different paint survey')
+        ref,survey,splits=paint.trace(nodes,v,mesh)
+        sections=(lanes if source.get('kind')=='connector'else timed_sections)(splits,ref.total)
         if sections!=source['sections']:raise ValueError('Road geometry changed')
         return dict(road=ref.p,sections=sections),survey
     else:
