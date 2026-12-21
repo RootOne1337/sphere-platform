@@ -24,36 +24,23 @@ function segment(id,callback){
 function highlight(id,active){
   for(const node of $(id).querySelectorAll('button'))node.setAttribute('aria-pressed',String(node.value===active))
 }
-const descriptions={
-  turnback:['Разворот на переходе','Пешеход','Шестая точка городского маршрута. При остановке обе стопы стоят на поверхности. На развороте персонаж переступает, камера плавно догоняет его. Скорость воспроизведения обычная.'],
-  lanes:['Перестроение и два поворота','Скутер','Туман. Перед перекрёстком скутер переходит из крайней правой полосы во внутреннюю, замедляется и поворачивает налево. На следующем перекрёстке он уходит направо.'],
-  sight:['Пешком через квартал','Пешеход','Камера следует за идущим персонажем. Внизу видны опорные точки, результат последней сверки и её номер. Маршрут включает обратный путь.'],
-  drive:['Последний поворот','Скутер','Финал двухкилометрового заезда. Профиль высоты дороги помогает удерживать положение на подъёме. Вся траектория доступна ниже.'],
-  country:['Тропа в темноте','Пешеход','Проход по открытой местности у озера. Опора проверена по треугольникам модели. Часть пути на карте не имеет метки покрытия.'],
-  right:['По внешней полосе','Контроль','Проверка следования вдоль реальной разметки с известной позицией. Здесь важны ширина дороги и зазор до линий.'],
-  walk:['Шаг и контакт с землёй','Контроль','Воспроизведение с известной позицией. Длина шага зависит от пройденного расстояния. Положение стоп задаёт поверхность.'],
-  corner:['Работа руля в повороте','Контроль','Проверка движения с известной позицией. Две шины, наклон кузова и поворот руля рассчитываются отдельно.']
-};
-
-const clipRoot='../results/field/field-';
 function movie(k){
-  const v=report.clips.find(a=>a.label===k),[title,kind,desc]=descriptions[k],f=$('film');
-  f.pause();f.poster=clipRoot+k+'.jpg';f.src=clipRoot+k+'.webm';f.load();
+  const v=report.clips.find(a=>a.label===k),f=$('film');
+  f.pause();f.src=v.url;f.load();
   $('openMovie').href=f.src;
-  set($('clipTitle'),title);set($('clipText'),desc);
-  set($('clipMeta'),kind+' · Full HD · 30 кадр/с · '+v.seconds+' с · '+num(v.bytes/1e6,1)+' МБ');
-  highlight('playlist',k);
-  if(report.tracks.some(a=>a.name===v.source))chooseRoute(v.source,v.start)
+  set($('clipTitle'),v.title);set($('clipText'),v.detail);
+  set($('clipMeta'),'Android · От первого лица · 1920 × 1080 · '+num(v.bytes/1e6,1)+' МБ');
+  highlight('playlist',k)
 }
 function playlist(){
   set($('clipCount'),num(report.clips.length)+' видео');
   for(const v of report.clips){
     const button=make('button',$('playlist'));button.value=v.label;
-    const [title,kind]=descriptions[v.label];
-    const poster=make('img',button);poster.alt='';poster.src=clipRoot+v.label+'.jpg';poster.loading='lazy';
-    const caption=make('div',button);make('strong',caption,title);
-    make('small',caption,kind+' · '+weather[v.weather || ({lanes:'fog',country:'night'})[v.label]||'day']);
-    make('span',button,time(v.seconds)).className='mono'
+    const poster=make('video',button);
+    poster.setAttribute('aria-hidden','true');poster.muted=true;poster.preload='metadata';poster.playsInline=true;poster.src=v.url;
+    const caption=make('div',button);make('strong',caption,v.title);
+    make('small',caption,v.label+' · Android · Архив');
+    make('span',button,'≈ '+time(v.seconds)).className='mono'
   }
   segment('playlist',movie)
 }
@@ -153,6 +140,7 @@ function chooseRoute(name,at=0){
   const items=[['Точки маршрута',route.stops.length+' / '+route.expected],['Старт с обзором',num(route.first,2)+' с']];
   if(route.plan)items.push(['Построение пути',num(route.plan,2)+' с']);
   items.push(['Загрузка индекса',num(route.preload,2)+' с'],['Подготовка сцены',num(route.sceneLoad,2)+' с']);
+  if(route.missing>0)items.push(['Пробел слоя покрытия',num(route.missing,2)+' м']);
   if(route.untyped>0)items.push(['Покрытие без метки',num(route.untyped,2)+' м']);
   items.push(['Сверки',num(route.matched)+' / '+num(route.images)],['Ошибка на 95% шагов','до '+num(route.p95*100,1)+' см'],['Отклонение от целей','до '+num(route.worstStop*100,1)+' см']);
   facts($('routeFacts'),items);

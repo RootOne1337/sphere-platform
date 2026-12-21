@@ -41,7 +41,7 @@ video{width:100%;aspect-ratio:16/9;display:block;object-fit:contain;background:#
 .playlist button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;padding:10px 11px;border-radius:12px;border:1px solid transparent}
 .playlist button[aria-pressed=true]{background:#203532;border-color:#376458;color:var(--mint)}
 .playlist button:hover{background:#1b2b30}
-.playlist img{display:block;width:clamp(68px,6.6vw,101px);aspect-ratio:16/9;object-fit:cover;border-radius:6px}
+.playlist video{display:block;width:clamp(68px,6.6vw,101px);aspect-ratio:16/9;object-fit:cover;border-radius:6px}
 .playlist strong{display:block;font-weight:600;line-height:1.24;font-size:15px}
 .playlist small{display:block;color:var(--dim);font-size:13px;line-height:1.3;margin-top:4px}
 .playlist .mono{margin-left:auto;font-size:12px}

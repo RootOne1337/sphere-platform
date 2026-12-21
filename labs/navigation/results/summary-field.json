@@ -1,6 +1,6 @@
 {
   "revision": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "runs": [
     {
       "id": "live-block-1-10-day",
@@ -306,6 +306,161 @@
       "coldToPlan": 8.1832,
       "atlasArrival": true,
       "title": "Обход в тумане"
+    },
+    {
+      "id": "live-block-18-10-mobile-slot",
+      "result": "arrived",
+      "route": "block-18-10",
+      "preset": "mobile-slot",
+      "seed": 7318,
+      "camera": "Camera",
+      "cold": {
+        "accepted": true,
+        "capture": 1.6685,
+        "fix": 2.8873,
+        "index": 6.6071,
+        "total": 4.5558,
+        "candidates": 1
+      },
+      "trace": "6a9a9850803c889280a1534a5422b1cbad25f4d44af3daab3ce6b67efa0e9de7",
+      "kind": "walk",
+      "duration": 719.4333,
+      "metres": 1078.9302,
+      "tickCount": 21584,
+      "stops": 10,
+      "visited": 10,
+      "stopError": 0.0804,
+      "farthest": 731.3615,
+      "endpoint": 731.3615,
+      "maxSpeed": 1.6321,
+      "finalSpeed": 0.0,
+      "observationHash": "7b62525ab2cdfd879a89ca8a54067e8bbbca5ee40464f51a2ed9c717f60f317f",
+      "feedbackHz": 3,
+      "images": 2159,
+      "matched": 2159,
+      "holds": 0,
+      "p95Frame": 0.049,
+      "worstFrame": 0.4776,
+      "late": 7,
+      "errXY": {
+        "min": 0.0,
+        "p50": 0.0039,
+        "p90": 0.0106,
+        "p95": 0.0126,
+        "p99": 0.0154,
+        "max": 0.0471
+      },
+      "errYaw": {
+        "min": 0.0,
+        "p50": 0.0148,
+        "p90": 0.036,
+        "p95": 0.0433,
+        "p99": 0.0622,
+        "max": 0.1008
+      },
+      "errZ": {
+        "min": 0.0,
+        "p50": 0.001,
+        "p90": 0.0024,
+        "p95": 0.0029,
+        "p99": 0.0044,
+        "max": 0.0077
+      },
+      "firstLoad": 5.8964,
+      "groundTruthInController": false,
+      "footing": {
+        "rays": 64752,
+        "missingRays": 0,
+        "highSteps": 0,
+        "gapLength": 0.0
+      },
+      "material": {
+        "pavement": 1078.8,
+        "missing": 0.11
+      },
+      "crossingFaults": null,
+      "planner": 1.5545,
+      "coldToPlan": 6.1103,
+      "atlasArrival": true,
+      "title": "Десять целей в квартале"
+    },
+    {
+      "id": "live-block-4-5-mobile-slot",
+      "result": "arrived",
+      "route": "block-4-5",
+      "preset": "mobile-slot",
+      "seed": 7304,
+      "camera": "Camera",
+      "cold": {
+        "accepted": true,
+        "capture": 2.6291,
+        "fix": 6.5489,
+        "index": 6.6071,
+        "total": 9.178,
+        "candidates": 2
+      },
+      "trace": "b0fd42fbef3b784e9c6c638e1cdcf73724455dc016af9be968d4a4061ab1b497",
+      "kind": "walk",
+      "duration": 971.5667,
+      "metres": 1437.7351,
+      "tickCount": 29148,
+      "stops": 5,
+      "visited": 5,
+      "stopError": 0.0941,
+      "farthest": 606.4247,
+      "endpoint": 606.4247,
+      "maxSpeed": 1.632,
+      "finalSpeed": 0.0,
+      "observationHash": "3bdbf4a2afe2e8575f6679856f22b149648529b7576e67400d65b2ac8de339be",
+      "feedbackHz": 3,
+      "images": 2915,
+      "matched": 2915,
+      "holds": 0,
+      "p95Frame": 0.0441,
+      "worstFrame": 0.4476,
+      "late": 2,
+      "errXY": {
+        "min": 0.0,
+        "p50": 0.004,
+        "p90": 0.0105,
+        "p95": 0.0124,
+        "p99": 0.015,
+        "max": 0.0188
+      },
+      "errYaw": {
+        "min": 0.0,
+        "p50": 0.0166,
+        "p90": 0.0494,
+        "p95": 0.0613,
+        "p99": 0.0839,
+        "max": 0.1189
+      },
+      "errZ": {
+        "min": 0.0,
+        "p50": 0.0011,
+        "p90": 0.0026,
+        "p95": 0.0031,
+        "p99": 0.0044,
+        "max": 0.008
+      },
+      "firstLoad": 9.5761,
+      "groundTruthInController": false,
+      "footing": {
+        "rays": 87444,
+        "missingRays": 0,
+        "highSteps": 0,
+        "gapLength": 0.0
+      },
+      "material": {
+        "pavement": 1375.96,
+        "untyped": 61.49,
+        "missing": 0.26
+      },
+      "crossingFaults": null,
+      "planner": 1.8184,
+      "coldToPlan": 10.9964,
+      "atlasArrival": true,
+      "title": "Пять целей у дороги"
     },
     {
       "id": "lane-outer-city-fog",
@@ -1285,164 +1440,44 @@
   ],
   "media": [
     {
-      "label": "turnback",
-      "source": "visual-city-day",
-      "start": 541,
-      "seconds": 14,
-      "frames": 420,
-      "fps": 30.0,
-      "size": [
-        1920,
-        1080
-      ],
-      "sha256": "ebfbba257a5c6127c2c668d865cdc2c2f9330d462254fc0a2dc23e8b734dd7dd",
-      "poster": "06bab681bd3de89af265a7208ecddde83f469525c52a4711fab2e586bc486ab0",
-      "bytes": 10291789,
-      "maxBone": 1.0,
-      "maxCameraRate": 76.7786,
-      "footDrift": 0.0,
-      "floor": 1.0,
-      "vision": true
+      "label": "R05",
+      "title": "Батырево · первый выход",
+      "detail": "Цель в 68 м. В журнале подтверждено смещение на 2,32 м. Затем навигатор теряет положение. Дальше в кадре долго нет движения.",
+      "url": "file:///D:/SphereRouteLabArtifacts/2026-11-23-ariane/live-preflight/3019-search-replay/live-walk-now-053045/walk-batyrevo-live-053712.webm",
+      "bytes": 82122557,
+      "sha256": "f424158d7fb47638f8e1c60cc6a23843c462a8849f5e1e42488ef54bf235c4a1",
+      "seconds": 239.7,
+      "source": "live-android-webm"
     },
     {
-      "label": "lanes",
-      "source": "lane-outer-city-fog",
-      "start": 27.5,
-      "seconds": 18,
-      "frames": 540,
-      "fps": 30.0,
-      "size": [
-        1920,
-        1080
-      ],
-      "sha256": "5bd99f3b7d3ec37674f5864d2b9d6992486db4b63fc2e94a352d9ccbf1976002",
-      "poster": "5731a0ac6a8203c55daebbb02261a7be7ce4b3a7dcf2b385f1ad45f2a27432b3",
-      "bytes": 13288492,
-      "maxBone": 1.0,
-      "maxCameraRate": 44.6735,
-      "footDrift": 0.0,
-      "floor": 1.0,
-      "vision": true
+      "label": "R19",
+      "title": "У клиники · поиск позиции",
+      "detail": "В начале виден поворот у здания. В журнале попытка заканчивается закрытием канала управления. Прибытие не подтверждено.",
+      "url": "file:///D:/SphereRouteLabArtifacts/2026-11-23-ariane/live-preflight/3019-search-replay/production-clinic-walk-065451/clinic-walk-065503.webm",
+      "bytes": 47245807,
+      "sha256": "dd090f15769711016ff4306d70a75e960e2b143589db06a41e6cf27f36282912",
+      "seconds": 162.2,
+      "source": "live-android-webm"
     },
     {
-      "label": "sight",
-      "source": "visual-city-day",
-      "start": 58,
-      "seconds": 12,
-      "frames": 360,
-      "fps": 30.0,
-      "size": [
-        1920,
-        1080
-      ],
-      "sha256": "973ae8f5f0169c42d37ba7766ff376f7ab7245860c4b123a679677a0735d1d19",
-      "poster": "0cb4234d27ebc623a90664c2d4c5ed28218debc94ec77a928e01912f791a9a1c",
-      "bytes": 9961949,
-      "maxBone": 1.0,
-      "maxCameraRate": 49.388,
-      "footDrift": 0.0,
-      "floor": 1.0,
-      "vision": true
+      "label": "R06",
+      "title": "Батырево · повторный поиск",
+      "detail": "Повтор с восстановлением позиции. В журнале нет подтверждённого прохода до цели.",
+      "url": "file:///D:/SphereRouteLabArtifacts/2026-11-23-ariane/live-preflight/3019-search-replay/live-walk-now-053045/walk-batyrevo-patched-054134.webm",
+      "bytes": 31411411,
+      "sha256": "b0c1ebc2041def469fbc47311d803cfc08c574acd377a8aaca877d83da445a81",
+      "seconds": 100.5,
+      "source": "live-android-webm"
     },
     {
-      "label": "drive",
-      "source": "climb-dock-0-day",
-      "start": 243,
-      "seconds": 12,
-      "frames": 360,
-      "fps": 30.0,
-      "size": [
-        1920,
-        1080
-      ],
-      "sha256": "d7685a02258ef143744e8c7b73828c888c33b3c97acee35a96abcb71bc2e9922",
-      "poster": "924aa9e09b51beec325c46909a1139e7b96b148f57410dc48d04024afd569cef",
-      "bytes": 9322455,
-      "maxBone": 1.0,
-      "maxCameraRate": 44.8023,
-      "footDrift": 0.0,
-      "floor": 1.0,
-      "vision": true
-    },
-    {
-      "label": "country",
-      "source": "visual-lake-night",
-      "start": 36,
-      "seconds": 10,
-      "frames": 300,
-      "fps": 30.0,
-      "size": [
-        1920,
-        1080
-      ],
-      "sha256": "a8efd4cafc576bae9b1beb326fa32310d6eab53a7a1e009f04bd5eb5dd41783f",
-      "poster": "42e51a66946130ecf6fa66e6d9f3f32e235a25327891c6d86e999936d61cdb3c",
-      "bytes": 8054777,
-      "maxBone": 1.0,
-      "maxCameraRate": 43.8261,
-      "footDrift": 0.0,
-      "floor": 1.0,
-      "vision": true
-    },
-    {
-      "label": "right",
-      "source": "outer-north",
-      "start": 0,
-      "seconds": 12,
-      "frames": 360,
-      "fps": 30.0,
-      "size": [
-        1920,
-        1080
-      ],
-      "sha256": "3e55ddf7ca65323a595c18083f68756fdac6760ebafe81e9f67bdc30840e7b3d",
-      "poster": "8e6fcae178a580c03201150176581cff7b89d0690abd1032251f08ae60da0ba4",
-      "bytes": 8204099,
-      "maxBone": 1.0,
-      "maxCameraRate": 0.5434,
-      "footDrift": 0.0,
-      "floor": 1.0,
-      "vision": false
-    },
-    {
-      "label": "walk",
-      "source": "quarter-material",
-      "start": 46,
-      "seconds": 12,
-      "frames": 360,
-      "fps": 30.0,
-      "size": [
-        1920,
-        1080
-      ],
-      "sha256": "c2e66a46549b7a4f59a4b47edc8402d7b6ca36efc02bf7b990ef2cc61a1e703f",
-      "poster": "b050b6d1fd46a747c2d9992095978248ff5dc2edf8eb6b92b9103a46c36b2b25",
-      "bytes": 9699012,
-      "maxBone": 1.0,
-      "maxCameraRate": 34.7681,
-      "footDrift": 0.0,
-      "floor": 1.0,
-      "vision": false
-    },
-    {
-      "label": "corner",
-      "source": "dock-0",
-      "start": 246,
-      "seconds": 12,
-      "frames": 360,
-      "fps": 30.0,
-      "size": [
-        1920,
-        1080
-      ],
-      "sha256": "4ea770f2d123232ddd01fb4c8a3e18bd3bb70788d33590304069ef2766d505fd",
-      "poster": "bfcd1275cde60c17537621810b24a386762cda5a269093e7990f6e5c977f1a4e",
-      "bytes": 9381890,
-      "maxBone": 1.0,
-      "maxCameraRate": 44.2568,
-      "footDrift": 0.0,
-      "floor": 1.0,
-      "vision": false
+      "label": "R04",
+      "title": "Батырево · детализация",
+      "detail": "Проверка тротуаров завершилась ошибкой запроса. Для сравнения сохранены исходные кадры.",
+      "url": "file:///D:/SphereRouteLabArtifacts/2026-11-23-ariane/live-preflight/3019-search-replay/live-walk-now-053045/walk-batyrevo-high-detail-054335.webm",
+      "bytes": 35469748,
+      "sha256": "94f89bba3a04922c774d387b42f12e52e90c009d4d241df359a52b0257ef2e4d",
+      "seconds": 100.9,
+      "source": "live-android-webm"
     }
   ],
   "missions": {
@@ -1450,22 +1485,24 @@
       "live-block-1-10-day",
       "live-block-14-4-night",
       "live-block-22-3-day",
-      "live-block-2-6-fog"
+      "live-block-2-6-fog",
+      "live-block-18-10-mobile-slot",
+      "live-block-4-5-mobile-slot"
     ],
-    "distance": 4965.0452,
-    "rays": 292182,
-    "steps": 97394,
-    "observations": 9741,
-    "matched": 9741,
-    "stops": 23,
-    "planned": 23,
+    "distance": 7481.7105,
+    "rays": 444378,
+    "steps": 148126,
+    "observations": 14815,
+    "matched": 14815,
+    "stops": 38,
+    "planned": 38,
     "ready": {
-      "min": 6.4788,
+      "min": 6.1103,
       "p50": 7.9304,
-      "p90": 9.287,
-      "p95": 9.5236,
-      "p99": 9.7128,
-      "max": 9.7601
+      "p90": 10.3782,
+      "p95": 10.6873,
+      "p99": 10.9346,
+      "max": 10.9964
     }
   }
 }

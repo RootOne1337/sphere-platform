@@ -1,6 +1,7 @@
 """Browser regression of the local report. No network access, no persistent browsing profile."""
 from Field import *
 from probe import browse
+from Field.board import originals
 import tempfile
 from playwright.sync_api import sync_playwright
 from urllib.parse import urlparse,unquote
@@ -20,11 +21,15 @@ def test(preview=False):
             if errors:raise ValueError(errors)
             page.wait_for_function('document.querySelector("#film").readyState>=1')
             if preview:page.screenshot(path=str(CACHE/'board-desktop.jpg'),quality=85)
+            allowed=originals()
+            assert len(allowed)==page.locator('#playlist button').count()
             for i,b in enumerate(page.locator('#playlist button').all()):
                 b.click()
                 page.wait_for_function('document.querySelector("#film").readyState>=1')
                 media=page.locator('#film')
-                assert media.evaluate('v=>v.videoWidth===1920 && v.videoHeight===1080 && v.duration>=9.98')
+                assert media.evaluate('v=>v.videoWidth===1920 && v.videoHeight===1080 && !v.poster')
+                assert media.evaluate('v=>v.currentSrc')==allowed[i]['url']
+                assert page.locator('#openMovie').get_attribute('href')==allowed[i]['url']
                 if i==0:
                     media.evaluate('v=>v.play()')
                     page.wait_for_function('document.querySelector("#film").currentTime>.08')
@@ -72,7 +77,7 @@ def test(preview=False):
                 url=urlparse(item)
                 if url.scheme!='file':raise ValueError(item)
                 target=Path(unquote(url.path).lstrip('/')).resolve()
-                if not target.is_relative_to(HOME)or not target.is_file():raise ValueError(item)
+                if not target.is_file()or (not target.is_relative_to(HOME) and item not in {v['url']for v in allowed}):raise ValueError(item)
             assert not errors,errors[:5]
             print('PASS',page.locator('#playlist button').count(),'movies',page.locator('#series option').count(),'series',flush=True)
         finally:ctx.close()

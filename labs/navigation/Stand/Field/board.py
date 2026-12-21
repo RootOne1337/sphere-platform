@@ -1,16 +1,37 @@
 """One local, script-free build step. The output has no network dependencies.
 A compact trajectory is for display. Audit figures always use complete 30 Hz traces.
 """
-from Field.evidence import one,media,WALK,RIDE
+from Field.evidence import one,WALK,RIDE
+from Field.archive import CLIPS
 from Field.roads import read_vehicle_paths
 from Field.scorecard import success
 from Field import *
 import base64,zlib
 
-FRESH=['live-block-1-10-day','live-block-14-4-night','live-block-22-3-day','live-block-2-6-fog']
+FRESH=['live-block-1-10-day','live-block-14-4-night','live-block-22-3-day','live-block-2-6-fog','live-block-18-10-mobile-slot','live-block-4-5-mobile-slot']
 EXTRA=['lane-outer-city-fog','depth-outer-long-day','proof-dock-1-fog']
-MOVIES=['turnback','lanes','sight','drive','country','right','walk','corner']
+ORIGINALS=[
+ (5,'live-walk-now-053045','walk-batyrevo-live-053712.webm','Батырево · первый выход',
+  'Цель в 68 м. В журнале подтверждено смещение на 2,32 м. Затем навигатор теряет положение. Дальше в кадре долго нет движения.'),
+ (19,'production-clinic-walk-065451','clinic-walk-065503.webm','У клиники · поиск позиции',
+  'В начале виден поворот у здания. В журнале попытка заканчивается закрытием канала управления. Прибытие не подтверждено.'),
+ (6,'live-walk-now-053045','walk-batyrevo-patched-054134.webm','Батырево · повторный поиск',
+  'Повтор с восстановлением позиции. В журнале нет подтверждённого прохода до цели.'),
+ (4,'live-walk-now-053045','walk-batyrevo-high-detail-054335.webm','Батырево · детализация',
+  'Проверка тротуаров завершилась ошибкой запроса. Для сравнения сохранены исходные кадры.')]
+def originals():
+    files=[]
+    for i,folder,name,title,detail in ORIGINALS:
+        path=CLIPS/folder/name
+        row=read(RUNS/f'archive-{i:02}.json')
+        if path.resolve()!=path.absolute() or digest(path)!=row['sha256']:
+            raise ValueError(f'Unrecognised capture {name}')
+        files.append(dict(label=row['id'],title=title,detail=detail,url=path.as_uri(),bytes=path.stat().st_size,
+                          sha256=row['sha256'],seconds=round(row['duration'],1),source='live-android-webm'))
+    return files
+
 TITLES={
+ 'live-block-18-10-mobile-slot':'Десять целей в квартале','live-block-4-5-mobile-slot':'Пять целей у дороги',
  'live-block-2-6-fog':'Обход в тумане',
  'live-block-1-10-day':'Жилой квартал','live-block-14-4-night':'Западный район','live-block-22-3-day':'Открытая тропа',
  'lane-outer-city-fog':'Перестроение в тумане','depth-outer-long-day':'Крайняя правая полоса',
@@ -26,9 +47,9 @@ def dossier():
             p=doc['livePlan'];row.update(planner=p['seconds'],coldToPlan=scale(p['seconds']+row['cold']['total']))
         row.update(atlasArrival=doc.get('detector',{}).get('accepted'),title=TITLES[name])
         summaries.append(row)
-    videos=[media(n)for n in MOVIES]
+    videos=originals()
     live=[x for x in summaries if x.get('planner')is not None]
-    d=dict(revision=REV,version='0.5.0',runs=summaries,media=videos,missions=dict(
+    d=dict(revision=REV,version='0.5.1',runs=summaries,media=videos,missions=dict(
         ids=[a['id']for a in live],distance=scale(sum(s['metres']for s in live)),rays=sum(s['footing']['rays']for s in live),
         steps=sum(s['tickCount']for s in live),observations=sum(s['images']for s in live),matched=sum(s['matched']for s in live),
         stops=sum(s['visited']for s in live),planned=sum(s['stops']for s in live),
@@ -51,6 +72,7 @@ def track(item):
     return dict(name=name,title=item['title'],kind=item['kind'],metres=item['metres'],duration=item['duration'],
                 first=item['cold']['total'],plan=item.get('planner'),status=item['result'],preset=item['preset'],
                 preload=item['cold']['index'],sceneLoad=item['firstLoad'],expected=item['stops'],
+                missing=(item.get('material')or{}).get('missing',0),
                 untyped=(item.get('material')or{}).get('untyped',0),
                 matched=item['matched'],images=item['images'],p95=item['errXY']['p95'],maximum=item['errXY']['max'],
                 maxSpeed=item['maxSpeed'],rate=item['feedbackHz'],holds=item['holds'],worstStop=item['stopError'],

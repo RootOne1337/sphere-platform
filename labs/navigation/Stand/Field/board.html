@@ -2,37 +2,37 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark"><title>Навигация · Полевые испытания · Sphere</title>
+<meta name="color-scheme" content="dark"><title>Навигация · От первого лица · Sphere</title>
 <style>/*STYLES*/</style>
 </head>
 <body>
 <header><div class="wrap bar">
 <a class="brand" href="#top" aria-label="Sphere, наверх"><svg viewBox="0 0 42 42" width="36" height="36" fill="none" aria-hidden="true"><circle cx="21" cy="21" r="18" stroke="currentColor" stroke-width="2"/><path d="M29 10 24 24 10 30l6-14Z" fill="currentColor"/><circle cx="20" cy="20" r="3.3" fill="#0b1318"/></svg>SPHERE <i>/</i> NAV</a>
-<nav><a href="#clips">Заезды</a><a href="#tracks">Траектории</a><a href="#search">Покрытие</a><a href="#client">Запись игры</a><a href="#log">Журнал</a></nav>
+<nav><a href="#clips">Исходники</a><a href="#tracks">Траектории</a><a href="#search">Покрытие</a><a href="#client">Запись игры</a><a href="#log">Журнал</a></nav>
 <a href="overview.html" class="legacy">Архив 0.4 ↗</a></div></header>
 <main id="top" class="wrap">
-<div class="intro"><div><div class="kicker"><i></i>Лаборатория навигации &nbsp; / &nbsp; 0.5.0</div><h1>Полевые испытания</h1></div>
-<p class="subtitle">20 декабря 2026<br>Локальный стенд · Физика 30 Гц</p></div>
+<div class="intro"><div><div class="kicker"><i></i>Лаборатория навигации &nbsp; / &nbsp; 0.5.1</div><h1>От первого лица</h1></div>
+<p class="subtitle">20 декабря 2026<br>Архив Android · Ноябрь 2026</p></div>
 <section id="clips" class="viewer">
   <div class="cinema">
-    <video id="film" controls muted playsinline preload="metadata" aria-label="Видеозапись воспроизведения маршрута на стенде"></video>
+    <video id="film" controls muted playsinline preload="metadata" aria-label="Исходная запись с Android от первого лица"></video>
     <div class="caption"><div><div id="clipMeta" class="kicker"></div><h2 id="clipTitle"></h2></div>
     <a class="openFile" id="openMovie" href="#" target="_blank" rel="noopener">Открыть файл ↗</a></div>
     <p id="clipText"></p>
   </div>
-  <div class="playbox"><div class="line"><h2>Фрагменты</h2><span id="clipCount" class="mono"></span></div>
-  <div class="playlist" id="playlist"></div><p class="fine">Клипы воспроизведены по траекториям. Один кадр соответствует одному шагу физики. Реальная запись клиента показана ниже.</p></div>
+  <div class="playbox"><div class="line"><h2>Записи игры</h2><span id="clipCount" class="mono"></span></div>
+  <div class="playlist" id="playlist"></div><p class="fine">Исходные файлы с диска D. Сохранены повороты, паузы и неудачные попытки. Расчётные маршруты ниже относятся к отдельному эксперименту.</p></div>
 </section>
 <section id="tracks">
-<div class="sectionhead"><div><div class="kicker">01 &nbsp; / &nbsp; Движение</div><h2>От старта до цели</h2></div>
-<p>Проходы в сводке начинаются с поиска по восьми кадрам. Планировщик получает вычисленную позицию и оставшиеся цели. Время предварительной загрузки карты указано отдельно.</p></div>
+<div class="sectionhead"><div><div class="kicker">01 &nbsp; / &nbsp; Расчёт · 30 Гц</div><h2>Стенд навигации</h2></div>
+<p>Движение рассчитывает модель. Километры на схеме показывают результаты симуляции. В игре эти расстояния пока не подтверждены. Для старта используются восемь кадров.</p></div>
 <div class="numbers" id="walking"></div>
 <div class="panel">
   <div class="line title"><div class="seg" id="kind" aria-label="Тип маршрута"><button type="button" value="walk" aria-pressed="true">Пешком</button><button type="button" value="ride" aria-pressed="false">Скутер</button></div>
   <label class="sr" for="track">Маршрут</label><select id="track"></select></div>
   <div class="routegrid">
     <div class="routeleft">
-      <div class="map"><canvas id="route" aria-label="Линия фактического движения, точки остановок и направление"></canvas><div class="north">↑ &nbsp; С</div><div class="chip" id="sceneType"></div></div>
+      <div class="map"><canvas id="route" aria-label="Линия расчётного движения, точки остановок и направление"></canvas><div class="north">↑ &nbsp; С</div><div class="chip" id="sceneType"></div></div>
       <div class="timeline">
         <button id="run" title="Воспроизвести траекторию" aria-label="Воспроизвести траекторию">▶</button>
         <span id="elapsed" class="mono"></span>
@@ -91,12 +91,12 @@
 <section id="log"><div class="sectionhead"><div><div class="kicker">04 &nbsp; / &nbsp; Результаты</div><h2>Журнал испытаний</h2></div><p>Файлы хранятся локально. Полные исходные записи в отчёт не встроены.</p></div>
 <div class="resources">
 <a href="../records/NAV-20261220-001-field.md"><b>01 &nbsp; План и протокол</b><span>Контрольные опыты и ограничения ↗</span></a>
-<a href="../records/NAV-20261220-002-motion.md"><b>02 &nbsp; Движение</b><span>Физика, потеря изображения и движение вслепую ↗</span></a>
+<a href="../records/NAV-20261220-002-motion.md"><b>02 &nbsp; Движение</b><span>Модель движения, потеря изображения и движение вслепую ↗</span></a>
 <a href="../records/NAV-20261220-003-vision.md"><b>03 &nbsp; Локализация</b><span>Разбор отказов, участков карты и записи у вокзала ↗</span></a>
 <a href="../records/NAV-20261220-004-routes.md"><b>04 &nbsp; Проходимость</b><span>Обходы, проверка разметки и задержки ↗</span></a>
 <a href="../results/summary-field.json"><b>Сводка и контрольные суммы</b><span>Маршруты и исходные видео · JSON ↗</span></a>
 </div></section>
-<footer><span>SPHERE &nbsp; / &nbsp; NAV &nbsp; · &nbsp; 0.5.0</span><a href="#top">Наверх ↑</a></footer>
+<footer><span>SPHERE &nbsp; / &nbsp; NAV &nbsp; · &nbsp; 0.5.1</span><a href="#top">Наверх ↑</a></footer>
 </main>
 <script>const report=/*SNAPSHOT*/;
 /*APP*/</script></body></html>
