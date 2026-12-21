@@ -1,0 +1,40 @@
+{
+  "cases": [
+    {
+      "id": "delivery-f",
+      "samples": 197120,
+      "rgb1": 0.9992,
+      "depth1cm": 1.0,
+      "sameVisible": 1.0,
+      "seconds": 0.0115
+    },
+    {
+      "id": "mix-j",
+      "samples": 197120,
+      "rgb1": 0.9993,
+      "depth1cm": 1.0,
+      "sameVisible": 1.0,
+      "seconds": 0.0123
+    },
+    {
+      "id": "journey-f",
+      "samples": 197120,
+      "rgb1": 0.9569,
+      "depth1cm": 0.9999,
+      "sameVisible": 1.0,
+      "seconds": 0.0204
+    }
+  ],
+  "stats": {
+    "distinct": 20200531,
+    "placed": 70472853,
+    "models": 10515,
+    "instances": 96756,
+    "textures": 8628,
+    "textureMiB": 1583,
+    "revision": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+    "seconds": 12.7077,
+    "memoryMiB": 3471
+  },
+  "source": "267b8a8588fd91e114d36669e4f76ebb2a4dde69b8d553ec2764d7d5dd9e53d4"
+}
