@@ -1,6 +1,6 @@
 """One visual start, shared lookup for two atlas scales, RGB-D refinement and final geometric proof."""
 from Field.multilight import *
-from Field.niche_cl import Roof
+from Field.fast_roof import FastRoof
 from Field.neighborhood import ColorMap,pools
 from Field.parallax import pool as cull,Reproject
 from Field.projected_search import arrange,leaders,ballot,partial_scene
@@ -12,7 +12,7 @@ class Atlas(LightingMap):
     def __init__(self):
         started=time.perf_counter()
         super().__init__()
-        self.roof=Roof(self.detail)
+        self.roof=FastRoof(self.detail)
         self.map=ColorMap(self.wide.eyes,self.detail.ctx)
         self.warp=Reproject(self.map.color,self.map.depth,self.map.ctx)
         self.deviceBytes+=self.roof.bytes
