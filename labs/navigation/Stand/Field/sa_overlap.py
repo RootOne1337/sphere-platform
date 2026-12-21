@@ -8,10 +8,11 @@ from functools import lru_cache
 S=416
 HALF=242
 @lru_cache(maxsize=9)
-def remap(w,h,field,pitch):
+def remap(w,h,field,pitch,deep=False):
     resolution,half,bottom,top=(304,282,-.77,.225)if field>=110 else(S,HALF,-.295,.295)
+    if deep:bottom,top=-.93,.208
     longitude=np.arange(-half,half+1,dtype='f')[None,:]/resolution
-    altitude=np.linspace(bottom,top,80,dtype='f')[:,None]
+    altitude=np.linspace(bottom,top,120 if deep else 80,dtype='f')[:,None]
     x=np.cos(longitude);a=np.sin(longitude)
     sn=math.sin(pitch);cs=math.cos(pitch);z=altitude
     focal=.5*w/math.tan(math.radians(.5*field))
@@ -20,15 +21,15 @@ def remap(w,h,field,pitch):
     v=(h-1)*.5+focal*(sn*x-cs*z)/depth
     return cv2.convertMaps(u.astype('f'),v.astype('f'),cv2.CV_16SC2)
 
-def strip(im,field,pitch):
+def strip(im,field,pitch,deep=False):
     h,w=im.shape[:2]
     g=cv2.cvtColor(im,cv2.COLOR_BGR2GRAY)if im.ndim==3 else im
     # Match the most detailed axis at high resolution, pool vertically for speed.
-    image=cv2.remap(g,*remap(w,h,field,pitch),cv2.INTER_LINEAR).astype('f')
+    image=cv2.remap(g,*remap(w,h,field,pitch,deep),cv2.INTER_LINEAR).astype('f')
     a=cv2.GaussianBlur(image,(3,3),.9)
-    b=a-cv2.GaussianBlur(a,(0,0),4.5,1.8)
+    b=a-(cv2.GaussianBlur(a,(0,0),5.2,2.1)if deep else cv2.GaussianBlur(a,(0,0),4.5,1.8))
     d=np.sqrt(cv2.GaussianBlur(b*b,(0,0),6.,2.8)+2.)
-    return (b/d).reshape(40,2,-1).mean(1)
+    return (b/d).reshape(60 if deep else 40,2,-1).mean(1)
 
 def peak(a,b,expected,tol=.202,resolution=S):
     # For a clockwise camera turn a fixed object shifts left in angular image space.
@@ -62,17 +63,19 @@ def bearings(images,times,field=70.,pitch=math.atan2(-.144,7.)):
         if field<110 or not str(ex).startswith(('Weak overlap','Unstable angular overlaps')):raise
         # The character can still be stationary for the first two packets. Promote
         # more distant, overlapping bearings only when they pass the same image tests.
-        ids,angles,report=_bearings(images,times,field,pitch,extended=True)
+        try:ids,angles,report=_bearings(images,times,field,pitch,extended=True)
+        except ValueError:
+            ids,angles,report=_bearings(images,times,field,pitch,extended=True,deep=True)
         report.update(method='wide cylinder overlap',initialFailure=str(ex))
         return ids,angles,report
 
-def _bearings(images,times,field,pitch,extended=False):
+def _bearings(images,times,field,pitch,extended=False,deep=False):
     tic=time.perf_counter()
     if len(images)!=len(times) or not 8<=len(images)<=48 or not np.isfinite(times).all() or np.any(np.diff(times)<=0):
         raise ValueError('Bad timestamps')
     n=len(images)
     if not 65<=field<=130 or abs(pitch)>.5:raise ValueError('Unverified optics')
-    views=[strip(f,field,pitch)for f in images]
+    views=[strip(f,field,pitch,deep)for f in images]
     edges=[]
     for i in range(n):
         for j in range(i+1,n):
@@ -98,9 +101,20 @@ def _bearings(images,times,field,pitch,extended=False):
     ordered=np.sort(headings%math.tau)
     gap=np.max(np.diff(np.r_[ordered,ordered[0]+math.tau]))
     # No interpolation over sky, no unverified heading, no unconnected input as frame zero.
-    if gap>math.radians(47) or np.any(np.diff(headings)>.025)or np.percentile(errors,90)>.005 or errors.max()>.025:
+    if gap>math.radians(47) and deep and field>=110 and len(ids)>=16 and len(edges)>=2*len(ids):
+        # A long capture interval need not create an actual hole in the panorama.
+        # Require full visibility in all retrieval bands and two-sided coverage
+        # of every joint, with a tighter angular fit than on a normal sweep.
+        if gap<math.radians(field*.67)and errors.max()<.004 and not np.any(np.diff(headings)>.012):
+            from Field.rings import polar
+            from Field.sa_axiscast import LAT
+            focal=320./math.tan(math.radians(.5*field))
+            _,visible=polar([images[k]for k in ids],headings,pitch,960,LAT,focal)
+            if not np.all(visible):raise ValueError('Unmeasured part of wide panorama')
+        else:raise ValueError('Unverified wide gap')
+    elif gap>math.radians(47) or np.any(np.diff(headings)>.025)or np.percentile(errors,90)>.005 or errors.max()>.025:
         raise ValueError(f'Unstable angular overlaps {math.degrees(gap):.1f} {errors.max():.4f}')
-    report=dict(method='cylinders',count=len(ids),edges=len(edges),bridged=0,coverageGap=scale(math.degrees(gap)),
+    report=dict(method='cylinders',count=len(ids),edges=len(edges),bridged=0,lowerBand=deep,coverageGap=scale(math.degrees(gap)),
               residualDeg=stats(np.degrees(errors)),firstSource=int(ids[0]),measuredDegrees=np.degrees(headings).round(2).tolist(),
               seconds=scale(time.perf_counter()-tic))
     return ids,headings,report
