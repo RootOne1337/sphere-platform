@@ -57,6 +57,14 @@ def command(page,cam,v,line,name,rows,origin,changes,limit_s):
             rows[0]['collectedAtRest']=initial
             rows[0]['collectionCounts']=[b['collections']-a['collections']for a,b in zip(stats,gc.get_stats())]
 
+def recovery_permitted(history,metres):
+    # Do not keep attempting to restart on the same patch. Stops far back on
+    # another part of a long journey cannot certify or veto this observation.
+    if not math.isfinite(metres)or metres<0:return False
+    if history and metres-history[-1]<12.:return False
+    if len(history)>=3 and metres-history[-3]<=250.:return False
+    return True
+
 def _ride(page,cam,v,line,name,rows,origin,changes,limit_s):
     # The lane is measured in world coordinates. Visual pose drives all steering and speed changes.
     held=set();s=0.;last=time.perf_counter();progress=0.;driving=0;free=origin;stopped=None
@@ -83,7 +91,9 @@ def _ride(page,cam,v,line,name,rows,origin,changes,limit_s):
                 driving=0
                 if getattr(cam,'damping',None):cam.damping.flush()
                 if v.fail>=5:
-                    if len(recovery)>=3 or (recovery and s-recovery[-1]<12.):return 'repeated loss'
+                    row['recoveryAt']=dict(metres=scale(s),previous=len(recovery),
+                         recent=sum(s-prev<=250. for prev in recovery))
+                    if not recovery_permitted(recovery,s):return 'repeated loss'
                     from Field.sa_recover import relock
                     row['inspection']=[]
                     log=relock(page,cam,v,line,s,held,origin,changes,row['inspection'],archive)
