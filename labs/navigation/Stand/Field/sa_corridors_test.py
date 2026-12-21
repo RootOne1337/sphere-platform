@@ -28,6 +28,10 @@ def main():
         volumes()
         assert test(roads,nav,surface,mesh,17)['axis']['bridgeSurvey']>0
         test(roads,nav,surface,mesh,45)
+        for site in (0,30):
+            report=test(roads,nav,surface,mesh,site)
+            assert report['correction']['previous']['unsupported']>0.
+            assert not report['clearance']['unsupported']
         # No diagnostic shape can leak into movement, irrespective of how many
         # options there are for this input.
         from unittest.mock import patch

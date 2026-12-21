@@ -91,6 +91,11 @@ class NetworkAlternatives(Crossings):
                     meta.update(vehicleIndex=i,axis=axis,source='mobile directed links and paint survey')
                     report=shape(self,ride,meta)
                     if not passes(report):
+                        from Field.sa_lineclear import repair
+                        patched=repair(self,path,ride,meta,report)
+                        if patched:
+                            proposals.append(patched)
+                            break
                         if fallback is None:fallback=(path,ride,meta)
                         continue
                     proposals.append((path,ride,meta))
