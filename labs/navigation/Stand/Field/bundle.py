@@ -20,14 +20,14 @@ def unit_rays(px,az,pitch,f):
     c=np.cos(az);s=np.sin(az);ca=np.cos(pitch);sa=np.sin(pitch)
     return unit(np.column_stack((c*(ca+y*sa)+s*x,s*(ca+y*sa)-c*x,sa-y*ca)))
 
-def adjust(images,initial,*,gap_limit=106):
+def adjust(images,initial,*,gap_limit=106,pair_limit=77):
     n=len(images)
     key=[features(gray(im))for im in images]
     matches=[];counts=[]
     for i in range(n):
         for j in range(i+1,n):
             gap=abs(math.remainder(initial[i]-initial[j],math.tau))
-            if gap>math.radians(77):continue
+            if gap>math.radians(pair_limit):continue
             hit=candidates(key[i],key[j])
             if hit is None:continue
             u,v=hit

@@ -45,7 +45,9 @@ def calibrate(batch,tag):
         # Four archival views use increasing yaw, opposite to the stand motor.
         try:return observe(batch)
         except ValueError:
-            frames,az,pitch=canonical(batch,*adjust(batch,np.arange(4)*math.pi/2)[:3])
+            # Adjacent views in that rig have only 25 degrees of overlap.
+            # Keep the connectivity, residual and match-count gates in adjust().
+            frames,az,pitch=canonical(batch,*adjust(batch,np.arange(4)*math.pi/2,pair_limit=94)[:3])
             return observe(frames,calibrated=(az,pitch))
     return basis(batch)
 
