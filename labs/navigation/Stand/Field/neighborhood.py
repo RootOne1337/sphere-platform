@@ -93,12 +93,16 @@ def pools(wide,closed=None,n=100):
     return np.concatenate(parts)
 
 class ColorMap:
+    def prepare(self):pass
+    def fetch(self,used):
+        return self.color[used],self.depth[used]
     def __init__(self,eyes=None,context=None):
         self.eyes=np.load(WORLD/'positions.npz')['eyes']if eyes is None else eyes
-        self.tree=cKDTree(self.eyes)
         self.color=np.load(WORLD/'world-rgb565.npy',mmap_mode='r')
         self.depth=np.load(WORLD/'world-depth-cm.npy',mmap_mode='r')
         if self.color.shape!=self.depth.shape or self.color.shape!=(len(self.eyes),12,72):raise ValueError('Station count mismatch')
+        self.prepare()
+        self.tree=cKDTree(self.eyes)
         if context is None:
             dev=max((d for p in cl.get_platforms() for d in p.get_devices(cl.device_type.GPU)),
                 key=lambda d:(not d.host_unified_memory,d.max_compute_units*d.max_clock_frequency))
@@ -123,8 +127,7 @@ class ColorMap:
         used,ids=np.unique(station,return_inverse=True)
         pan=prepare_query(sweep)
         before=time.perf_counter()
-        color=self.color[used]
-        depth=self.depth[used]
+        color,depth=self.fetch(used)
         mem=time.perf_counter()
         def copy(a):return cl.Buffer(self.ctx,cl.mem_flags.READ_ONLY|cl.mem_flags.COPY_HOST_PTR,hostbuf=np.ascontiguousarray(a))
         inp=list(map(copy,[color,depth,pan,ids.astype('i4'),q.astype('i4')]))
