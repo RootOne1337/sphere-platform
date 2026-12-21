@@ -9,7 +9,8 @@ def inspect(name,*,expected=None):
     path=NATIVE/(name+'.json');data=read(path)
     if expected is None:expected=read(RESULTS/f'summary-sa-{name}.json')['trace']
     if digest(path)!=expected:raise ValueError('Trace mismatch')
-    r=read(RUNS/f"{data['label']}.json")
+    from Field.sa_roads import audit
+    with road_nav()as nav:r,survey=audit(data,nav)
     s=np.array([v for v in data['skeleton']if v[0]>=data['transition']and v[0]<data['dismount']and v[11]])
     a=np.zeros((len(s),11));a[:,1:3]=s[:,2:4];a[:,4]=s[:,8];a[:,0]=s[:,0]
     dd=np.r_[0,np.linalg.norm(np.diff(a[:,1:3],axis=0),axis=1)]
@@ -20,7 +21,6 @@ def inspect(name,*,expected=None):
         if key in ['a','d']:a[s[:,0]>=t,10]=state*(1 if key=='a'else-1)
     ref=Arc(r['road']);axis=Axis(ref)
     shape=axis_score(ref,a)
-    with road_nav()as nav:_,survey,_=observe(r['survey'],nav)
     side=np.c_[np.sin(a[:,4]),-np.cos(a[:,4])]
     fwd=np.c_[np.cos(a[:,4]),np.sin(a[:,4])]
     points=[a[:,1:3]+x*side+y*fwd for x in (-HALF,0.,HALF)for y in (-BIKE['size'][1]/2,0,BIKE['size'][1]/2)]

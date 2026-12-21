@@ -221,8 +221,8 @@ def grade(data):
         speed=stats(speed),endSpeed=scale(speed[-1]),furthest=scale(q),arrived=complete,vision=pose,
         steer=sum(k in ('a','d') and down for _,k,down in data['keys']),plannedTurns=ride.turns())
     if data['label']!='original':
-        road=read(RUNS/(data['label']+'.json'))
-        with road_nav() as nav:_,survey,_=survey_road(road['survey'],nav)
+        from Field.sa_roads import audit
+        with road_nav() as nav:road,survey=audit(data,nav)
         # Actor centre approximates the bike centre here. The camera is not the chassis.
         trace=np.zeros((len(x),8));trace[:,1:3]=a;trace[:,4]=x[:,8];trace[:,7]=dist
         out['paint']=paint_inspection(trace,Arc(road['road']),road['sections'],survey)

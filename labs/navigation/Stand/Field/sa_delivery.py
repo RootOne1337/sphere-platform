@@ -62,7 +62,9 @@ def live_command(page,cam,bank,name,roads,nav,surface,vehicles,goals,video):
         foot,_,seed=found
         origin=foot.pos.copy()
         origin[2]-=1.56
-        path,line,meta=dispatch(nav,surface,roads,origin.tolist(),vehicles,goals)
+        if hasattr(roads,'solve'):
+            path,line,meta=roads.solve(nav,surface,origin.tolist(),vehicles,goals)
+        else:path,line,meta=dispatch(nav,surface,roads,origin.tolist(),vehicles,goals)
         if hasattr(bank,'scene'):
             if foot.scene is not bank.scene:raise ValueError('Different map references')
             foot.scene.corridor=dict(prefetched=False,wait=0.,reuse='resident world')
@@ -75,7 +77,8 @@ def live_command(page,cam,bank,name,roads,nav,surface,vehicles,goals,video):
                 video=video,requested=goals,inventory=vehicles)
     return data,clock
 
-def delivery(name,zone,goals,hour,weather,video=False,world=False):
+def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False):
+    if network and not world:raise ValueError('Dynamic routing requires the global visual map')
     if not re.fullmatch('[a-z0-9-]+',name)or any((NATIVE/f'{name}{z}').exists()for z in ('.json','.webm','-reject.json')):raise ValueError(name)
     if zone not in SETUPS:raise ValueError(zone)
     stocks={k:pickup(k)for k in SETUPS}
@@ -84,13 +87,14 @@ def delivery(name,zone,goals,hour,weather,video=False,world=False):
     setup.update(scenario('delivery',stocks[zone],hour,weather,traffic_test=True)[0])
     # Dispose of all fixture paths and labels before the first image is captured.
     del stocks
-    roads=road_index()
+    from Field.sa_roads import Streets,road_nav
     volumes()
     bank=visual_bank(not world,1,None if world else np.vstack([fixtures(),STANDS]))
     obs=Observer()
     import contextlib
     life=contextlib.closing(bank)if hasattr(bank,'close')else contextlib.nullcontext()
-    with life,walking_mesh()as nav,pavement(nav)as surface,run('range',overlay=setup,observe=obs,bone=True,materials=Ground())as page:
+    with life,road_nav()as mesh,walking_mesh()as nav,pavement(nav)as surface,run('range',overlay=setup,observe=obs,bone=True,materials=Ground())as page:
+        roads=Streets(mesh)if network else road_index()
         page.keyboard.press('F8',delay=78);page.wait_for_timeout(720)
         select_lens(page,1);cam=WideCamera(page,1)
         data,clock=live_command(page,cam,bank,name,roads,nav,surface,positions,goals,video)
@@ -112,9 +116,10 @@ if __name__=='__main__':
     parser.add_argument('--weather',type=int,default=1)
     parser.add_argument('--world',action='store_true')
     parser.add_argument('--video',action='store_true')
+    parser.add_argument('--network',action='store_true')
     opt=parser.parse_args()
     if not re.fullmatch('[a-z0-9-]+',opt.name):raise ValueError('Invalid trial id')
     if not opt.zone:score_mission(opt.name)
     else:
         task=TASKS[opt.zone]
-        delivery(opt.name,opt.zone,opt.go or [*task['via'],task['goal']],opt.hour,opt.weather,opt.video,opt.world)
+        delivery(opt.name,opt.zone,opt.go or [*task['via'],task['goal']],opt.hour,opt.weather,opt.video,opt.world or opt.network,opt.network)
