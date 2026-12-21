@@ -134,10 +134,18 @@ def traverse(page,cam,v,line,route,name,video):
         expected=np.array(line.p[0])+[0.,0.,1.5]
         for _ in range(3):
             t,im=cam.get()
-            headings=cylinder(v.scene,im,expected,line.heading(0.,2.),TILT,span=128)
-            az=headings[0][0]if headings[0][1]>.11 else line.heading(0.,2.)
-            bike=Rider(v.scene,expected,az)
-            if bike.update(im,t-origin,set()) and bike.last['inliers']>=55 and bike.last['ratio']>.68:break
+            facing=line.heading(0.,2.)
+            headings=cylinder(v.scene,im,expected,facing,TILT,span=128)
+            # A single pole near a retaining wall can cause a stronger but incorrect yaw peak.
+            # The parked bearing is only a proposal. Always require a pair of geometric checks.
+            choices=[facing]+[x for x,c in headings if c>.085]+[facing-.17,facing+.17]
+            for az in choices:
+                bike=Rider(v.scene,expected,az)
+                if not bike.update(im,t-origin,set())or bike.last['inliers']<55 or bike.last['ratio']<=.68:continue
+                match=alignment(v.scene,im,bike.eye,bike.yaw,TILT,384)
+                if valid(match,True)and np.linalg.norm(match['shift'][:3])<.09:break
+            else:continue
+            break
         else:
             cv2.imwrite(str(NATIVE/f'{name}-seat.jpg'),im)
             return done('seat unconfirmed')
@@ -255,6 +263,11 @@ def mixed(name,label,start,metres,video=False,world=False,hour=12,weather=1,opti
         data,origin=traverse(page,cam,foot,line,route,name,video)
         data.update(name=name,label=label,start=start,path=line.p,seed=seed,goal=route['end'],status=status(page),
                   video=video,meta=meta,**obs.export(origin))
+        # A map sample may be a numpy scalar. Keep I/O failures separate from motion results.
+        for sequence in (data['rows'],data['foot'],data['tail']):
+            for item in sequence:
+                for k,v in item.items():
+                    if isinstance(v,np.generic):item[k]=v.item()
         write(NATIVE/(name+'.json'),data)
     return rescore(name)
 

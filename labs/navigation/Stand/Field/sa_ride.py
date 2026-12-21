@@ -27,10 +27,25 @@ def course(label,start,dist):
     for leg,q in zip(route['legs'],paths):leg.update(path=q,length=length(q))
     return route,ride
 
+def curvature(line,s):
+    lo=limit(s-1.55,0.,line.total);hi=limit(s+1.55,0.,line.total)
+    if hi-lo<1.6:return 0.
+    return angle(line.heading(hi,1.35)-line.heading(lo,1.35))/(hi-lo)
+
+def corner(line,s,speed):
+    # Check the curve itself, including at the exit where the chord can already look straight.
+    rates=[curvature(line,s+d)for d in (-1.,1.,3.,5.,7.,9.)]
+    sharp=max(rates,key=abs)
+    near=max(rates[0:4],key=abs)
+    cap=math.sqrt(3.0/max(.022,abs(sharp)))
+    return sharp,near,limit(cap,3.3,7.7)
+
 def command(page,cam,v,line,name,rows,origin,changes,limit_s):
     # The lane is measured in world coordinates. Visual pose drives all steering and speed changes.
     held=set();s=0.;last=time.perf_counter();progress=0.;driving=0;free=origin;stopped=None
     started=time.perf_counter();next_image=0.;count=0
+    from collections import deque
+    recent=deque(maxlen=13)
     loader=None
     if line.total>320:
         loader=Tracker(dict(eye=v.eye.tolist(),heading=v.yaw,pitch=v.pitch),v.scene)
@@ -39,6 +54,7 @@ def command(page,cam,v,line,name,rows,origin,changes,limit_s):
         while time.perf_counter()-started<limit_s:
             step=time.perf_counter()
             t,im=cam.get();dt=t-origin
+            recent.append(im)
             ok=v.update(im,dt,held)
             now=time.perf_counter()
             lag=now-t
@@ -57,14 +73,18 @@ def command(page,cam,v,line,name,rows,origin,changes,limit_s):
                 remain=line.total-s
                 if s-progress>.52:last=t;progress=s
                 speed=max(0.,v.speed)
+                sharp,near,curve_limit=corner(line,s,speed)
+                tight=bool(abs(near)>.105)
                 look=limit(2.6+speed*.49,3.,8.)
+                if tight:look=limit(1.95+speed*.48,3.3,4.35)
                 turn=abs(angle(line.heading(s+look+4.,3.5)-line.heading(s,3.)))
                 aim=longitude(pos,line.at(s+look))
                 e=angle(aim-v.yaw)
-                target=limit(7.7-turn*6.,4.4,7.7)
+                target=min(curve_limit,limit(7.7-turn*6.,4.4,7.7))
                 desire=min(target,math.sqrt(max(0.,17.*(remain-.70))))
                 anticipate=e-v.rot*(.25+lag)
-                row.update(s=scale(s),lateral=scale(lateral),course=scale(e),aim=scale(aim),target=scale(desire))
+                row.update(s=scale(s),lateral=scale(lateral),course=scale(e),aim=scale(aim),target=scale(desire),
+                           peak=scale(sharp),near=scale(near),tight=tight,look=scale(look))
                 if d>2.32:return 'off lane'
                 if t-last>3.5 and remain>1.8:return 'no progress'
                 if lag>.25:return 'stale frame'
@@ -77,7 +97,17 @@ def command(page,cam,v,line,name,rows,origin,changes,limit_s):
                         keys.append('s')
                     elif speed<desire-.25 and remain>1.3:keys.append('w')
                     if remain>1.7 and speed>1.1:
-                        if t>free and abs(anticipate)>.047 and e*anticipate>0.:
+                        if tight:
+                            # A 4 m radius needs sustained steering. The straight-line pulse
+                            # limiter previously capped the response near 12 degrees per second.
+                            delta=e-v.rot*(.205+lag)
+                            row['steerPredict']=scale(delta)
+                            if abs(delta)>.060 and delta*e>0:
+                                driving=1 if delta>0 else -1
+                                keys.append('a'if driving>0 else'd')
+                                free=t+.16
+                            else:driving=0
+                        elif t>free and abs(anticipate)>.047 and e*anticipate>0.:
                             driving=1 if anticipate>0 else -1
                             keys.append('a'if driving>0 else'd')
                             free=t+.29
@@ -93,6 +123,8 @@ def command(page,cam,v,line,name,rows,origin,changes,limit_s):
     finally:
         buttons(page,[],held,origin,changes)
         if loader:loader.close()
+        if rows and (not rows[-1]['accepted']or abs(rows[-1].get('lateral',0.))>1.8):
+            np.savez(NATIVE/f'{name}-lost.npz',**{f'v{j}':cv2.imencode('.png',im,[cv2.IMWRITE_PNG_COMPRESSION,1])[1]for j,im in enumerate(recent)})
 
 def traverse(page,cam,foot,ride,route,name,video):
     origin=time.perf_counter();changes=[];walk=[];rows=[]
