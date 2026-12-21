@@ -10,6 +10,7 @@ struct Eye {
     active: bool,
     pitch: f32,
     offset: f32,
+    scan: Option<u32>,
 }
 
 impl Eye {
@@ -60,6 +61,23 @@ impl Eye {
             let x = head.pos.x + h.cos() * nose;
             let y = head.pos.y + h.sin() * nose;
             let z = head.pos.z + 0.050;
+            // An operator look-around turns the view only. It never advances the avatar.
+            if let Some(start) = self.scan {
+                let t = world.time_ms.wrapping_sub(start) as f32 * 0.001;
+                let end = 3.48_f32;
+                let ramp = 0.20_f32;
+                let s = if t < ramp {
+                    0.5 * t * t / ramp
+                } else if t < end - ramp {
+                    t - 0.5 * ramp
+                } else if t < end {
+                    end - ramp - 0.5 * (end - t) * (end - t) / ramp
+                } else {
+                    self.scan = None;
+                    end - ramp
+                };
+                h -= core::f32::consts::TAU * s / (end - ramp);
+            }
             let aim_x = x + 7.0 * h.cos();
             let aim_y = y + 7.0 * h.sin();
             // The camera is derived exclusively from the live head bone. No route or idle animation.
@@ -126,7 +144,11 @@ impl Mod for Eye {
     fn event(&mut self, event: Event) {
         match event {
             Event::FrameBegin(_) => self.sample(),
+            Event::KeyDown(0x76) if self.active && self.scan.is_none() => {
+                self.scan = Some(self.time);
+            }
             Event::KeyDown(0x77) => {
+                self.scan = None;
                 self.active = true;
                 self.yaw = None;
                 self.offset = 0.165;

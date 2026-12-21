@@ -97,11 +97,16 @@ def polar(images,headings,pitch,az=144,elevations=PITCH,focal=F):
         if ok.any():
             p=cv2.remap(frame,x.astype('f'),y.astype('f'),cv2.INTER_LINEAR)
             pixels[ok]=p[ok,::-1];win[ok]=depth[ok]
+    # A narrow-FOV stitched sweep cannot see zenith and ground. Only use measured rays.
+    if hasattr(headings,'latitude'):
+        lo,hi=headings.latitude
+        win[(lat<lo)|(lat>hi)]=0
     return pixels,win>0
 
 def covered_views(images,calibrated=None):
     if calibrated is not None:return images,*calibrated
     _,data,_=observed_views(images,F,reconnect=True)
+    if not len(data['sourceIds'])or data['sourceIds'][0]!=0:raise ValueError('missing_reference_view')
     if data['maxGapDeg']>113:raise ValueError('incomplete_sweep')
     return [images[j]for j in data['sourceIds']],np.radians(data['relativeDeg']),data['pitch']
 
