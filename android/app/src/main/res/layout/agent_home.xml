@@ -1,0 +1,64 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/homeScroll" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fitsSystemWindows="true" android:fillViewport="true">
+    <LinearLayout android:id="@+id/homeContent" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingStart="18dp" android:paddingEnd="18dp" android:paddingBottom="22dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="72dp" android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:layout_width="40dp" android:layout_height="40dp" android:layout_marginEnd="8dp"
+                android:src="@drawable/ic_sphere" android:importantForAccessibility="no" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:orientation="vertical">
+                <TextView style="@style/HomeText" android:text="@string/app_name" android:textSize="19sp" />
+                <TextView android:id="@+id/agentVersion" style="@style/HomeText.Secondary" android:textSize="12sp"
+                    android:layout_marginTop="2dp" />
+            </LinearLayout>
+            <ImageButton android:id="@+id/showDiagnostics" android:layout_width="48dp" android:layout_height="48dp"
+                android:contentDescription="@string/health_diag_show" android:src="@drawable/home_pulse"
+                android:background="?attr/selectableItemBackgroundBorderless"/>
+            <ImageButton android:id="@+id/appSettings" android:layout_width="48dp" android:layout_height="48dp"
+                android:contentDescription="@string/dashboard_settings" android:src="@drawable/home_settings"
+                android:background="?attr/selectableItemBackgroundBorderless"/>
+        </LinearLayout>
+        <TextView android:id="@+id/compatNote" style="@style/HomeText.Secondary" android:layout_marginBottom="16dp"
+            android:textColor="#FFD099" android:text="@string/dashboard_legacy" android:visibility="gone" />
+        <LinearLayout android:id="@+id/homeColumns" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical">
+            <LinearLayout android:id="@+id/homeSummary" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical">
+                <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:background="@drawable/home_link" android:minHeight="136dp">
+                    <ImageView android:id="@+id/linkArt" android:layout_gravity="end|center_vertical"
+                        android:layout_width="110dp" android:layout_height="110dp" android:layout_marginEnd="10dp"
+                        android:importantForAccessibility="no" android:src="@drawable/home_orbit" />
+                    <LinearLayout android:id="@+id/linkContent" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:padding="19dp" android:layout_gravity="center_vertical"
+                        android:orientation="vertical">
+                        <TextView style="@style/HomeText.Overline" android:text="@string/dashboard_title" />
+                        <TextView android:id="@+id/linkStatus" style="@style/HomeText" android:textSize="26sp"
+                            android:layout_marginTop="10dp" android:accessibilityLiveRegion="polite" />
+                        <TextView android:id="@+id/linkEndpoint" style="@style/HomeText.Secondary"
+                            android:textColor="#C8DFFF" android:layout_marginTop="6dp" android:ellipsize="middle"
+                            android:singleLine="true" />
+                        <com.google.android.material.button.MaterialButton android:id="@+id/reconnect"
+                            style="@style/HomeAction" android:layout_marginTop="4dp" android:textColor="#FFFFFF"
+                            android:visibility="gone" android:text="@string/dashboard_retry" />
+                    </LinearLayout>
+                </FrameLayout>
+                <LinearLayout android:id="@+id/details" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="14dp" android:orientation="vertical"
+                    android:background="@drawable/home_panel" android:padding="18dp">
+                    <TextView android:id="@+id/deviceModel" style="@style/HomeText.Heading"
+                        android:maxLines="2" android:ellipsize="end" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/accessPanel" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="16dp">
+                <TextView style="@style/HomeText.Heading" android:text="@string/dashboard_actions" />
+                <LinearLayout android:id="@+id/accessRows" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical"
+                    android:background="@drawable/home_panel" android:paddingTop="4dp" android:paddingBottom="4dp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

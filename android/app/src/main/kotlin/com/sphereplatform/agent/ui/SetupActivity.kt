@@ -1,11 +1,10 @@
 package com.sphereplatform.agent.ui
 
+import android.Manifest
 import android.content.Intent
-import android.net.Uri
+import androidx.activity.result.contract.ActivityResultContracts
 import android.os.Build
 import android.os.Bundle
-import android.os.PowerManager
-import android.provider.Settings
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
@@ -25,7 +24,6 @@ import com.sphereplatform.agent.provisioning.DeviceRegistrationClient
 import com.sphereplatform.agent.provisioning.RegistrationException
 import com.sphereplatform.agent.provisioning.ZeroTouchProvisioner
 import com.sphereplatform.agent.service.ServiceWatchdog
-import com.sphereplatform.agent.service.SphereAgentService
 import com.sphereplatform.agent.store.AuthTokenStore
 import com.sphereplatform.agent.workers.AutoEnrollmentWorker
 import dagger.hilt.android.AndroidEntryPoint
@@ -53,8 +51,7 @@ import javax.inject.Inject
  *
  * После энролмента:
  * - Сохраняет server URL, device_id, JWT (access + refresh) в [AuthTokenStore].
- * - Запрашивает exemption от battery optimization для 24/7 работы.
- * - Запускает [SphereAgentService].
+ * - Показывает состояние службы и доступные пользователю разрешения.
  */
 @AndroidEntryPoint
 class SetupActivity : AppCompatActivity() {
@@ -63,6 +60,12 @@ class SetupActivity : AppCompatActivity() {
     @Inject lateinit var httpClient: OkHttpClient
     @Inject lateinit var provisioner: ZeroTouchProvisioner
     @Inject lateinit var registrationClient: DeviceRegistrationClient
+
+    @Inject lateinit var dashboardFactory: javax.inject.Provider<AgentDashboard>
+    private var dashboard: AgentDashboard? = null
+    private val requestNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        dashboard?.refreshPermissions()
+    }
 
     private lateinit var tilServerUrl: TextInputLayout
     private lateinit var tilApiKey: TextInputLayout
@@ -88,6 +91,12 @@ class SetupActivity : AppCompatActivity() {
         }
 
         setContentView(R.layout.activity_setup)
+        protectSystemBars(findViewById(R.id.setupScroll))
+        val form = findViewById<View>(R.id.enrollContent)
+        val maxWidth = (512 * resources.displayMetrics.density).toInt()
+        if (resources.displayMetrics.widthPixels > maxWidth) {
+            form.layoutParams = form.layoutParams.apply { width = maxWidth }
+        }
         bindViews()
 
         // A background retry may complete while this screen still shows a network error.
@@ -102,8 +111,10 @@ class SetupActivity : AppCompatActivity() {
         // Выносим в IO-корутину через lifecycleScope.
         lifecycleScope.launch {
             val autoConfig = withContext(Dispatchers.IO) { provisioner.discoverConfig() }
+            if (dashboard != null) return@launch
             if (autoConfig != null) {
-                showStatus("Auto-provision via ${autoConfig.source}…", isError = false)
+                etServerUrl.setText(autoConfig.serverUrl)
+                showStatus(getString(R.string.setup_discovering), isError = false)
                 setLoading(true)
                 performAutoEnroll(autoConfig)
                 return@launch
@@ -135,9 +146,11 @@ class SetupActivity : AppCompatActivity() {
         chipVersion  = findViewById(R.id.chipVersion)
         tvDeviceInfo = findViewById(R.id.tvDeviceInfo)
 
-        chipVersion.text = "v${BuildConfig.VERSION_NAME}"
-        tvDeviceInfo.text = "${Build.MANUFACTURER} ${Build.MODEL} \u00b7 Android ${Build.VERSION.RELEASE}"
+        chipVersion.text = getString(R.string.agent_version, BuildConfig.VERSION_NAME)
+        val name = deviceLabel(Build.MANUFACTURER, Build.MODEL) ?: getString(R.string.dashboard_device)
+        tvDeviceInfo.text = getString(R.string.agent_device_info, name, Build.VERSION.RELEASE)
 
+        etServerUrl.setText(BuildConfig.DEFAULT_SERVER_URL)
         btnEnroll.setOnClickListener { onEnrollClicked() }
     }
 
@@ -153,7 +166,7 @@ class SetupActivity : AppCompatActivity() {
         // Если autoRegister включён и API-ключ пуст (config_endpoint) → авто-регистрация
         if (config.autoRegisterEnabled && config.apiKey.isBlank()) {
             setLoading(false)
-            showStatus("Auto-register: no enrollment key bound to this configuration.", isError = true)
+            showStatus(getString(R.string.setup_missing_key), isError = false)
             return
         }
 
@@ -165,7 +178,7 @@ class SetupActivity : AppCompatActivity() {
 
         // Есть server_url но нет API-ключа и нет autoRegister → ручной ввод
         setLoading(false)
-        showStatus("Server found (${config.source}), enter API key manually.", isError = false)
+        showStatus(getString(R.string.setup_missing_key), isError = false)
     }
 
     /**
@@ -190,7 +203,6 @@ class SetupActivity : AppCompatActivity() {
                 "Auto-enrolled: ${reg.name} (${if (reg.isNew) "new" else "existing"})",
                 isError = false,
             )
-            requestIgnoreBatteryOptimization()
             launchAgent()
             return
         }
@@ -203,18 +215,17 @@ class SetupActivity : AppCompatActivity() {
             return
         }
 
-        val msg = ex?.message ?: "unknown"
-        Timber.w("Auto-enrollment failed: $msg")
-        showAutoEnrollmentFailure(ex, "Auto-provision failed (${config.source}): $msg")
+        showAutoEnrollmentFailure(ex)
     }
 
-    private fun showAutoEnrollmentFailure(error: Throwable?, message: String) {
+    private fun showAutoEnrollmentFailure(error: Throwable?) {
+        if (error is CancellationException) throw error
         val retryable = error is IOException || (error is RegistrationException &&
             (error.httpCode == 408 || error.httpCode == 429 || error.httpCode in 500..599))
         if (retryable) {
             AutoEnrollmentWorker.schedule(this)
-            showStatus("$message. Automatic retry is active; keep the app installed.", isError = true)
-        } else showStatus("$message. Check enrollment configuration.", isError = true)
+            showStatus(getString(R.string.setup_retry), isError = true)
+        } else showStatus(getString(R.string.setup_connect_failed), isError = true)
     }
 
     /**
@@ -229,19 +240,17 @@ class SetupActivity : AppCompatActivity() {
             authStore.saveServerRoutes(config.serverUrl, config.fallbackServerUrl)
             authStore.saveApiKey(config.apiKey)
             authStore.saveDeviceId(deviceId)
-            showStatus("Auto-enrolled successfully (legacy)", isError = false)
-            requestIgnoreBatteryOptimization()
+            showStatus(getString(R.string.setup_status_success), isError = false)
             launchAgent()
         } else {
-            val msg = result.exceptionOrNull()?.message ?: "unknown"
-            Timber.w("Legacy auto-enrollment failed: $msg")
-            showStatus("Auto-provision failed (${config.source}): $msg.", isError = true)
+            showAutoEnrollmentFailure(result.exceptionOrNull())
         }
     }
 
     // ── Deep-link (sphere://enroll?server=…&key=…&device=…) ───────────────
 
     private fun handleEnrollIntent(intent: Intent?) {
+        if (dashboard != null || !btnEnroll.isEnabled) return
         val data = intent?.data ?: return
         if (data.scheme != "sphere" || data.host != "enroll") return
 
@@ -249,24 +258,12 @@ class SetupActivity : AppCompatActivity() {
         val key    = data.getQueryParameter("key")?.takeIf { it.isNotBlank() } ?: return
         val device = data.getQueryParameter("device")
 
-        Timber.i("SetupActivity: deep-link enroll, server=$server")
-
-        if (::etServerUrl.isInitialized) {
-            etServerUrl.setText(server)
-            etApiKey.setText(key)
-            etDeviceId.setText(device ?: "")
-        } else {
-            // Views not yet inflated — start enrollment directly
-            setContentView(R.layout.activity_setup)
-            bindViews()
-            etServerUrl.setText(server)
-            etApiKey.setText(key)
-            etDeviceId.setText(device ?: "")
-        }
-        onEnrollClicked()
+        etServerUrl.setText(server)
+        etApiKey.setText(key)
+        etDeviceId.setText(device ?: "")
+        // An external deep link may prefill the form but cannot authorize a new server.
+        showStatus(getString(R.string.setup_initial), isError = false)
     }
-
-    // ── Manual enrollment ─────────────────────────────────────────────────
 
     private fun onEnrollClicked() {
         val serverUrl = etServerUrl.text?.toString()?.trim() ?: ""
@@ -294,54 +291,53 @@ class SetupActivity : AppCompatActivity() {
         showStatus(getString(R.string.setup_status_connecting), isError = false)
 
         lifecycleScope.launch {
-            // Пробуем авто-регистрацию через DeviceRegistrationClient
-            val regResult = runCatching {
-                registrationClient.register(
-                    serverUrl = serverUrl,
-                    enrollmentApiKey = apiKey,
-                )
-            }
-
-            if (regResult.isSuccess) {
-                setLoading(false)
-                val reg = regResult.getOrThrow()
-                showStatus(
-                    getString(R.string.setup_status_success) + " (${reg.name})",
-                    isError = false,
-                )
-                requestIgnoreBatteryOptimization()
-                launchAgent()
-                return@launch
-            }
-
-            // Fallback: если 403 (нет device:register) → legacy enroll
-            val ex = regResult.exceptionOrNull()
-            if (ex is RegistrationException && ex.httpCode == 403) {
-                Timber.d("Manual enroll: API key lacks device:register, using legacy flow")
-                val legacyDeviceId = deviceId ?: UUID.randomUUID().toString()
-                val legacyResult = runCatching {
-                    verifyCredentials(serverUrl, apiKey, legacyDeviceId)
+            val alreadyRegistered = authStore.reuseEnrollmentOrEnroll {
+                // Пробуем авто-регистрацию через DeviceRegistrationClient
+                val regResult = runCatching {
+                    registrationClient.register(
+                        serverUrl = serverUrl,
+                        enrollmentApiKey = apiKey,
+                    )
                 }
-                setLoading(false)
-                if (legacyResult.isSuccess) {
-                    showStatus(getString(R.string.setup_status_success), isError = false)
-                    authStore.saveServerUrl(serverUrl)
-                    authStore.saveApiKey(apiKey)
-                    authStore.saveDeviceId(legacyDeviceId)
-                    requestIgnoreBatteryOptimization()
+
+                if (regResult.isSuccess) {
+                    setLoading(false)
+                    val reg = regResult.getOrThrow()
+                    showStatus(
+                        getString(R.string.setup_status_success) + " (${reg.name})",
+                        isError = false,
+                    )
                     launchAgent()
-                } else {
-                    val msg = legacyResult.exceptionOrNull()?.message ?: "unknown error"
-                    Timber.w("Legacy enrollment failed: $msg")
-                    showStatus(getString(R.string.setup_error_connect, msg), isError = true)
+                    return@reuseEnrollmentOrEnroll
                 }
-                return@launch
-            }
 
-            setLoading(false)
-            val msg = ex?.message ?: "unknown error"
-            Timber.w("Enrollment failed: $msg")
-            showStatus(getString(R.string.setup_error_connect, msg), isError = true)
+                // Fallback: если 403 (нет device:register) → legacy enroll
+                val ex = regResult.exceptionOrNull()
+                if (ex is RegistrationException && ex.httpCode == 403) {
+                    Timber.d("Manual enroll: API key lacks device:register, using legacy flow")
+                    val legacyDeviceId = deviceId ?: UUID.randomUUID().toString()
+                    val legacyResult = runCatching {
+                        verifyCredentials(serverUrl, apiKey, legacyDeviceId)
+                    }
+                    setLoading(false)
+                    if (legacyResult.isSuccess) {
+                        showStatus(getString(R.string.setup_status_success), isError = false)
+                        authStore.saveServerUrl(serverUrl)
+                        authStore.saveApiKey(apiKey)
+                        authStore.saveDeviceId(legacyDeviceId)
+                        launchAgent()
+                    } else {
+                        legacyResult.exceptionOrNull()?.let { if (it is CancellationException) throw it }
+                        showStatus(getString(R.string.setup_connect_failed), isError = true)
+                    }
+                    return@reuseEnrollmentOrEnroll
+                }
+
+                setLoading(false)
+                if (ex is CancellationException) throw ex
+                showStatus(getString(R.string.setup_connect_failed), isError = true)
+            }
+            if (alreadyRegistered) launchAgent()
         }
     }
 
@@ -367,29 +363,36 @@ class SetupActivity : AppCompatActivity() {
 
     // ── Post-enrollment ───────────────────────────────────────────────────
 
-    private fun requestIgnoreBatteryOptimization() {
-        val pm = getSystemService(PowerManager::class.java)
-        if (!pm.isIgnoringBatteryOptimizations(packageName)) {
-            runCatching {
-                startActivity(
-                    Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                        data = Uri.parse("package:$packageName")
-                    }
-                )
-            }
-        }
-    }
-
     private fun launchAgent() {
-        // Отмечаем enrollment для ServiceWatchdog (гарантия перезапуска после kill)
+        if (isFinishing || isDestroyed || dashboard != null) return
+        if (::etApiKey.isInitialized) {
+            hideKeyboard()
+            etApiKey.text?.clear()
+        }
         ServiceWatchdog.markEnrolled(this)
         ServiceWatchdog.schedule(this)
-
-        SphereAgentService.start(this)
-        finish()
+        val home = dashboardFactory.get()
+        dashboard = home
+        home.display(this) {
+            if (Build.VERSION.SDK_INT >= 33) requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        protectSystemBars(findViewById(R.id.homeScroll))
     }
 
-    // ── UI helpers ────────────────────────────────────────────────────────
+    private fun protectSystemBars(view: View) {
+        if (Build.VERSION.SDK_INT < 35) return
+        view.fitsSystemWindows = false
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(view) { root, windowInsets ->
+            val inset = windowInsets.getInsets(
+                androidx.core.view.WindowInsetsCompat.Type.systemBars() or
+                    androidx.core.view.WindowInsetsCompat.Type.displayCutout() or
+                    androidx.core.view.WindowInsetsCompat.Type.ime()
+            )
+            root.setPadding(inset.left, inset.top, inset.right, inset.bottom)
+            windowInsets
+        }
+        androidx.core.view.ViewCompat.requestApplyInsets(view)
+    }
 
     private fun setLoading(loading: Boolean) {
         btnEnroll.isEnabled = !loading
@@ -400,14 +403,14 @@ class SetupActivity : AppCompatActivity() {
         cardStatus.visibility = View.VISIBLE
         tvStatus.text = msg
         tvStatus.setTextColor(
-            if (isError) getColor(R.color.brand_error) else getColor(R.color.brand_primary_light)
+            androidx.core.content.ContextCompat.getColor(this, if (isError) R.color.brand_error else R.color.brand_primary_light)
         )
     }
 
     private fun hideKeyboard() {
         currentFocus?.let { view ->
-            val imm = getSystemService(InputMethodManager::class.java)
-            imm.hideSoftInputFromWindow(view.windowToken, 0)
+            val imm = androidx.core.content.ContextCompat.getSystemService(this, InputMethodManager::class.java)
+            imm?.hideSoftInputFromWindow(view.windowToken, 0)
         }
     }
 }

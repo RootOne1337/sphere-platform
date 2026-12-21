@@ -1,0 +1,28 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:clipToPadding="false" android:paddingStart="20dp" android:paddingEnd="20dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingTop="18dp" android:paddingBottom="8dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="10dp"
+                android:src="@drawable/home_pulse" android:importantForAccessibility="no" />
+            <TextView style="@style/HomeText" android:layout_width="0dp" android:layout_weight="1"
+                android:textSize="20sp" android:text="@string/health_diagnostics" />
+            <ImageButton android:id="@+id/healthRefresh" android:layout_width="48dp" android:layout_height="48dp"
+                android:contentDescription="@string/health_refresh" android:src="@drawable/home_refresh"
+                android:background="?attr/selectableItemBackgroundBorderless"/>
+        </LinearLayout>
+        <TextView android:id="@+id/healthVersion" style="@style/HomeText.Secondary" android:textSize="13sp"
+            android:layout_marginTop="4dp" android:layout_marginBottom="16dp" />
+        <LinearLayout android:id="@+id/healthRows" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" />
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/brand_outline"
+            android:layout_marginTop="14dp" android:layout_marginBottom="16dp"/>
+        <TextView style="@style/HomeText.Overline" android:text="@string/health_brief" android:layout_marginBottom="8dp"/>
+        <LinearLayout android:id="@+id/healthHistory" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" />
+        <TextView style="@style/HomeText.Secondary" android:textSize="12sp" android:text="@string/health_diag_hint"
+            android:layout_marginTop="14dp"/>
+    </LinearLayout>
+</ScrollView>

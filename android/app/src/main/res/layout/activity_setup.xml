@@ -4,66 +4,39 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/brand_background"
+    android:id="@+id/setupScroll"
+    android:fitsSystemWindows="true"
     android:fillViewport="true">
 
     <LinearLayout
+        android:id="@+id/enrollContent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
         android:orientation="vertical"
-        android:paddingHorizontal="24dp"
-        android:paddingBottom="32dp">
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="24dp">
 
-        <!-- ── Header: logo + title + version chip ──────────────────── -->
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center_horizontal"
-            android:layout_marginTop="60dp"
-            android:layout_marginBottom="28dp">
-
-            <ImageView
-                android:layout_width="72dp"
-                android:layout_height="72dp"
-                android:layout_marginBottom="20dp"
-                android:src="@drawable/ic_sphere"
-                android:contentDescription="@string/cd_sphere_logo"
-                android:scaleType="fitCenter" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/setup_title"
-                android:textColor="@color/brand_on_surface"
-                android:textSize="30sp"
-                android:letterSpacing="0.12"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/setup_subtitle"
-                android:textColor="@color/brand_on_surface_muted"
-                android:textSize="13sp"
-                android:letterSpacing="0.04" />
-
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="76dp" android:layout_marginBottom="6dp"
+            android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:layout_width="43dp" android:layout_height="43dp"
+                android:layout_marginEnd="9dp" android:src="@drawable/ic_sphere"
+                android:importantForAccessibility="no" />
+            <TextView style="@style/HomeText" android:layout_width="0dp" android:layout_weight="1"
+                android:text="@string/app_name" android:textSize="19sp" />
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipVersion"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:text="v1.0.0"
-                android:textColor="@color/brand_primary_light"
-                android:textSize="12sp"
-                android:clickable="false"
-                android:focusable="false"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                tools:text="v1.3.0-dev" android:textColor="@color/brand_primary_light"
+                android:textSize="12sp" android:clickable="false" android:focusable="false"
                 app:chipBackgroundColor="@color/brand_surface_container"
-                app:chipStrokeColor="@color/brand_outline"
-                app:chipStrokeWidth="1dp"
+                app:chipStrokeColor="@color/brand_outline" app:chipStrokeWidth="1dp"
                 app:chipMinHeight="28dp" />
-
         </LinearLayout>
 
         <!-- ── Status card (shown on connect / error) ────────────────── -->
@@ -105,17 +78,18 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="17dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="18dp"
+                    android:layout_marginBottom="6dp"
                     android:text="@string/setup_form_title"
                     android:textColor="@color/brand_on_surface"
-                    android:textSize="15sp"
-                    android:textStyle="bold"
-                    android:letterSpacing="0.02" />
+                    android:textSize="20sp"
+                    android:fontFamily="sans-serif-medium" />
+                <TextView style="@style/HomeText.Secondary" android:layout_width="match_parent"
+                    android:layout_marginBottom="16dp" android:text="@string/health_enrollment_hint" />
 
                 <!-- Server URL -->
                 <com.google.android.material.textfield.TextInputLayout
@@ -130,6 +104,7 @@
                         android:id="@+id/etServerUrl"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:textSize="14sp"
                         android:inputType="textUri"
                         android:textColor="@color/brand_on_surface"
                         android:imeOptions="actionNext"
@@ -151,9 +126,11 @@
                         android:id="@+id/etApiKey"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="textVisiblePassword"
+                        android:textSize="14sp"
+                        android:inputType="textPassword"
+                        android:saveEnabled="false"
                         android:textColor="@color/brand_on_surface"
-                        android:fontFamily="monospace"
+                        android:fontFamily="sans-serif"
                         android:imeOptions="actionNext"
                         android:autofillHints="noAutoFill" />
 
@@ -173,9 +150,10 @@
                         android:id="@+id/etDeviceId"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:textSize="14sp"
                         android:inputType="text"
                         android:textColor="@color/brand_on_surface"
-                        android:fontFamily="monospace"
+                        android:fontFamily="sans-serif"
                         android:imeOptions="actionDone"
                         android:autofillHints="noAutoFill" />
 

@@ -75,7 +75,8 @@ class AuthTokenStore @Inject constructor(
     private val tokenMutex = Mutex()
     /** Serializes foreground and background initial enrollment for this store. */
     internal val enrollmentMutex = Mutex()
-    private var serverUrlRevision = 0L
+    @Volatile private var serverUrlRevision = 0L
+    internal fun currentRouteRevision(): Long = serverUrlRevision
     private var credentialRevision = 0L
 
     internal data class RegistrationVersion(val credentials: Long, val routes: Long)
