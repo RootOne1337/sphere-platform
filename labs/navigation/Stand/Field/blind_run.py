@@ -33,7 +33,9 @@ def freeze(tag,version):
         write(path,dict(seal=pin,utc=datetime.now(timezone.utc).isoformat()))
     return digest(path),[r['id']for r in keys]
 def execute(tag='far',version='g7'):
-    if not version.isalnum()or tag!='far':raise ValueError('Unknown test')
+    if (tag,version)not in (('far','g7'),('roam','g8')):raise ValueError('Unknown test')
+    if tag=='roam':from Field.sa_store import Live as Bank
+    else:Bank=Terrain
     path=RUNS/f'{version}-{tag}.json'
     spool=path.with_suffix('.ndjson')
     for file in (path,spool):
@@ -46,7 +48,7 @@ def execute(tag='far',version='g7'):
             row=json.loads(line)
             if row['proof']!=proof or row['id']!=names[len(records)]:raise IOError('Changed trace')
             records.append(dict(id=row['id'],record=row['record']))
-    init=time.perf_counter();bank=Terrain();startup=scale(time.perf_counter()-init)
+    init=time.perf_counter();bank=Bank();startup=scale(time.perf_counter()-init)
     print('fixed',proof,'count',len(names),'resume',len(records),'startup',startup,flush=True)
     with spool.open('ab')as log:
         for i,(name,images)in enumerate(packets(RUNS/tag)):
@@ -72,7 +74,7 @@ def execute(tag='far',version='g7'):
     if any(digest(SOURCE/name)!=sha for name,sha in read(RESULTS/f'summary-seal-{version}-{tag}.json')['seal']['source'].items()):
         raise RuntimeError('Source file changed during inference')
     write(path,records)
-    if records!=read(path):raise RuntimeError('Invalid record')
+    if json.loads(json.dumps(records,allow_nan=False))!=read(path):raise RuntimeError('Invalid record')
     scores=grade_all(tag,records)
     write(path.with_name(path.stem+'-scores.json'),scores)
     summary=report(version,[tag])
@@ -81,4 +83,4 @@ def execute(tag='far',version='g7'):
          grade=summary['cases'][tag],utc=datetime.now(timezone.utc).isoformat())
     save(f'first-{version}-{tag}',proof_summary)
     print('complete',proof_summary['result'],flush=True)
-if __name__=='__main__':execute()
+if __name__=='__main__':execute('roam','g8')if '--roam'in sys.argv else execute()

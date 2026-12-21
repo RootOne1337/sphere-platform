@@ -99,6 +99,9 @@ def locate_sweep_3d(bank,sweep,budget=8.,attempts=8,*,early=True):
             trial,area,okay=prove(scene,h,sweep,allow_sift=(kind!='extra'),floating=True)
         if not okay and getattr(bank,'additional',None) is not None:
             okay=bank.additional(scene,trial,area,sweep)
+        if okay and hasattr(bank,'verified'):
+            okay=bool(bank.verified(trial))
+            if not okay:trial['rejection']='insufficient_measurement_agreement'
         trial_list.append(dict(initial=asdict(h),test=trial,context=area,accept=okay,load=scale(loaded-t),kind=kind))
         if okay:return dict(eye=trial['eye'],heading=trial['heading'],pitch=trial['pitch']),scene
         return None,None

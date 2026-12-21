@@ -14,7 +14,7 @@ import secrets
 ROOT=RUNS/'unseen'
 TICKET=ROOT/'plan.json'
 
-def exclusions(extended=False):
+def exclusions(extended=False,later=False):
     pts=[]
     for name in WALK+KNOWN+PAINT:
         pts.append(np.load(RUNS/(name+'.npz'))['pose'][::15,1:3])
@@ -30,14 +30,19 @@ def exclusions(extended=False):
             rows=read(RUNS/filename)
             if isinstance(rows,dict):rows=rows['cases']
             pts.append([r['pos'][:2]for r in rows])
+    if later:
+        pts.append([r['pos'][:2]for r in read(RUNS/'far/plan.json')['cases']])
+        for path in sorted(RUNS.glob('live-block-*.npz')):
+            with np.load(path)as trace:
+                if 'pose'in trace:pts.append(trace['pose'][::15,1:3])
     return cKDTree(np.vstack(pts))
 
 def plan(seed,n=18,*,root=ROOT,separation=195,prior=120):
     ticket=root/'plan.json'
     if ticket.exists():raise FileExistsError(ticket)
-    if root.name not in ('unseen','far')or root.parent!=RUNS:raise ValueError('Unexpected packet root')
-    prefix='U'if root==ROOT else 'F'
-    avoid=exclusions(extended=root!=ROOT);buildings=landmarks()
+    if root.name not in ('unseen','far','roam')or root.parent!=RUNS:raise ValueError('Unexpected packet root')
+    prefix=dict(unseen='U',far='F',roam='R')[root.name]
+    avoid=exclusions(extended=root!=ROOT,later=root.name=='roam');buildings=landmarks()
     base=np.load(WORLD/'stations.npz')
     q=base['xyz'];mode=base['modes']
     rng=np.random.default_rng(seed)
@@ -49,7 +54,7 @@ def plan(seed,n=18,*,root=ROOT,separation=195,prior=120):
         else:
             # Sparse walkable cells are the limiting stratum. Reserve those first.
             order=[(m,mesh,label,group)for group,count in (('open',16),('mixed',24),('dense',40))
-                for m,mesh,label in meshes for _ in range(count)]
+                for m,mesh,label in meshes for _ in range(count//2 if root.name=='roam'else count)]
             if len(order)!=4*n:raise ValueError(n)
         for m,mesh,label,group in order:
                 for attempt in range(180000 if root!=ROOT else 15000):
@@ -92,7 +97,7 @@ def plan(seed,n=18,*,root=ROOT,separation=195,prior=120):
     return spec
 
 def capture(limit=None,*,root=ROOT):
-    if root.name not in ('unseen','far')or root.parent!=RUNS:raise ValueError('Unexpected packet root')
+    if root.name not in ('unseen','far','roam')or root.parent!=RUNS:raise ValueError('Unexpected packet root')
     if digest(root/'plan.json')!=read(RESULTS/f'summary-{root.name}-plan.json')['plan']:raise ValueError('Plan changed')
     items=read(root/'plan.json')['cases'];received=[]
     if limit:items=items[:limit]
@@ -121,8 +126,9 @@ def prepare(root=ROOT):
     root.mkdir(exist_ok=True)
     if not(root/'plan.json').exists():
         if root==ROOT:plan(secrets.randbits(48))
+        elif root.name=='roam':plan(secrets.randbits(48),20,root=root,separation=120,prior=105)
         else:plan(secrets.randbits(48),40,root=root,separation=125,prior=120)
 if __name__=='__main__':
-    root=RUNS/'far'if '--far'in sys.argv else ROOT
+    root=RUNS/'roam'if '--roam'in sys.argv else RUNS/'far'if '--far'in sys.argv else ROOT
     prepare(root)
     if '--plan'not in sys.argv:capture(root=root)

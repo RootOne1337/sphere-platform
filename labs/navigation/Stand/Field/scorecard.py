@@ -3,7 +3,7 @@ from Field.validation import labels,grade_all,packets
 from Field import *
 from collections import Counter
 
-SETS=dict(departures=16,survey=72,classic=36,**{'blind-v2':24,'holdout-v3':6},retained=5,unseen=72,far=160)
+SETS=dict(departures=16,survey=72,classic=36,**{'blind-v2':24,'holdout-v3':6},retained=5,unseen=72,far=160,roam=80)
 def success(v):
     return v['accepted']and v['distance']<=.5 and v['heading']<=3.
 def metrics(rows):
@@ -35,8 +35,8 @@ def report(version='g5',tags=None):
         if read(fn.with_name(fn.stem+'-scores.json'))!=rows:raise ValueError('Scorer discrepancy')
         c=out['cases'][tag]=dict(**metrics(rows),evidence=digest(fn),misses=[q['id']for q in rows if not success(q)],
             errors=[q for q in rows if q['accepted']and not success(q)])
-        if tag in ('unseen','survey','departures','far'):c.update(weather=groups(rows,'label'))
-        if tag in ('unseen','far'):
+        if tag in ('unseen','survey','departures','far','roam'):c.update(weather=groups(rows,'label'))
+        if tag in ('unseen','far','roam'):
             roster=RUNS/tag
             if digest(roster/'plan.json')!=read(RESULTS/f'summary-{tag}-plan.json')['plan']:raise ValueError('Plan changed')
             if list(lab)!=[name for name,_ in packets(roster)]:raise ValueError('Invalid capture roster')

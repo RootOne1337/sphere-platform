@@ -23,3 +23,7 @@ class Streaming(ExteriorMap):
 
 class Live(Terrain):
     profile=Streaming
+    @staticmethod
+    def verified(trial):
+        q=trial['checks'][-1]
+        return bool(q and q['accepted']and q['ratio']>=.86 and q['residual']<=.40)

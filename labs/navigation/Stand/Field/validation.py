@@ -4,7 +4,7 @@ from Field.context import archived_sweep
 from Field.util_inputs import BATCH,packets
 def data(tag):
     if tag=='departures':yield from packets()
-    elif tag in ('unseen','far'):yield from packets(RUNS/tag)
+    elif tag in ('unseen','far','roam'):yield from packets(RUNS/tag)
     elif tag=='survey':yield from packets(CAPTURE)
     elif tag=='retained':
         for name,images,_ in retained():yield name,images
@@ -18,7 +18,7 @@ def data(tag):
             yield q['id'],read_frames([root/p['path']for p in q['frames']])
 def labels(tag):
     if tag=='departures':cases=read(BATCH/'truth.json')
-    elif tag in ('unseen','far'):cases=read(RUNS/tag/'plan.json')['cases']
+    elif tag in ('unseen','far','roam'):cases=read(RUNS/tag/'plan.json')['cases']
     elif tag=='survey':cases=read(CAPTURE/'truth.json')
     elif tag=='retained':cases=read(RESULTS/'summary-evidence.json')['captures']
     else:
