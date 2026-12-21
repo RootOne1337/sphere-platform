@@ -19,7 +19,17 @@ def correlation(x,y,mask):
     a=x[mask];b=y[mask]
     return float((a@b)/(np.linalg.norm(a)*np.linalg.norm(b)+1.e-7))
 
-def agreement(scene,pose,sweep,bins=16):
+def masked_contrast(pixels,valid):
+    weight=valid.astype('f')
+    raw=pixels@np.array([.30,.55,.15],dtype='f')
+    def average(data,sigma):
+        x=gaussian_filter(data*weight,sigma,mode=('nearest','wrap'))
+        y=gaussian_filter(weight,sigma,mode=('nearest','wrap'))
+        return x/y.clip(.01)
+    residual=average(raw,.66)-average(raw,3.)
+    return residual/np.sqrt(average(residual*residual,3.8)+4.)
+
+def agreement(scene,pose,sweep,bins=16,masked=True):
     t=time.perf_counter();az=784;rows=144
     chosen=pose['heading']
     angles=chosen+np.arange(az)*math.tau/az
@@ -32,8 +42,11 @@ def agreement(scene,pose,sweep,bins=16):
     sensed,visible=polar(sweep.images,sweep.angles,pose['pitch'],az,latitude)
     # Omit invalid sky, depth discontinuities at the range limit, and non-observed sectors.
     valid=(depth>1.6)&(depth<141.)&visible
-    ref[~valid]=0.
-    z=highpass(ref);y=highpass(sensed)
+    if masked:
+        z=masked_contrast(ref,valid);y=masked_contrast(sensed,valid)
+    else:
+        ref[~valid]=0.
+        z=highpass(ref);y=highpass(sensed)
     edge=cv2.erode(valid.astype('u1'),np.ones((5,5),'u1')).astype(bool)
     data=np.abs(z)>.17
     keep=edge&data

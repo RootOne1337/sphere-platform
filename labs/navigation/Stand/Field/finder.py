@@ -9,6 +9,9 @@ def independent_support(context):
     strata=context.get('witnesses')
     if not strata or len(strata)!=4:return False
     far=strata[1]
+    # A repeated pavement can fill all sixteen sectors. Reject a visual contradiction
+    # seen across multiple distant bearings even if the ground score is unanimous.
+    if far['votes']>=3 and not far['confirmed']and (far['total']or 0.)<.08:return False
     covered=(context.get('p10')or 0.)>=.4 and context.get('positive',0)>=15
     distributed=far['confirmed']>=3 and far['strong']>=1 and far['pixels']>=500
     return covered or distributed
