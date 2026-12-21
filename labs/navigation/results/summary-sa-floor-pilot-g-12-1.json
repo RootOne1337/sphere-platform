@@ -1,0 +1,134 @@
+{
+  "metres": 104.1563,
+  "samples": 1696,
+  "spacing": 0.34,
+  "halfWidth": 0.21,
+  "rays": 5088,
+  "missing": 0,
+  "gapLength": 0.0,
+  "highSteps": 0,
+  "heightJump": {
+    "min": 0.0,
+    "p50": 0.0,
+    "p90": 0.0012,
+    "p95": 0.0017,
+    "p99": 0.0032,
+    "max": 0.1502
+  },
+  "centre": {
+    "metres": {
+      "footpath": 7.1247,
+      "other": 9.1603,
+      "road": 87.532,
+      "unsupported": 0.3393,
+      "paving": 0.0,
+      "overlap": 0.0,
+      "confirmed": 7.1247
+    },
+    "segments": {
+      "other": 27,
+      "footpath": 21,
+      "road": 258,
+      "unsupported": 1
+    },
+    "blocked": 28,
+    "roadSamples": [
+      13.23,
+      13.57,
+      13.91,
+      14.25,
+      14.59,
+      14.93,
+      15.27,
+      15.61
+    ],
+    "uncertainSamples": [
+      0.0,
+      0.34,
+      0.68,
+      1.02,
+      1.36,
+      1.7,
+      2.04,
+      2.37
+    ]
+  },
+  "left": {
+    "metres": {
+      "footpath": 7.464,
+      "other": 8.8211,
+      "road": 87.8713,
+      "paving": 0.0,
+      "unsupported": 0.0,
+      "overlap": 0.0,
+      "confirmed": 7.464
+    },
+    "segments": {
+      "other": 26,
+      "footpath": 22,
+      "road": 259
+    },
+    "blocked": 4,
+    "roadSamples": [
+      12.89,
+      13.23,
+      13.57,
+      13.91,
+      14.25,
+      14.59,
+      14.93,
+      15.27
+    ],
+    "uncertainSamples": [
+      0.0,
+      0.34,
+      0.68,
+      1.02,
+      1.36,
+      1.7,
+      2.04,
+      2.37
+    ]
+  },
+  "right": {
+    "metres": {
+      "footpath": 7.464,
+      "other": 9.1603,
+      "road": 87.1928,
+      "unsupported": 0.3393,
+      "paving": 0.0,
+      "overlap": 0.0,
+      "confirmed": 7.464
+    },
+    "segments": {
+      "other": 27,
+      "footpath": 22,
+      "unsupported": 1,
+      "road": 257
+    },
+    "blocked": 47,
+    "roadSamples": [
+      13.57,
+      13.91,
+      14.25,
+      14.59,
+      14.93,
+      15.27,
+      15.61,
+      15.95
+    ],
+    "uncertainSamples": [
+      0.0,
+      0.34,
+      0.68,
+      1.02,
+      1.36,
+      1.7,
+      2.04,
+      2.37
+    ]
+  },
+  "trace": "7004446bbf2da1b7d605b96573e3c56b924fa016f7983aa97f86bde2be5ce2d5",
+  "id": "pilot-g-12-1",
+  "scope": "Centreline and 21 cm margins. Static floor and materials, no assertion about Android. Intervals are classified conservatively by the weakest sample."
+}
