@@ -2,7 +2,7 @@
 
 19 декабря 2026 года · Sphere Navigation 0.4.0 · Эксперимент · P1 · Владелец Sphere Navigation
 
-[Интерактивная проверка](../reports/overview.html) · [Сводка](../results/summary-review.json) · [Повтор 1080p](../results/cycle-k01.webm) · [Хранение](NAV-20261219-001-storage.md)
+Интерактивная проверка (локально `reports/overview.html`) · [Сводка](../results/summary-review.json) · Повтор 1080p (локально `results/cycle-k01.webm`) · [Хранение](NAV-20261219-001-storage.md)
 
 ## Решение
 

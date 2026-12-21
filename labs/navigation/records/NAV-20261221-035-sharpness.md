@@ -2,7 +2,7 @@
 
 21 декабря 2026 года · Sphere Navigation · 0.18.0 · P1 · хранить постоянно
 
-[Все начала видео](../reports/field.html#androidstart) · [Новые измерения](../results/summary-sa-opening-settle-b.json) · [Предыдущие измерения](../results/summary-sa-opening-third.json) · [Искажённые наблюдения](../results/summary-sa-structure-settle-b.json)
+Все начала видео (локально `reports/field.html#androidstart`) · [Новые измерения](../results/summary-sa-opening-settle-b.json) · [Предыдущие измерения](../results/summary-sa-opening-third.json) · [Искажённые наблюдения](../results/summary-sa-structure-settle-b.json)
 
 ## Что получилось
 

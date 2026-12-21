@@ -2,7 +2,7 @@
 
 21 декабря 2026 года · Sphere Navigation · 0.19.1 · P1 · хранить постоянно
 
-[Вход по кадрам](../results/summary-sa-opening-settle-b.json) · [Чтение записи по времени](../Stand/Field/sa_android_trace.py) · [Две исходные шкалы](../reports/field.html#follow)
+[Вход по кадрам](../results/summary-sa-opening-settle-b.json) · [Чтение записи по времени](../Stand/Field/sa_android_trace.py) · Две исходные шкалы (локально `reports/field.html#follow`)
 
 ## Вопрос и границы
 

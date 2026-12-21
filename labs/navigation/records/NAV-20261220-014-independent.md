@@ -2,7 +2,7 @@
 
 20 декабря 2026 года · Sphere Navigation · 0.10.0 · Локализация · P1 · хранить постоянно
 
-[Кадры и таблица](../reports/field.html#districts) · [Превью](../reports/field-0.10.0.jpg) · [Как устроен поиск](NAV-20261220-013-global.md)
+Кадры и таблица (локально `reports/field.html#districts`) · Превью (локально `reports/field-0.10.0.jpg`) · [Как устроен поиск](NAV-20261220-013-global.md)
 
 ## Итог
 

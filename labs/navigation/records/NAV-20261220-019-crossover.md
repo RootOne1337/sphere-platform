@@ -2,7 +2,7 @@
 
 20 декабря 2026 года · Sphere Navigation · 0.12.0 · Независимая проверка · P1 · хранить постоянно
 
-[Интерактивная сверка](../reports/field.html#paired) · [Зафиксированный состав испытания](../results/summary-registered-mt-pair-1.json) · [Все ответы](../results/summary-sa-global-mt-pair-1.json) · [Итог по группам](../results/summary-sa-paired-mt-pair-1.json)
+Интерактивная сверка (локально `reports/field.html#paired`) · [Зафиксированный состав испытания](../results/summary-registered-mt-pair-1.json) · [Все ответы](../results/summary-sa-global-mt-pair-1.json) · [Итог по группам](../results/summary-sa-paired-mt-pair-1.json)
 
 ## Что проверяли
 

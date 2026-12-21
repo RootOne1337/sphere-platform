@@ -6,7 +6,7 @@
 
 По первому обзору на 24 новых площадках подтверждено **74 из 96** стартов за 10 секунд. Во всех четырёх режимах система смогла выдать координату только на 12 площадках. В 22 опытах она отказалась начинать движение. Нулевое число зафиксированных ошибок не гарантирует, что их никогда не будет. Остаются пробелы в покрытии, особенно в темноте и на малозастроенных участках.
 
-[Сравнить кадры](../reports/field.html#paired) · [Прежняя версия](../results/summary-sa-paired-real96-a.json) · [Те же снимки](../results/summary-sa-paired-adapt-old-a.json) · [Новые места](../results/summary-sa-paired-adapt-new-a.json) · [Все 96 решений](../results/summary-sa-global-adapt-new-a.json)
+Сравнить кадры (локально `reports/field.html#paired`) · [Прежняя версия](../results/summary-sa-paired-real96-a.json) · [Те же снимки](../results/summary-sa-paired-adapt-old-a.json) · [Новые места](../results/summary-sa-paired-adapt-new-a.json) · [Все 96 решений](../results/summary-sa-global-adapt-new-a.json)
 
 | Прогон | За 10 с | Ошибочная выдача | Отказы | Медиана успешного старта | 95-й процентиль | Все четыре режима |
 |---|---:|---:|---:|---:|---:|---:|
