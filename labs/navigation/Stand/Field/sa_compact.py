@@ -35,7 +35,13 @@ class Compact:
     calibrated=Adaptive.calibrated
     supplement=Adaptive.supplement
     rank=Adaptive.rank
-    evidence=Adaptive.evidence
+    def evidence(self,sw,out):
+        Adaptive.evidence(self,sw,out)
+        if out.get('accept')or out.get('twins')or out.get('collision')or not out.get('hold'):return
+        from Field.sa_census import verify
+        from Field.sa_twins import challenge
+        verify(self.scene,sw,out)
+        if out.get('accept'):challenge(self.scene,sw,out)
 
     def __init__(self):
         started=time.perf_counter()

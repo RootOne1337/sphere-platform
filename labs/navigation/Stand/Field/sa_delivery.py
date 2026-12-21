@@ -90,7 +90,10 @@ def live_command(page,cam,bank,name,roads,nav,surface,vehicles,goals,video):
                 video=video,requested=goals,inventory=vehicles)
     return data,clock
 
-def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,metre=False,fast=False,crossings=False,damped=False,strips=False,split=False,adaptive=False):
+def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,metre=False,fast=False,crossings=False,damped=False,strips=False,split=False,adaptive=False,compact=False):
+    if compact:
+        if not (world and network):raise ValueError('Single map requires the road network')
+        adaptive=True
     if adaptive:split=metre=fast=True
     if crossings and not network:raise ValueError('Bridges require the road network')
     if fast and not metre:raise ValueError('Fast scheduling requires the metre index')
@@ -111,8 +114,15 @@ def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,
     del stocks
     from Field.sa_roads import Streets,road_nav
     volumes()
-    bank=visual_bank(not world,1,None if world else np.vstack([fixtures(),STANDS]),metre=metre,split=split,adaptive=adaptive)
-    if fast:
+    if compact:
+        from Field.sa_compact import Compact,warm
+        bank=Compact()
+        try:warm(bank)
+        except BaseException:
+            bank.close()
+            raise
+    else:bank=visual_bank(not world,1,None if world else np.vstack([fixtures(),STANDS]),metre=metre,split=split,adaptive=adaptive)
+    if fast and not compact:
         from Field.sa_fast import search
         bank.locate=lambda sw:search(bank,sw)
     obs=Observer()
@@ -138,6 +148,7 @@ def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,
         data,clock=live_command(page,cam,bank,name,roads,nav,surface,positions,goals,video)
         if damped:data['seed'].update(response=cam.damping.sha)
         data['seed'].update(metre=metre,parallel=fast,roadTexture=strips,correctedRows=bank.metre.rebound if split else 0)
+        if compact:data['seed'].update(singleMap=bank.load)
         if adaptive:
             from Field.sa_adaptive import WEIGHTS
             data['seed'].update(calibration=WEIGHTS,gpu=bank.deviceBytes)
@@ -165,12 +176,13 @@ if __name__=='__main__':
     parser.add_argument('--crossings',action='store_true')
     parser.add_argument('--damped',action='store_true')
     parser.add_argument('--strips',action='store_true')
+    parser.add_argument('--compact',action='store_true',help='Use a single resident map and calibrated fixed-patch verification')
     parser.add_argument('--adaptive',action='store_true',help='Use camera calibration, angular contours and corrected metre reference')
     parser.add_argument('--split',action='store_true')
     parser.add_argument('--metre',action='store_true')
     parser.add_argument('--fast',action='store_true')
     opt=parser.parse_args()
-    if (opt.strips or opt.split or opt.adaptive)and opt.site is None:parser.error('Select a surveyed site for calibrated or texture trials')
+    if (opt.strips or opt.split or opt.adaptive or opt.compact)and opt.site is None:parser.error('Select a surveyed site for calibrated or texture trials')
     if (opt.crossings or opt.damped)and opt.site is None:parser.error('Select a surveyed site for --crossings or --damped')
     if opt.checkins:
         if opt.site is None or opt.go:raise ValueError('Select a single registered command')
@@ -179,7 +191,7 @@ if __name__=='__main__':
     if not re.fullmatch('[a-z0-9-]+',opt.name):raise ValueError('Invalid trial id')
     if opt.site is not None:
         if opt.zone:raise ValueError('Select one fixture')
-        delivery(opt.name,opt.site,opt.go,opt.hour,opt.weather,opt.video,True,True,opt.metre,opt.fast,opt.crossings,opt.damped,opt.strips,opt.split,opt.adaptive)
+        delivery(opt.name,opt.site,opt.go,opt.hour,opt.weather,opt.video,True,True,opt.metre,opt.fast,opt.crossings,opt.damped,opt.strips,opt.split,opt.adaptive,opt.compact)
     elif not opt.zone:score_mission(opt.name)
     else:
         task=TASKS[opt.zone]
