@@ -74,7 +74,7 @@ class StreamingManagerImpl @Inject constructor(
     private var inputGeometry: CaptureInputGeometry? = null
     private var inputSession: CaptureInputSession? = null
     private var inputInvalidationListener: (() -> Unit)? = null
-    private var displayListener: android.hardware.display.DisplayManager.DisplayListener? = null
+    private var displayListener: DisplayGeometryWatcher? = null
     internal var displayGeometry: () -> CaptureDisplayGeometry? = { CaptureDisplayGeometry.read(context) }
     private class EncodedViewer(val owner: Any, val capture: CaptureInputSession, val consume: (EncodedCaptureFrame) -> Unit) {
         val sequence = java.util.concurrent.atomic.AtomicLong(0)
@@ -196,7 +196,7 @@ class StreamingManagerImpl @Inject constructor(
         // Canary retains the actual source size; never upscale 540p to 720p
         // before a slow emulator encoder. Default capture remains unchanged.
         val sourceDisplay = displayGeometry()
-        val captureConfig = VirtualDisplayManager.createConfig(context, nativeSize = gpuBridgeEnabled || planarInputEnabled)
+        val captureConfig = VirtualDisplayManager.configForDisplay(sourceDisplay, gpuBridgeEnabled || planarInputEnabled)
         inputGeometry = sourceDisplay?.let {
             CaptureInputGeometry(it.width, it.height,
                 captureConfig.width, captureConfig.height, it.rotation)
@@ -523,22 +523,22 @@ class StreamingManagerImpl @Inject constructor(
 
     private fun watchDisplay(session: Any) {
         val manager = context.getSystemService(Context.DISPLAY_SERVICE) as? android.hardware.display.DisplayManager ?: return
-        val listener = object : android.hardware.display.DisplayManager.DisplayListener {
-            override fun onDisplayAdded(id: Int) = Unit
-            override fun onDisplayRemoved(id: Int) = Unit
-            override fun onDisplayChanged(id: Int) {
-                if (id == android.view.Display.DEFAULT_DISPLAY && captureSession === session) reconfigureIfDisplayChanged()
+        val listener = DisplayGeometryWatcher(qualityHandler) {
+            synchronized(this) {
+                if (captureSession === session) reconfigureIfDisplayChanged()
             }
         }
         displayListener = listener
         manager.registerDisplayListener(listener, qualityHandler)
+        // Cover a change during codec creation, before the listener was registered.
+        listener.onDisplayChanged(android.view.Display.DEFAULT_DISPLAY)
     }
 
     @Synchronized
     internal fun reconfigureIfDisplayChanged() {
         if (!streaming) return
         val display = displayGeometry() ?: return
-        if (inputSession?.matchesDisplay(display.width, display.height, display.rotation) != false) return
+        if (inputSession?.matchesDisplay(display.width, display.height, display.rotation) == true) return
         if (currentProjection == null || virtualDisplayManager == null) return
         try {
             pauseDelivery()
@@ -831,6 +831,7 @@ class StreamingManagerImpl @Inject constructor(
 
     private fun stopInternal() {
         displayListener?.let { listener ->
+            listener.close()
             runCatching { (context.getSystemService(Context.DISPLAY_SERVICE) as? android.hardware.display.DisplayManager)?.unregisterDisplayListener(listener) }
         }
         displayListener = null

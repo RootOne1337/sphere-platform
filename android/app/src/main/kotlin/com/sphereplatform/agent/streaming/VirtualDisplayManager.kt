@@ -24,9 +24,12 @@ class VirtualDisplayManager(
     )
 
     companion object {
-        fun createConfig(context: Context, nativeSize: Boolean = false): DisplayConfig {
+        fun createConfig(context: Context, nativeSize: Boolean = false): DisplayConfig =
+            configForDisplay(CaptureDisplayGeometry.read(context), nativeSize)
+
+        /** The input mapper and the encoder must use a single source snapshot. */
+        internal fun configForDisplay(source: CaptureDisplayGeometry?, nativeSize: Boolean): DisplayConfig {
             val metrics = android.content.res.Resources.getSystem().displayMetrics
-            val source = CaptureDisplayGeometry.read(context)
             val physicalWidth = source?.width ?: metrics.widthPixels
             val physicalHeight = source?.height ?: metrics.heightPixels
             if (nativeSize) {
