@@ -46,7 +46,7 @@ def command(page,cam,v,line,name,rows,origin,changes,limit_s):
     started=time.perf_counter();next_image=0.;count=0
     from collections import deque
     recent=deque(maxlen=13)
-    recovery=[]
+    recovery=[];archive=[]
     turn_until=-math.inf
     loader=None
     if line.total>320 and not hasattr(v.scene,'corridor'):
@@ -67,7 +67,8 @@ def command(page,cam,v,line,name,rows,origin,changes,limit_s):
                 if v.fail>=5:
                     if len(recovery)>=3 or (recovery and s-recovery[-1]<12.):return 'repeated loss'
                     from Field.sa_recover import relock
-                    log=relock(page,cam,v,line,s,held,origin,changes)
+                    row['inspection']=[]
+                    log=relock(page,cam,v,line,s,held,origin,changes,row['inspection'],archive)
                     if not log:return 'lost camera'
                     row['recovered']=log;recovery.append(s)
                     last=free=time.perf_counter();progress=s;stopped=None
@@ -143,6 +144,8 @@ def command(page,cam,v,line,name,rows,origin,changes,limit_s):
     finally:
         buttons(page,[],held,origin,changes)
         if loader:loader.close()
+        if archive:
+            np.savez(NATIVE/f'{name}-rest.npz',**{f'v{j}':cv2.imencode('.png',im,[cv2.IMWRITE_PNG_COMPRESSION,1])[1]for j,im in enumerate(archive)})
         if rows and (not rows[-1]['accepted']or abs(rows[-1].get('lateral',0.))>1.8):
             np.savez(NATIVE/f'{name}-lost.npz',**{f'v{j}':cv2.imencode('.png',im,[cv2.IMWRITE_PNG_COMPRESSION,1])[1]for j,im in enumerate(recent)})
 
