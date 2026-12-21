@@ -74,7 +74,7 @@ val releaseArtifactRequested = requestedAndroidTasks.any { taskName ->
 }
 val appScopedVpnCanary = System.getenv("SPHERE_APP_SCOPED_VPN_CANARY") == "true"
 require(!appScopedVpnCanary || System.getenv("SPHERE_AWG_NATIVE_DIR")?.let { file(it).resolve("manifest.json").isFile } == true) {
-    "App-scoped VPN canary requires the verified three-ABI native provider manifest"
+    "App-scoped VPN canary requires the verified four-ABI native provider manifest"
 }
 require(!appScopedVpnCanary || !releaseArtifactRequested) {
     "App-scoped VPN is a debug canary until isolated service and lifecycle acceptance"
@@ -157,7 +157,7 @@ android {
 
     defaultConfig {
         applicationId = "com.sphereplatform.agent"
-        minSdk = 26
+        minSdk = 21
         targetSdk = 35
         versionCode = appVersionCode
         versionName = appVersionName
@@ -245,6 +245,7 @@ android {
     }
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -259,6 +260,7 @@ android {
 }
 
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
     implementation(project(":awg-sdk"))
     if (directProbeCanary) implementation("io.getstream:stream-video-webrtc-android:146.7.0")
     // AndroidX
