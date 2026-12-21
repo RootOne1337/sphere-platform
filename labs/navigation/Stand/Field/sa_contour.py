@@ -128,7 +128,25 @@ def verify(scene,sw,out):
         high=(q or{}).get('upper',{})
         if high.get('agree',0)<240 or high['sectors']<12 or high['cells']<64 or high['lift']<.045:return
         if h['near']['ratio']<.97 or h['check']['ratio']<.96 or a['check']['ratio']<.96:return
-    if support(q,min(d[0],d[2],d[3])):out.update(accept=True,occluding=True)
+    if support(q,min(d[0],d[2],d[3])):
+        out.update(accept=True,occluding=True)
+        return
+    # Flat roads may have almost no triangulated buildings. In that case
+    # require the same angular structure at two scales and beyond the verge.
+    if min(d[0],d[2],d[3])<.09 or h['all']['spread']<11 or h['near']['agree']<2650:return
+    if min(h['check']['ratio'],a['check']['ratio'])<.97 or h['near']['ratio']<.98:return
+    def broad(m):
+        x,y,z=(m.get(k)or{}for k in ('all','far','upper'))
+        return (x.get('agree',0)>=320 and x['sectors']>=16 and x['cells']>=100 and x['views']>=7
+              and y.get('agree',0)>=210 and y['sectors']>=12 and y['cells']>=72
+              and z.get('agree',0)>=125 and z['sectors']>=9 and min(t['lift']for t in (x,y,z))>=.018)
+    if not q or not broad(q):return
+    from Field.sa_verge import observe
+    proof=observe(scene,sw,out['test'])
+    g=proof.get('all')or{}
+    if g.get('agree',0)<220 or g['margin']<.33 or g['sectors']<15 or g['cells']<48:return
+    out['edgeScales']=dict(foreground=proof,high=inspect(scene,sw,out['test'],640))
+    if broad(out['edgeScales']['high']):out.update(accept=True,distinct='two-scale distant contours and fixed foreground')
 
 def arbitrate(scene,sw,winner,rival,pitch,proof):
     """Resolve only a lopsided set of three-dimensional votes.
