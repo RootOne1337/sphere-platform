@@ -5,9 +5,9 @@
   "countsByRole": {
     "ADR": 6,
     "CURRENT_ENTRYPOINT": 8,
-    "DATED_EVIDENCE": 467,
+    "DATED_EVIDENCE": 520,
     "DESIGN_SPECIFICATION": 91,
-    "OPERATING_GUIDE": 92,
+    "OPERATING_GUIDE": 93,
     "PROJECT_POLICY": 7,
     "SUPPORTING_DOCUMENT": 7
   },
@@ -2451,6 +2451,222 @@
     {
       "file": "infrastructure/turn/README.md",
       "role": "SUPPORTING_DOCUMENT"
+    },
+    {
+      "file": "labs/navigation/README.md",
+      "role": "OPERATING_GUIDE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261219-001-storage.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261219-002-localization.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261219-003-trials.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-001-field.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-002-motion.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-003-vision.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-004-routes.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-005-android.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-006-engine.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-007-client.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-008-weather.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-009-retrieval.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-010-transfers.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-011-districts.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-012-city.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-013-global.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-014-independent.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-015-volumes.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-016-command.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-017-streets.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-018-metre.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-019-crossover.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-020-hill.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-021-ten-stops.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-022-openings.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-023-bridges.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-024-steering.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-025-new96.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-026-bridge.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-027-turns.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-028-dark.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261220-029-crossing.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261221-030-grades.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261221-031-camera.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261221-032-validation.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261221-033-compact.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261221-034-ridge.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261221-035-sharpness.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261221-036-returns.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261221-037-range.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261221-038-android-tracking.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261221-039-ascent.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261221-040-commands.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261221-041-visibility.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261221-042-paced.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261221-043-surface.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261221-044-walk.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261221-045-visibility.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261221-046-survey.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261221-047-drift.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261221-048-transfer.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261221-049-night.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261221-050-status.md",
+      "role": "DATED_EVIDENCE"
     },
     {
       "file": "specs/TZ-00-Constitution/SPLIT-1-Repo-Docker.md",

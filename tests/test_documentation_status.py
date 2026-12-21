@@ -412,6 +412,13 @@ class DocumentationStatusTests(unittest.TestCase):
             )
             self.assertEqual(local_link_errors(root, "docs/guide.md"), ["docs/guide.md: missing local link: missing.md"])
 
+    def test_navigation_catalog_and_dated_trials_have_distinct_roles(self) -> None:
+        for path in ("README.md", "records/INDEX.md"):
+            self.assertEqual(document_role("labs/navigation/" + path, []), "OPERATING_GUIDE")
+        receipt = "labs/navigation/records/NAV-20261221-050-status.md"
+        self.assertEqual(document_role(receipt, []), "DATED_EVIDENCE")
+        self.assertEqual(document_role("labs/other/README.md", []), "SUPPORTING_DOCUMENT")
+
     def test_history_snapshots_are_not_operating_guides(self) -> None:
         self.assertEqual(document_role("docs/history/README-20261022.md", []), "DATED_EVIDENCE")
         self.assertEqual(document_role("docs/operations/STARTUP.md", []), "OPERATING_GUIDE")
