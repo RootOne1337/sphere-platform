@@ -189,7 +189,7 @@ function chooseRoute(name,at=0){
   $('finish').classList.toggle('stopped',route.status!=='arrived');
   $('range').innerHTML=num(route.metres,1)+' <em>м</em>';
   const items=[['Точки маршрута',route.stops.length+' / '+route.expected],[route.mode==='route'?'Старт по кадру':'Старт с обзором',num(route.first,2)+' с']];
-  if(route.plan)items.push(['Построение пути',num(route.plan,2)+' с']);
+  if(route.plan)items.push([route.transfer?'Подготовка пути':'Построение пути',num(route.plan,2)+' с']);
   if(route.ready)items.push(['До первого нажатия',num(route.ready,2)+' с']);
   if(route.planned)items.push(['Длина плана',num(route.planned,1)+' м']);
   items.push(['Загрузка индекса',num(route.preload,2)+' с']);
@@ -197,7 +197,8 @@ function chooseRoute(name,at=0){
   if(route.missing>0)items.push(['Пробел слоя покрытия',num(route.missing,2)+' м']);
   if(route.untyped>0)items.push(['Покрытие без метки',num(route.untyped,2)+' м']);
   items.push(['Сверки',num(route.matched)+' / '+num(route.images)],['Ошибка на 95% шагов','до '+num(route.p95*100,1)+' см'],['Ошибка у целей',route.worstStop==null?'Нет замера':'до '+num(route.worstStop*100,1)+' см']);
-  if(route.transfer)items.push(['Поездка',num(route.drive,1)+' м'],['До конечной цели',num(route.target*100,0)+' см'],['Без видимой оси',num(route.unmarked,1)+' м']);
+  if(route.transfer)items.push(['Поездка',num(route.drive,1)+' м'],['До конечной цели',route.target==null?num(route.remaining,1)+' м по прямой':num(route.target*100,0)+' см'],['Без видимой оси',num(route.unmarked,1)+' м']);
+  if(route.transfer && route.overlap!=null)items.push(['За разметкой',num(route.overlap,2)+' м'],['За осью графа',num(route.graphCross,2)+' м'],['Пешком по дороге',num(route.footRoad,1)+' м'],['Восстановлений позиции',num(route.relocks)]);
   if(route.floor){
     const f=route.floor;
     items.push(['Тротуар и мощение',num(f.confirmed,1)+' м'],['Проезжая часть',num(f.road,1)+' м'],['Нет точной классификации',num(f.overlap+f.unsupported+f.other,1)+' м']);
@@ -209,11 +210,11 @@ function chooseRoute(name,at=0){
   });
   set($('limitations'),route.plan?'Путь построен после получения позиции по кадрам. Указана ошибка внутри симулятора.':'Готовый маршрут, старт по панораме и дальнейшая коррекция по камере. Погрешность измерена внутри симулятора.');
   if(route.kind==='engine'){
-    const why=route.health&&route.health[1]===0?' Проход прерван при нулевом здоровье персонажа.':route.status==='stopped'?' Не удалось подтвердить следующую позицию.':'';
+    const why=route.health&&route.health[1]===0?' Проход прерван при нулевом здоровье персонажа.':route.overlap>0?' Заезд провален. Часть скутера пересекла осевую.':route.reason==='unsafe restart'?' После восстановления позиции скутер направлен за пределы полосы. Газ заблокирован.':route.status==='stopped'?' Не удалось подтвердить следующую позицию.':'';
     const coverage=route.floor?' Покрытие сверено по центральной линии фактического пути.':'';
     const mode=({route:'Готовая линия и локальный индекс.',world:'Старт без подсказки района.',catalogue:'Поиск среди семи заданных мест.'})[route.mode];
     set($('limitations'),mode+' Позиция сверяется с журналом движка после испытания.'+why+coverage)
-    if(route.transfer)set($('limitations'),(route.mode==='world'?'Поиск по всей карте.':'Поиск среди '+route.places+' зон.')+' Заданы координаты скутера, промежуточные точки и цель. Выбор высадки по тротуару. '+(route.network?'Путь рассчитан по графу дорог с направлениями движения. ':'Доступны два обследованных направления. ')+'На пешем участке сверяется положение тела, в поездке отслеживается камера. Во время посадки и высадки есть пропуск измерений.');
+    if(route.transfer)set($('limitations'),(route.mode==='world'?'Поиск по всей карте.':'Поиск среди '+route.places+' зон.')+' Заданы координаты скутера, промежуточные точки и цель. Выбор высадки по тротуару. '+(route.network?'Путь рассчитан по графу дорог с направлениями движения. ':'Доступны два обследованных направления. ')+'На пешем участке сверяется положение тела, в поездке отслеживается камера. При посадке и высадке есть пропуск измерений. Разметка и ось дорожного графа могут расходиться.'+(route.graphMin<0?' Габарит скутера зашёл за ось графа на '+num(-route.graphMin*100,0)+' см.':'')+why);
   }
   $('slider').max=route.path.length-1;$('slider').value=Math.max(0,route.path.findIndex(p=>p[0]>=at*10));baseMap()
 }
