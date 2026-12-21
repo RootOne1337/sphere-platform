@@ -11,7 +11,15 @@ def diagnose(run):
     if aggregate['seal']!=digest(RESULTS/f'summary-registered-{run}.json'):raise ValueError('Missing source manifest')
     if not len(grade['trials'])==aggregate['total']==24:raise ValueError('Incomplete run')
     results=[]
-    for spec,m in zip(read(CONFIG)['plan'],grade['trials']):
+    registered=read(RESULTS/f'summary-registered-{run}.json')
+    options=[]
+    for packets in RESULTS.glob('summary-sa-districts-*-packets.json'):
+        if digest(packets)!=registered['packets']:continue
+        config=packets.with_name(packets.name.replace('-packets.json','.json'))
+        if digest(config)!=read(packets)['plan']:raise ValueError('Different site plan')
+        options.append(config)
+    if len(options)!=1:raise ValueError('Missing survey association')
+    for spec,m in zip(read(options[0])['plan'],grade['trials']):
         key=m['id']
         if key!=spec['id']:raise ValueError('Order changed')
         decision=NATIVE/f'{key}-{run}.json'
@@ -23,6 +31,7 @@ def diagnose(run):
         result=evidence['response']
         tested=[v['test']for v in result['attempts']]
         queued=[h for cluster in result.get('ordered',[])for h in cluster['items']]
+        if not queued and 'stages'in result:queued=[r['initial']for r in result['attempts']if 'initial'in r]
         def nearest(seq):return min((scale(xy(start,q['eye']))for q in seq),default=None)
         before=nearest(queued);after=nearest(tested)
         if m['onTime']:reason='success'

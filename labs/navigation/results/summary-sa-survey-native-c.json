@@ -1,0 +1,80 @@
+{
+  "first": {
+    "n": 21,
+    "onTime": 20,
+    "false": 0,
+    "rejected": 1,
+    "slow": 0
+  },
+  "includingCaptureRetries": {
+    "n": 24,
+    "onTime": 23,
+    "false": 0,
+    "rejected": 1,
+    "slow": 0
+  },
+  "acquisitionFailures": [
+    "district-08",
+    "district-10",
+    "district-13"
+  ],
+  "total": 24,
+  "conditions": {
+    "density": {
+      "sparse": {
+        "n": 8,
+        "onTime": 8,
+        "false": 0,
+        "rejected": 0,
+        "slow": 0
+      },
+      "dense": {
+        "n": 8,
+        "onTime": 8,
+        "false": 0,
+        "rejected": 0,
+        "slow": 0
+      },
+      "medium": {
+        "n": 8,
+        "onTime": 7,
+        "false": 0,
+        "rejected": 1,
+        "slow": 0
+      }
+    },
+    "light": {
+      "[12, 1]": {
+        "n": 6,
+        "onTime": 6,
+        "false": 0,
+        "rejected": 0,
+        "slow": 0
+      },
+      "[8, 9]": {
+        "n": 6,
+        "onTime": 6,
+        "false": 0,
+        "rejected": 0,
+        "slow": 0
+      },
+      "[17, 4]": {
+        "n": 6,
+        "onTime": 5,
+        "false": 0,
+        "rejected": 1,
+        "slow": 0
+      },
+      "[22, 8]": {
+        "n": 6,
+        "onTime": 6,
+        "false": 0,
+        "rejected": 0,
+        "slow": 0
+      }
+    }
+  },
+  "startup": 20.0845,
+  "completed": "2026-12-20T19:47:39.854252+00:00",
+  "seal": "b7974b082d316399fb0289c902a65524372cd6bb0a333aba8b2c12dac68c3a77"
+}

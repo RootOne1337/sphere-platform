@@ -26,6 +26,7 @@ def wrong(scene,sw,name,r):
     for group,row in results:
         attempt=prove(scene,sw,row)
         base=attempt['accept']
+        separated(scene,sw,attempt)
         longitudinal(scene,sw,attempt)
         pose=attempt['test']
         dx=scale(xy(pose['eye'],origin))

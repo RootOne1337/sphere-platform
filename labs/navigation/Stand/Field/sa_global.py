@@ -4,6 +4,7 @@ Measurement, map index and camera calibration are the only inputs at inference.
 from Field.sa_basin import *
 from Field.sa_material_pose import Patch,SurfaceSearch
 from Field.periods import axis_shifts,network_segments
+from Field.sa_lighting import prepare_maps,proposals,angular,choose,separated
 from concurrent.futures import ThreadPoolExecutor
 
 def longitudinal(scene,sw,out):
@@ -37,14 +38,15 @@ def longitudinal(scene,sw,out):
 class Global(Enhanced):
     def __init__(self):
         started=time.perf_counter()
-        super().__init__()
+        prepare_maps(self)
         self.material=Patch(SurfaceSearch())
         self.eyes=self.map.eyes
         network_segments()
         self.scene=WorldRays()
         score_all(np.zeros((1,5,8,3),'f'),np.ones((1,5,8),'f'),np.zeros((5,8,3),'f'),LAT[:5],1)
         self.init=scale(time.perf_counter()-started)
-        print('full-map ready',len(self.eyes),self.init,flush=True)
+        self.deviceBytes+=self.material.features.bank.size+self.material.features.norms.size
+        print('full-map ready',len(self.eyes),self.init,'index bytes',self.deviceBytes,flush=True)
     def locate(self,sw):return search(self,sw)
     def close(self):self.scene.close()
 
@@ -71,26 +73,41 @@ def search(bank,sw,budget=5.56):
             seen.append(row)
             result=prove(scene,sw,row)
             result['kind']=name
+            separated(scene,sw,result)
             longitudinal(scene,sw,result)
             attempts.append(result)
             if result['accept']:
                 fix={k:result['test'][k] for k in ('eye','heading','pitch')}
         progress.append(dict(stage=name,at=scale(budget-left()),duration=scale(before-left()),count=len(seen)))
     stage('reproject',rows,1)
-    if not fix and len(points)and left()>.68:
-        v,_,_=order_set(scene,sw,points,144,LAT)
-        stage('surface',v,2,.135)
-    if not fix and left()>.77:
-        v,s,_=consensus(src)
-        details['votes']=scale(s[0])
-        ranked=shortlist(scene,sw,src,v[0])
-        stage('votes',ranked,3,.128)
+    if not fix:
+        with ThreadPoolExecutor(max_workers=1)as executor:
+            optional=executor.submit(proposals,bank,sw)
+            if len(points)and left()>.66:
+                v,_,_=order_set(scene,sw,points,144,LAT)
+                stage('surface',v,2,.135)
+            if not fix and left()>.72:
+                v,s,_=consensus(src)
+                details['votes']=scale(s[0])
+                ranked=shortlist(scene,sw,src,v[0])
+                stage('votes',ranked,3,.128)
+            # Additional whole-map rotation peaks while the GPU measures fine detail.
+            # No previous place is allowed to suppress the rest of the map.
+            if not fix and left()>1.4 and time.perf_counter()-start < details['elapsed']+1.:
+                other=unique(np.vstack([src['slope'][:206],src['scaled'][:90],
+                       src['hedges'][:75],src['nedges'][:60],src['color'][:50,:6]]),398)
+                v,e,_=order_set(scene,sw,other,144,LAT)
+                stage('fine bearings',v,4,.195)
+            extra,details['angular']=optional.result()
+        if not fix and left()>.55:
+            v,e=angular(scene,sw,src,extra)
+            if v[0,4]>.207:
+                stage('grid',v,2,.203)
+            if not fix and left()>.63:
+                stage('detail',choose(scene,sw,v,e),4,.104)
     if not fix and left()>1.:
         values,evidence,_=order_set(scene,sw,merge(src),144,LAT)
         stage('field',values,3,.109)
-        if not fix and left()>.72:
-            basis=spaced(np.vstack([v[0],values[:44]]),3,13.,12.)
-            if len(basis)>1:stage('street',shortlist(scene,sw,src,basis[1]),3,.14)
     if not fix:stage('second',rows[1:],6)
     return fix,scene if fix else None,dict(accepted=bool(fix),fix=fix,attempts=attempts,stages=progress,
             sampling=details,elapsed=scale(time.perf_counter()-start))

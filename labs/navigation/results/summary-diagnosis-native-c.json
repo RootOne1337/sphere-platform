@@ -1,0 +1,490 @@
+{
+  "counts": {
+    "acquisition": 1,
+    "success": 23
+  },
+  "run": "native-c",
+  "rows": [
+    {
+      "id": "district-00",
+      "group": "sparse",
+      "light": [
+        12,
+        1
+      ],
+      "case": "success",
+      "elapsed": 7.6406,
+      "firstCapture": true,
+      "query": "94e7442d88b103aca1d0debd5ae79d8860c45e78065673ba31d8ea4ae0a6d277",
+      "input": "fb9e84ed0ae354e289f3cba5c11d03038a2f2aa753fc7a3b9a8e57822180229c",
+      "driftZ": 0.0006,
+      "driftXY": 0.0257,
+      "nearestInspected": 0.0476,
+      "nearestAttempt": 0.0096,
+      "attempts": 2,
+      "ranking": null,
+      "validation": null
+    },
+    {
+      "id": "district-01",
+      "group": "sparse",
+      "light": [
+        8,
+        9
+      ],
+      "case": "success",
+      "elapsed": 7.3493,
+      "firstCapture": true,
+      "query": "a9558c9360e26effd0b0bd548b0e0cbacaf4fc8ab975fd1be244d5b280d2913a",
+      "input": "ace54b865614781d544041c6d2cfc7348cd98da26fd0617e7c361d3773959668",
+      "driftZ": 0.0005,
+      "driftXY": 0.0224,
+      "nearestInspected": 0.4372,
+      "nearestAttempt": 0.0063,
+      "attempts": 2,
+      "ranking": null,
+      "validation": null
+    },
+    {
+      "id": "district-02",
+      "group": "dense",
+      "light": [
+        17,
+        4
+      ],
+      "case": "success",
+      "elapsed": 7.3958,
+      "firstCapture": true,
+      "query": "c0b0967f040e057f4cb5f39561975f1e9ec0f09423f5ee50193f83e85b4403c9",
+      "input": "4119f5709b5dfdb06f55ef69ba0d598d0360de5fa9c962e72e6b637ca2118a68",
+      "driftZ": 0.0005,
+      "driftXY": 0.0215,
+      "nearestInspected": 0.035,
+      "nearestAttempt": 0.0069,
+      "attempts": 2,
+      "ranking": null,
+      "validation": null
+    },
+    {
+      "id": "district-03",
+      "group": "dense",
+      "light": [
+        22,
+        8
+      ],
+      "case": "success",
+      "elapsed": 7.4296,
+      "firstCapture": true,
+      "query": "5c017d48c7b635cda63cdb1b083d4f6b58e7b0876e6adbc806c386d81127d3e8",
+      "input": "78a82d8a07b432f1fd519b9823546d73cda1f2d6e475530c309018a6fda4c134",
+      "driftZ": 0.0006,
+      "driftXY": 0.0155,
+      "nearestInspected": 0.2018,
+      "nearestAttempt": 0.0043,
+      "attempts": 5,
+      "ranking": null,
+      "validation": null
+    },
+    {
+      "id": "district-04",
+      "group": "dense",
+      "light": [
+        22,
+        8
+      ],
+      "case": "success",
+      "elapsed": 9.1662,
+      "firstCapture": true,
+      "query": "21eed71fff429b4fcaa5dfcbbbbc0a93f7f127e56459bfbcc00cd15c8208bbe6",
+      "input": "972c5bce866f083d8935d82dc27a87e76daf97fbb4a4ff28e7807b748349f80a",
+      "driftZ": 0.0006,
+      "driftXY": 0.0197,
+      "nearestInspected": 0.1858,
+      "nearestAttempt": 0.0067,
+      "attempts": 6,
+      "ranking": null,
+      "validation": null
+    },
+    {
+      "id": "district-05",
+      "group": "sparse",
+      "light": [
+        17,
+        4
+      ],
+      "case": "success",
+      "elapsed": 6.6265,
+      "firstCapture": true,
+      "query": "bd8e37b2046d5a70cbd6ec9d4e48fee8e51ef75556c33506a8399f7b8ba38f25",
+      "input": "92b64824c006a8d572e476ae538a2acc7bc8c8611bf615bdedf7c76eb7de0477",
+      "driftZ": 0.0005,
+      "driftXY": 0.0215,
+      "nearestInspected": 0.0269,
+      "nearestAttempt": 0.0092,
+      "attempts": 1,
+      "ranking": null,
+      "validation": null
+    },
+    {
+      "id": "district-06",
+      "group": "medium",
+      "light": [
+        22,
+        8
+      ],
+      "case": "success",
+      "elapsed": 9.2783,
+      "firstCapture": true,
+      "query": "ac32609fb6b053b664c244bc48f99dadc4e82914f720ba41b6fbd05cc861ee38",
+      "input": "ab0340d984f6fb4b2560a56e9501ab0e88a7aae610de493a389300e773075711",
+      "driftZ": 0.0005,
+      "driftXY": 0.0156,
+      "nearestInspected": 0.129,
+      "nearestAttempt": 0.0032,
+      "attempts": 8,
+      "ranking": null,
+      "validation": null
+    },
+    {
+      "id": "district-07",
+      "group": "dense",
+      "light": [
+        8,
+        9
+      ],
+      "case": "success",
+      "elapsed": 7.4547,
+      "firstCapture": true,
+      "query": "2401d01125ded5b2bbeeb34cd07e31f121312fda1aae62a7c040350dd1d44946",
+      "input": "419594c7a3974bdc8f64616c239b0c02d194d22234473a6cc49852c24ebabef5",
+      "driftZ": 0.0006,
+      "driftXY": 0.0152,
+      "nearestInspected": 0.0432,
+      "nearestAttempt": 0.0043,
+      "attempts": 2,
+      "ranking": null,
+      "validation": null
+    },
+    {
+      "id": "district-08",
+      "group": "sparse",
+      "light": [
+        12,
+        1
+      ],
+      "case": "success",
+      "elapsed": 6.6094,
+      "firstCapture": false,
+      "query": "5aab646403212a3b5b5e100c0266f7d01e73d07ca2607d5092692a14f1f91f83",
+      "input": "4c119a4b59c94c761914fc710584eb72c10e49fac456e918bd945f336c5b34e2",
+      "driftZ": 0.0005,
+      "driftXY": 0.015,
+      "nearestInspected": 0.0117,
+      "nearestAttempt": 0.0027,
+      "attempts": 1,
+      "ranking": null,
+      "validation": null
+    },
+    {
+      "id": "district-09",
+      "group": "medium",
+      "light": [
+        17,
+        4
+      ],
+      "case": "acquisition",
+      "elapsed": 4.5591,
+      "firstCapture": true,
+      "query": "65042dd699ad58bdfc0355af14bdeaeb7aa940d5881c9f6d5556d07fdb36ddaa",
+      "input": "bfc9ae575af5c6ff166d50ac684cf2db7d84fc4ca53e314a90f4767afa96e5e1",
+      "driftZ": 11.2092,
+      "driftXY": 0.1714,
+      "nearestInspected": null,
+      "nearestAttempt": null,
+      "attempts": 0,
+      "ranking": null,
+      "validation": null
+    },
+    {
+      "id": "district-10",
+      "group": "medium",
+      "light": [
+        17,
+        4
+      ],
+      "case": "success",
+      "elapsed": 7.3881,
+      "firstCapture": false,
+      "query": "ebdc620d08ba93c8d4b248d36cc7e3bb68883896ba246626ca8323a6833f6788",
+      "input": "77a168ddd7aa9832eeb63e70094d97099e1a91f41b8f096c6e1e33c87de53c57",
+      "driftZ": 0.0005,
+      "driftXY": 0.0152,
+      "nearestInspected": 0.0176,
+      "nearestAttempt": 0.0022,
+      "attempts": 1,
+      "ranking": null,
+      "validation": null
+    },
+    {
+      "id": "district-11",
+      "group": "dense",
+      "light": [
+        12,
+        1
+      ],
+      "case": "success",
+      "elapsed": 6.5176,
+      "firstCapture": true,
+      "query": "24f075bc88cfb0c585a3f17980e0944b116cff3b05774455c30e63a95bb981bd",
+      "input": "dc760d0f476ef4915d7a55b5fcee5fdfe09995cbbf88574cc0c0b15af35f832d",
+      "driftZ": 0.0006,
+      "driftXY": 0.0221,
+      "nearestInspected": 0.431,
+      "nearestAttempt": 0.007,
+      "attempts": 1,
+      "ranking": null,
+      "validation": null
+    },
+    {
+      "id": "district-12",
+      "group": "medium",
+      "light": [
+        22,
+        8
+      ],
+      "case": "success",
+      "elapsed": 9.1859,
+      "firstCapture": true,
+      "query": "627df70e9a99731f47a26b0932df57384305f5f09336d1884fd74e726788b2bd",
+      "input": "89f5712489933f91649f4e05c9957b3effa1a6422ab223de506bdfdb11625637",
+      "driftZ": 0.0005,
+      "driftXY": 0.0239,
+      "nearestInspected": 0.1292,
+      "nearestAttempt": 0.007,
+      "attempts": 2,
+      "ranking": null,
+      "validation": null
+    },
+    {
+      "id": "district-13",
+      "group": "sparse",
+      "light": [
+        22,
+        8
+      ],
+      "case": "success",
+      "elapsed": 7.2538,
+      "firstCapture": false,
+      "query": "6f0cf63531a2c8a8cf367494c4a4d21fb1a7c11e6384a3d8ab8a0a5ca1d68a83",
+      "input": "16cb192f4d1042e9f9b7047368a22b30bd6e401df932537d1adb4780ff8a7c85",
+      "driftZ": 0.0005,
+      "driftXY": 0.0209,
+      "nearestInspected": 0.0275,
+      "nearestAttempt": 0.0061,
+      "attempts": 1,
+      "ranking": null,
+      "validation": null
+    },
+    {
+      "id": "district-14",
+      "group": "dense",
+      "light": [
+        12,
+        1
+      ],
+      "case": "success",
+      "elapsed": 8.3085,
+      "firstCapture": true,
+      "query": "4c6f2e81b9b53174d42ce807de41fcb10d025dd052719f237f18c3f40a6b0c6f",
+      "input": "c1c81a0957c3507a818bdabddc528112974058f9c44296f532b3cbdc3f47f7cc",
+      "driftZ": 0.0005,
+      "driftXY": 0.0218,
+      "nearestInspected": 0.1625,
+      "nearestAttempt": 0.0087,
+      "attempts": 2,
+      "ranking": null,
+      "validation": null
+    },
+    {
+      "id": "district-15",
+      "group": "medium",
+      "light": [
+        8,
+        9
+      ],
+      "case": "success",
+      "elapsed": 7.3591,
+      "firstCapture": true,
+      "query": "7d926095317dd4c2b2af1c0f0fea1c8685203960db42243fca858ca38358882d",
+      "input": "74a45392300673cb8afbd36c9da468bbcd2b67c91092f2d398b30619dd6c4092",
+      "driftZ": 0.0005,
+      "driftXY": 0.0162,
+      "nearestInspected": 0.1059,
+      "nearestAttempt": 0.0029,
+      "attempts": 2,
+      "ranking": null,
+      "validation": null
+    },
+    {
+      "id": "district-16",
+      "group": "sparse",
+      "light": [
+        8,
+        9
+      ],
+      "case": "success",
+      "elapsed": 9.5579,
+      "firstCapture": true,
+      "query": "da9119b9c02d092c1ead5080be2ed500135af0013b9d67e7910b4ae5434e4eb3",
+      "input": "a6864ec3b1a887c8b4917491fca40c815069654209504eba4bac7e2bf76a6158",
+      "driftZ": 0.0005,
+      "driftXY": 0.0152,
+      "nearestInspected": 0.3295,
+      "nearestAttempt": 0.0011,
+      "attempts": 11,
+      "ranking": null,
+      "validation": null
+    },
+    {
+      "id": "district-17",
+      "group": "medium",
+      "light": [
+        8,
+        9
+      ],
+      "case": "success",
+      "elapsed": 7.8283,
+      "firstCapture": true,
+      "query": "99d7cec1a3f485eea2efd00cf0ad6275499e80a1a026df43569df8c74b524ef3",
+      "input": "d845dc82b38c38ea36eaf182b356dbf73bbd98e850ad4550823503f447b50114",
+      "driftZ": 0.0005,
+      "driftXY": 0.0135,
+      "nearestInspected": 0.0218,
+      "nearestAttempt": 0.0022,
+      "attempts": 3,
+      "ranking": null,
+      "validation": null
+    },
+    {
+      "id": "district-18",
+      "group": "medium",
+      "light": [
+        12,
+        1
+      ],
+      "case": "success",
+      "elapsed": 6.6783,
+      "firstCapture": true,
+      "query": "f559b8f67c32e7676ef626c427d50c957dc3d5cb9ab2b7abb3a532760ccd58d3",
+      "input": "4825b584be20bdcaa053cfc377fab277b673e8b7cc28100d805792d12a84512e",
+      "driftZ": 0.0005,
+      "driftXY": 0.021,
+      "nearestInspected": 0.0179,
+      "nearestAttempt": 0.0093,
+      "attempts": 1,
+      "ranking": null,
+      "validation": null
+    },
+    {
+      "id": "district-19",
+      "group": "sparse",
+      "light": [
+        17,
+        4
+      ],
+      "case": "success",
+      "elapsed": 6.5134,
+      "firstCapture": true,
+      "query": "c98246c2b16b56abf33ad02653538f415bcf9a851495bf9e0a1ac8cb5131dff1",
+      "input": "ea1a8bd6a25ab39df66231b8e62b9041a07cb55f86f05ed009a4e58942e708c1",
+      "driftZ": 0.0005,
+      "driftXY": 0.0223,
+      "nearestInspected": 0.0061,
+      "nearestAttempt": 0.0031,
+      "attempts": 1,
+      "ranking": null,
+      "validation": null
+    },
+    {
+      "id": "district-20",
+      "group": "dense",
+      "light": [
+        17,
+        4
+      ],
+      "case": "success",
+      "elapsed": 7.434,
+      "firstCapture": true,
+      "query": "75fe8ce5da20b510a968e59a0ec71daa05dbb88ac8b341fe0922d9371e0077f0",
+      "input": "5d4902d59455eb80c81f574230e85f70013a4a1241d3f5b382904e9a137d7ba9",
+      "driftZ": 0.0006,
+      "driftXY": 0.014,
+      "nearestInspected": 0.4105,
+      "nearestAttempt": 0.0024,
+      "attempts": 3,
+      "ranking": null,
+      "validation": null
+    },
+    {
+      "id": "district-21",
+      "group": "sparse",
+      "light": [
+        22,
+        8
+      ],
+      "case": "success",
+      "elapsed": 6.5437,
+      "firstCapture": true,
+      "query": "391abf9369b2c8404397ea263bfe8a2662a7d9b099ac9bbfb05a7cd3435ccc79",
+      "input": "9c4b7baf7f111a4c119fbac6bc7d6f4861d6d5a7b1bd845b65605d3cf625a24e",
+      "driftZ": 0.0005,
+      "driftXY": 0.0157,
+      "nearestInspected": 0.0213,
+      "nearestAttempt": 0.0036,
+      "attempts": 1,
+      "ranking": null,
+      "validation": null
+    },
+    {
+      "id": "district-22",
+      "group": "dense",
+      "light": [
+        8,
+        9
+      ],
+      "case": "success",
+      "elapsed": 6.6424,
+      "firstCapture": true,
+      "query": "b3e5eb62f433758931784118baece3bff2d35f46707b86c0806e21b0f106b811",
+      "input": "e8d5df44c3ef9619f90149e739df225e64956431ca873690e9fa74d5eeca9832",
+      "driftZ": 0.0006,
+      "driftXY": 0.024,
+      "nearestInspected": 0.0284,
+      "nearestAttempt": 0.0097,
+      "attempts": 1,
+      "ranking": null,
+      "validation": null
+    },
+    {
+      "id": "district-23",
+      "group": "medium",
+      "light": [
+        12,
+        1
+      ],
+      "case": "success",
+      "elapsed": 6.6425,
+      "firstCapture": true,
+      "query": "c3c4aafc4a63f872e8a9a0a63920db8560099a2a6f533509ad24666e29378340",
+      "input": "73d0a399dc11235bee7e44b76c2687c6589872ddce2a923ea44cb2e0729d5bee",
+      "driftZ": 0.0005,
+      "driftXY": 0.0186,
+      "nearestInspected": 0.013,
+      "nearestAttempt": 0.0058,
+      "attempts": 1,
+      "ranking": null,
+      "validation": null
+    }
+  ],
+  "scope": "Diagnostics after scoring. Distance to the nearest inspected candidate, not full proposal recall. Drift is measured by the offline observer. Do not feed this file to localization."
+}
