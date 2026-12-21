@@ -34,6 +34,24 @@ __kernel void build(__global const uchar8 *packed, __global char16 *bank, __glob
     y=select(14.0*y,(double16)218.0,y>14.0);
     row[j]=y;
     barrier(CLK_LOCAL_MEM_FENCE);
+#ifdef SPHERE_VERTICAL
+    // Gaussian across azimuth, then the directional response on the nonuniform elevation grid.
+    double16 smooth=0.;
+    for(int k=-3;k<=3;k++) smooth+=row[(j+N+k)%N]*WG[k+3];
+    barrier(CLK_LOCAL_MEM_FENCE);
+    row[j]=smooth;
+    barrier(CLK_LOCAL_MEM_FENCE);
+    double16 dx=row[(j+N-1)%N]-row[(j+1)%N],dy=0.;
+    for(int k=0;k<16;k++){
+        dy[k]=G0[k]*smooth[max(0,k-1)]+G1[k]*smooth[k]+G2[k]*smooth[min(15,k+1)];
+    }
+    barrier(CLK_LOCAL_MEM_FENCE);
+    y=dy*rsqrt(dx*dx+dy*dy+8.);
+    double16 s=sum192(row,y,j);
+    double16 v=fmax((double16)0.,sum192(row,y*y,j)*192.0-s*s);
+    double noise=reduce16(convert_float16(sqrt(v)))*(.33/16.)+.192;
+    double16 h=(192.0*y-s)/(sqrt(v)+noise);
+#else
     y=y*17.0+4.0*(row[(j+1)%N]+row[(j+N-1)%N]);
     barrier(CLK_LOCAL_MEM_FENCE);
     // Accumulate the integer smoothing numerator before rounding. Narrow bands can put
@@ -41,6 +59,7 @@ __kernel void build(__global const uchar8 *packed, __global char16 *bank, __glob
     double16 s=sum192(row,y,j);
     double16 v=sum192(row,y*y,j)*192.0-s*s;
     double16 h=(192.0*y-s)/sqrt((double16)3893760000.0+v);
+#endif
     char16 z=convert_char16_sat_rte(50.0*clamp(h,-2.5,2.5));
     bank[i*N+j]=z;
     float16 a=convert_float16(z)*.02f;
@@ -79,7 +98,7 @@ __kernel void rotate(__global const char16 *bank, __constant const float16 *q,
 """
 
 class Horizon:
-    def __init__(self,diagnostic_limit=None,sky=218):
+    def __init__(self,diagnostic_limit=None,sky=218,*,prefix=''):
         start=time.perf_counter()
         if not isinstance(sky,int) or not 1<=sky<=255:raise ValueError('Invalid sky')
         self.sky=sky
@@ -98,7 +117,7 @@ class Horizon:
         if not dev.double_fp_config or dev.local_mem_size<24576:raise RuntimeError('FP64 required to decode cache')
         self.device=dev.name
         self.ctx=cl.Context([dev]);self.queue=cl.CommandQueue(self.ctx)
-        program=cl.Program(self.ctx,CODE.replace('(double16)218.0',f'(double16){sky}.0')).build(cache_dir=str(CACHE))
+        program=cl.Program(self.ctx,prefix+CODE.replace('(double16)218.0',f'(double16){sky}.0')).build(cache_dir=str(CACHE))
         decode=cl.Kernel(program,'build')
         self.kernel=cl.Kernel(program,'rotate')
         flags=cl.mem_flags
