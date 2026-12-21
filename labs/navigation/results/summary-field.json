@@ -1285,6 +1285,26 @@
   ],
   "media": [
     {
+      "label": "turnback",
+      "source": "visual-city-day",
+      "start": 541,
+      "seconds": 14,
+      "frames": 420,
+      "fps": 30.0,
+      "size": [
+        1920,
+        1080
+      ],
+      "sha256": "ebfbba257a5c6127c2c668d865cdc2c2f9330d462254fc0a2dc23e8b734dd7dd",
+      "poster": "06bab681bd3de89af265a7208ecddde83f469525c52a4711fab2e586bc486ab0",
+      "bytes": 10291789,
+      "maxBone": 1.0,
+      "maxCameraRate": 76.7786,
+      "footDrift": 0.0,
+      "floor": 1.0,
+      "vision": true
+    },
+    {
       "label": "lanes",
       "source": "lane-outer-city-fog",
       "start": 27.5,

@@ -25,6 +25,7 @@ function highlight(id,active){
   for(const node of $(id).querySelectorAll('button'))node.setAttribute('aria-pressed',String(node.value===active))
 }
 const descriptions={
+  turnback:['Разворот на переходе','Пешеход','Шестая точка городского маршрута. При остановке обе стопы стоят на поверхности. На развороте персонаж переступает, камера плавно догоняет его. Скорость воспроизведения обычная.'],
   lanes:['Перестроение и два поворота','Скутер','Туман. Перед перекрёстком скутер переходит из крайней правой полосы во внутреннюю, замедляется и поворачивает налево. На следующем перекрёстке он уходит направо.'],
   sight:['Пешком через квартал','Пешеход','Камера следует за идущим персонажем. Внизу видны опорные точки, результат последней сверки и её номер. Маршрут включает обратный путь.'],
   drive:['Последний поворот','Скутер','Финал двухкилометрового заезда. Профиль высоты дороги помогает удерживать положение на подъёме. Вся траектория доступна ниже.'],
@@ -188,7 +189,7 @@ function quantile(values,f){
   return v[Math.floor(k)]+(k%1)*(v[Math.ceil(k)]-v[Math.floor(k)])
 }
 for(const [i,d]of report.sets.entries()){
-  const condition=d.tag==='survey'?'18 мест × 4 профиля':d.tag==='unseen'?(d.version==='G5'?'72 новых места':'Повтор 72 мест'):'Новая серия';
+  const condition=d.tag==='survey'?'18 мест × 4 профиля':d.tag==='unseen'?(d.version==='G5'?'72 новых места':'Повтор 72 мест'):d.tag==='far'&&d.version==='G7'?'160 новых мест':'Повтор 160 мест';
   $('series').add(new Option(d.version+' · '+condition,i))
 }
 function coverage(){
@@ -225,12 +226,17 @@ $('city').onclick=e=>{
 };
 function recount(){
   const data=report.sets[Number($('series').value)];
-  subset=data.rows.filter(q=>lighting==='all'||q.weather===lighting);
+  const menu=$('where');
+  for(const opt of menu.options){
+    opt.disabled=opt.value!=='all'&&!data.rows.some(q=>q.kind===opt.value||q.group===opt.value);
+  }
+  if(menu.selectedOptions[0].disabled)menu.value='all';
+  menu.hidden=data.tag==='survey';
+  subset=data.rows.filter(q=>(lighting==='all'||q.weather===lighting)&&(menu.value==='all'||q.kind===menu.value||q.group===menu.value));
   const a=subset.filter(z=>z.score==='right'),b=subset.filter(z=>z.score==='unknown'),c=subset.filter(z=>z.score==='wrong');
   const times=subset.map(z=>z.seconds);
   $('score').innerHTML=a.length+' <em>из '+subset.length+' верно</em>';
-  set($('sample'),data.version+' · '+weather[lighting]||'Все профили');
-  if(lighting==='all')set($('sample'),data.version+' · Все условия');
+  set($('sample'),data.version+' · '+(weather[lighting]||'Все условия'));
   $('strip').replaceChildren();
   [a,b,c].forEach((list,i)=>{if(list.length){const el=make('div',$('strip'));el.style.flex=String(list.length);el.style.background=Object.values(tint)[i]}});
   facts($('scores'),[['Отказы',b.length],['Ошибочные старты',c.length],['Верно за 10 с со съёмкой',a.filter(z=>z.seconds+z.render<=10).length+' / '+subset.length],
@@ -238,8 +244,10 @@ function recount(){
   $('case').replaceChildren();
   for(const item of [...b,...c,...a])$('case').add(new Option(item.id+' · '+weather[item.weather]+' · '+label[item.score],item.id));
   set($('experiment'),data.tag==='survey'?'Четыре условия в каждом из 18 ранее изученных мест. На карте точки одного места разведены для выбора.':data.tag==='unseen'&&data.version!=='G5'?'Повтор знакомых мест после разбора ошибок. Сравните с первым результатом G5.':'Места определены до съёмки и отложены для независимой проверки.');
+  if(data.tag==='far')set($('experiment'),data.version==='G7'?'Первая попытка на 160 точках. Между ними не меньше 125 м. В каждом профиле погоды 40 разных мест.':'Повтор после разбора ошибок. Первая попытка сохранена в серии G7.');
   coverage()
 }
+$('where').onchange=recount;
 $('series').onchange=recount;
 segment('weather',v=>{lighting=v;recount()});
 function compare(i){
@@ -248,6 +256,6 @@ function compare(i){
 }
 segment('perspective',compare);
 $('compare').oninput=e=>{const n=Number(e.target.value);$('raw').style.clipPath='inset(0 '+(100-n)+'% 0 0)';$('slice').style.left=n+'%'};
-playlist();movie('lanes');chooseRoute(report.tracks[0].name);compare(0);recount();
+playlist();movie(report.clips[0].label);if(!route)chooseRoute(report.tracks[0].name);compare(0);recount();
 new ResizeObserver(()=>{baseMap();coverage()}).observe($('route'));
 new ResizeObserver(coverage).observe($('city'));

@@ -9,7 +9,7 @@ import base64,zlib
 
 FRESH=['live-block-1-10-day','live-block-14-4-night','live-block-22-3-day','live-block-2-6-fog']
 EXTRA=['lane-outer-city-fog','depth-outer-long-day','proof-dock-1-fog']
-MOVIES=['lanes','sight','drive','country','right','walk','corner']
+MOVIES=['turnback','lanes','sight','drive','country','right','walk','corner']
 TITLES={
  'live-block-2-6-fog':'Обход в тумане',
  'live-block-1-10-day':'Жилой квартал','live-block-14-4-night':'Западный район','live-block-22-3-day':'Открытая тропа',
@@ -63,8 +63,8 @@ def map_data():
     return base64.b64encode(lines.tobytes()).decode('ascii')
 
 def panel(tag,version):
-    template='unseen'if tag=='unseen'else 'sweeps'
-    labels=(read(RUNS/'unseen/plan.json')['cases']if tag=='unseen'else read(RUNS/'sweeps/truth.json'))
+    template=tag if tag in ('unseen','far')else 'sweeps'
+    labels=(read(RUNS/template/'plan.json')['cases']if template!='sweeps'else read(RUNS/'sweeps/truth.json'))
     source={r['id']:r for r in labels}
     paths=RUNS/f'{version}-{tag}-scores.json'
     rows=read(paths)
@@ -80,6 +80,10 @@ def panel(tag,version):
 def build():
     record=dossier()
     collection=[panel('unseen','g5')]
+    if (RESULTS/'summary-first-g7-far.json').exists():
+        grade=read(RESULTS/'summary-first-g7-far.json')
+        if digest(RUNS/'g7-far.json')!=grade['result']:raise ValueError('First decisions changed')
+        collection.insert(0,panel('far','g7'))
     if (RUNS/'g6-unseen-scores.json').exists():collection.append(panel('unseen','g6'))
     collection.append(panel('survey','g5'))
     if (RUNS/'g6-survey-scores.json').exists():collection.append(panel('survey','g6'))

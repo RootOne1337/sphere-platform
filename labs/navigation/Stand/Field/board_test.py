@@ -47,8 +47,14 @@ def test(preview=False):
                 for key in ['fog','night','day','mobile-slot','all']:
                     page.locator('#weather button[value="'+key+'"]').click()
                     assert page.locator('#case option').count()>0
-                    page.locator('#case').select_option(index=1)
+                    page.locator('#case').select_option(index=min(1,page.locator('#case option').count()-1))
                     assert 'NaN'not in page.locator('#scores').inner_text()
+                if page.locator('#where').is_visible():
+                    for option in page.locator('#where option:not(:disabled)').all():
+                        page.locator('#where').select_option(value=option.get_attribute('value'))
+                        assert page.locator('#case option').count()>0
+                        assert not any(v in page.locator('#search').inner_text()for v in ['NaN','undefined'])
+                    page.locator('#where').select_option(value='all')
             for i in [3,0]:
                 page.locator('#perspective button[value="'+str(i)+'"]').click()
                 page.wait_for_function('document.querySelector("#raw").naturalWidth===640&&document.querySelector("#scene").naturalWidth===640')

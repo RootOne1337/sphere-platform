@@ -63,6 +63,7 @@
  <div class="routegrid">
   <div class="coverage"><canvas id="city" aria-label="Испытанные места и сеть дорог"></canvas><div class="legend"><span>Верно</span><span>Отказ</span><span>Ошибка</span></div></div>
   <div class="detail">
+    <select id="where" aria-label="Характер участка"><option value="all">Все участки</option><option value="walk">Пешеходные</option><option value="ride">Дорожные</option><option value="open">Мало ориентиров</option><option value="mixed">Средняя плотность</option><option value="dense">Плотная застройка</option></select>
     <div class="kicker" id="sample"></div>
     <div class="distance" id="score"></div><div class="segment" id="strip"></div>
     <div id="scores" class="facts"></div>
@@ -92,6 +93,7 @@
 <a href="../records/NAV-20261220-001-field.md"><b>01 &nbsp; План и протокол</b><span>Контрольные опыты и ограничения ↗</span></a>
 <a href="../records/NAV-20261220-002-motion.md"><b>02 &nbsp; Движение</b><span>Физика, потеря изображения и движение вслепую ↗</span></a>
 <a href="../records/NAV-20261220-003-vision.md"><b>03 &nbsp; Локализация</b><span>Разбор отказов, участков карты и записи у вокзала ↗</span></a>
+<a href="../records/NAV-20261220-004-routes.md"><b>04 &nbsp; Проходимость</b><span>Обходы, проверка разметки и задержки ↗</span></a>
 <a href="../results/summary-field.json"><b>Сводка и контрольные суммы</b><span>Маршруты и исходные видео · JSON ↗</span></a>
 </div></section>
 <footer><span>SPHERE &nbsp; / &nbsp; NAV &nbsp; · &nbsp; 0.5.0</span><a href="#top">Наверх ↑</a></footer>
