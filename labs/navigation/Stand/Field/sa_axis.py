@@ -11,7 +11,8 @@ def inspect(name,*,expected=None):
     if digest(path)!=expected:raise ValueError('Trace mismatch')
     from Field.sa_roads import audit
     with road_nav()as nav:r,survey=audit(data,nav)
-    s=np.array([v for v in data['skeleton']if v[0]>=data['transition']and v[0]<data['dismount']and v[11]])
+    end=data.get('dismount',math.inf)
+    s=np.array([v for v in data['skeleton']if v[0]>=data['transition']and v[0]<end and v[11]])
     a=np.zeros((len(s),11));a[:,1:3]=s[:,2:4];a[:,4]=s[:,8];a[:,0]=s[:,0]
     dd=np.r_[0,np.linalg.norm(np.diff(a[:,1:3],axis=0),axis=1)]
     a[:,7]=np.cumsum(dd)

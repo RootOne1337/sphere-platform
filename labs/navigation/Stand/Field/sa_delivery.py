@@ -41,7 +41,7 @@ def score_mission(name):
         seed=data['seed'],commandToMove=scale(data['seed']['prepared']+first)if first is not None else None)
     result['recoveries']=[q['recovered']for q in data['rows']if 'recovered'in q]
     if data['video']:result['video']=film(NATIVE/f'{name}.webm')
-    if len(riding)>20 and 'dismount'in data:
+    if len(riding)>20 and 'transition'in data:
         result['audit']=inspect_axis(name,expected=result['trace'])
         if result['audit']['centrePaint']['overlap']>0:result['arrived']=False
     if len(visits)!=len(data['requested'])-1:result['arrived']=False
