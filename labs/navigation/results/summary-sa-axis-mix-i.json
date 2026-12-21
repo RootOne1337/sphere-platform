@@ -1,0 +1,60 @@
+{
+  "id": "mix-i",
+  "trace": "8b97ec664cf64c932f857c987e207b014bd26867f780e4bd053a68646e8efd1d",
+  "metres": 176.4808,
+  "graph": {
+    "frames": 760,
+    "observedTurns": [
+      {
+        "m": 29.9187,
+        "deg": 90.3211,
+        "net": 91.5816,
+        "headingOK": true,
+        "speed": 4.4963,
+        "time": 15.4815,
+        "clearance": 0.4698,
+        "steerCorrect": 0.5769
+      }
+    ],
+    "probePoints": 5320,
+    "axis": {
+      "min": 0.8079,
+      "p50": 7.4078,
+      "p90": 8.2781,
+      "p95": 8.8573,
+      "p99": 8.9254,
+      "max": 8.9327
+    },
+    "body": {
+      "min": 0.2896,
+      "p50": 6.929,
+      "p90": 7.7079,
+      "p95": 8.3311,
+      "p99": 8.3995,
+      "max": 8.4068
+    },
+    "negative": 0.0,
+    "bodyOverlap": 0.0,
+    "outsideJunction": 0.0,
+    "span": 20.5492,
+    "unexpectedDirection": []
+  },
+  "centrePaint": {
+    "fullySeen": 154.0568,
+    "partlySeen": 4.2855,
+    "none": 18.1385,
+    "overlap": 0.0,
+    "minimum": {
+      "metres": 0.2396,
+      "t": 20.8516,
+      "chainage": 31.2583,
+      "lane": 41.8923,
+      "allMarkersVisible": true
+    }
+  },
+  "envelope": [
+    0.9394,
+    1.9356
+  ],
+  "limitations": "Engine observer only. Driver centre, approximate rectangular scooter footprint without lean. Graph axis and measured centre paint peaks are distinct. Line width, slip, dynamic traffic and lane legality are not verified."
+}
