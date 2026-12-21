@@ -25,13 +25,11 @@ def on_road(line,p):
     return d,s,offset
 
 def stops(line,marks,first,goal):
-    along=[]
-    pos=first
-    for p in marks:
-        d,s,lateral=on_road(line,p)
-        if d>1.8 or s-pos<2.:raise ValueError('Unreachable or reversed sequence')
-        along.append(s);pos=s
+    from Field.sa_waypoints import fit
     d,last,side=on_road(line,goal)
+    along=fit(line,marks,radius=1.8,start=first,end=last-6.)
+    if along is None:raise ValueError('Unreachable or reversed sequence')
+    pos=along[-1]if along else first
     if last-first<45 or last-pos<6 or not 1.85<side<10:
         raise ValueError('No exit to the destination on the right')
     return along,last
@@ -97,7 +95,8 @@ def dispatch(nav,surface,roads,origin,vehicles,goals):
                 try:tail=link(nav,surface,line,end,last,park,False)
                 except ValueError as ex:reasons.append((label,str(ex)));continue
                 ride=lane(line,start,end,offset,bike)
-                if any(on_road(ride,m)[0]>1.8 for m in goals[:-1]):continue
+                from Field.sa_waypoints import fit
+                if fit(ride,goals[:-1],radius=1.8)is None:continue
                 if volumes().blocked(ride.p,width=.49,top=1.79):
                     reasons.append((label,'Static obstacle on lane'))
                     continue

@@ -41,13 +41,9 @@ def improve(streets,line,meta,via=()):
         for target,radius in choices:
             guess,move=offset(p,c,line,target,radius)
             if volumes().blocked(guess.p,width=.49,bottom=.18):continue
-            checks=[]
-            for point in via:
-                last=checks[-1]if checks else 0.
-                d,s,_=guess.project(point,near=last,back=0.,ahead=guess.total)
-                if d>1.55 or s-last<2. or abs(point[2]-guess.at(s)[2])>.95:break
-                checks.append(s)
-            if len(checks)!=len(via):continue
+            from Field.sa_waypoints import fit
+            checks=fit(guess,via)
+            if checks is None:continue
             data=shape(streets,guess,meta)
             if not passes(data)or data['minimum']<before['minimum']+.10:continue
             if data['wobble']>before['wobble']+1. or data['turns']['maxDeg']>before['turns']['maxDeg']+3:continue

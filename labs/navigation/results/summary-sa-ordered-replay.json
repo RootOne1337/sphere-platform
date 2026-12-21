@@ -1,0 +1,2088 @@
+{
+  "method": "da1fb3cb2603f9cef6e24935fa84948e63ff607e08e94813af21d6b861898f8c",
+  "runs": [
+    {
+      "trip": "delivery-a",
+      "old": 3,
+      "passing": true,
+      "new": [
+        {
+          "point": [
+            -1351.23,
+            2555.9,
+            8.5
+          ],
+          "distance": 0.1773,
+          "second": 21.574,
+          "heightAbove": 1.0345,
+          "travel": 34.1666
+        },
+        {
+          "point": [
+            -1351.42,
+            2604.92,
+            8.5
+          ],
+          "distance": 0.0578,
+          "second": 29.6266,
+          "heightAbove": 1.0542,
+          "travel": 84.4871
+        },
+        {
+          "point": [
+            -1342.7,
+            2649.85,
+            8.5
+          ],
+          "distance": 0.2591,
+          "second": 36.2471,
+          "heightAbove": 1.0451,
+          "travel": 130.2272
+        }
+      ],
+      "sha256": "ff2caccb2136542f40a94d0ccfd311807c41f08865c3d8347cf3750fca303787"
+    },
+    {
+      "trip": "delivery-aa",
+      "old": 10,
+      "passing": true,
+      "new": [
+        {
+          "point": [
+            -1230.11,
+            -2446.92,
+            28.49
+          ],
+          "distance": 0.1403,
+          "second": 40.3227,
+          "heightAbove": 1.0661,
+          "travel": 181.958
+        },
+        {
+          "point": [
+            -1078.36,
+            -2433.31,
+            28.54
+          ],
+          "distance": 0.055,
+          "second": 63.1094,
+          "heightAbove": 1.0061,
+          "travel": 336.2154
+        },
+        {
+          "point": [
+            -961.63,
+            -2355.01,
+            30.13
+          ],
+          "distance": 0.0456,
+          "second": 84.1617,
+          "heightAbove": 1.09,
+          "travel": 478.4384
+        },
+        {
+          "point": [
+            -826.43,
+            -2287.24,
+            36.06
+          ],
+          "distance": 0.0751,
+          "second": 108.5317,
+          "heightAbove": 1.1743,
+          "travel": 632.5844
+        },
+        {
+          "point": [
+            -727.87,
+            -2228.19,
+            36.85
+          ],
+          "distance": 0.2825,
+          "second": 137.5954,
+          "heightAbove": 0.9407,
+          "travel": 784.4591
+        },
+        {
+          "point": [
+            -708.97,
+            -2065.52,
+            40.12
+          ],
+          "distance": 0.1283,
+          "second": 163.1843,
+          "heightAbove": 1.085,
+          "travel": 949.6873
+        },
+        {
+          "point": [
+            -642.64,
+            -1943.51,
+            40.24
+          ],
+          "distance": 0.1408,
+          "second": 183.186,
+          "heightAbove": 1.1488,
+          "travel": 1088.8305
+        },
+        {
+          "point": [
+            -565.28,
+            -1814.99,
+            39.88
+          ],
+          "distance": 0.0346,
+          "second": 204.727,
+          "heightAbove": 1.0812,
+          "travel": 1239.0924
+        },
+        {
+          "point": [
+            -494.12,
+            -1683.15,
+            39.88
+          ],
+          "distance": 0.0695,
+          "second": 226.7981,
+          "heightAbove": 1.085,
+          "travel": 1389.395
+        },
+        {
+          "point": [
+            -428.38,
+            -1555.59,
+            35.76
+          ],
+          "distance": 0.1532,
+          "second": 249.3032,
+          "heightAbove": 1.122,
+          "travel": 1533.418
+        }
+      ],
+      "sha256": "f188e26a67171c0d017a9c0bf54666b3cd793d78bad5a01e36432558255d5cf6"
+    },
+    {
+      "trip": "delivery-ab",
+      "old": 6,
+      "passing": true,
+      "new": [
+        {
+          "point": [
+            -2759.73,
+            2793.58,
+            8.38
+          ],
+          "distance": 0.0729,
+          "second": 48.9563,
+          "heightAbove": 1.052,
+          "travel": 249.3577
+        },
+        {
+          "point": [
+            -2555.54,
+            2863.42,
+            8.38
+          ],
+          "distance": 0.1252,
+          "second": 80.78,
+          "heightAbove": 1.0494,
+          "travel": 467.529
+        },
+        {
+          "point": [
+            -2352.0,
+            2865.92,
+            8.22
+          ],
+          "distance": 0.0351,
+          "second": 109.9005,
+          "heightAbove": 1.0992,
+          "travel": 671.2716
+        },
+        {
+          "point": [
+            -2152.73,
+            2867.54,
+            17.5
+          ],
+          "distance": 0.0572,
+          "second": 140.7511,
+          "heightAbove": 1.1319,
+          "travel": 871.319
+        },
+        {
+          "point": [
+            -1938.45,
+            2887.41,
+            24.71
+          ],
+          "distance": 0.1432,
+          "second": 175.0749,
+          "heightAbove": 1.1095,
+          "travel": 1091.0674
+        },
+        {
+          "point": [
+            -1730.31,
+            2905.05,
+            19.75
+          ],
+          "distance": 0.2049,
+          "second": 214.3043,
+          "heightAbove": 1.1405,
+          "travel": 1312.2708
+        }
+      ],
+      "sha256": "9b9602d379db4f618fbeb8bc97d9761d853a7c128382287b6c839f098bdb156e"
+    },
+    {
+      "trip": "delivery-ac",
+      "old": 7,
+      "passing": false,
+      "new": [
+        {
+          "point": [
+            -2129.09,
+            -432.62,
+            32.44
+          ],
+          "distance": 0.0753,
+          "second": 56.5866,
+          "heightAbove": 1.0646,
+          "travel": 235.5001
+        },
+        {
+          "point": [
+            -2107.82,
+            -230.23,
+            27.66
+          ],
+          "distance": 0.1396,
+          "second": 88.8859,
+          "heightAbove": 1.214,
+          "travel": 441.4543
+        },
+        {
+          "point": [
+            -2075.16,
+            -25.6,
+            24.15
+          ],
+          "distance": 0.0168,
+          "second": 121.9539,
+          "heightAbove": 1.1523,
+          "travel": 650.7332
+        },
+        {
+          "point": [
+            -2153.94,
+            152.24,
+            18.71
+          ],
+          "distance": 0.1026,
+          "second": 155.4097,
+          "heightAbove": 0.7842,
+          "travel": 845.7798
+        },
+        {
+          "point": [
+            -2295.27,
+            290.34,
+            22.23
+          ],
+          "distance": 0.1858,
+          "second": 190.762,
+          "heightAbove": 1.0598,
+          "travel": 1056.1784
+        },
+        {
+          "point": [
+            -2489.78,
+            267.87,
+            20.12
+          ],
+          "distance": 0.1472,
+          "second": 221.0125,
+          "heightAbove": 1.0149,
+          "travel": 1253.3339
+        },
+        {
+          "point": [
+            -2665.93,
+            262.0,
+            19.88
+          ],
+          "distance": 0.1765,
+          "second": 251.6857,
+          "heightAbove": 1.0376,
+          "travel": 1447.5839
+        }
+      ],
+      "sha256": "0230d0916bb6805cd1bbd09a1334da804f2acd63656b31b071079336405c8b85"
+    },
+    {
+      "trip": "delivery-ad",
+      "old": 7,
+      "passing": true,
+      "new": [
+        {
+          "point": [
+            -2707.15,
+            935.13,
+            8.75
+          ],
+          "distance": 0.1458,
+          "second": 46.4933,
+          "heightAbove": 1.0528,
+          "travel": 199.8073
+        },
+        {
+          "point": [
+            -2618.91,
+            1038.69,
+            8.62
+          ],
+          "distance": 0.0679,
+          "second": 75.7485,
+          "heightAbove": 1.142,
+          "travel": 369.5751
+        },
+        {
+          "point": [
+            -2595.43,
+            1189.96,
+            8.62
+          ],
+          "distance": 0.079,
+          "second": 97.9742,
+          "heightAbove": 1.1395,
+          "travel": 522.8311
+        },
+        {
+          "point": [
+            -2583.7,
+            1351.27,
+            8.62
+          ],
+          "distance": 0.034,
+          "second": 121.4294,
+          "heightAbove": 1.1471,
+          "travel": 684.9908
+        },
+        {
+          "point": [
+            -2583.6,
+            1514.36,
+            8.62
+          ],
+          "distance": 0.0983,
+          "second": 144.9919,
+          "heightAbove": 1.1366,
+          "travel": 848.3102
+        },
+        {
+          "point": [
+            -2583.87,
+            1678.44,
+            8.63
+          ],
+          "distance": 0.1025,
+          "second": 168.505,
+          "heightAbove": 1.1501,
+          "travel": 1012.4578
+        },
+        {
+          "point": [
+            -2507.13,
+            1788.68,
+            12.97
+          ],
+          "distance": 0.1174,
+          "second": 198.142,
+          "heightAbove": 1.1225,
+          "travel": 1173.7479
+        }
+      ],
+      "sha256": "1cb1bb8b70c0c65ca89a78248d38824c90e0192b04de5caddf59f8961e9cfed4"
+    },
+    {
+      "trip": "delivery-af",
+      "old": 10,
+      "passing": true,
+      "new": [
+        {
+          "point": [
+            -2129.09,
+            -432.62,
+            32.44
+          ],
+          "distance": 0.1459,
+          "second": 55.9329,
+          "heightAbove": 1.0965,
+          "travel": 235.2565
+        },
+        {
+          "point": [
+            -2107.82,
+            -230.23,
+            27.66
+          ],
+          "distance": 0.1104,
+          "second": 88.1304,
+          "heightAbove": 1.2023,
+          "travel": 441.2761
+        },
+        {
+          "point": [
+            -2075.16,
+            -25.6,
+            24.15
+          ],
+          "distance": 0.0698,
+          "second": 118.7754,
+          "heightAbove": 1.1531,
+          "travel": 650.218
+        },
+        {
+          "point": [
+            -2153.94,
+            152.24,
+            18.71
+          ],
+          "distance": 0.1754,
+          "second": 151.8079,
+          "heightAbove": 0.7968,
+          "travel": 845.0364
+        },
+        {
+          "point": [
+            -2295.27,
+            290.34,
+            22.23
+          ],
+          "distance": 0.1732,
+          "second": 185.3012,
+          "heightAbove": 1.0525,
+          "travel": 1055.4597
+        },
+        {
+          "point": [
+            -2489.78,
+            267.87,
+            20.12
+          ],
+          "distance": 0.2116,
+          "second": 214.5476,
+          "heightAbove": 1.0051,
+          "travel": 1252.9722
+        },
+        {
+          "point": [
+            -2665.93,
+            262.0,
+            19.88
+          ],
+          "distance": 0.1018,
+          "second": 245.8067,
+          "heightAbove": 1.0148,
+          "travel": 1447.2385
+        },
+        {
+          "point": [
+            -2658.52,
+            466.06,
+            19.75
+          ],
+          "distance": 0.2025,
+          "second": 276.1629,
+          "heightAbove": 1.101,
+          "travel": 1651.8496
+        },
+        {
+          "point": [
+            -2658.52,
+            667.95,
+            19.75
+          ],
+          "distance": 0.1572,
+          "second": 304.4846,
+          "heightAbove": 1.1137,
+          "travel": 1854.0425
+        },
+        {
+          "point": [
+            -2658.42,
+            861.12,
+            12.96
+          ],
+          "distance": 0.1018,
+          "second": 338.0241,
+          "heightAbove": 1.0988,
+          "travel": 2048.7465
+        }
+      ],
+      "sha256": "4ba17e887c44a6c71a7b945c6b24d84dcd27be99f1756cf0cd3f6d67781d7090"
+    },
+    {
+      "trip": "delivery-ag",
+      "old": 6,
+      "passing": false,
+      "new": [
+        {
+          "point": [
+            -2050.7,
+            2025.47,
+            8.38
+          ],
+          "distance": 0.049,
+          "second": 61.5858,
+          "heightAbove": 1.0557,
+          "travel": 305.8399
+        },
+        {
+          "point": [
+            -2219.07,
+            2097.77,
+            8.62
+          ],
+          "distance": 0.1633,
+          "second": 98.8173,
+          "heightAbove": 1.0417,
+          "travel": 548.6727
+        },
+        {
+          "point": [
+            -2206.71,
+            2353.13,
+            45.99
+          ],
+          "distance": 0.1168,
+          "second": 144.1823,
+          "heightAbove": 1.1268,
+          "travel": 804.4003
+        },
+        {
+          "point": [
+            -2267.75,
+            2590.98,
+            56.75
+          ],
+          "distance": 0.127,
+          "second": 188.8986,
+          "heightAbove": 0.9943,
+          "travel": 1068.0992
+        },
+        {
+          "point": [
+            -2032.65,
+            2654.99,
+            56.75
+          ],
+          "distance": 0.1699,
+          "second": 223.6017,
+          "heightAbove": 1.0219,
+          "travel": 1311.9378
+        },
+        {
+          "point": [
+            -1891.11,
+            2816.73,
+            55.85
+          ],
+          "distance": 0.0969,
+          "second": 272.8896,
+          "heightAbove": 1.1189,
+          "travel": 1581.4194
+        }
+      ],
+      "sha256": "d0c4ba8866d86faef97abddf7016f33ca632754f4e5699631c363a3bb3bb1992"
+    },
+    {
+      "trip": "delivery-ah",
+      "old": 3,
+      "passing": false,
+      "new": [
+        {
+          "point": [
+            -2050.7,
+            2025.47,
+            8.38
+          ],
+          "distance": 0.1481,
+          "second": 64.46,
+          "heightAbove": 1.0688,
+          "travel": 305.7022
+        },
+        {
+          "point": [
+            -2219.07,
+            2097.77,
+            8.62
+          ],
+          "distance": 0.137,
+          "second": 101.4552,
+          "heightAbove": 1.0386,
+          "travel": 548.8329
+        },
+        {
+          "point": [
+            -2206.71,
+            2353.13,
+            45.99
+          ],
+          "distance": 0.048,
+          "second": 149.7189,
+          "heightAbove": 1.1455,
+          "travel": 805.0824
+        }
+      ],
+      "sha256": "def0881ef28df05e4162e58f234c5b5e0e59d89bf88d3acbfb6fda0ed36a3760"
+    },
+    {
+      "trip": "delivery-aj",
+      "old": 10,
+      "passing": true,
+      "new": [
+        {
+          "point": [
+            -2050.7,
+            2025.47,
+            8.38
+          ],
+          "distance": 0.0885,
+          "second": 63.0845,
+          "heightAbove": 1.0576,
+          "travel": 305.6287
+        },
+        {
+          "point": [
+            -2219.07,
+            2097.77,
+            8.62
+          ],
+          "distance": 0.1917,
+          "second": 100.2599,
+          "heightAbove": 1.0483,
+          "travel": 548.6704
+        },
+        {
+          "point": [
+            -2206.71,
+            2353.13,
+            45.99
+          ],
+          "distance": 0.1902,
+          "second": 140.6125,
+          "heightAbove": 1.1221,
+          "travel": 804.5642
+        },
+        {
+          "point": [
+            -2267.75,
+            2590.98,
+            56.75
+          ],
+          "distance": 0.043,
+          "second": 185.5311,
+          "heightAbove": 1.0114,
+          "travel": 1068.2819
+        },
+        {
+          "point": [
+            -2032.65,
+            2654.99,
+            56.75
+          ],
+          "distance": 0.1076,
+          "second": 220.208,
+          "heightAbove": 1.0092,
+          "travel": 1311.9876
+        },
+        {
+          "point": [
+            -1891.11,
+            2816.73,
+            55.85
+          ],
+          "distance": 0.0993,
+          "second": 269.8426,
+          "heightAbove": 1.1256,
+          "travel": 1581.6417
+        },
+        {
+          "point": [
+            -2082.68,
+            2881.74,
+            17.91
+          ],
+          "distance": 0.0526,
+          "second": 310.8958,
+          "heightAbove": 1.1045,
+          "travel": 1801.5999
+        },
+        {
+          "point": [
+            -2357.21,
+            2881.57,
+            8.31
+          ],
+          "distance": 0.1983,
+          "second": 359.6093,
+          "heightAbove": 1.0792,
+          "travel": 2079.1753
+        },
+        {
+          "point": [
+            -2611.56,
+            2867.97,
+            8.38
+          ],
+          "distance": 0.0592,
+          "second": 396.3397,
+          "heightAbove": 1.0513,
+          "travel": 2335.1179
+        },
+        {
+          "point": [
+            -2838.87,
+            2757.35,
+            8.38
+          ],
+          "distance": 0.0582,
+          "second": 433.3815,
+          "heightAbove": 1.0561,
+          "travel": 2591.0628
+        }
+      ],
+      "sha256": "8645bbd7d7609342b0eb0be46afc43a1532fedb92e25be6890618957f3826288"
+    },
+    {
+      "trip": "delivery-ak",
+      "old": 1,
+      "passing": false,
+      "new": [
+        {
+          "point": [
+            -2482.93,
+            323.44,
+            6.41
+          ],
+          "distance": 0.1639,
+          "second": 70.9325,
+          "heightAbove": 1.106,
+          "travel": 312.9607
+        }
+      ],
+      "sha256": "f9711ca706c2d92a04574f8e9efd52682c131bb65a80a5f08c7c3bf47a4dc6af"
+    },
+    {
+      "trip": "delivery-al",
+      "old": 8,
+      "passing": true,
+      "new": [
+        {
+          "point": [
+            -2482.93,
+            323.44,
+            6.41
+          ],
+          "distance": 0.0964,
+          "second": 70.4601,
+          "heightAbove": 1.1008,
+          "travel": 313.012
+        },
+        {
+          "point": [
+            -2371.62,
+            335.28,
+            19.67
+          ],
+          "distance": 0.0977,
+          "second": 120.7437,
+          "heightAbove": 1.2439,
+          "travel": 587.8901
+        },
+        {
+          "point": [
+            -2476.15,
+            271.59,
+            20.35
+          ],
+          "distance": 0.1374,
+          "second": 165.0407,
+          "heightAbove": 1.0456,
+          "travel": 843.0866
+        },
+        {
+          "point": [
+            -2664.02,
+            323.13,
+            19.84
+          ],
+          "distance": 0.2041,
+          "second": 207.7923,
+          "heightAbove": 1.0848,
+          "travel": 1113.2644
+        },
+        {
+          "point": [
+            -2658.52,
+            593.48,
+            19.75
+          ],
+          "distance": 0.2388,
+          "second": 250.9476,
+          "heightAbove": 1.1149,
+          "travel": 1384.839
+        },
+        {
+          "point": [
+            -2658.42,
+            860.89,
+            12.98
+          ],
+          "distance": 0.1146,
+          "second": 295.2169,
+          "heightAbove": 1.0955,
+          "travel": 1653.5814
+        },
+        {
+          "point": [
+            -2605.41,
+            1127.58,
+            8.62
+          ],
+          "distance": 0.1756,
+          "second": 337.5679,
+          "heightAbove": 1.1401,
+          "travel": 1926.9069
+        },
+        {
+          "point": [
+            -2583.56,
+            1397.11,
+            8.62
+          ],
+          "distance": 0.0842,
+          "second": 376.216,
+          "heightAbove": 1.1557,
+          "travel": 2198.3564
+        }
+      ],
+      "sha256": "e50d651a7ba9d91625e32792b0cd6ac1563eac07f0e4034ae753072170e545f4"
+    },
+    {
+      "trip": "delivery-c",
+      "old": 5,
+      "passing": true,
+      "new": [
+        {
+          "point": [
+            -2901.29,
+            2595.56,
+            8.38
+          ],
+          "distance": 0.1297,
+          "second": 22.6414,
+          "heightAbove": 1.0394,
+          "travel": 73.2575
+        },
+        {
+          "point": [
+            -2892.88,
+            2694.75,
+            8.38
+          ],
+          "distance": 0.0253,
+          "second": 37.5356,
+          "heightAbove": 1.0562,
+          "travel": 173.3911
+        },
+        {
+          "point": [
+            -2756.92,
+            2795.47,
+            8.38
+          ],
+          "distance": 0.0995,
+          "second": 62.9294,
+          "heightAbove": 1.0518,
+          "travel": 343.8155
+        },
+        {
+          "point": [
+            -2530.06,
+            2866.12,
+            8.38
+          ],
+          "distance": 0.0692,
+          "second": 98.2607,
+          "heightAbove": 1.039,
+          "travel": 584.0664
+        },
+        {
+          "point": [
+            -2220.3,
+            2860.97,
+            17.57
+          ],
+          "distance": 0.3843,
+          "second": 144.9924,
+          "heightAbove": 1.0661,
+          "travel": 894.351
+        }
+      ],
+      "sha256": "126e00c54954a7636a9e536329d035c1b243e3034e866e6fb14ce6f5d0990d38"
+    },
+    {
+      "trip": "delivery-d",
+      "old": 2,
+      "passing": false,
+      "new": [
+        {
+          "point": [
+            -1355.81,
+            2572.66,
+            8.5
+          ],
+          "distance": 0.1155,
+          "second": 22.8982,
+          "heightAbove": 1.0545,
+          "travel": 51.6774
+        },
+        {
+          "point": [
+            -1341.66,
+            2744.49,
+            8.5
+          ],
+          "distance": 0.2401,
+          "second": 49.2125,
+          "heightAbove": 1.0418,
+          "travel": 226.0684
+        }
+      ],
+      "sha256": "55b62b3a0bdbc0578a1680a26cbb2636ea8da6b69fdbab45b607fedf2cd05b7c"
+    },
+    {
+      "trip": "delivery-f",
+      "old": 7,
+      "passing": false,
+      "new": [
+        {
+          "point": [
+            -1355.81,
+            2572.66,
+            8.5
+          ],
+          "distance": 0.1349,
+          "second": 22.7309,
+          "heightAbove": 1.0732,
+          "travel": 51.9438
+        },
+        {
+          "point": [
+            -1341.66,
+            2744.49,
+            8.5
+          ],
+          "distance": 0.0339,
+          "second": 48.8838,
+          "heightAbove": 1.0395,
+          "travel": 226.0314
+        },
+        {
+          "point": [
+            -1402.04,
+            2800.24,
+            8.5
+          ],
+          "distance": 0.125,
+          "second": 68.4813,
+          "heightAbove": 1.0454,
+          "travel": 326.2186
+        },
+        {
+          "point": [
+            -1478.02,
+            2851.77,
+            8.5
+          ],
+          "distance": 0.1349,
+          "second": 83.9519,
+          "heightAbove": 1.0444,
+          "travel": 427.0506
+        },
+        {
+          "point": [
+            -1635.87,
+            2865.83,
+            14.46
+          ],
+          "distance": 0.0439,
+          "second": 117.6405,
+          "heightAbove": 0.8239,
+          "travel": 607.0593
+        },
+        {
+          "point": [
+            -1918.14,
+            2903.68,
+            26.48
+          ],
+          "distance": 0.1074,
+          "second": 167.1157,
+          "heightAbove": 1.0901,
+          "travel": 917.4996
+        },
+        {
+          "point": [
+            -2017.79,
+            2909.57,
+            20.38
+          ],
+          "distance": 0.0762,
+          "second": 180.4396,
+          "heightAbove": 1.099,
+          "travel": 1017.51
+        }
+      ],
+      "sha256": "c0e9d60a5bc186645d79931ac7bbbfcba2209c7c818cfab8a8515b67639e0b0d"
+    },
+    {
+      "trip": "delivery-g",
+      "old": 4,
+      "passing": false,
+      "new": [
+        {
+          "point": [
+            -1355.81,
+            2572.66,
+            8.5
+          ],
+          "distance": 1.0557,
+          "second": 23.0687,
+          "heightAbove": 1.0667,
+          "travel": 52.6313
+        },
+        {
+          "point": [
+            -1341.66,
+            2744.49,
+            8.5
+          ],
+          "distance": 0.0403,
+          "second": 49.3386,
+          "heightAbove": 1.0434,
+          "travel": 227.3195
+        },
+        {
+          "point": [
+            -1402.04,
+            2800.24,
+            8.5
+          ],
+          "distance": 0.0964,
+          "second": 68.7549,
+          "heightAbove": 1.027,
+          "travel": 327.5188
+        },
+        {
+          "point": [
+            -1478.02,
+            2851.77,
+            8.5
+          ],
+          "distance": 0.0953,
+          "second": 84.2469,
+          "heightAbove": 1.0366,
+          "travel": 428.4233
+        }
+      ],
+      "sha256": "b8811491c42408596f88707d1ca163c722c82b230192c4d98352af771a0922c3"
+    },
+    {
+      "trip": "delivery-h",
+      "old": 3,
+      "passing": false,
+      "new": [
+        {
+          "point": [
+            -1355.81,
+            2572.66,
+            8.5
+          ],
+          "distance": 0.6025,
+          "second": 22.6582,
+          "heightAbove": 1.0576,
+          "travel": 51.7753
+        },
+        {
+          "point": [
+            -1341.66,
+            2744.49,
+            8.5
+          ],
+          "distance": 0.0761,
+          "second": 49.0862,
+          "heightAbove": 1.0431,
+          "travel": 226.3942
+        },
+        {
+          "point": [
+            -1402.04,
+            2800.24,
+            8.5
+          ],
+          "distance": 0.1503,
+          "second": 68.9725,
+          "heightAbove": 1.0434,
+          "travel": 327.3962
+        }
+      ],
+      "sha256": "d1431ffd13ec4ec5e0e655bf45747484e5d02e0a3b1114f123c3c61a9ed0bee0"
+    },
+    {
+      "trip": "delivery-i",
+      "old": 7,
+      "passing": true,
+      "new": [
+        {
+          "point": [
+            -1355.81,
+            2572.66,
+            8.5
+          ],
+          "distance": 0.1059,
+          "second": 22.7843,
+          "heightAbove": 1.0761,
+          "travel": 51.2756
+        },
+        {
+          "point": [
+            -1341.66,
+            2744.49,
+            8.5
+          ],
+          "distance": 0.0678,
+          "second": 48.9405,
+          "heightAbove": 1.0466,
+          "travel": 225.6453
+        },
+        {
+          "point": [
+            -1402.04,
+            2800.24,
+            8.5
+          ],
+          "distance": 0.1794,
+          "second": 68.7085,
+          "heightAbove": 1.0271,
+          "travel": 326.6824
+        },
+        {
+          "point": [
+            -1478.02,
+            2851.77,
+            8.5
+          ],
+          "distance": 0.1468,
+          "second": 85.2067,
+          "heightAbove": 1.0389,
+          "travel": 426.6547
+        },
+        {
+          "point": [
+            -1635.87,
+            2865.83,
+            14.46
+          ],
+          "distance": 0.138,
+          "second": 119.5287,
+          "heightAbove": 0.8172,
+          "travel": 605.9462
+        },
+        {
+          "point": [
+            -1918.14,
+            2903.68,
+            26.48
+          ],
+          "distance": 0.0617,
+          "second": 169.35,
+          "heightAbove": 1.0986,
+          "travel": 916.6827
+        },
+        {
+          "point": [
+            -2017.79,
+            2909.57,
+            20.38
+          ],
+          "distance": 0.1575,
+          "second": 182.6802,
+          "heightAbove": 1.115,
+          "travel": 1016.7263
+        }
+      ],
+      "sha256": "2978be28f35acc525aa12dca3e938cd9c7d9940f8b2a1ba6e6753c1b4043ec1f"
+    },
+    {
+      "trip": "delivery-j",
+      "old": 0,
+      "passing": false,
+      "new": [],
+      "sha256": "fdbbb4e66eca8d0422ad664651655f676f6752e3d1f570e323828884e645649f"
+    },
+    {
+      "trip": "delivery-k",
+      "old": 6,
+      "passing": false,
+      "new": [
+        {
+          "point": [
+            -1355.81,
+            2572.66,
+            8.5
+          ],
+          "distance": 0.3992,
+          "second": 23.7808,
+          "heightAbove": 1.0694,
+          "travel": 51.7723
+        },
+        {
+          "point": [
+            -1341.66,
+            2744.49,
+            8.5
+          ],
+          "distance": 0.0352,
+          "second": 56.0281,
+          "heightAbove": 1.0357,
+          "travel": 226.9472
+        },
+        {
+          "point": [
+            -1402.04,
+            2800.24,
+            8.5
+          ],
+          "distance": 0.0736,
+          "second": 75.7778,
+          "heightAbove": 1.039,
+          "travel": 327.3059
+        },
+        {
+          "point": [
+            -1478.02,
+            2851.77,
+            8.5
+          ],
+          "distance": 0.1351,
+          "second": 93.1548,
+          "heightAbove": 1.0432,
+          "travel": 427.9371
+        },
+        {
+          "point": [
+            -1635.87,
+            2865.83,
+            14.46
+          ],
+          "distance": 0.1198,
+          "second": 127.6429,
+          "heightAbove": 0.8118,
+          "travel": 606.9093
+        },
+        {
+          "point": [
+            -1918.14,
+            2903.68,
+            26.48
+          ],
+          "distance": 0.2406,
+          "second": 178.4193,
+          "heightAbove": 1.1021,
+          "travel": 917.4305
+        }
+      ],
+      "sha256": "e01f00931e34931bf3b912232ed9fe0a66aa8b3d177603bd6f61cb2140886a7d"
+    },
+    {
+      "trip": "delivery-l",
+      "old": 7,
+      "passing": true,
+      "new": [
+        {
+          "point": [
+            -1355.81,
+            2572.66,
+            8.5
+          ],
+          "distance": 0.1447,
+          "second": 27.8697,
+          "heightAbove": 1.0064,
+          "travel": 52.267
+        },
+        {
+          "point": [
+            -1341.66,
+            2744.49,
+            8.5
+          ],
+          "distance": 0.1416,
+          "second": 54.3863,
+          "heightAbove": 1.0358,
+          "travel": 226.5017
+        },
+        {
+          "point": [
+            -1402.04,
+            2800.24,
+            8.5
+          ],
+          "distance": 0.0483,
+          "second": 73.7845,
+          "heightAbove": 1.0288,
+          "travel": 326.5435
+        },
+        {
+          "point": [
+            -1478.02,
+            2851.77,
+            8.5
+          ],
+          "distance": 0.193,
+          "second": 90.8387,
+          "heightAbove": 1.0291,
+          "travel": 426.7109
+        },
+        {
+          "point": [
+            -1635.87,
+            2865.83,
+            14.46
+          ],
+          "distance": 0.072,
+          "second": 125.3661,
+          "heightAbove": 0.8379,
+          "travel": 606.275
+        },
+        {
+          "point": [
+            -1918.14,
+            2903.68,
+            26.48
+          ],
+          "distance": 0.1197,
+          "second": 179.1475,
+          "heightAbove": 1.0871,
+          "travel": 917.2275
+        },
+        {
+          "point": [
+            -2017.79,
+            2909.57,
+            20.38
+          ],
+          "distance": 0.1478,
+          "second": 197.5294,
+          "heightAbove": 1.1084,
+          "travel": 1017.2876
+        }
+      ],
+      "sha256": "e803f1bd36d65bcc6bfbbd1aad9a7834c75b04f17763270d3eb6100551506ac4"
+    },
+    {
+      "trip": "delivery-o",
+      "old": 7,
+      "passing": true,
+      "new": [
+        {
+          "point": [
+            -1355.81,
+            2572.66,
+            8.5
+          ],
+          "distance": 0.4373,
+          "second": 22.8633,
+          "heightAbove": 1.0475,
+          "travel": 51.6
+        },
+        {
+          "point": [
+            -1341.66,
+            2744.49,
+            8.5
+          ],
+          "distance": 0.0905,
+          "second": 49.2495,
+          "heightAbove": 1.0541,
+          "travel": 225.7375
+        },
+        {
+          "point": [
+            -1402.04,
+            2800.24,
+            8.5
+          ],
+          "distance": 0.0336,
+          "second": 68.2004,
+          "heightAbove": 1.0443,
+          "travel": 326.1399
+        },
+        {
+          "point": [
+            -1478.02,
+            2851.77,
+            8.5
+          ],
+          "distance": 0.3128,
+          "second": 87.6232,
+          "heightAbove": 1.0158,
+          "travel": 426.7331
+        },
+        {
+          "point": [
+            -1635.87,
+            2865.83,
+            14.46
+          ],
+          "distance": 0.1236,
+          "second": 124.1237,
+          "heightAbove": 0.8343,
+          "travel": 606.8206
+        },
+        {
+          "point": [
+            -1918.14,
+            2903.68,
+            26.48
+          ],
+          "distance": 0.0375,
+          "second": 175.6966,
+          "heightAbove": 1.0986,
+          "travel": 917.2395
+        },
+        {
+          "point": [
+            -2017.79,
+            2909.57,
+            20.38
+          ],
+          "distance": 0.1232,
+          "second": 193.9444,
+          "heightAbove": 1.1109,
+          "travel": 1017.3765
+        }
+      ],
+      "sha256": "76b789a134ba162dbf4cf5c90805d0a2e54710775bcf47e38b6bb8638ebca43b"
+    },
+    {
+      "trip": "delivery-p",
+      "old": 5,
+      "passing": true,
+      "new": [
+        {
+          "point": [
+            -2901.29,
+            2595.56,
+            8.38
+          ],
+          "distance": 0.1161,
+          "second": 22.8439,
+          "heightAbove": 1.061,
+          "travel": 73.2071
+        },
+        {
+          "point": [
+            -2892.88,
+            2694.75,
+            8.38
+          ],
+          "distance": 0.1711,
+          "second": 38.576,
+          "heightAbove": 1.0578,
+          "travel": 173.5884
+        },
+        {
+          "point": [
+            -2756.92,
+            2795.47,
+            8.38
+          ],
+          "distance": 0.1242,
+          "second": 66.5221,
+          "heightAbove": 1.0462,
+          "travel": 344.2973
+        },
+        {
+          "point": [
+            -2530.06,
+            2866.12,
+            8.38
+          ],
+          "distance": 0.1215,
+          "second": 101.689,
+          "heightAbove": 1.0553,
+          "travel": 584.604
+        },
+        {
+          "point": [
+            -2220.3,
+            2860.97,
+            17.57
+          ],
+          "distance": 0.0255,
+          "second": 149.869,
+          "heightAbove": 1.0511,
+          "travel": 895.409
+        }
+      ],
+      "sha256": "dbd5af8df9d32ac0b6662ab07fe37043312dd6786fde11c20bb5f64223582639"
+    },
+    {
+      "trip": "delivery-u",
+      "old": 6,
+      "passing": false,
+      "new": [
+        {
+          "point": [
+            -2707.15,
+            935.13,
+            8.75
+          ],
+          "distance": 0.1782,
+          "second": 44.5915,
+          "heightAbove": 1.0564,
+          "travel": 199.9608
+        },
+        {
+          "point": [
+            -2618.91,
+            1038.69,
+            8.62
+          ],
+          "distance": 0.1002,
+          "second": 75.9326,
+          "heightAbove": 1.1409,
+          "travel": 372.2632
+        },
+        {
+          "point": [
+            -2595.43,
+            1189.96,
+            8.62
+          ],
+          "distance": 0.0939,
+          "second": 97.6312,
+          "heightAbove": 1.1393,
+          "travel": 525.4468
+        },
+        {
+          "point": [
+            -2583.7,
+            1351.27,
+            8.62
+          ],
+          "distance": 0.042,
+          "second": 121.2847,
+          "heightAbove": 1.1554,
+          "travel": 687.7749
+        },
+        {
+          "point": [
+            -2583.6,
+            1514.36,
+            8.62
+          ],
+          "distance": 0.1204,
+          "second": 144.5061,
+          "heightAbove": 1.148,
+          "travel": 851.0787
+        },
+        {
+          "point": [
+            -2583.87,
+            1678.44,
+            8.63
+          ],
+          "distance": 0.0901,
+          "second": 168.2131,
+          "heightAbove": 1.1454,
+          "travel": 1015.3169
+        }
+      ],
+      "sha256": "783153a9aa24465bb6c731132da506ab791d229b359221ce171d57f6ff3e5a77"
+    },
+    {
+      "trip": "delivery-v",
+      "old": 6,
+      "passing": false,
+      "new": [
+        {
+          "point": [
+            -2707.15,
+            935.13,
+            8.75
+          ],
+          "distance": 0.1125,
+          "second": 44.3245,
+          "heightAbove": 1.0519,
+          "travel": 200.3666
+        },
+        {
+          "point": [
+            -2618.91,
+            1038.69,
+            8.62
+          ],
+          "distance": 0.0551,
+          "second": 75.0465,
+          "heightAbove": 1.1518,
+          "travel": 372.2125
+        },
+        {
+          "point": [
+            -2595.43,
+            1189.96,
+            8.62
+          ],
+          "distance": 0.1281,
+          "second": 96.9702,
+          "heightAbove": 1.1489,
+          "travel": 525.5144
+        },
+        {
+          "point": [
+            -2583.7,
+            1351.27,
+            8.62
+          ],
+          "distance": 0.1285,
+          "second": 121.5385,
+          "heightAbove": 1.1561,
+          "travel": 687.7425
+        },
+        {
+          "point": [
+            -2583.6,
+            1514.36,
+            8.62
+          ],
+          "distance": 0.056,
+          "second": 144.6887,
+          "heightAbove": 1.1488,
+          "travel": 850.9334
+        },
+        {
+          "point": [
+            -2583.87,
+            1678.44,
+            8.63
+          ],
+          "distance": 0.1554,
+          "second": 168.5284,
+          "heightAbove": 1.136,
+          "travel": 1014.9859
+        }
+      ],
+      "sha256": "211183c9f560f019c3a928fa31e9cb4972af66f24dae102198859ddc6a802e82"
+    },
+    {
+      "trip": "delivery-w",
+      "old": 7,
+      "passing": true,
+      "new": [
+        {
+          "point": [
+            -2707.15,
+            935.13,
+            8.75
+          ],
+          "distance": 0.0637,
+          "second": 44.4202,
+          "heightAbove": 1.0564,
+          "travel": 200.477
+        },
+        {
+          "point": [
+            -2618.91,
+            1038.69,
+            8.62
+          ],
+          "distance": 0.0791,
+          "second": 73.3684,
+          "heightAbove": 1.1428,
+          "travel": 370.3249
+        },
+        {
+          "point": [
+            -2595.43,
+            1189.96,
+            8.62
+          ],
+          "distance": 0.2538,
+          "second": 95.2557,
+          "heightAbove": 1.1419,
+          "travel": 523.692
+        },
+        {
+          "point": [
+            -2583.7,
+            1351.27,
+            8.62
+          ],
+          "distance": 0.1235,
+          "second": 119.9043,
+          "heightAbove": 1.1428,
+          "travel": 686.0334
+        },
+        {
+          "point": [
+            -2583.6,
+            1514.36,
+            8.62
+          ],
+          "distance": 0.2325,
+          "second": 143.2035,
+          "heightAbove": 1.1368,
+          "travel": 849.3871
+        },
+        {
+          "point": [
+            -2583.87,
+            1678.44,
+            8.63
+          ],
+          "distance": 0.0693,
+          "second": 166.6825,
+          "heightAbove": 1.1454,
+          "travel": 1013.5147
+        },
+        {
+          "point": [
+            -2507.13,
+            1788.68,
+            12.97
+          ],
+          "distance": 0.2876,
+          "second": 198.1179,
+          "heightAbove": 1.0926,
+          "travel": 1175.8478
+        }
+      ],
+      "sha256": "23144cce0c69dfc831a8e219bda6a5177c71b2e05aff9bdf38c809a88834a946"
+    },
+    {
+      "trip": "delivery-x",
+      "old": 7,
+      "passing": true,
+      "new": [
+        {
+          "point": [
+            -2707.15,
+            935.13,
+            8.75
+          ],
+          "distance": 0.1408,
+          "second": 46.0269,
+          "heightAbove": 1.0468,
+          "travel": 200.3651
+        },
+        {
+          "point": [
+            -2618.91,
+            1038.69,
+            8.62
+          ],
+          "distance": 0.1461,
+          "second": 75.7536,
+          "heightAbove": 1.1384,
+          "travel": 370.2803
+        },
+        {
+          "point": [
+            -2595.43,
+            1189.96,
+            8.62
+          ],
+          "distance": 0.1955,
+          "second": 97.5666,
+          "heightAbove": 1.1527,
+          "travel": 523.433
+        },
+        {
+          "point": [
+            -2583.7,
+            1351.27,
+            8.62
+          ],
+          "distance": 0.056,
+          "second": 121.3384,
+          "heightAbove": 1.1531,
+          "travel": 685.9052
+        },
+        {
+          "point": [
+            -2583.6,
+            1514.36,
+            8.62
+          ],
+          "distance": 0.1332,
+          "second": 144.6448,
+          "heightAbove": 1.149,
+          "travel": 849.021
+        },
+        {
+          "point": [
+            -2583.87,
+            1678.44,
+            8.63
+          ],
+          "distance": 0.1216,
+          "second": 168.8611,
+          "heightAbove": 1.1556,
+          "travel": 1013.5555
+        },
+        {
+          "point": [
+            -2507.13,
+            1788.68,
+            12.97
+          ],
+          "distance": 0.0342,
+          "second": 199.7813,
+          "heightAbove": 1.053,
+          "travel": 1175.2431
+        }
+      ],
+      "sha256": "5c06d954fb20d76fc4d82e28c893e3ec362401fe1ab682447ab995bf5b199094"
+    },
+    {
+      "trip": "delivery-y",
+      "old": 10,
+      "passing": false,
+      "new": [
+        {
+          "point": [
+            -1230.11,
+            -2446.92,
+            28.49
+          ],
+          "distance": 0.095,
+          "second": 40.4788,
+          "heightAbove": 1.0596,
+          "travel": 181.934
+        },
+        {
+          "point": [
+            -1078.36,
+            -2433.31,
+            28.54
+          ],
+          "distance": 0.1877,
+          "second": 63.5658,
+          "heightAbove": 1.0024,
+          "travel": 336.2387
+        },
+        {
+          "point": [
+            -961.63,
+            -2355.01,
+            30.13
+          ],
+          "distance": 0.153,
+          "second": 85.0818,
+          "heightAbove": 1.0929,
+          "travel": 478.5568
+        },
+        {
+          "point": [
+            -826.43,
+            -2287.24,
+            36.06
+          ],
+          "distance": 0.1017,
+          "second": 109.0363,
+          "heightAbove": 1.1464,
+          "travel": 632.6195
+        },
+        {
+          "point": [
+            -727.87,
+            -2228.19,
+            36.85
+          ],
+          "distance": 0.1419,
+          "second": 136.1215,
+          "heightAbove": 0.943,
+          "travel": 782.5829
+        },
+        {
+          "point": [
+            -708.97,
+            -2065.52,
+            40.12
+          ],
+          "distance": 0.1526,
+          "second": 161.4174,
+          "heightAbove": 1.087,
+          "travel": 948.1758
+        },
+        {
+          "point": [
+            -642.64,
+            -1943.51,
+            40.24
+          ],
+          "distance": 0.1371,
+          "second": 181.3707,
+          "heightAbove": 1.1384,
+          "travel": 1087.3213
+        },
+        {
+          "point": [
+            -565.28,
+            -1814.99,
+            39.88
+          ],
+          "distance": 0.2558,
+          "second": 202.964,
+          "heightAbove": 1.0993,
+          "travel": 1237.5666
+        },
+        {
+          "point": [
+            -494.12,
+            -1683.15,
+            39.88
+          ],
+          "distance": 0.231,
+          "second": 225.1404,
+          "heightAbove": 1.0979,
+          "travel": 1387.5443
+        },
+        {
+          "point": [
+            -428.38,
+            -1555.59,
+            35.76
+          ],
+          "distance": 0.1338,
+          "second": 248.3958,
+          "heightAbove": 1.1228,
+          "travel": 1531.8228
+        }
+      ],
+      "sha256": "daf7382a2a84184b9fd9f63b3815ce279f650e90327048f008222f1e5a4012b2"
+    },
+    {
+      "trip": "delivery-z",
+      "old": 9,
+      "passing": false,
+      "new": [
+        {
+          "point": [
+            -1230.11,
+            -2446.92,
+            28.49
+          ],
+          "distance": 0.1107,
+          "second": 40.4769,
+          "heightAbove": 1.0448,
+          "travel": 182.365
+        },
+        {
+          "point": [
+            -1078.36,
+            -2433.31,
+            28.54
+          ],
+          "distance": 0.1077,
+          "second": 63.1897,
+          "heightAbove": 1.014,
+          "travel": 336.5829
+        },
+        {
+          "point": [
+            -961.63,
+            -2355.01,
+            30.13
+          ],
+          "distance": 0.1353,
+          "second": 84.4607,
+          "heightAbove": 1.0929,
+          "travel": 478.8258
+        },
+        {
+          "point": [
+            -826.43,
+            -2287.24,
+            36.06
+          ],
+          "distance": 0.0338,
+          "second": 108.6385,
+          "heightAbove": 1.1647,
+          "travel": 632.893
+        },
+        {
+          "point": [
+            -727.87,
+            -2228.19,
+            36.85
+          ],
+          "distance": 0.1554,
+          "second": 133.8557,
+          "heightAbove": 0.9422,
+          "travel": 784.2253
+        },
+        {
+          "point": [
+            -708.97,
+            -2065.52,
+            40.12
+          ],
+          "distance": 0.1763,
+          "second": 158.5935,
+          "heightAbove": 1.0727,
+          "travel": 949.4666
+        },
+        {
+          "point": [
+            -642.64,
+            -1943.51,
+            40.24
+          ],
+          "distance": 0.2055,
+          "second": 178.616,
+          "heightAbove": 1.1269,
+          "travel": 1088.4405
+        },
+        {
+          "point": [
+            -565.28,
+            -1814.99,
+            39.88
+          ],
+          "distance": 0.1084,
+          "second": 199.9354,
+          "heightAbove": 1.0854,
+          "travel": 1238.8957
+        },
+        {
+          "point": [
+            -494.12,
+            -1683.15,
+            39.88
+          ],
+          "distance": 0.0311,
+          "second": 221.919,
+          "heightAbove": 1.0819,
+          "travel": 1389.0297
+        }
+      ],
+      "sha256": "cd75017135fdf6523705b2e17f603256906b2812fc2b7fd02076e84eb13246ac"
+    }
+  ],
+  "limits": "Offline scoring of archived skeleton samples. Horizontal distance 2.1 m and vertical offset relative to the road 1.10 plus or minus 0.85 m, with a different visit for each target."
+}

@@ -42,12 +42,9 @@ def proposal(line,mesh,radius):
 
 def validate(streets,line,meta,via):
     if volumes().blocked(line.p,width=.49,bottom=.18,top=1.79):return
-    matches=[]
-    for point in via:
-        last=matches[-1] if matches else 0.
-        d,u,_=line.project(point,near=last,back=0.,ahead=line.total)
-        if d>1.55 or u-last<2. or abs(point[2]-line.at(u)[2])>.95:return
-        matches.append(u)
+    from Field.sa_waypoints import fit
+    matches=fit(line,via)
+    if matches is None:return
     audit=shape(streets,line,meta)
     if not passes(audit) or audit['minimum']<.45:return
     return audit,matches

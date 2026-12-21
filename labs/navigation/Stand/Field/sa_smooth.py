@@ -27,12 +27,9 @@ def checked(streets,line,meta,via):
         peak=float(np.linalg.norm(np.asarray(proposal.p)[:,:2]-old[:,:2],axis=1).max())
         if peak>1.3:continue
         if volumes().blocked(proposal.p,width=.49,bottom=.18):continue
-        matched=[];last=0.
-        for point in via:
-            d,u,offset=proposal.project(point,near=last,back=0.,ahead=proposal.total)
-            if d>1.55 or u-last<2. or abs(point[2]-proposal.at(u)[2])>.95:break
-            last=u;matched.append(u)
-        if len(matched)!=len(via):continue
+        from Field.sa_waypoints import fit
+        matched=fit(proposal,via)
+        if matched is None:continue
         audit=shape(streets,proposal,meta)
         if not passes(audit)or audit['minimum']<.45:continue
         if audit['turns']['maxDeg']>before['turns']['maxDeg']:continue

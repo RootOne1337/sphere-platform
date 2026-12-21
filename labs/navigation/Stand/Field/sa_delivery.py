@@ -22,14 +22,8 @@ def pickup(name):
     return dummy
 
 def ordered(s,marks):
-    result=[];cursor=0
-    for goal in marks:
-        error=np.linalg.norm(s[cursor:,2:4]-goal[:2],axis=1)
-        if not len(error)or error.min()>2.1:break
-        j=int(np.argmin(error))
-        result.append(dict(point=goal,distance=scale(error[j]),second=scale(s[cursor+j,0])))
-        cursor+=j+1
-    return result
+    from Field.sa_waypoints import visits
+    return visits(s,marks)
 
 def score_mission(name):
     data=read(NATIVE/f'{name}.json')
