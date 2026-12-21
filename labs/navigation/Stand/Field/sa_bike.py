@@ -136,7 +136,14 @@ class Rider:
         available=(self.strips is not None and periphery is not None
                    and self.time is not None and 0.<dt<.245 and abs(self.delta)<1.76
                    and self.fail<3 and abs(turn)<.09 and abs(self.slope)<.24)
-        if available and self.strips.dark(periphery[0]):
+        junction=(periphery is not None and hasattr(self.strips,'junction') and self.time is not None
+                  and .0<dt<.29 and self.fail<3 and abs(self.delta)<1.94 and abs(turn)<.32
+                  and abs(self.slope)<.065 and self.strips.dark(periphery[0]))
+        if junction:
+            used=True
+            best=self.strips.junction(self.scene,periphery[0],prediction,h,periphery[1],self.slope,available,start)
+            if best:peripheral=True
+        elif available and self.strips.dark(periphery[0]):
             used=True
             best=surface()
         if (best is None and periphery is not None and hasattr(self.strips,'bend')
@@ -144,7 +151,8 @@ class Rider:
             and abs(turn)<.34 and self.strips.dark(periphery[0]) and time.perf_counter()-start<.077):
             best=self.strips.bend(self.scene,periphery[0],prediction,h,periphery[1])
             if best:peripheral=True
-        if best is None:best=match(prediction,h,altitude=height)
+        if best is None and (not junction or time.perf_counter()-start<.065):
+            best=match(prediction,h,altitude=height)
         if best is None and periphery is not None and time.perf_counter()-start<.054:
             peripheral=not peripheral
             best=match(prediction,h,altitude=height)

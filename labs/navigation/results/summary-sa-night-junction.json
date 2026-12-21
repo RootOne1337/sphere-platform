@@ -1,0 +1,61 @@
+{
+  "tag": "night-junction",
+  "source": "delivery-midnight",
+  "start": 164,
+  "planned": 147.9788,
+  "reason": "arrived",
+  "seated": true,
+  "metres": 147.0407,
+  "end": 0.1493,
+  "furthest": 147.9788,
+  "crossTrack": {
+    "min": 0.0,
+    "p50": 0.1479,
+    "p90": 0.5188,
+    "p95": 0.725,
+    "p99": 0.7644,
+    "max": 0.8032
+  },
+  "hour": 23,
+  "weather": 8,
+  "visual": {
+    "valid": 328,
+    "samples": 347,
+    "error": {
+      "min": 0.0008,
+      "p50": 0.0493,
+      "p90": 0.3053,
+      "p95": 0.3773,
+      "p99": 0.5375,
+      "max": 0.5927
+    },
+    "heading": {
+      "min": 0.0001,
+      "p50": 0.0618,
+      "p90": 0.5967,
+      "p95": 1.3308,
+      "p99": 2.9118,
+      "max": 4.0559
+    },
+    "longestMiss": 2,
+    "gaps": {
+      "min": 0.0162,
+      "p50": 0.0831,
+      "p90": 0.107,
+      "p95": 0.1352,
+      "p99": 0.3056,
+      "max": 0.3359
+    },
+    "processing": {
+      "min": 0.0195,
+      "p50": 0.0413,
+      "p90": 0.0749,
+      "p95": 0.091,
+      "p99": 0.1037,
+      "max": 0.1142
+    }
+  },
+  "strips": 93,
+  "recoveries": 0,
+  "scope": "Known parking site, timed keys and camera only. No global localization, mounting or dismounting credit."
+}

@@ -98,7 +98,7 @@ def replay_sample(tag,factory=Rider):
 def loop(tag,source,start,metres,hour=12,weather=1,*,motion=False,evidence=False):
     """Local closed-loop regression, with a known parking place. No global-search credit."""
     if motion:
-        from Field import sa_turn_flow as sa_strip_ncc
+        from Field import sa_approach as sa_strip_ncc
         from Field.sa_paced import Paced as Damp
     else:
         from Field.sa_damped import Damp

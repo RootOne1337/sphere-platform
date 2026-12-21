@@ -131,6 +131,10 @@ def estimate(scene,frame,p,h,field,*,grade=None):
     if len(samples)<3400:return
     valid=np.arange(len(samples))%3==0
     answer=peak(b,samples[~valid],f)
+    return confirm(b,samples,f,p,h,answer,valid,grade)
+
+
+def confirm(b,samples,f,p,h,answer,valid,grade):
     if not answer:return
     v,corr,coarse=answer
     alternative=False
