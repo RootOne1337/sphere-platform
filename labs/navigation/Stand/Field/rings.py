@@ -185,6 +185,11 @@ class Bank:
         gpu=time.perf_counter()
         scores=self.evaluate(q)
         rank=time.perf_counter()
+        selected=self.select(scores,k,radius)
+        end=time.perf_counter()
+        return selected,dict(pitch=pitch,projection=gpu-tick,gpu=rank-gpu,top=end-rank,total=end-tick)
+
+    def select(self,scores,k,radius):
         size=min(k*48,self.count)
         ids=np.argpartition(scores,-size)[-size:]
         ids=ids[np.argsort(-scores[ids])]
@@ -195,5 +200,4 @@ class Bank:
             selected.append(Hit(int(self.ids[i]),self.eyes[i].tolist(),angle(int(self.heading[i])*math.tau/144),float(scores[i])))
             grid.add(cell)
             if len(selected)>=k:break
-        end=time.perf_counter()
-        return selected,dict(pitch=pitch,projection=gpu-tick,gpu=rank-gpu,top=end-rank,total=end-tick)
+        return selected
