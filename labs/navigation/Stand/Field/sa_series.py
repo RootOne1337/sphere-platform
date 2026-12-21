@@ -54,6 +54,7 @@ def run(group,items,drive=False):
     path,jobs=validate(group,items,drive)
     before=time.perf_counter()
     report=dict(map=REV,drive=drive,requests=items,engine=digest(SOURCE/'sa_delivery.py'),rows=[],
+        exterior=digest(SOURCE/'sa_water_scope.py'),paced=digest(SOURCE/'sa_paced.py'),
         limits='One warm visual map, independent engine launches. Fixtures create the scene only. Command latency excludes engine launch and index setup. Rejections stay in the denominator.')
     write(path,report)
     with navigation()as resources:
@@ -68,7 +69,7 @@ def run(group,items,drive=False):
                 if shutil.disk_usage(HOME).free<(8 if job['video']else 3)*2**30:
                     raise ValueError('Insufficient free space on the lab drive')
                 row=delivery(**job,world=True,network=True,crossings=True,damped=True,strips=True,
-                             compact=True,resources=resources,prepare_only=not drive)
+                             compact=True,resources=resources,prepare_only=not drive,exterior=True,paced=True)
                 if drive:
                     desc.update(arrived=row['arrived'],planned=True,reason=row['reason'],visits=len(row['visits']),
                                 fix=row['timeToFix'],ready=row['seed']['prepared'],first=row['commandToMove'],
