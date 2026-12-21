@@ -2,7 +2,7 @@
 from benchmark import *
 from ring_cross import observed_views,decode_world_frame
 from refresh import new_scene,refresh,normalize
-def confirm(raw,info,bear,proposal):
+def confirm(raw,info,bear,proposal,gate=None):
  eye=proposal['eye'];yaw=proposal['yaw']
  first=proposal['view'];mesh=new_scene(eye)
  order=sorted(bear,key=lambda i:-abs(angle(bear[i]-bear[first])))
@@ -20,9 +20,11 @@ def confirm(raw,info,bear,proposal):
   hits.append(hit)
   if all(math.dist(k['eye'],p['eye'])<.55 and abs(angle(k['yaw']-dyaw))<.035 for k in accepted):accepted.append(hit)
   if len(accepted)>=2 and max(abs(angle(bear[k['view']]-bear[first])) for k in accepted)>2.15:
-   return [proposal]+accepted
+   hits=[proposal]+accepted
+   if gate is not None and not gate(mesh,raw,info,bear,hits):return []
+   return hits
  return []
-def locate(m,raw):
+def locate(m,raw,gate=None):
  started=time.perf_counter()
  imgs=[cv2.cvtColor(cv2.imdecode(np.frombuffer(x,'uint8'),1),cv2.COLOR_BGR2RGB) for x in raw]
  _,info,masks=observed_views(imgs,201.,reconnect=True)
@@ -62,7 +64,7 @@ def locate(m,raw):
    if len(tried)>=3:break
    prior=dict(view=i,eye=p['eye'],yaw=yaw,points=p['supports'])
    tried.append(prior)
-   hits=confirm(raw,info,bear,prior)
+   hits=confirm(raw,info,bear,prior,gate)
    if hits:return dict(accepted=True,fixes=hits)
  return {**reject,'reason':'render_disagrees' if tried else 'no_unambiguous_seed'}
 def run():

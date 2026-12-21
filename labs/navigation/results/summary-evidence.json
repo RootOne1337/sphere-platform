@@ -1,0 +1,2500 @@
+{
+  "id": "NAV-20261219-002",
+  "sources": {
+    "cold": "f442d635b9779f1a58d229d70da71dd3fd843c6f3c1fa32522d22fab23f57830",
+    "global": "86766c98a6164bd3cb8a5c272570c41e933fb1017f211cd3bace5da73282e372",
+    "sectors": "503f3051bc50c27a29ee308610ded4a2dda6b407d72694b168956056d7130126",
+    "consensus": "1e098ccefe341cb49809d24361462fabbb32178168f7e2d02578aa39d1654b22",
+    "alignment": "6f8a8f7af83b04e141ac4d26b89fc8427fcfdf50229f6a92bdec530e93f9516b"
+  },
+  "hold": [
+    "k01-day",
+    "k03-fog",
+    "k03-night",
+    "k04-fog",
+    "r03-fog"
+  ],
+  "heldBytes": 14489119,
+  "captures": [
+    {
+      "id": "k01-day",
+      "area": "k01",
+      "seed": 4,
+      "mode": "day",
+      "rotation": 0.25814101176524895,
+      "pitch": -0.05140042247806794,
+      "pos": [
+        533.9789049816565,
+        710.5880887928746,
+        12.675
+      ],
+      "yaw": 0.25814101176524895,
+      "models": 1221,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "434bd1706c3cbedd19d7922759d9249952d5fbc6a09fd955af6a799334d6c147",
+        "7a8f6fcaf438429e0d2b13112da9eaeae563ccf7ac80bd30b7b57d62f50a2773",
+        "7f541b6e2f96735132e2da8fcffc65c24b00a0c0125067889c79ca73b3142254",
+        "f31f57b227d958ac4af317370b14cbde945736567c0af4f10b7216aba75bafe3",
+        "bc4b1949765afeb9c78804627930e7df8e1517c44750b1698ab4c6a16e5468d3",
+        "93620830fdac9402b2d3629fe21c5d9344607ceec53563472c0f3fb502ce6a16",
+        "0e1dbc76883e0590b397d40f66fb2cb94b12df2b7da436a2d80b0b36f487d4a2",
+        "9288e62a0920531fb65f3ca86a96495301e31c5217c943db93bd76d4f266b67e"
+      ],
+      "captureSec": 17.949
+    },
+    {
+      "id": "k01-night",
+      "area": "k01",
+      "seed": 2,
+      "mode": "night",
+      "rotation": 1.1669395122574797,
+      "pitch": -0.05059156830125765,
+      "pos": [
+        541.6994913562646,
+        743.29440975065,
+        12.675
+      ],
+      "yaw": 1.1669395122574797,
+      "models": 1221,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "8827aac707e24d7a81a654fafbef9377b2139398be6f0b3801bd7dffc3e54cd4",
+        "e8870f0e988ecf42d5505bb1cb83df8897b1c622cd959f0fe0e5aa905915af9a",
+        "1a46faf2da00403ceab453a8f2e8566d1e99089e32048924380d6d4d7f3aae14",
+        "91cc466dbb0692ac9c4c86becf50f22f2e5a30db5ee633efa81a693ef3d36608",
+        "ed4af7ad337b6cc3a8073102ae4fd1ab73ccadfe87dad0b6cd140643c718ee79",
+        "d7cdfce6eea8041086cac433fbad2ac253446fbede624c6219cb59ca932fd691",
+        "da5a087a99f9bccce58b4a003ca4e24dbe2768afa1e521a466f6b29368a4deee",
+        "d2b4a51a27aaf4afb5ca9b7f294951bf31bb1c36a78504b23b72b8c1d8cc5819"
+      ],
+      "captureSec": 0.381
+    },
+    {
+      "id": "k01-fog",
+      "area": "k01",
+      "seed": 3,
+      "mode": "fog",
+      "rotation": 2.4226777689990775,
+      "pitch": -0.031953774487629025,
+      "pos": [
+        530.7105772463052,
+        713.9064508603512,
+        12.675
+      ],
+      "yaw": 2.4226777689990775,
+      "models": 1221,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "89470a90c3c98c9fadd3ef60d93bba7dee885181f91ef23e196294efef48447d",
+        "dc5f8a18b96ba79e9513d52d79123b202330b64b91d5654d6486b08f065c85cc",
+        "148e3af229b5167f9a27130265fe6cb687c8586bee741eff00bf964ce836954f",
+        "3cc96415e574df04814aebe51083cc6fdda6bbb63cd3f5d4a7ae9f5233d6981b",
+        "001eb05eb208f9775c01257fd3cfd8857b11e731ed0d4c107095846e9a87af74",
+        "2989defa76170615d3fff418179ed784484e2b11d26fe11f37afe3db23d9ff11",
+        "b2821681bffa559e7ba84020d6eb148a29c6720d2bf890d0ac9a2b781eda9e6d",
+        "a678c465953c84cb7a5bac032a96f4536324894562361ee20db32cabc642ecc9"
+      ],
+      "captureSec": 0.308
+    },
+    {
+      "id": "k01-mobile-slot",
+      "area": "k01",
+      "seed": 1,
+      "mode": "mobile-slot",
+      "rotation": -1.852237561186947,
+      "pitch": -0.04325822081382872,
+      "pos": [
+        521.1388930406335,
+        690.803185578396,
+        12.675
+      ],
+      "yaw": -1.852237561186947,
+      "models": 1221,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "70ceaff7a352e824518a242306bb7585cfa9479046c4babf3ce11c68749c9f47",
+        "3ec39290ed756e54c9cfe7125ba719444726a66da0155d5da7c0f7d90b604f92",
+        "e2430e8676e5816174c85c19e5d847dba4b1f71caeed9df5ca5511ba2507e5f5",
+        "e4247730bfb282a1581d9e0cedea0055fe551eb8d23655946b27b950d1e690f7",
+        "504ae17555da8f8cc2dd6ab35bb9ca3ac34f729f920ec76b49c11dfbf7f320fe",
+        "77fca0dd16b60153ccc2e20f32a033ce1be7998bc500c1e2941e33c3d2e96daf",
+        "3f986ce3c3b30832698737ad7461ed725bc02d58a656f81deefba5f895157c1a",
+        "2328eea70831159a402f98739d811a5cdd91540fbdc0ac78d06b5eac61110d48"
+      ],
+      "captureSec": 0.47
+    },
+    {
+      "id": "k03-day",
+      "area": "k03",
+      "seed": 3,
+      "mode": "day",
+      "rotation": 0.3786160138348973,
+      "pitch": -0.03127170597053139,
+      "pos": [
+        -2252.5213249486665,
+        -247.3378489584931,
+        27.610327529907227
+      ],
+      "yaw": 0.3786160138348973,
+      "models": 1246,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "a1c731dac306397f488a83b519bf16108b2d0af6b41ec67eeda9b04353add966",
+        "febaaae74af75fc2b13c1f91736638a31e286e583f3d28d22680c58aab4afac6",
+        "bfee20b8e5aab1936e2c6cb7ef377b51694d5d21600072ae3b41cc48ca0effe5",
+        "bf95cbfd50dafd231a2e47eb0f2c7aedfe4b113e132522a2af87ba39134a4745",
+        "942aa2f8d4981869359df5427ec6ec7a87ea66656cd8610c0d95972ef457ceb5",
+        "c2661f47ca1b326b672bbc6ce204eebb0b6890d2abebdaa486a659cd8f73b4f6",
+        "78414fffbc93828c23c02f4e4a7e7336c592b338f20b0e29b2dd9403faad472c",
+        "89b546d40888b367d28d4f8d8d75254115ac6e92a2554db274b96f2f201a547d"
+      ],
+      "captureSec": 7.764
+    },
+    {
+      "id": "k03-night",
+      "area": "k03",
+      "seed": 1,
+      "mode": "night",
+      "rotation": 0.6864579169754488,
+      "pitch": -0.008230230979693803,
+      "pos": [
+        -2256.094062716444,
+        -206.67529856602007,
+        26.91296844482422
+      ],
+      "yaw": 0.6864579169754488,
+      "models": 1246,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "59bcd8a4b589917a00a7492870811612740faa7e35d146b8788f7824ff63dde9",
+        "5eeae9b716fd45ce89aace1e59058f51a2acbf1a52c94a618a218ba57f646303",
+        "09927b89897b77eba560d1ae48c0a9763009cc99145b378a0f178c4f3a17a8c1",
+        "60bb2135ac597b4576d27c93c57d415858210253cab15237bd9a72d711d136de",
+        "99e855692b2a1a08bfd7e5c68ede1c4e60121a0b8f13b2b2268b4d5669bf75e0",
+        "54a51cf5e8f5f35681945b52e0e3222750c8d2c020a6353c413a4f36210601aa",
+        "f8c51c5388db050d7d715ecbafd7d44f89845ea99bb9dc47f10ab7b5ff444d0e",
+        "c36a3b6efdfacea76eb720b818424864ec3b31ba53d8218faa9405e58063365a"
+      ],
+      "captureSec": 0.275
+    },
+    {
+      "id": "k03-fog",
+      "area": "k03",
+      "seed": 4,
+      "mode": "fog",
+      "rotation": -2.4471070407404056,
+      "pitch": 0.014655540949347207,
+      "pos": [
+        -2242.4107233126124,
+        -243.177987798805,
+        27.664967346191407
+      ],
+      "yaw": -2.4471070407404056,
+      "models": 1246,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "b213b8392f4555aba7cb3e1f26948f197e4561990613d3c011cd0da911827f24",
+        "968658cf470edd93c45231f3c98ec9b9eb172b905aaaf4ae6fdba60346c5d3d9",
+        "7b56c5c95b7f36d277e041581f154a746321a9a1f54319acd21c6a2151291871",
+        "bfd37c521256734e1f3c0c4ce4f734a0a3b983e3746d174d03ea796918dc2030",
+        "85037ab438e39087a14a2b1ff4a7a77725fdee62b63d8b112e0210d9ca6e1a71",
+        "416b16617dbef80b90df0925d92aa06edf38523bf5fb63e32ed0b4c61e906ee0",
+        "3d2c9831945b51055d1124b9658de08de908f774ab3f9bd6bf73a33218a9e833",
+        "02f6deef2d51ee2f75bfc72a52420873c02b7d83ca8449c54fbd04b526c43358"
+      ],
+      "captureSec": 0.267
+    },
+    {
+      "id": "k03-mobile-slot",
+      "area": "k03",
+      "seed": 2,
+      "mode": "mobile-slot",
+      "rotation": 2.8261917865989523,
+      "pitch": 0.013104690387703413,
+      "pos": [
+        -2281.4620724707274,
+        -223.7750084538831,
+        27.180475997924805
+      ],
+      "yaw": 2.8261917865989523,
+      "models": 1246,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "8f14ff4f15346400b4476d439d21c60493f700a06544ca1cf7cc88b90f602c92",
+        "115fc1d96823192bdb3d7888081d64891874470a3f000b2255ea9b217286d3f5",
+        "eb943b9c85f80d87ef3b72ee2acaef7bb00d6b28eb80523fb2070065aa8d44d3",
+        "2904e0562a6d5053cc409c53c915f9fae49c8b09e6ea3c260bfb17bbda28cb7f",
+        "f44f8a0a7155eac06e91490b37d8e630ab48c9c0618c0d01e402ccd15b3bae89",
+        "6b1257f2927ac77dc7bb2bb263ab3afb6525482b67129bc309c7f3c332cd1681",
+        "ecbdebd202287f49b7ba835ef0fa1e54ccfa379385950595ce9a1261ccb21096",
+        "78dee4e858f0b53baa388b897a6aefaac3ca69a9f8eb098bbf632448b8e51a67"
+      ],
+      "captureSec": 0.331
+    },
+    {
+      "id": "k04-day",
+      "area": "k04",
+      "seed": 1,
+      "mode": "day",
+      "rotation": -0.2690253139686063,
+      "pitch": -0.07717519673736241,
+      "pos": [
+        -2746.9641321455665,
+        1089.027161927355,
+        10.3
+      ],
+      "yaw": -0.2690253139686063,
+      "models": 1063,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "155c20858dc98a6ae11d22993bdcdd5e0158f47c3b9c40f3001d4a513572d38b",
+        "7c62ded38ac00bf4dc4f9353d96ab725d0c3667aace7f6c0cbb89f14fadf1f39",
+        "672d42b0f83cc2fb49e392c1368c8dc894da85ddcc6d4c1eb0b97eebb9b559cd",
+        "56302edd60d580551f85c4521d0dd10bf916f6dac97a0dcc46882c183b6edf69",
+        "a151065da754cbf6df304ae120090cde7ccb38970817bf354a4f11d3052c3e81",
+        "7e04f7a57eb30a1a944b8324d61b0439797e64bb97d27057094105e443b8b96a",
+        "31d9214c152d75181714be613868ff27bd55a45d3d671d5a4a2e8f6c18e1a126",
+        "9e00ebea248429ff67f5ae35b65aa3635048c93d7714864e6a052342b658e2a7"
+      ],
+      "captureSec": 6.215
+    },
+    {
+      "id": "k04-night",
+      "area": "k04",
+      "seed": 3,
+      "mode": "night",
+      "rotation": 1.5397421328537377,
+      "pitch": -0.05216842877109035,
+      "pos": [
+        -2773.0709840886075,
+        1088.3200974233223,
+        10.358610916137696
+      ],
+      "yaw": 1.5397421328537377,
+      "models": 1063,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "d3c4252eef207c7c5fd81daa5a9167d795e60cb9eab3cdfcf827b9aaec3973c4",
+        "d4da338601c3c4caecb38ba26399ddc34afd67f43e66ad082eaf9900f71b5699",
+        "ab551aa4eeabd82b59f6b297933d231042fc52f00fc67a9020339b7c7cee93d7",
+        "925b93cbfe730ee85d6d03d84de82685d1755b6ba41b5d8ba6050a597dee104f",
+        "1d0e8b96b710998af818a042a9060808475b77d9bf4ffab9f627727400a901ff",
+        "093daaf40ac86f075290b0ac9abb8a9cd1dcf353e4f650765d952fae4c68e142",
+        "5f4c50b910d1ccb71efebb8555fb52fcfa05c124728f80692212fc11c86d063b",
+        "fae687ecaa55416b6d68178b9258d943b294aad04fb6c925b7102d8cd1adfad9"
+      ],
+      "captureSec": 0.301
+    },
+    {
+      "id": "k04-fog",
+      "area": "k04",
+      "seed": 4,
+      "mode": "fog",
+      "rotation": 2.8638589204420843,
+      "pitch": -0.02176999923720454,
+      "pos": [
+        -2779.2942160340745,
+        1088.9353018636514,
+        10.3
+      ],
+      "yaw": 2.8638589204420843,
+      "models": 1063,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "d0d62deec597532619b528f1096c7cd6b14f07d407503e9cde59a9ab39fdf7ff",
+        "3197403ef9f03d5ff9fa0a322f98e84fcdc1499485e19ef537002a8125ae9df7",
+        "44fbcd968ee1e011213a690931da3f7489c43ce3deb10fd558623bb2c93ab160",
+        "ed22cc3b9d3a00d7e22eabee01cf9d6fd11d2c6b13d770b349573c80a203a276",
+        "4dd4e9a61ba07389cfa1ee46bfa7feb92e0c9fe7731286caab795ad21cf3c274",
+        "99b2d9aa97b00ee143565ffcfd7f284a254c3df24df3d57065c807a40977d79c",
+        "8b91dfa2ef4ab334995a237006b554063c92af8c7e441059e30c0db9206dbf48",
+        "87b10beaf744d8269698e8292c86045cf9bd4555b486ba369f23c30b134bc6b8"
+      ],
+      "captureSec": 0.283
+    },
+    {
+      "id": "k04-mobile-slot",
+      "area": "k04",
+      "seed": 0,
+      "mode": "mobile-slot",
+      "rotation": -0.8749520845458272,
+      "pitch": -0.057952983860397836,
+      "pos": [
+        -2748.8716360529374,
+        1076.463961064202,
+        10.425
+      ],
+      "yaw": -0.8749520845458272,
+      "models": 1063,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "850ce042c23151e9cfc374c927e93e2c75456269c9ca77212a700c0973aa4089",
+        "fc216cf19688e5ba18936b02e97fc0e0016732747c0e56a9fd97a403686c3cfd",
+        "ff23137ecfac5b917654c22dff9c9e88ce3aa4b2f044d59c504f77e7c95841a9",
+        "1e79c6a78bb7f5438503346569316ffe0ea9ab306b08da56e6d0a1bbc1ce78d7",
+        "303b7999432469a6f51705073ce5d2a80caf63ed7afd2b39f70bb62aaf992202",
+        "9335eb35014cfd51ffddd642dcab392bbbba24742a5c71751028b31b1bc95764",
+        "a40ae9d03a1161170ce2fd63b7d30518fe97a5702cc0617b5a65ed88f4833b59",
+        "0fceedc0b89f63cdc88c121d1035cb6afae32b6873eb742b7b99d4729ca222ce"
+      ],
+      "captureSec": 0.396
+    },
+    {
+      "id": "k05-day",
+      "area": "k05",
+      "seed": 0,
+      "mode": "day",
+      "rotation": 1.7404720275132877,
+      "pitch": 0.0018831689933630769,
+      "pos": [
+        -390.8366824898048,
+        2553.805460823735,
+        22.8
+      ],
+      "yaw": 1.7404720275132877,
+      "models": 925,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "e123f726213bddc6343af8d2c76aae1d0ec19405266eee0df52fd031528a8a40",
+        "3bbc804d26156d10c36d7f626857e418a1f2658d052fa38074dd800597e522c1",
+        "741490ec91d5e4d469ec091001b26afd1e0bde214f122984121ad7e73e4ce273",
+        "ac0511bcdbe05e775e3af0d700442992e3a8e80ed3129ffd38592d36743bad26",
+        "9dd023f17bacd3a6dd86521eea3848438ca445a2a81e6f7af6c1d89d5d7b77d2",
+        "6d74dd4e29742c53ad0ed8494137bd54dec14bd4e731d1d779fb9579c0611723",
+        "4dcd608bbe61141adbad6b7ec7f3ccce6e55238a877158c41d4a2057f3ecb05c",
+        "43386830ec1d7708a659f36169eafa1c0490a79017b35c564de78c158887715a"
+      ],
+      "captureSec": 7.273
+    },
+    {
+      "id": "k05-night",
+      "area": "k05",
+      "seed": 1,
+      "mode": "night",
+      "rotation": 2.3576568557478352,
+      "pitch": -0.027877017410333833,
+      "pos": [
+        -428.20440827054125,
+        2563.205836242425,
+        22.55
+      ],
+      "yaw": 2.3576568557478352,
+      "models": 925,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "873e7198879fff12372b3bd235c779af042c4681e1f16073fb9dd042f8294e68",
+        "facfb9ce0c5bb19485836c10b9705293241bb75467460daed88793d79dd3e59a",
+        "34398aa265f0a1e594ae80338929c0b6964f80886d9380edbe2d38d9224d60ce",
+        "836e3d6f8880f465d4e24d7ce5836afb3e0d19bb47a4b2b453967d77c32393dc",
+        "366124c5d3f18081e45215cebd5bf52a04f348361be7ff2550910f3e1bbb6975",
+        "1f4c6ebce59f516aa0871cee40efb1a398aeba2532c9eb9da3aab9dd5248095c",
+        "1daeb531b3e14fb19d95b87613dea498c2d75fd14443fd86707e4727b9b022a8",
+        "26caf28b19ff7aadae56332422c06dd0480f418b032ac325f6393a8ef4d43dfb"
+      ],
+      "captureSec": 0.271
+    },
+    {
+      "id": "k05-fog",
+      "area": "k05",
+      "seed": 3,
+      "mode": "fog",
+      "rotation": -0.17787612264170205,
+      "pitch": -0.028522844923742185,
+      "pos": [
+        -399.5757518746442,
+        2555.4657680253663,
+        22.700394439697266
+      ],
+      "yaw": -0.17787612264170205,
+      "models": 925,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "2c4edfeb78ef1d94d2180ca3793bc919eb880eb7141d307a61b9ed4d161e2187",
+        "589b59145648bbd35b1542357c4ed148e600950912c2a176e070d77bb85993c1",
+        "a1baa824183e889a2b57467e0859bf1ddca926902e6d7b3d5cd786fbafb516e2",
+        "465cbaae3128bc10cb0da1e244ed253846be29c87e07dfccf95f08eef1b31485",
+        "b654395d8e0719db3a62f0ff751fd10b666a30b485152773becf24e5885726ee",
+        "bd1efda64f76ee90086dcc6cabfbd93ae1099a6ba2d3e38bdd0b0fe9889c2d81",
+        "7116d5272cc71aa017e17fbef762a277a0ff3f13985182ab235ee003cd2f48d5",
+        "cb9527484a871ae4f8f7e7d4b4f76efa60d699063752e9286866decc2b4c712d"
+      ],
+      "captureSec": 0.284
+    },
+    {
+      "id": "k05-mobile-slot",
+      "area": "k05",
+      "seed": 4,
+      "mode": "mobile-slot",
+      "rotation": 1.2328943098509169,
+      "pitch": -0.04949812875058481,
+      "pos": [
+        -432.29796591545795,
+        2564.318026737601,
+        22.55
+      ],
+      "yaw": 1.2328943098509169,
+      "models": 925,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "0380cdd8995065e84749211824b1c7749740db4a1843363e6ed104a1faa1ad38",
+        "c2612de1174e6148dfc56e1238438bfdbf4295030de2d83fed0cbdff339909c7",
+        "42b52466ad0ddb08e642ef4a14be95acc6182ec768dc2566e67fbd4f9a375b97",
+        "9529427ed8cc6f27df76b874bd624ff791f58f7421ba54a30186764e23845010",
+        "aa59e1c29690c619e70aebbfb8a0810e2495e799f6effa196316590764fdbb2c",
+        "d324059f0ddec38a4c63eed73d9a89c9a2feba4713500c5c781813c5262cd400",
+        "6bccea518a3e050bfda5f799de5878b21e979fd32969d79f6e5c33b6365c86a5",
+        "6761e56dca3f73075ad4db3c23c7b3cd72fc6f33d32c0b6fe5cbc751bc435b54"
+      ],
+      "captureSec": 0.371
+    },
+    {
+      "id": "k06-day",
+      "area": "k06",
+      "seed": 0,
+      "mode": "day",
+      "rotation": -1.9234921286613031,
+      "pitch": -0.02390273595997467,
+      "pos": [
+        -1825.2056180672448,
+        -2600.6276777355247,
+        8.359864521026612
+      ],
+      "yaw": -1.9234921286613031,
+      "models": 1244,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "a3389486233c4cd633e8eca4d968f5a6d264bd7234da275f0e247aae947b9b8a",
+        "a985c537bcad8fc81cf46b07c0b8c7fa8c351fbf5a737ced4d4703f4b25b96a9",
+        "406af62cc97344d6810f2bd5d12e5958d346dccca3a701db1043538e94c4e179",
+        "353363789bbd4965a29a41cbedcd0181a3cb93b7f1c61d5310965647531d584e",
+        "3627c3b64fa020d1c5a03fa1a072ef6f47df09eb436b272aef753a8a29349a5b",
+        "6c8f5744abe5b21d016abf7983074858c5ed7c9cd038d8ced3b162d948592b88",
+        "dd2d28937fa217b66e6f2691a593da3f73459b3816d369162c24acba54efb60f",
+        "eba83423f40ca971017158e292cf3a8b25e8d185ddce061b5a9d0e17bd553b8c"
+      ],
+      "captureSec": 5.48
+    },
+    {
+      "id": "k06-night",
+      "area": "k06",
+      "seed": 3,
+      "mode": "night",
+      "rotation": -0.6306655011226612,
+      "pitch": 0.001306128793749195,
+      "pos": [
+        -1809.9100814040569,
+        -2607.9647666562887,
+        8.448395538330079
+      ],
+      "yaw": -0.6306655011226612,
+      "models": 1244,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "58992ace0e4ac30d0011c4ce2c533c84feb48ab751116f5ed0b9e27866bbd7dc",
+        "75e8636a9797bc138ba8b9d6bfc3ab4dad58fe8226f7423430afcbd212e5d195",
+        "546e18166f98fdf869bb9acb7cc3a42afb82222a2873f1f011d63b9a50e3b59a",
+        "47fa3c56f2257a2bc7456c556a7431f08c65fcef2709ad6812d4c6e0d749e023",
+        "c9a56bcff4828b5a3bfadcad34206870cb08d91ba43e1ef4b114ebaabdf8ef57",
+        "9f34402e4eaedc8be8de5f30ee71cb9150e2e50cdce05bf6dd1fbb111f9c9f28",
+        "b47baa513ea892495d7c169ed5072ca0edc6b1c98ca88893d167d7bbbd182494",
+        "b08ba35286586bd08a0c39d9e59497cdc0e3dbe6de5b9036b948a9f7dceb2a73"
+      ],
+      "captureSec": 0.214
+    },
+    {
+      "id": "k06-fog",
+      "area": "k06",
+      "seed": 2,
+      "mode": "fog",
+      "rotation": -1.137064081089442,
+      "pitch": -0.018827156506402293,
+      "pos": [
+        -1814.6301274750222,
+        -2587.8580561813346,
+        8.405716705322266
+      ],
+      "yaw": -1.137064081089442,
+      "models": 1244,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "9e3928f7969d7847178be1d638d47923ddf9d3061e61c5f9fd2dd4cd1e23e6ea",
+        "00810cabbe92b8a3e8104cee5b3ed5220eb4c0e9e87150b3e79e04f10dd53318",
+        "5efa3117e451f835af2e902bf7411a836d62b004efcb14b915beb8e29646ce05",
+        "bd960bb9e32adde837e2716bb67263f183be72ce1a94c64c98dc70bf7bd47a0f",
+        "1ff9891e6b17bda4fb1b8581c70d6de80aad993805f7e64f0f3766cbc95e65e5",
+        "f84443b22f0e35096fd22e0fc1e568e65fc4270a0b9d4fe97147b2ce80042466",
+        "2cf799924e2ab68490e18ceef2458a4f329d8fa1d63193e5833cb1a40ad45d0b",
+        "23e9fe8ef69ecf18a2dc721a612249914ffda1bc6ebd1639c6e183f9cfaa675c"
+      ],
+      "captureSec": 0.216
+    },
+    {
+      "id": "k06-mobile-slot",
+      "area": "k06",
+      "seed": 4,
+      "mode": "mobile-slot",
+      "rotation": -2.6405220497026463,
+      "pitch": 0.0007109752280567011,
+      "pos": [
+        -1803.1660447183644,
+        -2590.6644853920984,
+        8.67397861480713
+      ],
+      "yaw": -2.6405220497026463,
+      "models": 1244,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "72c697912be4cf0e17cc4f6259f176cad0458651e898a7db5dbf489fc46a1d52",
+        "dce04095fe580e072b448afefae6f7dd7a7864cd9f3c43dc62a7bfaab19892b7",
+        "b6b6b87795eef1fb184165751762e167a609abe6746b351380e88a0aebd9936e",
+        "0088502c338dd55a108d2349fd4ab6fcf52eb3021fc2c362eef5e0d2785c0ef3",
+        "fa62f1f710b402a572b6582f23a07205b5b189a23dcd00d1b51d76f19a457630",
+        "125e1b5891a6d82f0fb261cdfc46a1a29a7971832ee14f7d178a0759b8773a92",
+        "b72413c884bda3ef09f2ea66e8c3ca535f35310c7ba506e6087002f7feeb5794",
+        "5554ef3bb5161ac1cb424a422b3213ac1889b009d4343ee955cd1acbf9c79130"
+      ],
+      "captureSec": 0.252
+    },
+    {
+      "id": "r01-day",
+      "area": "r01",
+      "seed": 0,
+      "mode": "day",
+      "rotation": 2.435614328811767,
+      "pitch": -0.07796844376356443,
+      "pos": [
+        -2915.7662773902975,
+        2564.3722521383465,
+        10.05
+      ],
+      "yaw": 2.435614328811767,
+      "models": 745,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "5df688c869b3f4e5363dd171e648ada4924981be21a426889df62dc74b2264fa",
+        "25228bc2c99f5a32e502c12f0c2f9483a2eae6c59ce2a4ffa9ca426ac7362cc2",
+        "6bb6b46264b788c94aa0e401edd152aa7c8ca8d247dea09da3e0679adeb050f5",
+        "1ab6525049d41045d9936a8c82763f493b9c0727e983d0de49dfc37a68e84394",
+        "5d2241845c7884e2743dea5692b0bba5fa99458903ccb124c3a523e604ca7dd5",
+        "ab9c06436ac89084b4e691a946297ab23a6bc8cff8b76b79427fe407ccb56b6e",
+        "11d5d25ee3c972debf423377618022a95482e7e6345f012637ab4ed5b684b52d",
+        "f4700797cac7bcd37f0a3de99218783aede75250e85aa66cc52c8e91ef0fb50d"
+      ],
+      "captureSec": 7.434
+    },
+    {
+      "id": "r01-night",
+      "area": "r01",
+      "seed": 2,
+      "mode": "night",
+      "rotation": 0.9573738906372822,
+      "pitch": -0.030211992413022852,
+      "pos": [
+        -2919.232190676859,
+        2553.2065164933765,
+        10.05
+      ],
+      "yaw": 0.9573738906372822,
+      "models": 745,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "f96f1a4e6bdac180bc2e10f7c0ce185596afe4af7cf302cdcc91202f920a3467",
+        "4107678152e2fe3ae4c33bfdd9b553f588cd25ff86fd58f3870abad1f05c31a6",
+        "b24854131bf9fa4b6e98a1b048c8755ec75aa00a3c1a89a9b4e9421a9e9d3eed",
+        "33a996357be2cf09bf823767e8978480b3088c545ae6ad270e25c34fbaf2530b",
+        "f2bd3ec4d8d8bcc738cca0ff9b4752bb2b4b3594b9fd7036356ea4b4c793b8b9",
+        "9f0269294c6b036904582701be09f18c72f6519b08d86e611cb2def907912ac2",
+        "7c4df6a7a3ea31e6c06fe59c4805edb01642468d349f68c754d5df24600d911f",
+        "d8494e11c71fc8ee0d8bf4dd3e1ae5da5a9b0f34a1fa1497a737841b6588f0a7"
+      ],
+      "captureSec": 0.252
+    },
+    {
+      "id": "r01-fog",
+      "area": "r01",
+      "seed": 3,
+      "mode": "fog",
+      "rotation": 0.2537632529064404,
+      "pitch": -0.06390856547759621,
+      "pos": [
+        -2921.5857664011387,
+        2534.6151296128482,
+        10.05
+      ],
+      "yaw": 0.2537632529064404,
+      "models": 745,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "6a6d4245e943fba91932637946ed804eedaeb2e7b2b211a616dd36335d71b51d",
+        "5831519af1c29740dc7670e1df06e9da777e54c06983c11f8a2e788c0f6b036a",
+        "d9cf4d3174e46a6f5b202e289911107ca77026a82b69cc299811e038628a1e95",
+        "09b62db3c2416e18a89f6bfdb45d604ddc6ef3de0ca8645c00555b97cd397a27",
+        "ba71124a28b6462a15e33ffe3ce4507c4c5f0abc7ed5c23e38318cb9c6c91990",
+        "e8eaef6b026e80934acae7befcf9373ffe39334b377a8da948c07a098cc078ba",
+        "56e0a23926cdd67679e80aedf8a39c70cd18a7d117b34b9e3a684e485aa8eef3",
+        "ae5dde1c53c6d7fe1498ee1c8e05a3f9785ee019f74d8d2cde7603ad9a73215f"
+      ],
+      "captureSec": 0.237
+    },
+    {
+      "id": "r01-mobile-slot",
+      "area": "r01",
+      "seed": 1,
+      "mode": "mobile-slot",
+      "rotation": 1.0898041482488536,
+      "pitch": -0.0705478542972498,
+      "pos": [
+        -2908.2159022053297,
+        2538.183095826694,
+        10.05
+      ],
+      "yaw": 1.0898041482488536,
+      "models": 745,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "6adedbd6d4f5dfe1a6b602b3744a295534f71c65ba1b0516b8ba8964c9aa6495",
+        "75211cdc5c12b52f94ff66eb58596afecc0aefaf609b170ecf21e1edd92c4995",
+        "acd6866c18fe7a2df22d7502caa1616aad92f9c36e87218427c37021df921696",
+        "d12811bff59c0ceaec4cb7b265b4e877d16f38ee5ec60a62071b3d2ce2b1345e",
+        "665ee069088fcbb66532e5944bd089f2d210ca94a4cae5b5454c34088c5a30ce",
+        "271ceb3c6bdaf02267326aab358bc804d39190f0f33776e44509a295ab157397",
+        "54f4a18435a46a09436b4eeb0b9e2e362d331a3a93d1cec7e33c7e4d1f8a3e30",
+        "b63a73b834f73835e3948644e4760c4ab2255e893310d10aac4b98b7114232f6"
+      ],
+      "captureSec": 0.395
+    },
+    {
+      "id": "r02-day",
+      "area": "r02",
+      "seed": 3,
+      "mode": "day",
+      "rotation": -2.6710636059204718,
+      "pitch": -0.05961764064663343,
+      "pos": [
+        2631.7731244043625,
+        -2406.692753968488,
+        22.675
+      ],
+      "yaw": -2.6710636059204718,
+      "models": 992,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "0d260ec391385564ce0602a27b8df17567a26d487dfadace29832d2022c9ad48",
+        "627df2ece0befbc83622dde648a6fa5a09ea39c84bd1522efa4329e7c7ddfb70",
+        "87f6f696b996bed0b7a4509866342b100cf2d5b8fb82a1a53a48062139ddac2f",
+        "d27507d23dcc859a6308467e213ff13cc01520d910c1f89a6dde8dca6bcfef8e",
+        "3aba52ec60072910afff9751e7921d079dfb967772892064aad31f35e30c6ae4",
+        "5f9f2a0709ac23a30d5bc55c96a9d34ec4a65b74e196152ef7fc07a541d19692",
+        "ada7ec1ab982cf80f78c41a4a0c897f69b021d7bb705c9cdbff9fb365d30f374",
+        "24092dd9592144661ee34a632db672b42b873472e353d85e491a25ae3ab5b5fc"
+      ],
+      "captureSec": 6.384
+    },
+    {
+      "id": "r02-night",
+      "area": "r02",
+      "seed": 0,
+      "mode": "night",
+      "rotation": 2.277221377247441,
+      "pitch": -0.07860937842806996,
+      "pos": [
+        2664.829617435195,
+        -2420.8566858754652,
+        22.651484298706055
+      ],
+      "yaw": 2.277221377247441,
+      "models": 992,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "9a01e4da7c150a4df21d27d4cc8787ff740fec335e3bb328bb3e6bc47b997d61",
+        "69527c6f42e69ba28a1988f6d5dfc1880bdbb6eac8c7b91ee583788d5a9e46a8",
+        "c5079e118bd9285ff6b0a46b10e3a313d82973c66b929061377acfb153f31f0f",
+        "7ae424aada84ca2f3de95549b8adafdf1d83d8bff2d46b10be2978120411a17a",
+        "e83906dbdeebd9c83394de30f10fbc94e7cf40b8e1fbbd96316f585f18a07fbf",
+        "e2f0287e90c611f6f7b4cd3bb5fbd8c97c64a8652f6f52707eab04f757b07fb7",
+        "11a7f80ea521a016387983853bfd317a2c91ab7a9787a9e86d5f109940646ec1",
+        "2012c519c5a1cb52d2b24cb84e244365f6edeadcd5d6125789222ff32f302d26"
+      ],
+      "captureSec": 0.265
+    },
+    {
+      "id": "r02-fog",
+      "area": "r02",
+      "seed": 4,
+      "mode": "fog",
+      "rotation": 2.1274174087882876,
+      "pitch": -0.07579854405590077,
+      "pos": [
+        2670.2505357536625,
+        -2434.4997956796246,
+        22.38388137817383
+      ],
+      "yaw": 2.1274174087882876,
+      "models": 992,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "400c9132bf4bbf5df1554a6a97e2bd08bca70f2bd3b7b1899f9920fd1cde08b7",
+        "2700db90afde4146f04addbb9185babc46d718d035725b88f1f97fd01061fafa",
+        "75cd4cab8a741874fbd073a9c848989167321ac080ea9755d25c5cfaa1ccaaeb",
+        "69d06eedd2adb3c86d7135dad8e3b336de3a133a6450051f4d9a99d234c27a02",
+        "8074a8170981e65758e66e694939534fd267bf59543abe33b42e366c9dcb310f",
+        "55fa23eb8f3aac8963e56e45e02d033f5085477eb3ad5881690b25de1ddf1073",
+        "2045683ea44752f230c85f60cec68aba0bdc55502b0b6d6e37dbf9d60fe01ca4",
+        "48c290d0972ea07d4263f1ff62e5d66c71419efe412f0465cb07ddfc26c5a1b5"
+      ],
+      "captureSec": 0.25
+    },
+    {
+      "id": "r02-mobile-slot",
+      "area": "r02",
+      "seed": 2,
+      "mode": "mobile-slot",
+      "rotation": 0.8407813072244648,
+      "pitch": -0.010690850387071571,
+      "pos": [
+        2656.765428103365,
+        -2445.06128144288,
+        22.379931259155274
+      ],
+      "yaw": 0.8407813072244648,
+      "models": 992,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "5080de1379b5645e5773d9595c205b4d8321a8aba8c6b2bc9d9ee1e0199d1228",
+        "29a26cd01710099353ecff86452f5cac3f345ae517d5687b1aff49be481994d6",
+        "fd676a90ae9663c2a2c6e3090ee00395b6aff7e5c1584204b8c714cd5b092535",
+        "647468ee03972ad78302c9f7c73c877336f4de0637afdb911f20fb5fb5e83177",
+        "6f541a1f823edf1f0359fbc7a1e72fd4526d18544ce16cada003f68af496aa6f",
+        "9fcf9c08d641abfec752db9d5d814155fe41745cadfcbaa55a36f7b740efd0eb",
+        "c6185b8f23bc7f788d0d3511c7a095648dd98efeec76855a951bda25bccdffe3",
+        "fa8b331ea43313dbf0f6968dbdb80f6b0c61a9513264d04026045b1d0be69fb6"
+      ],
+      "captureSec": 0.316
+    },
+    {
+      "id": "r03-day",
+      "area": "r03",
+      "seed": 4,
+      "mode": "day",
+      "rotation": -0.5320284467815233,
+      "pitch": 0.005322850968168355,
+      "pos": [
+        -2747.42617193381,
+        1737.659927914531,
+        11.8
+      ],
+      "yaw": -0.5320284467815233,
+      "models": 1145,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "71790ed9e5afb99cb8fc977091d61415e1bdca6e011c283baf184856574af0db",
+        "5969fea648a6fee7c5426bf8b8313fdf947299635e2944ea30f2161e5f629418",
+        "c851cb73a3cba0c7c6038fa47f94106e945e308acd03b5f6dac825c07f343bfa",
+        "063e38998bb3e3b864aa37592cf78a27f8bb23e33256c5ce2c7fc394dccb3008",
+        "4f1c8d4a096e22e9f66a71a7048b2b5fca5699994a0966c7df0e9914d2c6824b",
+        "24be554724967afb87686ca08c5f28ee0689926cdc4bfe434e6f4bcb0933dc76",
+        "205dfe58752a9f20081eff0adf7ea1c63d9e32cf4256e5b30d4263f697e8e4fd",
+        "d35c58bf5517ac840ea4d0cbdcc08c53dcbca10021c4e1bda08e69e6cdfaf2d9"
+      ],
+      "captureSec": 11.167
+    },
+    {
+      "id": "r03-night",
+      "area": "r03",
+      "seed": 0,
+      "mode": "night",
+      "rotation": -2.764290816739617,
+      "pitch": 0.010531807829345569,
+      "pos": [
+        -2768.7682550628438,
+        1763.3477973129638,
+        11.925
+      ],
+      "yaw": -2.764290816739617,
+      "models": 1145,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "5b6a2dc0660da5fa0f43266c9d38848b8bd09de883dbc79273fdde9a663bdbd6",
+        "1a30db7a241b9b223ab067c31ed62b955ed836cb49e3e45a83328e656bdb851e",
+        "09c1c85d53f991fb4d639d06713f41ba8cc23d46076be0e17aceedd547317a43",
+        "4d9f1df7dbbf0cdfe36bff322d88450540ebf445c4cc002772d208e49cf0f546",
+        "3364c4ee104a0550fbea748b37377e8dffcfd8cdd59c58e37304f9bbbbe21908",
+        "0eb41316ec794541e5d59212f0dc52c733a143ecb1afbe32316c42fb0db4b499",
+        "410e428ed6c5a34994897e09263fd9199692326338f2c3a6caad03243f582720",
+        "4f7813ef12e30d360a65271e2fb8171398d69c6ff691f8f237952a07c3689f42"
+      ],
+      "captureSec": 0.302
+    },
+    {
+      "id": "r03-fog",
+      "area": "r03",
+      "seed": 2,
+      "mode": "fog",
+      "rotation": -1.2695288984448063,
+      "pitch": -0.04564833018695657,
+      "pos": [
+        -2788.0037139814503,
+        1728.9406135220747,
+        11.8
+      ],
+      "yaw": -1.2695288984448063,
+      "models": 1145,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "06824f5a3788b9d9745d91e9d6cd6a7b865399b51b5e6fcc6bc5b2db86d792a5",
+        "15bb05d7063ef0682a92743d1979ba4733a862404955c134b1fe09640358743c",
+        "c5c577dcd62fd6d639b4c3eb8d9263a9e034ae713ce029fcde021d31d97eec09",
+        "fb58781740ad96df23d5bf9a9bc97c584fb87e294565ac9c9773165e004dc79d",
+        "a8c54908c94317f2b2516bf861d99cf4e0b50648260761e62f3d861113a949d5",
+        "aeeab07d3cb452a9711593a8daec15c9bba95b3d4e04529683cff623950bfcec",
+        "d1221bb034ec60b28c989eb067abff436afdffc77e3dadf74dc081dde0d4cdf8",
+        "62a28ac6d485eb9b9eed05690eb4a79ecef5eee9594237295938a469e12c0631"
+      ],
+      "captureSec": 0.301
+    },
+    {
+      "id": "r03-mobile-slot",
+      "area": "r03",
+      "seed": 3,
+      "mode": "mobile-slot",
+      "rotation": -2.9506597369046266,
+      "pitch": 0.012349261799220024,
+      "pos": [
+        -2767.1801228891222,
+        1740.8752901840983,
+        11.8
+      ],
+      "yaw": -2.9506597369046266,
+      "models": 1145,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "886a98fe971e28b1716a05540fe07a24492635322b11e5d190ead511dd67dd38",
+        "b6c1f993880f4a75f1af1d58358a9ed9cf4a33f01e62ce9593c56d61e4a0c34d",
+        "c2e95c9adb84882509f39c35da5dcf6d94c2328a66120af8c0f363c0c453fbd2",
+        "658ae73754229c5c716148685a389ece9c7f829c10f21f43b78c46d851752f58",
+        "1f5f9b7560b4a0b7d2d4ce3ef7d7f722f54c5b7e640f69e2703a483c36e6c93b",
+        "c0ba54ffccc2c6fb0c5daab5fb6cffc116589a7acef75c76a907f59c7df4eddc",
+        "7079ebb047bd8c7b23e2e8d93e9126fca9e98d2cdc53fe776577df9c4c80ce61",
+        "027c58175c7d6708909b94f9a6363c20306a94d49f8815af78f8ceffddea0227"
+      ],
+      "captureSec": 0.421
+    },
+    {
+      "id": "r04-day",
+      "area": "r04",
+      "seed": 4,
+      "mode": "day",
+      "rotation": 2.457685038148861,
+      "pitch": -0.01690558414329109,
+      "pos": [
+        -2271.293691029264,
+        1343.9227636370772,
+        10.528408813476563
+      ],
+      "yaw": 2.457685038148861,
+      "models": 1457,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "881286031377415622a725384c1b5588876e78c03a46ecd371b5c3f3a8aadc01",
+        "d8d57d32a61396d09e15256d40a481f75ec26316d1bb03aea7ba1c6d0783f76f",
+        "bd4836ccc1d1d950a78d6f135f13dd09c1616fd1d40086dc785a02ac6689f1a3",
+        "a2a99d773a6235269f3468e324fadd814b4f6d74598bfccbe2e6ca94b2685b01",
+        "c994a441b163687652c3e868a9d7261fe21c7af1a3b3220e712b99938a500203",
+        "cf5728de706063d10affb843cf65a90c10ea8972aa12b405f0a230e7c012f3ca",
+        "5fb4e06e0099702c3298ba5016e0da703e88cb42b3c0155fabd876459870f1e7",
+        "f9faa5124116b23aefc1f54e14954659c22ddb4f595d69c9fd3becfbb3ed85f5"
+      ],
+      "captureSec": 4.87
+    },
+    {
+      "id": "r04-night",
+      "area": "r04",
+      "seed": 1,
+      "mode": "night",
+      "rotation": -3.0521759434905293,
+      "pitch": -0.06654997839510708,
+      "pos": [
+        -2314.618018017283,
+        1351.5231065348216,
+        10.55
+      ],
+      "yaw": -3.0521759434905293,
+      "models": 1457,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "82a2780b117f179e8cf53166625f99e02cda5ed5409d6055c585afea451e52d8",
+        "6c9150bb44d54db94412fbf7f8a5d44c89788e461ac2e69e5de82afe150bbc6b",
+        "1429d07c94f96d9f50fb4d041c1b29c59d937fc731393263167f6787b8bcfcda",
+        "41fa9a613cce04e8881a554dc2fba8cb5126abfcdcf6c8b908cbb7607750a421",
+        "e8654c6065c0b94f14cda18236d4991b0270242c63b636fa13027a8e0e9618da",
+        "f46c3e40af9143f2c68d932515ae6afcfa2978f021e8a9666326e32401de093a",
+        "7942fa58625a64d991a0b1b6fe32d9bb47bf30aae3f0dcd3a2cc395eb5c0dd05",
+        "58665c97072413995776e4cccd1e00a4b3ba0662e810d60cfea2595a01474d1f"
+      ],
+      "captureSec": 0.438
+    },
+    {
+      "id": "r04-fog",
+      "area": "r04",
+      "seed": 2,
+      "mode": "fog",
+      "rotation": -0.08167532591577009,
+      "pitch": -0.01011298461741944,
+      "pos": [
+        -2302.7404181599613,
+        1362.764233184741,
+        10.55
+      ],
+      "yaw": -0.08167532591577009,
+      "models": 1457,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "ed5ae3ee7f7a7738b8912b3cfff93dd641b9e87eab9a80b62da58e714e76475d",
+        "a0e37ca0a953c7b735104d34b14deacfe1fd4fe19adfc2b016537b469f06462c",
+        "11e073bd2c113749e07de489839a172e0404755fd634013c1bb045d3cbac932b",
+        "63c306854a2002f88f66a0ac98285509fbf0629432387465b4f1eab71f3beab3",
+        "c437400fae3fac6949cdc9d0bc9e0008d5f9885de401c5e5aa5f52c301568a8f",
+        "99c22607b318545a0be765e04cbba6847ede3a3415664de05a7ed4eda64a7e0b",
+        "ec68eeae2463592214efca5027d2b306c553468eaf9d2d2594f9fd03e275d7c5",
+        "26f2a5feeca240ab1ad66b7892e656144b4fa88783501607b84b201eabfd373e"
+      ],
+      "captureSec": 0.375
+    },
+    {
+      "id": "r04-mobile-slot",
+      "area": "r04",
+      "seed": 3,
+      "mode": "mobile-slot",
+      "rotation": -1.5857835216459497,
+      "pitch": -0.0494863321283948,
+      "pos": [
+        -2285.3536758188125,
+        1349.5135110418746,
+        10.55
+      ],
+      "yaw": -1.5857835216459497,
+      "models": 1457,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "8e64b7e9791b894dba7c823bad463d16142ef13985a9733f70c23786dd2f7824",
+        "7dfb876d8e4f43e47cdf16a219a84f46286813ecaab9d578d16adaeb287f9b5e",
+        "6bf54e83cadab92bd5ef15e31a763380dcc795a2544473053692941a378e2139",
+        "84e7c5f4043f25e5e70c01c1bd38b9ee4212f1ade05c477f6218f248e231a6f8",
+        "44753557219ae5d2aa96cb09e7400bb2e22dd248922454a4540c5555d0973f38",
+        "717c8a5044cab83ba2ae38f10f22d635d68b6293e978c011d95012093fdf1bb6",
+        "05a45aae0936afbaef5c3969e263b74934b1a6e0be319a19f99bc74b8a69a3cc",
+        "773578f1cda242cd401ea36ac03a1b13a64f026d77fd8ee7a2f6b373bcd0962e"
+      ],
+      "captureSec": 0.474
+    },
+    {
+      "id": "k08-day",
+      "area": "k08",
+      "seed": 3,
+      "mode": "day",
+      "rotation": -2.86967964276348,
+      "pitch": -0.056534319979188175,
+      "pos": [
+        2501.0931470792475,
+        -2335.3964209578007,
+        22.55
+      ],
+      "yaw": -2.86967964276348,
+      "models": 1057,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "cebb81490f78f78ff6f59612bfe754df1a5da9e3e3fa82e710bbd5f504298f1c",
+        "6b11bf4bf1c90de8f11f82f1922977ce8b037bd17290cb7020507f28b6e70ad3",
+        "44fc95e359bc92715572f31dd26ae89ec9374d8e6327fb6761c97d71eb652c1a",
+        "9272e9ac4e6d3214f07f62f9bc93e93f5c31c98526c5961cc7b9f3920edff93f",
+        "2e0132ba813a1dd13b5ed4e0890b8bf8e4b49d8486da3e859fd66728ac79e685",
+        "c5a2bc20d3906e5b8db92b21c2cd14c603bbdae7acbd6c7fd61d97113d6600b6",
+        "0ad6b406348d93e15897ab6d6f5dcb1f4cbeaee9cb84a9aa6c4a2a2013d857fb",
+        "54f5286dc52e03eda651ff7917fb9b5b4cb3bac03ff162760c857b27253a7543"
+      ],
+      "captureSec": 6.604
+    },
+    {
+      "id": "k08-night",
+      "area": "k08",
+      "seed": 0,
+      "mode": "night",
+      "rotation": 1.9049351573747688,
+      "pitch": 0.0008733555154720601,
+      "pos": [
+        2503.2054680549318,
+        -2338.4859052845054,
+        22.55
+      ],
+      "yaw": 1.9049351573747688,
+      "models": 1057,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "6d2ca2a33196f6749513ddd06218f2dc5f2854e205dd7c9b4d091b4de15ee404",
+        "3b8f93dc545d8f901bb8771b7ed501a8192c54ad00bdc2e8a5b9990c1e1d254f",
+        "52ac5cb9a4316f0b3ae23f87c04349aaea2ce9971aa1721af05b27b989926f39",
+        "5c505420329f57bdf0a1930f3b0c16402339239f37022ac0c8385665098f0e38",
+        "3b648ee6d455db7f60cb51e13d52b0fd5557ff83056115ac93c6416fc3a1995d",
+        "77c31fbd9a4a001734fe843ed15c9c9c8f12860da3a49bbeaf1746722d3909d9",
+        "95c5830b3bf9216e1c338eea571a0788c9074cc9631b2f013fe365f22f401077",
+        "6b98316ef0d3f3c58fd469eb9ce8b45ef7c2b7a213c449a6932033c755763a5d"
+      ],
+      "captureSec": 0.266
+    },
+    {
+      "id": "k08-fog",
+      "area": "k08",
+      "seed": 2,
+      "mode": "fog",
+      "rotation": -0.8134880492345085,
+      "pitch": -0.059837264164220375,
+      "pos": [
+        2541.5317302875023,
+        -2338.179469770749,
+        22.464680480957032
+      ],
+      "yaw": -0.8134880492345085,
+      "models": 1057,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "3562c98db14abb31bf8b5f25c72f494ccf0801bd67b2e4f89616f0b570c5d25d",
+        "17810559b738caa060a6c282a5fc027f39fb32128125d2c1e98ea429c20d275d",
+        "4aa63a2bb95e1e274f708106355fbadc1b7fe833787d0159dc7088e89ba7a476",
+        "4fc6d294c903ea2f252a401fb696cfbf281874db00c4d9d6c1ba7c042cae66b8",
+        "b74ca867e84551aad27e956c07e603365ff3c7d3ff89676dabccd0edeab050aa",
+        "a5c917d8655ae4721238df5f8cf870896415c58340cfdb706d6cc42143d068b2",
+        "822a7c6d396656aedf7b433ec6e2c0436ad018f86614f504deb5309630b1b956",
+        "32f757cffc5a9bc893235d8e382e309dc8076834328cd499e4d215a5b4e94879"
+      ],
+      "captureSec": 0.265
+    },
+    {
+      "id": "k08-mobile-slot",
+      "area": "k08",
+      "seed": 4,
+      "mode": "mobile-slot",
+      "rotation": 2.878248096521897,
+      "pitch": -0.007267283010065753,
+      "pos": [
+        2514.5085170383063,
+        -2315.5799783613656,
+        20.1764705657959
+      ],
+      "yaw": 2.878248096521897,
+      "models": 1057,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "06757b49d3fd5b74f3413fb747c9dc5d1d90d36a3e51da3c9b5f9a7c3e41e871",
+        "8bfb11d1e882a5d45e34f2df02f13d8927648c16f179d325d22fa5024043a5fb",
+        "3c0d2cee72b3695059e411306e17e8ac81a9f3ee42cd433adc1ee5c9d6eaffcf",
+        "4a6b0851d835f3a2ecf3f58138aebbd1f667d297720bf87c07a2348df39c26b9",
+        "a318b736cf61d03dc804dc324d51a6a6a9ec91f91f55ae733b71c98bb7c810b8",
+        "cab4eae43eea2a99f499e01bdb7241eb41cf60f07cf6594100b748ad7663c937",
+        "9b0ffc65f4a6f1a899b14bc390c597e889edb3565183cc8c9659a8db9623759b",
+        "0207d153ba748030d7c56802b3cb1523905a505c9e8b8e979f4d95da5a416633"
+      ],
+      "captureSec": 0.296
+    },
+    {
+      "id": "h-k01-day",
+      "area": "k01",
+      "seed": 0,
+      "mode": "day",
+      "rotation": -2.8828304976896773,
+      "pitch": -0.023138960334511335,
+      "pos": [
+        541.3097123275244,
+        715.634932163258,
+        12.675
+      ],
+      "yaw": -2.8828304976896773,
+      "models": 1219,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "e1e6a4ba86c1c16fa0c2bca7843e8e4ae22d5af82cbd9e29809227ba554e8d9a",
+        "e5f16640946306b82612190057d5b166bbbefeb8672c20de3e439bb15a8766f2",
+        "ae05ad30a135c0fcff4290cf047121b59d70dff124017c3d1c565deac43a687d",
+        "dc5c27f499229af14bbd385da648031cc38cc642f815ffd0be58a894612e6fc9",
+        "8aa9aa20db357834ee9e8b514a6d031247978c37680ebb7cf47f60cafbf277d9",
+        "a8d8b5a226c28c38dc1336ebacaaaf1b79815c4df7962222f383e92543dd7930",
+        "c95fae21cea91faa11d38626685f2fa79e334f193359fd9b3149912a2127ef1c",
+        "bea7d5317f30d17b9e85c191a3d0b9f247a8487f967c166c99e292b11b28a843"
+      ],
+      "captureSec": 13.429
+    },
+    {
+      "id": "h-k01-night",
+      "area": "k01",
+      "seed": 0,
+      "mode": "night",
+      "rotation": -2.8828304976896773,
+      "pitch": -0.023138960334511335,
+      "pos": [
+        541.3097123275244,
+        715.634932163258,
+        12.675
+      ],
+      "yaw": -2.8828304976896773,
+      "models": 1219,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "455bac3c81b90ece793f5a15d5a6707c311da3c423e77a2fc43d1677b0e911fa",
+        "57a8dd635aaaf9bf1122789bb318210a4792cfbe9e0e5a705553ff08e1155331",
+        "c86358d9d12c4d2d9ddf5672845bbe09c95115458ec2bd8b370b5febf57a296e",
+        "09a69c91821a3a42bce57fd4887c59f64276e909b488819fea6b8f69f25b42ff",
+        "150a278a913c0697a027eea4f9c4d8b704e79e9f7a1f702486c06d0b467a5c60",
+        "223fb7b916598301afcb85c8dfbecf0d70541e6be681fa56784019af8f942ec0",
+        "966805bdddb893dd4a687d05a0d21295304c1391381108ce856a48dae29bbc25",
+        "25209414749c840fb6f58ba22448cac0b64c16a83518f11f1a49942cf9ef1671"
+      ],
+      "captureSec": 0.408
+    },
+    {
+      "id": "h-k01-fog",
+      "area": "k01",
+      "seed": 0,
+      "mode": "fog",
+      "rotation": -2.8828304976896773,
+      "pitch": -0.023138960334511335,
+      "pos": [
+        541.3097123275244,
+        715.634932163258,
+        12.675
+      ],
+      "yaw": -2.8828304976896773,
+      "models": 1219,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "a8d58324b0843913e50b1d41a2314f11a6299dbf72454ee9186fea00e2453590",
+        "8b74651d0ea5209142a4965568dc6620e69c4fdbaa47a01f958640f5010ba26b",
+        "0e9163b2522eaac83b465fd19a2b192185f5c65e7203cee43a382e5a04aad07e",
+        "9c12ab388d795e1cd52d69bb53d0c61a07118d46d8af11818693fd17d4ef25f4",
+        "e1fc27e1c897599a16f265ca27117e384782dd1b1df2cb3a538c244249b38167",
+        "f2cab203c4a44ffecf30516797fe4f793683a194ea9c662aeeb6e08aa221e180",
+        "ecce478a065845467fc824e25c18d0755c63077e4987e247caa72196fc0196e8",
+        "b5c67460b24811c8a52c79ea0df731f342eccf3f4090b26d13a48939c1ad1311"
+      ],
+      "captureSec": 0.326
+    },
+    {
+      "id": "h-k01-mobile-slot",
+      "area": "k01",
+      "seed": 0,
+      "mode": "mobile-slot",
+      "rotation": -2.8828304976896773,
+      "pitch": -0.023138960334511335,
+      "pos": [
+        541.3097123275244,
+        715.634932163258,
+        12.675
+      ],
+      "yaw": -2.8828304976896773,
+      "models": 1219,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "ebb09610b16f28b5a1841080cda3c7621cf7aeaa7904f4ac49b8764da2a75abc",
+        "8c8145b7a42b66b3a92ead0b5a72d498bca78af062c2352bb5d554717f805f54",
+        "75b663bcefc625f5e476fd2b6f8b610b2b44d354a493c9b7d70653ff3f3529e0",
+        "5ffe656c731d2099203257ea5cea80508a6e1b56bab2c2af1397404466813787",
+        "d28bfbb9e4d0f7a392556cc648c64af1dc3fc368ba0ff56bda684e27b268e34b",
+        "a28ecc6c65bfb4ad63016b6e04dcef2aa09c4cb7abbed3a58546d0d3ae075eaa",
+        "e49bddd49c2cf226e59001af1a2770205c203b470c3ae106a62dd397114e98dd",
+        "ef20a28cc9104a1c600a0d9f8e4f0dfda2e8c6f43e53ff2db9c34ff903aa8c9e"
+      ],
+      "captureSec": 0.414
+    },
+    {
+      "id": "h-k03-day",
+      "area": "k03",
+      "seed": 0,
+      "mode": "day",
+      "rotation": -2.0306641224995925,
+      "pitch": -0.04945511051228835,
+      "pos": [
+        -2256.44946889173,
+        -215.317791191903,
+        26.675
+      ],
+      "yaw": -2.0306641224995925,
+      "models": 1226,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "165e3d02b94a389a35b9eb2b486cc11d7909b3321ff836908b9ab2662ee06571",
+        "38d4c2e7b8812c6ea0a97494e02b06c53bb4c69c8170874ac60b8211b323bb88",
+        "78e289b597c00372b94b9a5f6d38c08cae5b4da78c2cbaa43635c400e9a99a0a",
+        "d747c1be081092d09ad9c564c010c673480286925ca8755dec54a8f9855eb111",
+        "2e2aae6a88c57ad1a3ecef016182f3c2511fe4446e22ab5b933da53cfc08d277",
+        "86902ae77329ca4df407f4d19a1d4bf0f52523a7b13f543cd499a58b161367ab",
+        "afd979171c0658d113edebda7795cbb38e3159fa6b9c1e027e39fc4f3fd32154",
+        "6346ab05318b97f62ccb2cef0fa3a6ad8870536ce3bd8534cef828643e32a345"
+      ],
+      "captureSec": 8.169
+    },
+    {
+      "id": "h-k03-night",
+      "area": "k03",
+      "seed": 0,
+      "mode": "night",
+      "rotation": -2.0306641224995925,
+      "pitch": -0.04945511051228835,
+      "pos": [
+        -2256.44946889173,
+        -215.317791191903,
+        26.675
+      ],
+      "yaw": -2.0306641224995925,
+      "models": 1226,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "758e630aa67401b79359d8c7e4a66de7587c86e034f9b1f4ce554292ce536778",
+        "eca268c8789e94a2c61f55bc6fe747e03aa2cd27bff23f54535c9c8ad5aae788",
+        "10aaa49a6b7317d40c8d6a4f7693f2c03be64bba6be81dd6c2dda7e70ce8b156",
+        "5c79c4391901d39f317c0f4ba92a35eedf7968adb89faf9e9a3af9b0163bf9b2",
+        "71b187f6defe88100237e286caf7cff9b0bf8c83a4a614db808048eb293cb1dc",
+        "e583f68e9c0f8648a4af4c8b52dafb8cc0cd582f2c3524d879d62b109d459ffb",
+        "f0e5bb98383a943d2b332d8b37329f981aab83a36517fada35c726802be94f2d",
+        "6d5e3e589a9d9b046cfd02812190f0f872eccc9fa3acd4beae66d5c9c60675ad"
+      ],
+      "captureSec": 0.338
+    },
+    {
+      "id": "h-k03-fog",
+      "area": "k03",
+      "seed": 0,
+      "mode": "fog",
+      "rotation": -2.0306641224995925,
+      "pitch": -0.04945511051228835,
+      "pos": [
+        -2256.44946889173,
+        -215.317791191903,
+        26.675
+      ],
+      "yaw": -2.0306641224995925,
+      "models": 1226,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "a7bcf7dcacdd68a3f87ecb6f6a4c715506e950a8b95d632984ce4cc4cff67765",
+        "8eed1ffc708d4b978d6db34f7a25464b7e340f456b58b16cc45f0e6b3df1a92b",
+        "c2642bf81274d0d908931e46a68b65af20b48918724c66a23a881b26a2bdd854",
+        "09b19308c8074463770953e2c89600196c32fa0f15b712a099ab23e827cd153f",
+        "780e83582846e038bfe25e8bd7934b6de13d11b72116df2ad528d32a65f87581",
+        "edfb6fd9c1ce17160a12b2e7b6654ecf8fd058cd35d5756dcb6ed87efd1eaaf5",
+        "05720d57475ab84f7446e6397519b1edbe86289093386f66fed2daf648fed9c2",
+        "c7543ed540c31a6c0d1b7da40e28e3e4e9f272bb1b8c9964672b516dc8167c8f"
+      ],
+      "captureSec": 0.3
+    },
+    {
+      "id": "h-k03-mobile-slot",
+      "area": "k03",
+      "seed": 0,
+      "mode": "mobile-slot",
+      "rotation": -2.0306641224995925,
+      "pitch": -0.04945511051228835,
+      "pos": [
+        -2256.44946889173,
+        -215.317791191903,
+        26.675
+      ],
+      "yaw": -2.0306641224995925,
+      "models": 1226,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "184fcb3bc7f82805b5c40186fe17e66e80a6758e894171379fda21c826b386e5",
+        "ea1d6d9e307cc031aaff72cbd91d736274a3ea4fa277aa8aaabf7becd0b69aef",
+        "24f550b3ab42764145165ff785c8c9095fb7f6964cf2280aeb0256b6b63600c7",
+        "3b36bf67f3a44592ec0254eb315526bbb7404ef9e60cba1c21b084216250072c",
+        "cf955fb257f9639e6c9ae9954165589bf639b8e6fc0426b21e8134b7d834ff65",
+        "a4146d904e87b6cc297d0779f03883c1a00d5fd34f380bfd158b85832c26fb80",
+        "e3c0d2e196315e0e06fd2c1471fc108b443a5fac9c956c5a1d3c2a71a9caf910",
+        "20ff4216ed54aa09c0be205b1d35ead72190687fc2bc127f8d28721a6e2bcabd"
+      ],
+      "captureSec": 0.339
+    },
+    {
+      "id": "h-k04-day",
+      "area": "k04",
+      "seed": 2,
+      "mode": "day",
+      "rotation": -2.799279072852653,
+      "pitch": -0.03333027062610996,
+      "pos": [
+        -2769.8670657727253,
+        1083.200864300446,
+        10.392568397521973
+      ],
+      "yaw": -2.799279072852653,
+      "models": 1023,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "dbfee69c54cb11fb0d4fcd62c7c7165a88101b0e50aadf82937db4505032bece",
+        "6470ed240aa9ded7a6d6ee0ac38a88c6c3bb79cb0d7fe72ea01d02465a5cb6ac",
+        "b99ed7bac4f7adbd13d3eb68ad7159fd0f5e26c33bcd084ba26bfca7b5a3a8c0",
+        "88b9a604b6f35eb65ed9e2f21d177637806b79f2c25eda4caa8a8c61c5829b86",
+        "691a5ebf0a937d9f42974bcd29843b2a853f3efd3cd0fb3591e1728e77b6133e",
+        "8484e1011074d783e3c5c7a269f6daad74480574cb46f99963e208624c37d4ff",
+        "fd958e41dc40fdcc18f90e485b7b4f0114ee66f746ae9b9a5e3491290c5ec600",
+        "b91a5248113dff0b95961c62a2c87944a994b257e2e5775e5eb4998da8214895"
+      ],
+      "captureSec": 6.887
+    },
+    {
+      "id": "h-k04-night",
+      "area": "k04",
+      "seed": 2,
+      "mode": "night",
+      "rotation": -2.799279072852653,
+      "pitch": -0.03333027062610996,
+      "pos": [
+        -2769.8670657727253,
+        1083.200864300446,
+        10.392568397521973
+      ],
+      "yaw": -2.799279072852653,
+      "models": 1023,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "4a2e2d82676952a5106c24b4a23b410be0420b17a0ac4d0e7ef4669a29512089",
+        "9166626cfadb98907f35e4f7b11358abe0db4081697d76b13b588cfa3b7e5b7f",
+        "6d44c0fda37489aad4aafa09d1006317daf6a6fb2153aab9815477ddc1aedd24",
+        "eea21240fb9b0e1a5a35fc3ca73a7df7c81b5566da9dec1d805be54adbf8fbe2",
+        "9baf75425eea6074d699d3ca7140b3e0b5644d173b285b219899505a0121c508",
+        "f85899ee250cc810d10b42743d0e3614ba30c135ee3272e6c09523cbd128b0e3",
+        "85ea9e33a5d4cf54617dde82e64631d14fd457da342f346a82fa1089f2188763",
+        "4b5c727049e1024994329a99a14e8b6a3ccd25ac598b019b1529a14e1256de8e"
+      ],
+      "captureSec": 0.322
+    },
+    {
+      "id": "h-k04-fog",
+      "area": "k04",
+      "seed": 2,
+      "mode": "fog",
+      "rotation": -2.799279072852653,
+      "pitch": -0.03333027062610996,
+      "pos": [
+        -2769.8670657727253,
+        1083.200864300446,
+        10.392568397521973
+      ],
+      "yaw": -2.799279072852653,
+      "models": 1023,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "f71dfc945647b96843bdebf0f338daa024ef862bf4aad298258efdc978d47086",
+        "6ae6dfdea8672a18d0955eedae901a845c2ec4d6693c6a3dfb56aa2fc7d023ac",
+        "a2a1434f7bce7b4de529178c1d0f4625eda3cda03b54d4ebf507f14c9b7bec2e",
+        "1c279eb287acd76cf628258dc77b7e11aa1d32fedd7e433f52009cf1d39706c6",
+        "e39f227859662c6290ee0e1412e47b1ee01f09825ed24415a2225cfd58e05fc1",
+        "c73fee1ca22676ba994ed63356268d826a3f7e25972c9c109684257a82798a5f",
+        "afd5ebaafb4dabc7aaa7de5f07b3a74358988f3e819844e7f24503fcdfef1794",
+        "fe3d8cf29c370c2496d5fc156139edabb613f1a66815e9083d6349a1b0fed216"
+      ],
+      "captureSec": 0.396
+    },
+    {
+      "id": "h-k04-mobile-slot",
+      "area": "k04",
+      "seed": 2,
+      "mode": "mobile-slot",
+      "rotation": -2.799279072852653,
+      "pitch": -0.03333027062610996,
+      "pos": [
+        -2769.8670657727253,
+        1083.200864300446,
+        10.392568397521973
+      ],
+      "yaw": -2.799279072852653,
+      "models": 1023,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "658c6be3c25cbf25416b4d783cd14beed4bf508027428bd6b1edb37e80718586",
+        "ef5e9687b6eed7e45130092e3997b8173df9258a9064bbe9ce7745c55542f388",
+        "7cf1aa5bcbdd33cd5c90f86eaeec90832e15fc4bafb29402fd65bfc76b3485c6",
+        "5245dc41b299c3073209474731b05f8bd03cbdd59d78394c79ae63b51c97d0a9",
+        "9e9fad04d42b94200ccfd8acfea9e29035eacdedb739acf9936d9c58e7c16b3c",
+        "01fb8e4108140e2b18abc8e15b949809de71efd20eec442e51d1bc9b1a057e30",
+        "0943548088d54b4d23a9a311554bfdd920e181ec3d948f5637c457dcf3ea6749",
+        "6781642efdcd566ff9abbe0304ad7a1a5af1b76a6496ca65c5543d580312afab"
+      ],
+      "captureSec": 0.475
+    },
+    {
+      "id": "h-k05-day",
+      "area": "k05",
+      "seed": 2,
+      "mode": "day",
+      "rotation": -1.13163393677113,
+      "pitch": -0.025499298592546897,
+      "pos": [
+        -425.72615889007056,
+        2559.3706762371407,
+        22.8
+      ],
+      "yaw": -1.13163393677113,
+      "models": 947,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "df45b09d3a378e2f754b770d1b77de50125ead3910984dc3fd327745433543a0",
+        "32276a430a2deaa56d8ca17148d6f2a2729b614052909dd2949c4f2013bf879f",
+        "515fc435763aa3d7853af453cc1670d4c299571e1b8328a09311f11caa08d654",
+        "b0d973a7c22faa14334314d8825d9468c86d966be53139d00e1585647ce67516",
+        "d62c39545f3751bdbd03e342422144910b92638bc6d401be01d5273336819765",
+        "9e4294fa0356039eb7fbf8278863abafd673389f4b784c7c88aecd63006dc1c6",
+        "3c6634a41d4e6954c799ac7895ff45b44e36fa27691796b0141493304589cbe2",
+        "45dab94435d71d6321bd42f9ca3db2d2e716e6200d56d187206e0b62b099eb5f"
+      ],
+      "captureSec": 9.038
+    },
+    {
+      "id": "h-k05-night",
+      "area": "k05",
+      "seed": 2,
+      "mode": "night",
+      "rotation": -1.13163393677113,
+      "pitch": -0.025499298592546897,
+      "pos": [
+        -425.72615889007056,
+        2559.3706762371407,
+        22.8
+      ],
+      "yaw": -1.13163393677113,
+      "models": 947,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "bbbd6547eb5f89025823273c572002083eb7c6e42d03d908b6180e9910dd7056",
+        "b3539de389318f14c392858d71e2e35dbf01fd6e47e18f3fbfbd69451db80bc3",
+        "c49aafe867cec8e69a082127909bff8f690f2773808505b7e5a3d9356940bf76",
+        "eaf52f999f0b4d8ea6b4503c93d00461c04f527f9b87804adec0e4d34bc11149",
+        "cb442fc299b8c8538b1a834b9f05241f3918333ca032f0483a820ddf029ed40b",
+        "1ddc06016612bda8b9cbdc5060ad96ee866c6f79adf42123fb97aefb1b4ce608",
+        "f13b600612748bc85f48fd464ddc786a1273f8be7329f83cedd3344b53057e8d",
+        "e0f4672764e46d9e2ccd6a9b8938183a7ec99ff8d70504a3e68db632c54d840a"
+      ],
+      "captureSec": 0.319
+    },
+    {
+      "id": "h-k05-fog",
+      "area": "k05",
+      "seed": 2,
+      "mode": "fog",
+      "rotation": -1.13163393677113,
+      "pitch": -0.025499298592546897,
+      "pos": [
+        -425.72615889007056,
+        2559.3706762371407,
+        22.8
+      ],
+      "yaw": -1.13163393677113,
+      "models": 947,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "59a82f39216c7b88bbf08f2ab287f0b9d4e04c9e821197875eb25bfde80ae605",
+        "862356f85e0b331128c4331200eb06589b606229ba94780a5811dad848138256",
+        "fd04872c93993c383c946fd08ff2b3abeaa60af5590641eed9b5043ffa419d15",
+        "1378acf8395c2353cca76b2f8449ef3502dcf438336b344a8afbf7ec6a1b128a",
+        "0142258d41ce390109d442b534752aa17d9a022717db254594b9e17f0fcd578f",
+        "fb6afc0d76b96f4bccdd39841561f686c95f069aea334f71170670ed9244040a",
+        "3553641ad29c4cb75b893699301a00fd574759be640873a0b5529fa09be261e8",
+        "63f5c7bd3d4710238a0abfbf0f270a317b420e2e76c799c52460ce6b037f7aeb"
+      ],
+      "captureSec": 0.314
+    },
+    {
+      "id": "h-k05-mobile-slot",
+      "area": "k05",
+      "seed": 2,
+      "mode": "mobile-slot",
+      "rotation": -1.13163393677113,
+      "pitch": -0.025499298592546897,
+      "pos": [
+        -425.72615889007056,
+        2559.3706762371407,
+        22.8
+      ],
+      "yaw": -1.13163393677113,
+      "models": 947,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "bdf37eeda3be90fbdaf855a30717ed1407288a5578cfddb0f71d09dc5f6d42ce",
+        "230495f0a89a3807529fd7bfb261c1d70d1a2d3d7f22ef90a2660e312d8a9bbf",
+        "0868f50b6f479e7c97cad091208a8339e83063b07a0f928667bf187615835486",
+        "eac03b5e6e8f50cab5f79b3a69ea1ebbcbe4c3cb4ba91b6cca23938d14018086",
+        "6edf45b60ade2f0e059915a805c91e73e3bd64d70ac02d95ae17457b6128f2cb",
+        "c9f29beb646ccc44cdb3f77045fdbcdc75fad6392e706c4505c44efbc7e07100",
+        "6e131c50f36b402fca97013b707948ae536558811e1f7c857814d758025f4a95",
+        "da6c446d0adfc80e64ed622543f91045445e3efada033ecc4b878ece85133ada"
+      ],
+      "captureSec": 0.383
+    },
+    {
+      "id": "h-k06-day",
+      "area": "k06",
+      "seed": 1,
+      "mode": "day",
+      "rotation": -1.587170332766654,
+      "pitch": -0.040870406061128,
+      "pos": [
+        -1819.2857369952549,
+        -2629.319611790191,
+        8.41362648010254
+      ],
+      "yaw": -1.587170332766654,
+      "models": 1231,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "2a9f503c1d02f5e1ca0d325ab49ebce225ac98a00b5e43b2f1dee8a390759844",
+        "e7f010ebf10a75693cd21ce208fd0757f2015499836289e6c402e92bea8266b0",
+        "ffd07ff80142985aa18efe38b43b4aa3435d7bbf854decf5087456db21a9e5c0",
+        "93c533b48ba1e651cebe0e35aeaab831e6bfbd9a6a405cc418fc82678da18465",
+        "9eed2b99f567f03676599d024ac8fbf7199f9b8202411dcaa31fa8f2f50462a1",
+        "bd42849830801f4bd52fbd5524d6ba27b0bdecaedd570c223fe5b06acacddb11",
+        "0666f10b5180120e7c05d471d2ff7dd183a6026fed621f30856235201bb02b6a",
+        "e24908755939263339d3c2cf4d9940987619c41c3c6036ce63edef1e62d1fc55"
+      ],
+      "captureSec": 6.119
+    },
+    {
+      "id": "h-k06-night",
+      "area": "k06",
+      "seed": 1,
+      "mode": "night",
+      "rotation": -1.587170332766654,
+      "pitch": -0.040870406061128,
+      "pos": [
+        -1819.2857369952549,
+        -2629.319611790191,
+        8.41362648010254
+      ],
+      "yaw": -1.587170332766654,
+      "models": 1231,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "9d136ba9e13ef131181770e33c7339e2373c27dbd502a6202abc634b99580a85",
+        "ffa3f1ff5bb58f869784c548b46354867673025bcff1ea019fabc8261c8c6ef4",
+        "e6bdb69032f8c1cfd617397fc4fc48801e76f310d0f4e3fd836b8339418139c8",
+        "3a54ba406b4dead69d8e17be95ca40117f7ca29bd276c0633e362aceae6ffbd6",
+        "877ff72c12f987c1a67e59cbc4e112eeffd14a4f0834ff850cd9127f890911b5",
+        "b9b84c92cba88a06c122d79cb10adc6ee7fe24fa1cc6b66077617508beaff272",
+        "0638e1d40b5547128d5c3862a041d6b23da3add37e48c6c241d1c9ce8842e256",
+        "d779bd36ac0313325a18f116cb3a62bb85f90a1a90bcbf1fc0a9a6c24464e3b1"
+      ],
+      "captureSec": 0.277
+    },
+    {
+      "id": "h-k06-fog",
+      "area": "k06",
+      "seed": 1,
+      "mode": "fog",
+      "rotation": -1.587170332766654,
+      "pitch": -0.040870406061128,
+      "pos": [
+        -1819.2857369952549,
+        -2629.319611790191,
+        8.41362648010254
+      ],
+      "yaw": -1.587170332766654,
+      "models": 1231,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "22d0fad3a566c53dd268892da6e07225150a0704d924f8eeb1973dc8bc3266dc",
+        "a88f2943ac259b743aef7d4e2c1b4594a8b24e4710a22a80f9dc61d5b6377c72",
+        "703c7a3f0191ae02a502dcf588db918edb2c0f56cef6a7ce50ae3323830a39c7",
+        "fa120de0bcd2d1d687fb190eda73ac485ba21077c99b7284c9f6481f5fc624cf",
+        "faa1b30c871a457cbf35ad89afad204f43d28f6d7839c7a422381535ed82257a",
+        "57d07fc7d25e53d65bb87039b8af57dd7ab50089e9d3673adbe4753c725e1c1b",
+        "691d2c0df811309df93dc65d5b61a9f50cd4ce6702d85342b4ed315b23c7f795",
+        "69b313a990e3465464094c9339db1b117260d54fbe6b6485ace77518f775e978"
+      ],
+      "captureSec": 0.249
+    },
+    {
+      "id": "h-k06-mobile-slot",
+      "area": "k06",
+      "seed": 1,
+      "mode": "mobile-slot",
+      "rotation": -1.587170332766654,
+      "pitch": -0.040870406061128,
+      "pos": [
+        -1819.2857369952549,
+        -2629.319611790191,
+        8.41362648010254
+      ],
+      "yaw": -1.587170332766654,
+      "models": 1231,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "5e9a9428a16a6525f72a04f560cefecc753160cbcdfa8b3f44620bfed13520d2",
+        "05d0fdb1e8f74f6c3d9a7bc6a5fba2f7456643621e2a5c7eeb62a32519d33821",
+        "dce029c2354d702fba493b09de2bc59440c85fc1a16c4c955ab3e383072b1662",
+        "f91b20db434889eba0aee4f997399bdea049a74af1ab6bc0d279c1893b3d3ac8",
+        "98f671f5c1cd8fa1540211b56a866fdae0ef3d9f347606e28db27f8339bc7074",
+        "1a07ff214fe649724c3c06c5ddf63421999d3e770fd0f51ec34906c995ac3743",
+        "3e29410454c108bbed9d77dc5c815a0a47961f080076e259b34433e16ee5fd93",
+        "42b9e94abd11bb9d9fd413599b5a8100335ba8ed04219ff67265363fd4b5c724"
+      ],
+      "captureSec": 0.303
+    },
+    {
+      "id": "h-r01-day",
+      "area": "r01",
+      "seed": 4,
+      "mode": "day",
+      "rotation": -2.9217922418420677,
+      "pitch": -0.059480965810136045,
+      "pos": [
+        -2903.1153204750426,
+        2557.869719744832,
+        10.05
+      ],
+      "yaw": -2.9217922418420677,
+      "models": 767,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "c15b45e05e965b24df60d062abed1eb03700574e2ba6b8caaf8295ac1e4cdffa",
+        "00494dca323f68636c658c5f7cc63ede3e40c9a0e053074c1d6abfc2e608169f",
+        "25a1bc6aae1c44baf573d7d661be8a726fa84d5e2adaf7c2690dc42eb8bab3c0",
+        "4353d834e8679d725684b205e18f9ce61ef6b229aa3418bada44c21c8f07f0e1",
+        "388a4b600eb11faa452254d321806d48c86110c6bb1ce6f9fd0d6b10d9c2a5b2",
+        "2ea3520c7c240f9aa92029791a4e6e6da75f64ab80c75b4d274fa6d3280bd0e2",
+        "44adff74d606313c1960ea092072182af4db353d1e22c6474f0686f3ccd8d683",
+        "9277ee581e6425aac2b8b6e40083dac6729e3d0d7c66873e022b5b2119d9de84"
+      ],
+      "captureSec": 8.149
+    },
+    {
+      "id": "h-r01-night",
+      "area": "r01",
+      "seed": 4,
+      "mode": "night",
+      "rotation": -2.9217922418420677,
+      "pitch": -0.059480965810136045,
+      "pos": [
+        -2903.1153204750426,
+        2557.869719744832,
+        10.05
+      ],
+      "yaw": -2.9217922418420677,
+      "models": 767,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "8c5cab7fc788736ef52c11db5eab729a5f90a6e1ef73a0da5b7dbccbcdd6a1b1",
+        "58f3e44e716c3b7aec53d14295a2f3de47632609a0c5ffe5550295f5672ba411",
+        "ae9cde31f135cc330ac53719cb8ad97d07ace700e658a17669a1f84e20902746",
+        "e236cb412ba9c9a28c9c7658f6c7dfccf3e03e69fd26d668330194371d3b333e",
+        "21687fa55c881552dc645b69a9c12ef556fbe2a3afc75ee42c2afce058e083e0",
+        "b42324ce59a5233656ec2eb7b865f1a73cc6c04aaed06ceeb5077cac8cc2a42d",
+        "c0845527c5baa99ec67d92b94278c38078768c4a7158fd60e72d2250c037ea4a",
+        "7c479d0f5b47fed2205c8ef9269c530c80b0c044b5fa486d810d59fde29cdad0"
+      ],
+      "captureSec": 0.257
+    },
+    {
+      "id": "h-r01-fog",
+      "area": "r01",
+      "seed": 4,
+      "mode": "fog",
+      "rotation": -2.9217922418420677,
+      "pitch": -0.059480965810136045,
+      "pos": [
+        -2903.1153204750426,
+        2557.869719744832,
+        10.05
+      ],
+      "yaw": -2.9217922418420677,
+      "models": 767,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "366131d7d76c3fbc2873ed7e73832edc25ec84b37dae2b803c1ab5392db85876",
+        "61b92512287875b0aeca0ba1fe043521009ff1d87c50c2bb8ad1a55d52eb55d3",
+        "9886d13cf29e1ab98c8e67dfaed7fa44ba45e58e195f056047287f0a5ad46671",
+        "ca683f6f9ca232b3517ed63324c047f10bc172e7465d54cfcf8b42147f1ccf90",
+        "63c711bfea3e3ed67489dd53260ed4487163df2e0a489b5090789de6f23df87a",
+        "1dcaaf295a535011cfc55a6defe92d9a760b7f1a9cf3f32aa5273e529a72e5db",
+        "5c2ad4aa3a2b1fbf1868041d2eb784dbbe2d1140bf886e76aebe94c8e98e2169",
+        "8187398cac9abc6a3f15c4a71c9cba13909f37f23cbd839274729fe09d932fde"
+      ],
+      "captureSec": 0.294
+    },
+    {
+      "id": "h-r01-mobile-slot",
+      "area": "r01",
+      "seed": 4,
+      "mode": "mobile-slot",
+      "rotation": -2.9217922418420677,
+      "pitch": -0.059480965810136045,
+      "pos": [
+        -2903.1153204750426,
+        2557.869719744832,
+        10.05
+      ],
+      "yaw": -2.9217922418420677,
+      "models": 767,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "33fb4608345410cadc7831688bb49af2d0cd2e8f56aad32d7389ab941f9150f6",
+        "1a0a398543fdf5c6961c472e55fe8502205f9404fd00b509c57c42bbab02a6e8",
+        "452b988090abf4bf56a9a93ba84f5144bee05557f075789ffcdce8d0a94c6441",
+        "bb346f49d49844855592112945c176025bae87469325a8f011cf48c4a174d6d3",
+        "2374283b09a8a54a5ecbc6d2925d25f801d1c6d7ea0aac2104803a5b17088561",
+        "15884fcba9e4adc7f95e328483926b90a559f3ebce4f4412a65012e7c902e715",
+        "354492382fbe558fcbd3d52b37348db9a9e8be89aa49238fdb1b9cb34eaa1d6b",
+        "7749506b660c6c2b1d18f7f48c0d9278b54b0fb89f258b9503ad2a0fe7c5d9dc"
+      ],
+      "captureSec": 0.357
+    },
+    {
+      "id": "h-r02-day",
+      "area": "r02",
+      "seed": 1,
+      "mode": "day",
+      "rotation": -1.8655558242537815,
+      "pitch": -0.03657373943681664,
+      "pos": [
+        2650.3818048844764,
+        -2406.5067517891976,
+        22.55
+      ],
+      "yaw": -1.8655558242537815,
+      "models": 989,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "d66374968efd97ae2bb5cf7e77f8fcc758825c798d6282a0e14cfb35a9b0cf97",
+        "21762bb9c3382ef098acae48e1d569454e346c4f396f8f18f5ea16e4cefa2287",
+        "be7fd03c5fa133027528504b958a061ed0a409ebb6e6d433e416c450bb7e89b4",
+        "6fefa841aaf958272a507a556a6677c68a933ff616415f419bdc05bbc75d2290",
+        "a97a0e52f52351d58037d4732e7fa238eb78e69068fc670307747ff1011cd467",
+        "5387b4c31f6c1c97cae2193baca23dd55efe4636557ff482cd9f5d24fffd7903",
+        "7c7e63d787d73c8d7756e7531048f5963cc4e2550d2d6fc5797987b4c1394f6f",
+        "bd2edd083e54398387a34d166992dcf48c111eba3148a7ca124e175510ba4acb"
+      ],
+      "captureSec": 7.11
+    },
+    {
+      "id": "h-r02-night",
+      "area": "r02",
+      "seed": 1,
+      "mode": "night",
+      "rotation": -1.8655558242537815,
+      "pitch": -0.03657373943681664,
+      "pos": [
+        2650.3818048844764,
+        -2406.5067517891976,
+        22.55
+      ],
+      "yaw": -1.8655558242537815,
+      "models": 989,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "d42e0f7b7b4007a23c7461d2ae8cc1f7e10cc59ddbc3bceb07bc2292af1f1fbb",
+        "e174964d64f39215138f2d58bcc4777c8810bd3d22d452506b931c44511d7bea",
+        "9da727bf1ab308a94b40044444dde6e12a4977dd786629b39a162a085f9ffa5e",
+        "9326795b6f18b7f8bdb4a5e0b4d80d8218918aab4a5a3018ef9510cb8e10f35f",
+        "2e9ebae96aa090b959dd043a32b7cc31927532cb18c58bde31d0951ac649537a",
+        "456eb454155822e2fb504a1364faab6f9bd7d85e832ffeaa0797e5b5828f0246",
+        "afd1c1eb31bf0c45c99c53c52a1c146686b22c121d54899fdf92e47609e2cfd4",
+        "79e911bd3a19cb210fda0063a9eb47caa396d996e6f11876d719ccbf10f74d66"
+      ],
+      "captureSec": 0.315
+    },
+    {
+      "id": "h-r02-fog",
+      "area": "r02",
+      "seed": 1,
+      "mode": "fog",
+      "rotation": -1.8655558242537815,
+      "pitch": -0.03657373943681664,
+      "pos": [
+        2650.3818048844764,
+        -2406.5067517891976,
+        22.55
+      ],
+      "yaw": -1.8655558242537815,
+      "models": 989,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "13d9f8fff40f19e5fc97068244193ecffbd255c728ca363e71a0826ece742536",
+        "1e7a05cd68d9c8cb572ac0ab951104ba4f57a7ba6cb09170c3e4a4ba54b9326e",
+        "3ecb98e65d8a356fd2f05441dd24b8930865d85c8ed05859bc905ab5afe6a67c",
+        "3fab4d7b23b165e04fb65d80088c71f6fc872a12a53024a40546303e401a9e31",
+        "e5b913e1f086c60a6a7a930910f216337017617e856afa7944fb5f55a0bc0f71",
+        "abd61750d7703f25d22cfee4b81c47bcb058e8bb0e34db2ab261e6e83da3a946",
+        "384ea19b7940d0aaf3c9a62896e0353a628677f1b8b47800e81bdeec9e364d41",
+        "cf99d12ffd7e485dd7b1df43c8fb3811ee4b89e7e63db61f9d2061313a7aab1a"
+      ],
+      "captureSec": 0.324
+    },
+    {
+      "id": "h-r02-mobile-slot",
+      "area": "r02",
+      "seed": 1,
+      "mode": "mobile-slot",
+      "rotation": -1.8655558242537815,
+      "pitch": -0.03657373943681664,
+      "pos": [
+        2650.3818048844764,
+        -2406.5067517891976,
+        22.55
+      ],
+      "yaw": -1.8655558242537815,
+      "models": 989,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "d92217982c74e7d640007df19dfe688436dee0fcaa05132852908360b6643397",
+        "e56d057cb158f31da85c036464163d7747c133a0e4fd7e1b0204caf7defafee6",
+        "b57be184ad373d57dd08ee7f3c972af2371c5c2fd7b4d49fea743877fd7daee9",
+        "4872aad86deec2158c59c0e27f52cc4b47418f5c1775cbbc8c5b7427493ab0f5",
+        "da7ce5e16ce2506b8b34a33fcb679cf165e6d63abc6969f54dfbd74ef718afaf",
+        "c96fd57b5622c691e059c61525b5276378220b4c88b148678320942a0406613d",
+        "05d58f6b934ce5c3ac1aefe5f7aecacd04a1e0edec31930c24a4585c7788b620",
+        "b54d935e4ab87c00493fee44117338411626f3d7a53b0a367bf0c684045cafd5"
+      ],
+      "captureSec": 0.353
+    },
+    {
+      "id": "h-r03-day",
+      "area": "r03",
+      "seed": 1,
+      "mode": "day",
+      "rotation": -0.4706084321630697,
+      "pitch": -0.03572647369650727,
+      "pos": [
+        -2743.7574156009464,
+        1741.8330420635289,
+        11.8
+      ],
+      "yaw": -0.4706084321630697,
+      "models": 1164,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "e41295b87ea868a14e36b493a6a63153083a2ef6655e526bf710708a9f6610c2",
+        "5911e75cb59f1b72119a23e2dff16dfec4947aa3c5cc83d91aac389882afeb07",
+        "1798975c4baf17b5459555dc340a98f7cb5791bed8681970b08ad2c4ce261d3b",
+        "caed5fe4d0439e4c19014e5e794f1a55c56e1d141eda2bf1d23b8497798347f3",
+        "20e6ccdd605805856ed164b8f764876a64598f23245a6ff389d4ffc269b2c3d1",
+        "aecb9aad65bc040982b3c84b9d11062c82646b9cb8a226971b956cfd4e3c8147",
+        "004ccf02869148e7e44becf8d3bd754edb27642fde52c4de8430e045208d1326",
+        "4fe2fc420a255ec5ec80a4e57713086476d4dcad3582594d5f247653e3d83fba"
+      ],
+      "captureSec": 13.25
+    },
+    {
+      "id": "h-r03-night",
+      "area": "r03",
+      "seed": 1,
+      "mode": "night",
+      "rotation": -0.4706084321630697,
+      "pitch": -0.03572647369650727,
+      "pos": [
+        -2743.7574156009464,
+        1741.8330420635289,
+        11.8
+      ],
+      "yaw": -0.4706084321630697,
+      "models": 1164,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "dcd5867258dbd9aa1c666d2907f9a137397e2f19d1210ea51f425633306982b2",
+        "d45df11456a8da2143024c20def7e924b081d641c68bb9373364629fd7fe9dfb",
+        "e1d5468b5c843cce78fea1bf0f8edab17534876ab681ba6aa4729c019b37c270",
+        "6a4138262cfe4794de7ac3bab6f8d2a443150809b127504084dd846b15c05774",
+        "4d664745c7ccc83e856655e398dfbd43ad23d5839536565bef9a85a128442ac9",
+        "58e5b44a61a9b3df8b612d2f57cfe64b2d2f0f4812de4218d693c5811c373f28",
+        "8f4042dbbd5bd7b809a37891f0c0fe95e377d6b1c4df0cdfe91a75220c5b131f",
+        "a2526725e7bd88e4c123fef94f6ade8d488226b6dae0bb3278be172ed1ad92f1"
+      ],
+      "captureSec": 0.413
+    },
+    {
+      "id": "h-r03-fog",
+      "area": "r03",
+      "seed": 1,
+      "mode": "fog",
+      "rotation": -0.4706084321630697,
+      "pitch": -0.03572647369650727,
+      "pos": [
+        -2743.7574156009464,
+        1741.8330420635289,
+        11.8
+      ],
+      "yaw": -0.4706084321630697,
+      "models": 1164,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "cdeed08f9ee8695b34277b734fdb3ad9cc3f083781f3711a4d9dce0b5c261d1f",
+        "bb462befb86c82af5455809c4b951fb997e246a22c1ba1f9fd09ff627297ccc8",
+        "8e26ca89885890094c588e141b68bd3fee42ddabdc29004225e4822335f9eb78",
+        "c6a424a2eaeb8da3c6d9bd2f850a963a8df2d225bf6bac729b3936363c15deb4",
+        "89a095e721538d53411147db91e5d3226545d073fc97197976b8085c5f9f1374",
+        "3f1272cb3b74f8785038c7793873b4dd296a2e8565903a8c9667095917ad03b8",
+        "1a0d7970d9bd9343df1f13271aecb05cff6d87444bf36a81824d2ddedd7147fc",
+        "e66ec137b7b16089979d30478441ce2e6b958765ab1040bab2a0395bcfc73601"
+      ],
+      "captureSec": 0.382
+    },
+    {
+      "id": "h-r03-mobile-slot",
+      "area": "r03",
+      "seed": 1,
+      "mode": "mobile-slot",
+      "rotation": -0.4706084321630697,
+      "pitch": -0.03572647369650727,
+      "pos": [
+        -2743.7574156009464,
+        1741.8330420635289,
+        11.8
+      ],
+      "yaw": -0.4706084321630697,
+      "models": 1164,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "f2d56a27b5ec15f15fdb2b92cbb16d0ac97712b066bcece7544ed863ea102c63",
+        "5613b063fb98029124ca1a79d6171c55a8ca89be440ea71090b9246356a5e6ee",
+        "3a5174503779b053e83193e4cd273e4a87aa32467099e2a976852411d9fbe83e",
+        "f8a151f053f805e5e66f39a71e78e39163dc0f2d4ea61b60d15e211686157b71",
+        "84e9b04fbfa4eb4cb0a5214fad7618d0dca3b2794764d1b62639ff63cc515019",
+        "e5fa9ae16ffc6780b519c44d0f10e8eb7ab7ac9428495592643e9975d801c40e",
+        "f61de7b3f8208abd8477d975d94ea1990b9b28549fe2e920f83a85daf2338c72",
+        "a44c7ed586c043b1c4f5cfca62522fa28b2b333edb49c355174cf65fe5092a47"
+      ],
+      "captureSec": 0.478
+    },
+    {
+      "id": "h-r04-day",
+      "area": "r04",
+      "seed": 0,
+      "mode": "day",
+      "rotation": -3.062396652169829,
+      "pitch": -0.06180178576006868,
+      "pos": [
+        -2283.357064223289,
+        1340.7333979705272,
+        10.55
+      ],
+      "yaw": -3.062396652169829,
+      "models": 1455,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "561a3d0eebe284311bbb68c2f121394d27231d27a1557200f0241281abf0d650",
+        "4c408d242d2e4d3e898d2e7f6b7720c7742d4795e4db199cde673bff299d0af0",
+        "7089cdf1d369b936b5c1fa4cba4f12215e3bab8db776ffd8b7963ccfb32d3f47",
+        "153e5c670bb8922f3e464c28735bc98e15aaeddf2d6507f1cba2a44448d6e68f",
+        "5a65c8a51d574f1acae533e96eb05dc7fb8092e45d22818037ae5c9042bfea9c",
+        "d21378b533cc6ea6c52622725321a1db0adcb6e890f381d21a3889de36835623",
+        "7c63594d52c65ad76e06d4a96cf122e7a0cae0b5a72f42735c89f9315ed34391",
+        "ab02189ed03894a9b702e4f51d1703836e621835c5736ddab49d25633a93c1af"
+      ],
+      "captureSec": 6.038
+    },
+    {
+      "id": "h-r04-night",
+      "area": "r04",
+      "seed": 0,
+      "mode": "night",
+      "rotation": -3.062396652169829,
+      "pitch": -0.06180178576006868,
+      "pos": [
+        -2283.357064223289,
+        1340.7333979705272,
+        10.55
+      ],
+      "yaw": -3.062396652169829,
+      "models": 1455,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "6016b11987168bcbe5fbe7a8ce52a4fdbecf48a47e5849f30b52db19aa23bfda",
+        "9ea49fa29370f6d833bb3ad317ee7735f04c5924e700f02aab8e5dc90232ca3c",
+        "207ddef78e3fce5693a2949ce03752abae644af6bcea40f0dc93eb7895f854cb",
+        "1f9e5f8c6c252228472af451d5f1f87eeab9eb69ee8d108653ce6f11bd0d93db",
+        "8e7e5b1e74f1458a6123c5895cb47725bee10a6cd790e95518ea6e12c5ef4793",
+        "c6e9230065aa83058c364d6d56a4d4249c2f4c7a287589c051baf9e16f1f8c5f",
+        "d7b07db0ff528c654b0868a11c5014d49337cd5a6007db24b7bf461a7684360c",
+        "7560a92a37c4822fff688302613b8be1447bb117905f3bdd3cc663de0808ddcd"
+      ],
+      "captureSec": 0.51
+    },
+    {
+      "id": "h-r04-fog",
+      "area": "r04",
+      "seed": 0,
+      "mode": "fog",
+      "rotation": -3.062396652169829,
+      "pitch": -0.06180178576006868,
+      "pos": [
+        -2283.357064223289,
+        1340.7333979705272,
+        10.55
+      ],
+      "yaw": -3.062396652169829,
+      "models": 1455,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "fc5daf4fabcbad24ea0751821354049ddb5a68ec614d810084cf81ed50bccc88",
+        "ee1a823eee8ddb2d2a28b573affe7ae51f1d2bdb2a86dd9b229c7ac0ebb3ebfd",
+        "1254c59d0d11fb7811367b0bfe243e257fb0b9bf8adf9e27014c3e1d4729850d",
+        "38680aa0d4ff15aa73988aac7e9f2fefa1c3d0af36f7c9c9811a0ac7d826d8d5",
+        "648b332cceec7009189ebce10a436aa10eda8c61883cf630d24120e1140c7ed2",
+        "4358c06f6ff213222f5155076fd6ac3944d82b59b26f8c98bbbb7f1cbf6d3b56",
+        "2984dcea0ac3f39aecbbec0bfab0a439d397f2c5ef06eedfa79c17dda79cbb18",
+        "2e627487e8618abab9da4e685213a9935efe4954e3429f28255ec501634548f6"
+      ],
+      "captureSec": 0.439
+    },
+    {
+      "id": "h-r04-mobile-slot",
+      "area": "r04",
+      "seed": 0,
+      "mode": "mobile-slot",
+      "rotation": -3.062396652169829,
+      "pitch": -0.06180178576006868,
+      "pos": [
+        -2283.357064223289,
+        1340.7333979705272,
+        10.55
+      ],
+      "yaw": -3.062396652169829,
+      "models": 1455,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "38d8a165ccead5f5d79fded179c8233c7bdd6e1896db2b867bc9a68525bdadaa",
+        "b76ff6cd57b97d04df9bb06419aeb08c1970ab730ef0948f3f7b9357f756d9d2",
+        "c9cc114efe2505d045515f100a0c573d9d57ec10a00af4acbc46db45ab98104a",
+        "f32dd8212ef525a0363486ad3df962b865efc0d491e1fb2d98fc3e7d66e9ed79",
+        "787d856a0b5fb976f59d9edc439bf0c825a6409a6115071c9fd78ada9707a5a6",
+        "b3189fd90ddd6b0627ae78e1490e6a4f45ca110566def96435e9bb7ec9b6105d",
+        "e3ea513469e2b1bdb32cf0e9e96c176c9c54a548d51a41e64732d7d8cd4b426b",
+        "5e52be8fc18cb3adba88e30946d4e5444c159db8bb15789dc2cb98d86d29abf4"
+      ],
+      "captureSec": 0.625
+    },
+    {
+      "id": "h-k08-day",
+      "area": "k08",
+      "seed": 1,
+      "mode": "day",
+      "rotation": -1.223933185280892,
+      "pitch": -0.04115728410529459,
+      "pos": [
+        2538.4746582193607,
+        -2335.140367924483,
+        22.475825119018555
+      ],
+      "yaw": -1.223933185280892,
+      "models": 1057,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "ee49b403231c6304456cb837b053ecd95629e5ab26d1896f6dd6342d268148b1",
+        "774f6fc7c9a88358f4e9cfa38961ba7bbd180de651cac0393dab9c412d6a52bb",
+        "f344ba2eb1b17e9b4623f15d9be263c2ab2f20fa9174fb3068480e22082a052c",
+        "956964be4a689669b87129daa082db488c026d1aa95150db09ad2b65d9a78bc6",
+        "c6e27c7d084db867bfca3a4b0d19dc7a44f8c231de180147d7ff01bd802fea7e",
+        "4a2f4ea05ed6a603f356dd10a16e91ef7b16af74868b534780d5bb305ee83934",
+        "d543691bf030fd91b4a41a77f1386ad06ff61195d3df6b6618d8bad2133e353b",
+        "cb01b4f11b403fab336094d974453385bf288dec7932853455ca26c8261a3348"
+      ],
+      "captureSec": 8.42
+    },
+    {
+      "id": "h-k08-night",
+      "area": "k08",
+      "seed": 1,
+      "mode": "night",
+      "rotation": -1.223933185280892,
+      "pitch": -0.04115728410529459,
+      "pos": [
+        2538.4746582193607,
+        -2335.140367924483,
+        22.475825119018555
+      ],
+      "yaw": -1.223933185280892,
+      "models": 1057,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "929aacfc060e052403303ff5f5400f628c0eb24acdb16f16e76aa94555a2b5e1",
+        "f678388cb2584be9055d9a95cc06c6b65d9d10e06e08f28d2659d8019f7c44d1",
+        "4b71a1037e5a0948bb24b90257d8444b23c7926806285a2ff07cbd7c7e3ca43b",
+        "1d21a660ced98a11046f6085bf5bbb2a0f34f108491e213db6ff1ae6e246aa98",
+        "4f16e9f3a7235fab1e4148ab3b8b65aaae450c23cc4ea003fe6c8812e8092916",
+        "c2e802949283def9db1508de9cb5df0f7076c827a275a470cd14cd03d84d51ea",
+        "9365329e96a5244f59b4149ec670ba4977dd56148dc0bc727e551a88b7d83275",
+        "185cab1ddb04d01daa81e9c9401f5e28e61c606d27ed97d358d27809ab08fb86"
+      ],
+      "captureSec": 0.36
+    },
+    {
+      "id": "h-k08-fog",
+      "area": "k08",
+      "seed": 1,
+      "mode": "fog",
+      "rotation": -1.223933185280892,
+      "pitch": -0.04115728410529459,
+      "pos": [
+        2538.4746582193607,
+        -2335.140367924483,
+        22.475825119018555
+      ],
+      "yaw": -1.223933185280892,
+      "models": 1057,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "1a3bc9b9928619e23a78543df21cacf4e15ab3418a65803aa56b791b3e0c408b",
+        "7e37049417d75574cc13b433b3753b173572f9fee5b32713d171d906ef530679",
+        "ca8b7e9e97c4f8ace56982c90338d37c7fb5618ad13982a84aaf15c444faba81",
+        "8e8439d3eac9635bcd4a772ab7421b07a11d6b7a570d8fdbacee0e78006d9025",
+        "8ec01fced213276d9e367badb515896dbe257cc5d5765881a570b52c166dd096",
+        "cc16ef436657984b0a7dfaf1618d7af8f3c750a6591a27d051bdbec582177c87",
+        "1b1b25f97aa04135ec6749840e95f129134dcfe386926e208da075bd074a263b",
+        "ee87059e07051bb0b8ee039d12eb779feddc8b07a80622f13f4eced569fbccd0"
+      ],
+      "captureSec": 0.341
+    },
+    {
+      "id": "h-k08-mobile-slot",
+      "area": "k08",
+      "seed": 1,
+      "mode": "mobile-slot",
+      "rotation": -1.223933185280892,
+      "pitch": -0.04115728410529459,
+      "pos": [
+        2538.4746582193607,
+        -2335.140367924483,
+        22.475825119018555
+      ],
+      "yaw": -1.223933185280892,
+      "models": 1057,
+      "size": [
+        1920,
+        1080
+      ],
+      "radius": 960,
+      "hashes": [
+        "accce851c1062e058fb2fc86e2ac595261372df8c4c03f3d4f9a988b8fecb6e3",
+        "7a53baa80a26dbd7fc266c23329b62cfe2c316d20274c6ac6536786dadb9c128",
+        "458df462c9193455e7f208055e6f8c7bd9658a850378c53f11bf65129917c9c3",
+        "00e777d0021d8d4f0f786c6d0bcfc4b0abb8e61e6b218682956a54f5d71786d3",
+        "4d935695144c1ed85b1c14f12cfe6f6fec553de87f399d8b4bbf9aa9b1eea53a",
+        "06938af093184dacbf4c8668647d030b0d90325219bf290b3af18ae73e852bdb",
+        "41f3486d42aabed6fb2b76e082b15db20ee329e833c1b8ed724fbd9dd78c1eea",
+        "409278089e405292c7d4fb45acd67da6483c342db7d9a2392d56aced99a86af3"
+      ],
+      "captureSec": 0.389
+    }
+  ]
+}
