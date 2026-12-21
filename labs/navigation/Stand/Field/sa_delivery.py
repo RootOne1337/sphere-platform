@@ -71,7 +71,7 @@ def live_command(page,cam,bank,name,roads,nav,surface,vehicles,goals,video):
         if hasattr(roads,'solve'):
             path,line,meta=roads.solve(nav,surface,origin.tolist(),vehicles,goals)
             from Field.sa_clearance import inspected
-            from Field.sa_smooth import checked
+            from Field.sa_relax import fallback as checked
             from Field.sa_buffer import improve
             inspected(roads,line,meta)
             line=checked(roads,line,meta,goals[:-1])
