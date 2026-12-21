@@ -13,13 +13,13 @@ def key(a,b):
     return (*a,*b)if a<b else(*b,*a)
 
 class Streets:
-    def __init__(self,mesh,expanded=True):
+    def __init__(self,mesh,expanded=True,*,survey=None):
         tic=time.perf_counter()
         v,e,meta=read_vehicle_paths()
         g=graph(mesh,v,e)
         self.mesh=mesh
         from Field.sa_connectors import Expanded
-        self.paint=Expanded(meta)if expanded else PaintMap()
+        self.paint=(survey or Expanded)(meta)if expanded else PaintMap()
         self.expanded=expanded
         self.v=v
         self.edges=[(a,b)for a,b in g.edges if key(a,b)in self.paint.ids and e[a,b].forward]
@@ -155,7 +155,11 @@ def audit(data,mesh):
         nodes=[tuple(k)for k in source['nodes']]
         if any((a,b)not in e or not e[a,b].forward for a,b in zip(nodes,nodes[1:])):raise ValueError('Unknown road')
         from Field.sa_connectors import Expanded,lanes
-        paint=Expanded(meta)if 'survey'in source else PaintMap()
+        if 'bridgeSurvey'in source:
+            from Field.sa_crossings import Paint,Surface
+            mesh=Surface(mesh)
+            paint=Paint(meta)
+        else:paint=Expanded(meta)if 'survey'in source else PaintMap()
         if 'survey'in source and source['survey']!=paint.identity:raise ValueError('Different paint survey')
         ref,survey,splits=paint.trace(nodes,v,mesh)
         sections=(lanes if source.get('kind')=='connector'else timed_sections)(splits,ref.total)

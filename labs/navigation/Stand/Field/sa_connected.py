@@ -4,7 +4,7 @@ Report the denominator and each rejection. No vehicle physics results in this re
 from Field.sa_kerbs import *
 from Field.sa_clearance import shape,passes
 
-def run(version,ids=()):
+def run(version,ids=(),factory=Streets):
     if not re.fullmatch('[a-z0-9-]+',version):raise ValueError('Unsafe version')
     result=RESULTS/f'summary-sa-streets-{version}.json'
     if result.exists():raise FileExistsError(result)
@@ -12,7 +12,7 @@ def run(version,ids=()):
     if not ids:ids=range(len(plans))
     cases=[]
     with road_nav() as mesh,walking_mesh()as nav,pavement(nav)as surface:
-        network=Streets(mesh);volumes()
+        network=factory(mesh);volumes()
         for k in ids:
             origin,vehicles,goals=inputs(k)
             row=dict(index=k,plan=plans[k],connected=False,checked=False)
@@ -23,6 +23,7 @@ def run(version,ids=()):
                 if xy(path['end'],goals[-1])>.05 or path['vehicle']!=vehicles[plans[k]['pickup']]:
                     raise RuntimeError('Different endpoints')
                 row.update(connected=True,checked=good,planning=meta['planning'],metres=scale(ride.total),road=audit,
+                    bridgeLinks=meta['axis'].get('bridgeSurvey'),survey=meta['axis'].get('survey'),
                     nodes=len(meta['axis']['nodes']),approach=meta['approach'],tail=meta['departure'])
                 print('route',k,'supported'if good else'uncertain',row['metres'],audit['turns'],row['planning'],flush=True)
             except ValueError as ex:

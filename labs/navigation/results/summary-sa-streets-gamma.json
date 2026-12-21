@@ -1,0 +1,878 @@
+{
+  "version": "gamma",
+  "source": "57fa4ccbf94dc169d82f4c8989a1232d6fbb790f266f815394cc5c5cdac2d732",
+  "cases": [
+    {
+      "index": 0,
+      "plan": {
+        "pickup": 0,
+        "goal": 62,
+        "distance": 1249.0084
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No space for a lane connector']"
+    },
+    {
+      "index": 1,
+      "plan": {
+        "pickup": 1,
+        "goal": 128,
+        "distance": 1252.4728
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road [\"No verified route [('network', 'Access to the kerb not verified')]\"]"
+    },
+    {
+      "index": 2,
+      "plan": {
+        "pickup": 2,
+        "goal": 115,
+        "distance": 1171.4672
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['Insufficient mixing length between opposite turns']"
+    },
+    {
+      "index": 3,
+      "plan": {
+        "pickup": 3,
+        "goal": 33,
+        "distance": 1296.6048
+      },
+      "connected": true,
+      "checked": false,
+      "planning": 0.9585,
+      "metres": 8167.7218,
+      "road": {
+        "graphOverlap": 2132.8412,
+        "axisOverlap": 2125.4316,
+        "unknown": 196.0709,
+        "unsupported": 206.3304,
+        "outerCross": 2011.4369,
+        "wobble": 26.2849,
+        "minimum": -9.3995,
+        "turns": {
+          "left": 8,
+          "right": 5,
+          "absoluteDeg": 2653,
+          "maxDeg": 59
+        },
+        "missingOuter": 2132.2713
+      },
+      "bridgeLinks": 14,
+      "survey": "685f0a9264dc19a9c7a8eb3485c55e9f759f19418f2535949bbf80b9e8313640",
+      "nodes": 722,
+      "approach": 11.9732,
+      "tail": 8.2975
+    },
+    {
+      "index": 4,
+      "plan": {
+        "pickup": 4,
+        "goal": 71,
+        "distance": 1756.0498
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 5,
+      "plan": {
+        "pickup": 5,
+        "goal": 25,
+        "distance": 1216.3556
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road [\"No verified route [('network', 'Static obstacle on lane'), ('network', 'Static obstacle on lane'), ('network', 'Static obstacle on lane'), ('network', 'Static obstacle on lane'), ('network', 'Static obstacle on"
+    },
+    {
+      "index": 6,
+      "plan": {
+        "pickup": 6,
+        "goal": 134,
+        "distance": 1454.2104
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road [\"No verified route [('network', 'Vehicle outside the chosen lane')]\"]"
+    },
+    {
+      "index": 7,
+      "plan": {
+        "pickup": 7,
+        "goal": 138,
+        "distance": 1135.2471
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road [\"No verified route [('network', 'Vehicle outside the chosen lane')]\"]"
+    },
+    {
+      "index": 8,
+      "plan": {
+        "pickup": 8,
+        "goal": 84,
+        "distance": 1509.606
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No space for a lane connector']"
+    },
+    {
+      "index": 9,
+      "plan": {
+        "pickup": 9,
+        "goal": 116,
+        "distance": 1104.5712
+      },
+      "connected": true,
+      "checked": false,
+      "planning": 0.663,
+      "metres": 4340.7637,
+      "road": {
+        "graphOverlap": 940.9928,
+        "axisOverlap": 940.9928,
+        "unknown": 1915.6128,
+        "unsupported": 1.7099,
+        "outerCross": 2.8498,
+        "wobble": 25.5202,
+        "minimum": -10.5568,
+        "turns": {
+          "left": 7,
+          "right": 8,
+          "absoluteDeg": 1898,
+          "maxDeg": 66
+        },
+        "missingOuter": 21.0883
+      },
+      "bridgeLinks": 0,
+      "survey": "685f0a9264dc19a9c7a8eb3485c55e9f759f19418f2535949bbf80b9e8313640",
+      "nodes": 299,
+      "approach": 13.0373,
+      "tail": 7.6771
+    },
+    {
+      "index": 10,
+      "plan": {
+        "pickup": 10,
+        "goal": 34,
+        "distance": 1049.5248
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 11,
+      "plan": {
+        "pickup": 11,
+        "goal": 106,
+        "distance": 1671.7667
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 12,
+      "plan": {
+        "pickup": 12,
+        "goal": 165,
+        "distance": 1215.9365
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road [\"No verified route [('network', 'Vehicle outside the chosen lane')]\"]"
+    },
+    {
+      "index": 13,
+      "plan": {
+        "pickup": 13,
+        "goal": 134,
+        "distance": 1653.7023
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road [\"No verified route [('network', 'Access to the kerb not verified'), ('network', 'Access to the kerb not verified'), ('network', 'Access to the kerb not verified'), ('network', 'Access to the kerb not verified'),"
+    },
+    {
+      "index": 14,
+      "plan": {
+        "pickup": 14,
+        "goal": 141,
+        "distance": 1395.8935
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No space for a lane connector']"
+    },
+    {
+      "index": 15,
+      "plan": {
+        "pickup": 15,
+        "goal": 70,
+        "distance": 1713.1131
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 16,
+      "plan": {
+        "pickup": 16,
+        "goal": 74,
+        "distance": 1101.5099
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['Insufficient mixing length between opposite turns']"
+    },
+    {
+      "index": 17,
+      "plan": {
+        "pickup": 17,
+        "goal": 117,
+        "distance": 1661.0996
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No space for a lane connector']"
+    },
+    {
+      "index": 18,
+      "plan": {
+        "pickup": 18,
+        "goal": 57,
+        "distance": 1079.954
+      },
+      "connected": true,
+      "checked": true,
+      "planning": 0.1713,
+      "metres": 1378.7153,
+      "road": {
+        "graphOverlap": 0.0,
+        "axisOverlap": 0.0,
+        "unknown": 385.8579,
+        "unsupported": 0.0,
+        "outerCross": 0.0,
+        "wobble": 24.5082,
+        "minimum": 1.0018,
+        "turns": {
+          "left": 3,
+          "right": 4,
+          "absoluteDeg": 687,
+          "maxDeg": 63
+        },
+        "missingOuter": 0.0
+      },
+      "bridgeLinks": 0,
+      "survey": "685f0a9264dc19a9c7a8eb3485c55e9f759f19418f2535949bbf80b9e8313640",
+      "nodes": 115,
+      "approach": 11.8786,
+      "tail": 7.6492
+    },
+    {
+      "index": 19,
+      "plan": {
+        "pickup": 19,
+        "goal": 2,
+        "distance": 1098.681
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road [\"No verified route [('network', 'Vehicle outside the chosen lane')]\"]"
+    },
+    {
+      "index": 20,
+      "plan": {
+        "pickup": 20,
+        "goal": 40,
+        "distance": 1400.5285
+      },
+      "connected": true,
+      "checked": true,
+      "planning": 0.1591,
+      "metres": 1549.3166,
+      "road": {
+        "graphOverlap": 0.0,
+        "axisOverlap": 0.0,
+        "unknown": 27.3509,
+        "unsupported": 0.0,
+        "outerCross": 0.0,
+        "wobble": 12.4799,
+        "minimum": 1.963,
+        "turns": {
+          "left": 0,
+          "right": 2,
+          "absoluteDeg": 439,
+          "maxDeg": 46
+        },
+        "missingOuter": 0.0
+      },
+      "bridgeLinks": 0,
+      "survey": "685f0a9264dc19a9c7a8eb3485c55e9f759f19418f2535949bbf80b9e8313640",
+      "nodes": 138,
+      "approach": 11.8587,
+      "tail": 7.6455
+    },
+    {
+      "index": 21,
+      "plan": {
+        "pickup": 21,
+        "goal": 136,
+        "distance": 1505.1914
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No space for a lane connector']"
+    },
+    {
+      "index": 22,
+      "plan": {
+        "pickup": 22,
+        "goal": 26,
+        "distance": 1131.4293
+      },
+      "connected": true,
+      "checked": true,
+      "planning": 0.3458,
+      "metres": 1822.5326,
+      "road": {
+        "graphOverlap": 0.0,
+        "axisOverlap": 0.0,
+        "unknown": 324.2717,
+        "unsupported": 0.0,
+        "outerCross": 0.0,
+        "wobble": 13.6458,
+        "minimum": 1.127,
+        "turns": {
+          "left": 5,
+          "right": 4,
+          "absoluteDeg": 872,
+          "maxDeg": 48
+        },
+        "missingOuter": 0.0
+      },
+      "bridgeLinks": 0,
+      "survey": "685f0a9264dc19a9c7a8eb3485c55e9f759f19418f2535949bbf80b9e8313640",
+      "nodes": 112,
+      "approach": 11.8759,
+      "tail": 7.677
+    },
+    {
+      "index": 23,
+      "plan": {
+        "pickup": 23,
+        "goal": 25,
+        "distance": 1519.3784
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road [\"No verified route [('network', 'Static obstacle on lane'), ('network', 'Static obstacle on lane'), ('network', 'Static obstacle on lane'), ('network', 'Static obstacle on lane'), ('network', 'Static obstacle on"
+    },
+    {
+      "index": 24,
+      "plan": {
+        "pickup": 24,
+        "goal": 116,
+        "distance": 1734.6769
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 25,
+      "plan": {
+        "pickup": 25,
+        "goal": 104,
+        "distance": 1038.5302
+      },
+      "connected": true,
+      "checked": false,
+      "planning": 0.3473,
+      "metres": 2840.1686,
+      "road": {
+        "graphOverlap": 0.0,
+        "axisOverlap": 0.0,
+        "unknown": 592.7705,
+        "unsupported": 3.9898,
+        "outerCross": 0.0,
+        "wobble": 25.9388,
+        "minimum": 1.5389,
+        "turns": {
+          "left": 7,
+          "right": 3,
+          "absoluteDeg": 1607,
+          "maxDeg": 64
+        },
+        "missingOuter": 0.0
+      },
+      "bridgeLinks": 0,
+      "survey": "685f0a9264dc19a9c7a8eb3485c55e9f759f19418f2535949bbf80b9e8313640",
+      "nodes": 218,
+      "approach": 11.9824,
+      "tail": 7.671
+    },
+    {
+      "index": 26,
+      "plan": {
+        "pickup": 26,
+        "goal": 28,
+        "distance": 1389.0441
+      },
+      "connected": true,
+      "checked": true,
+      "planning": 0.2411,
+      "metres": 2089.7138,
+      "road": {
+        "graphOverlap": 0.0,
+        "axisOverlap": 0.0,
+        "unknown": 635.4052,
+        "unsupported": 0.0,
+        "outerCross": 0.0,
+        "wobble": 25.4215,
+        "minimum": 0.9366,
+        "turns": {
+          "left": 5,
+          "right": 8,
+          "absoluteDeg": 1258,
+          "maxDeg": 71
+        },
+        "missingOuter": 0.0
+      },
+      "bridgeLinks": 0,
+      "survey": "685f0a9264dc19a9c7a8eb3485c55e9f759f19418f2535949bbf80b9e8313640",
+      "nodes": 156,
+      "approach": 11.8759,
+      "tail": 10.6382
+    },
+    {
+      "index": 27,
+      "plan": {
+        "pickup": 27,
+        "goal": 18,
+        "distance": 1534.1161
+      },
+      "connected": true,
+      "checked": true,
+      "planning": 0.3049,
+      "metres": 2217.9719,
+      "road": {
+        "graphOverlap": 0.0,
+        "axisOverlap": 0.0,
+        "unknown": 660.4906,
+        "unsupported": 0.0,
+        "outerCross": 0.0,
+        "wobble": 25.4084,
+        "minimum": 1.9328,
+        "turns": {
+          "left": 4,
+          "right": 4,
+          "absoluteDeg": 793,
+          "maxDeg": 58
+        },
+        "missingOuter": 0.0
+      },
+      "bridgeLinks": 0,
+      "survey": "685f0a9264dc19a9c7a8eb3485c55e9f759f19418f2535949bbf80b9e8313640",
+      "nodes": 148,
+      "approach": 11.8759,
+      "tail": 7.669
+    },
+    {
+      "index": 28,
+      "plan": {
+        "pickup": 28,
+        "goal": 145,
+        "distance": 1402.7617
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['Insufficient mixing length between opposite turns']"
+    },
+    {
+      "index": 29,
+      "plan": {
+        "pickup": 29,
+        "goal": 20,
+        "distance": 1182.8509
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No space for a lane connector']"
+    },
+    {
+      "index": 30,
+      "plan": {
+        "pickup": 30,
+        "goal": 8,
+        "distance": 1201.8534
+      },
+      "connected": true,
+      "checked": false,
+      "planning": 0.2085,
+      "metres": 1821.0829,
+      "road": {
+        "graphOverlap": 0.0,
+        "axisOverlap": 0.0,
+        "unknown": 300.3789,
+        "unsupported": 4.5598,
+        "outerCross": 7.4097,
+        "wobble": 26.0871,
+        "minimum": 1.667,
+        "turns": {
+          "left": 5,
+          "right": 5,
+          "absoluteDeg": 1385,
+          "maxDeg": 64
+        },
+        "missingOuter": 7.9797
+      },
+      "bridgeLinks": 0,
+      "survey": "685f0a9264dc19a9c7a8eb3485c55e9f759f19418f2535949bbf80b9e8313640",
+      "nodes": 137,
+      "approach": 11.8908,
+      "tail": 7.6771
+    },
+    {
+      "index": 31,
+      "plan": {
+        "pickup": 31,
+        "goal": 117,
+        "distance": 1711.4538
+      },
+      "connected": true,
+      "checked": true,
+      "planning": 0.2864,
+      "metres": 2303.2868,
+      "road": {
+        "graphOverlap": 0.0,
+        "axisOverlap": 0.0,
+        "unknown": 263.9005,
+        "unsupported": 0.0,
+        "outerCross": 0.0,
+        "wobble": 24.3674,
+        "minimum": 1.937,
+        "turns": {
+          "left": 2,
+          "right": 4,
+          "absoluteDeg": 569,
+          "maxDeg": 62
+        },
+        "missingOuter": 0.0
+      },
+      "bridgeLinks": 0,
+      "survey": "685f0a9264dc19a9c7a8eb3485c55e9f759f19418f2535949bbf80b9e8313640",
+      "nodes": 138,
+      "approach": 11.8763,
+      "tail": 7.6729
+    },
+    {
+      "index": 32,
+      "plan": {
+        "pickup": 32,
+        "goal": 38,
+        "distance": 1765.0065
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['Insufficient mixing length between opposite turns']"
+    },
+    {
+      "index": 33,
+      "plan": {
+        "pickup": 33,
+        "goal": 47,
+        "distance": 1441.1848
+      },
+      "connected": true,
+      "checked": false,
+      "planning": 0.98,
+      "metres": 8707.3564,
+      "road": {
+        "graphOverlap": 2383.024,
+        "axisOverlap": 2383.024,
+        "unknown": 436.0233,
+        "unsupported": 310.631,
+        "outerCross": 2286.6999,
+        "wobble": 25.3635,
+        "minimum": -9.5136,
+        "turns": {
+          "left": 6,
+          "right": 8,
+          "absoluteDeg": 2913,
+          "maxDeg": 64
+        },
+        "missingOuter": 2302.0889
+      },
+      "bridgeLinks": 14,
+      "survey": "685f0a9264dc19a9c7a8eb3485c55e9f759f19418f2535949bbf80b9e8313640",
+      "nodes": 765,
+      "approach": 11.73,
+      "tail": 7.6519
+    },
+    {
+      "index": 34,
+      "plan": {
+        "pickup": 34,
+        "goal": 114,
+        "distance": 1151.7597
+      },
+      "connected": true,
+      "checked": false,
+      "planning": 0.1452,
+      "metres": 1226.7828,
+      "road": {
+        "graphOverlap": 0.0,
+        "axisOverlap": 0.0,
+        "unknown": 80.342,
+        "unsupported": 54.701,
+        "outerCross": 0.0,
+        "wobble": 22.2879,
+        "minimum": 1.5774,
+        "turns": {
+          "left": 1,
+          "right": 2,
+          "absoluteDeg": 734,
+          "maxDeg": 51
+        },
+        "missingOuter": 0.0
+      },
+      "bridgeLinks": 0,
+      "survey": "685f0a9264dc19a9c7a8eb3485c55e9f759f19418f2535949bbf80b9e8313640",
+      "nodes": 85,
+      "approach": 11.8759,
+      "tail": 7.8271
+    },
+    {
+      "index": 35,
+      "plan": {
+        "pickup": 35,
+        "goal": 70,
+        "distance": 1771.796
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road [\"No verified route [('network', 'Access to the kerb not verified'), ('network', 'Access to the kerb not verified'), ('network', 'Access to the kerb not verified')]\"]"
+    },
+    {
+      "index": 36,
+      "plan": {
+        "pickup": 36,
+        "goal": 99,
+        "distance": 1568.0611
+      },
+      "connected": true,
+      "checked": false,
+      "planning": 0.4121,
+      "metres": 3401.4242,
+      "road": {
+        "graphOverlap": 0.0,
+        "axisOverlap": 0.0,
+        "unknown": 41.6059,
+        "unsupported": 9.1191,
+        "outerCross": 0.0,
+        "wobble": 25.5817,
+        "minimum": 1.9455,
+        "turns": {
+          "left": 6,
+          "right": 4,
+          "absoluteDeg": 1103,
+          "maxDeg": 68
+        },
+        "missingOuter": 0.0
+      },
+      "bridgeLinks": 14,
+      "survey": "685f0a9264dc19a9c7a8eb3485c55e9f759f19418f2535949bbf80b9e8313640",
+      "nodes": 211,
+      "approach": 11.8422,
+      "tail": 9.3108
+    },
+    {
+      "index": 37,
+      "plan": {
+        "pickup": 37,
+        "goal": 106,
+        "distance": 1229.9131
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 38,
+      "plan": {
+        "pickup": 38,
+        "goal": 26,
+        "distance": 1370.9454
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No space for a lane connector']"
+    },
+    {
+      "index": 39,
+      "plan": {
+        "pickup": 39,
+        "goal": 58,
+        "distance": 1423.445
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 40,
+      "plan": {
+        "pickup": 40,
+        "goal": 93,
+        "distance": 1766.6507
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road [\"No verified route [('network', 'Static obstacle on lane'), ('network', 'Static obstacle on lane'), ('network', 'Static obstacle on lane'), ('network', 'Static obstacle on lane'), ('network', 'Static obstacle on"
+    },
+    {
+      "index": 41,
+      "plan": {
+        "pickup": 41,
+        "goal": 60,
+        "distance": 1463.5792
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 42,
+      "plan": {
+        "pickup": 42,
+        "goal": 150,
+        "distance": 1733.8716
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 43,
+      "plan": {
+        "pickup": 43,
+        "goal": 127,
+        "distance": 1572.3714
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road [\"No verified route [('network', 'Vehicle outside the chosen lane')]\"]"
+    },
+    {
+      "index": 44,
+      "plan": {
+        "pickup": 44,
+        "goal": 78,
+        "distance": 1450.5259
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 45,
+      "plan": {
+        "pickup": 45,
+        "goal": 116,
+        "distance": 1409.0521
+      },
+      "connected": true,
+      "checked": true,
+      "planning": 0.3154,
+      "metres": 1724.0751,
+      "road": {
+        "graphOverlap": 0.0,
+        "axisOverlap": 0.0,
+        "unknown": 0.0,
+        "unsupported": 0.0,
+        "outerCross": 0.0,
+        "wobble": 13.565,
+        "minimum": 1.1047,
+        "turns": {
+          "left": 1,
+          "right": 3,
+          "absoluteDeg": 515,
+          "maxDeg": 49
+        },
+        "missingOuter": 0.0
+      },
+      "bridgeLinks": 0,
+      "survey": "685f0a9264dc19a9c7a8eb3485c55e9f759f19418f2535949bbf80b9e8313640",
+      "nodes": 122,
+      "approach": 11.8759,
+      "tail": 7.6771
+    },
+    {
+      "index": 46,
+      "plan": {
+        "pickup": 46,
+        "goal": 7,
+        "distance": 1294.6099
+      },
+      "connected": true,
+      "checked": true,
+      "planning": 0.3569,
+      "metres": 1967.4681,
+      "road": {
+        "graphOverlap": 0.0,
+        "axisOverlap": 0.0,
+        "unknown": 473.6286,
+        "unsupported": 0.0,
+        "outerCross": 0.0,
+        "wobble": 13.6182,
+        "minimum": 1.1517,
+        "turns": {
+          "left": 1,
+          "right": 4,
+          "absoluteDeg": 710,
+          "maxDeg": 49
+        },
+        "missingOuter": 0.0
+      },
+      "bridgeLinks": 0,
+      "survey": "685f0a9264dc19a9c7a8eb3485c55e9f759f19418f2535949bbf80b9e8313640",
+      "nodes": 150,
+      "approach": 14.3602,
+      "tail": 8.0622
+    },
+    {
+      "index": 47,
+      "plan": {
+        "pickup": 47,
+        "goal": 51,
+        "distance": 1102.003
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['Road request exceeds current limit']"
+    }
+  ],
+  "links": 29054,
+  "total": 48,
+  "geometry": 15,
+  "checked": 8,
+  "sumMetres": 15053.0802,
+  "planning": {
+    "min": 0.1452,
+    "p50": 0.3154,
+    "p90": 0.8403,
+    "p95": 0.9649,
+    "p99": 0.977,
+    "max": 0.98
+  },
+  "limits": "Planning only. Observer tests a rectangular vehicle footprint, static drive support and signed paint. Unmarked road sections remain approximate. No city drive or medium transfer guarantee."
+}
