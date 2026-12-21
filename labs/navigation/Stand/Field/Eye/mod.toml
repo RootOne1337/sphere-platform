@@ -1,0 +1,12 @@
+[mod]
+id="sphere-eye"
+name="Local skeleton observer"
+version="0.1.0"
+api_version="1.16"
+entry="sphere_eye.wasm"
+
+[permissions]
+state="read"
+entities=true
+scripts=true
+input="read"

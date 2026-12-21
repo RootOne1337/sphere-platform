@@ -21,3 +21,9 @@
 !/results/summary-*.json
 !/reports/
 !/reports/*.html
+!/Stand/Field/Eye/
+!/Stand/Field/Eye/Cargo.toml
+!/Stand/Field/Eye/Cargo.lock
+!/Stand/Field/Eye/mod.toml
+!/Stand/Field/Eye/src/
+!/Stand/Field/Eye/src/lib.rs

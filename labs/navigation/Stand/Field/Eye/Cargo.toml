@@ -1,0 +1,16 @@
+[package]
+name = "sphere-eye"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+sa-mod = { path = "D:/SphereRouteLab/sa-engine-cells/crates/sa-mod" }
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = "symbols"

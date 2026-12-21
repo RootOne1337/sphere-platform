@@ -1,0 +1,94 @@
+{
+  "mode": "timed input only",
+  "walking": {
+    "samples": 133,
+    "metres": 6.9652,
+    "horizontalSpeedGameTime": {
+      "min": 0.0,
+      "p50": 1.5153,
+      "p90": 1.7879,
+      "p95": 1.8154,
+      "p99": 1.8697,
+      "max": 1.9158
+    },
+    "lensTravelMetres": 7.0377
+  },
+  "riding": {
+    "samples": 191,
+    "metres": 44.4858,
+    "horizontalSpeedGameTime": {
+      "min": 0.0,
+      "p50": 3.4971,
+      "p90": 14.5497,
+      "p95": 15.1927,
+      "p99": 15.4698,
+      "max": 20.1379
+    },
+    "lensTravelMetres": 44.4378
+  },
+  "model": 462,
+  "allAttached": 378,
+  "commandSeconds": [
+    [
+      0.7752,
+      "AltLeft",
+      1
+    ],
+    [
+      0.77574,
+      "w",
+      1
+    ],
+    [
+      5.33192,
+      "AltLeft",
+      0
+    ],
+    [
+      5.33277,
+      "w",
+      0
+    ],
+    [
+      5.81536,
+      "f",
+      1
+    ],
+    [
+      5.94089,
+      "f",
+      0
+    ],
+    [
+      9.40837,
+      "w",
+      1
+    ],
+    [
+      12.65684,
+      "w",
+      0
+    ],
+    [
+      13.20385,
+      "s",
+      1
+    ],
+    [
+      13.87616,
+      "s",
+      0
+    ]
+  ],
+  "firstSeated": 7.5309,
+  "finalSpeed": 0.0295,
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "frames": 354,
+    "duration": 15.126,
+    "worstGapMs": 82.0,
+    "bytes": 18494043,
+    "sha256": "e0fb7a04a6b2f9117fcb895123040658bcd24a6a2f33d9bc97f9d58190f7d6ed"
+  }
+}
