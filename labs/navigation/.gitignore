@@ -16,6 +16,7 @@
 !/Stand/Field/*.css
 !/Stand/Field/*.cl
 !/Stand/Field/*.md
+!/Stand/Field/appearance-v1.npz
 !/records/
 !/records/*.md
 !/results/
