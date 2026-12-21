@@ -55,8 +55,12 @@ def server_files(profile,overlay=None,bone=False):
     return paths,json.dumps(sorted(entries,key=lambda x:x['path'])).encode()
 
 @contextmanager
-def local_server(profile,overlay=None,bone=False,materials=None):
+def local_server(profile,overlay=None,bone=False,materials=None,surface=False):
     files,index=server_files(profile,overlay,bone)
+    custom={}
+    if surface:
+        from Field.sa_water_scope import probe
+        custom,index=probe(profile,files,index)
     # Fresh browser origins must not materialize multi-GB duplicates of the same read-only IMG files.
     # Retain the supplied loader's in-memory path, leaving its HTTP block and asset selection unchanged.
     loader=files['/loader.js'].read_bytes()
@@ -74,7 +78,7 @@ def local_server(profile,overlay=None,bone=False,materials=None):
                 self.send_error(403);return
             path=unquote(urlsplit(self.path).path)
             item=files.get(path)
-            body=index if path=='/game-index.json'else memory_only if path=='/loader.js'else test_worker if path=='/worker.js'else None
+            body=index if path=='/game-index.json'else memory_only if path=='/loader.js'else test_worker if path=='/worker.js'else custom.get(path)
             if path.startswith('/terrain/') and hasattr(materials,'fetch'):
                 body=materials.fetch(path)
             if item is None and body is None:self.send_error(404);return
@@ -112,8 +116,8 @@ def local_server(profile,overlay=None,bone=False,materials=None):
 def status(page):
     return page.evaluate('() => {let s=window.saGame?.status||{};return [s.state,s.phase,s.client,s.presents,s.error,s.done,s.inMenu,s.lastBlocked,s.io?.arrived,s.io?.store]}')
 @contextmanager
-def run(profile='cells',backend='webgpu',observe=None,limit=172,overlay=None,bone=False,menu=None,materials=None):
-    with local_server(profile,overlay,bone,materials)as url, tempfile.TemporaryDirectory(dir=HOME/'temp',prefix='sa-',ignore_cleanup_errors=True)as local,sync_playwright()as pw:
+def run(profile='cells',backend='webgpu',observe=None,limit=172,overlay=None,bone=False,menu=None,materials=None,surface=False):
+    with local_server(profile,overlay,bone,materials,surface)as url, tempfile.TemporaryDirectory(dir=HOME/'temp',prefix='sa-',ignore_cleanup_errors=True)as local,sync_playwright()as pw:
         ctx=pw.chromium.launch_persistent_context(local,headless=True,viewport=dict(width=1920,height=1080),service_workers='block',
             args=['--enable-gpu','--use-angle=d3d11','--disable-background-networking','--disk-cache-size=16777216','--mute-audio','--disable-gpu-shader-disk-cache','--disable-background-timer-throttling'])
         try:

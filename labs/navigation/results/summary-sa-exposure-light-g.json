@@ -1,0 +1,99 @@
+{
+  "site": "range-b-04",
+  "surface": false,
+  "backend": "webgpu",
+  "alt": 0.0,
+  "light": [
+    18,
+    4
+  ],
+  "observations": [
+    {
+      "mode": "first person",
+      "at": 0.9593,
+      "sensor": {
+        "width": 896,
+        "height": 504,
+        "mean": 71.2092,
+        "peak": 163,
+        "black": 0.0
+      },
+      "display": {
+        "width": 1920,
+        "height": 1080,
+        "mean": 70.9063,
+        "peak": 151,
+        "black": 0.0
+      }
+    },
+    {
+      "mode": "wide lens",
+      "at": 2.6178,
+      "sensor": {
+        "width": 896,
+        "height": 504,
+        "mean": 61.6879,
+        "peak": 163,
+        "black": 0.0
+      },
+      "display": {
+        "width": 1920,
+        "height": 1080,
+        "mean": 61.8111,
+        "peak": 151,
+        "black": 0.0
+      }
+    },
+    {
+      "mode": "after streaming",
+      "at": 5.418,
+      "sensor": {
+        "width": 896,
+        "height": 504,
+        "mean": 62.0658,
+        "peak": 162,
+        "black": 0.0
+      },
+      "display": {
+        "width": 1920,
+        "height": 1080,
+        "mean": 61.7896,
+        "peak": 151,
+        "black": 0.0
+      }
+    },
+    {
+      "mode": "after delay",
+      "at": 10.1688,
+      "sensor": {
+        "width": 896,
+        "height": 504,
+        "mean": 62.0594,
+        "peak": 163,
+        "black": 0.0
+      },
+      "display": {
+        "width": 1920,
+        "height": 1080,
+        "mean": 61.4295,
+        "peak": 151,
+        "black": 0.0
+      }
+    }
+  ],
+  "eye": [
+    -915.1581,
+    1972.3129,
+    45.3089
+  ],
+  "state": [
+    9,
+    "running",
+    [
+      1920,
+      1080
+    ],
+    418
+  ],
+  "limits": "Diagnostic only. Uses a known site after grading to compare the frame sensor and the visible canvas. No movement or reprojection."
+}
