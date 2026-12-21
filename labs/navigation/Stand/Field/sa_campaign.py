@@ -55,8 +55,41 @@ def seal():
 def obtain():
     for job in seal():collect_job(job)
 
+def decide_case(bank,name,version,search='places',optics=1):
+    if not re.fullmatch('[a-z0-9-]+',version):raise ValueError(version)
+    dest=NATIVE/f'{name}-{version}.json'
+    if dest.exists():raise FileExistsError(dest)
+    tic=time.perf_counter()
+    frames,times=packet(name)
+    try:sw,cal=raw_sweep(frames,times,optics)
+    except ValueError as ex:
+        cal=dict(coverageGap=None,exception=str(ex))
+        out=dict(accepted=False,fix=None,attempts=[],reason='unconnected arc')
+    else:
+        if search=='world':
+            _,_,out=locate_sweep_3d(bank,sw,budget=max(1.,6.05-(time.perf_counter()-tic)),early=False)
+        elif search=='places':
+            _,_,out=bank.locate(sw)
+        else:
+            _,_,out=search(bank,sw)
+    elapsed=scale(time.perf_counter()-tic)
+    write(dest,dict(preparation=cal,time=elapsed,response=out))
+    print('DECISION',name,version,elapsed,out['accepted'],len(out['attempts']),flush=True)
+
+def evaluate(version,mode):
+    jobs=seal();names=[j['id']for j in jobs]
+    if not all((NATIVE/f'{name}-ring.npz').exists()for name in names):raise ValueError('Missing packet')
+    if mode=='places':bank=Places(fixtures())
+    elif mode=='world':bank=World()
+    else:raise ValueError('Unknown mode')
+    for name in names:
+        decide_case(bank,name,version,mode)
+    group=summarize(version,names)
+    return group
+
 if __name__=='__main__':
     if sys.argv[1]=='collect':obtain()
+    elif sys.argv[1]=='verify':evaluate(sys.argv[2],sys.argv[3])
     elif sys.argv[1]=='plan':
         for job in seal():
             scene=build_case(job)
