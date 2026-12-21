@@ -9,6 +9,7 @@ from Field.sa_fold import Fold
 from Field.sa_global import Global,search
 from Field.sa_focus import plane,unique,order_set,LAT,MID,FINE,spaced,ring,grid
 from Field.sa_separation import clear_body,confirm,volumes
+from Field.sa_twins import twins,challenge
 
 def channels(x):
     dark,mid,bright=np.percentile(x,[10.,50.,90.])
@@ -59,6 +60,7 @@ class AllWeather(Global):
         try:
             self.metre=Fold(context=self.shared.ctx,existing=self.deviceBytes)
             volumes()
+            twins()
             self.deviceBytes+=self.metre.bytes
             self.init=scale(time.perf_counter()-started)
         except BaseException:
@@ -67,6 +69,7 @@ class AllWeather(Global):
         print('whole atlas',self.deviceBytes,self.init,flush=True)
     def evidence(self,sw,out):
         if out.get('hold')and clear_body(out):confirm(self.scene,sw,out)
+        if out.get('accept'):challenge(self.scene,sw,out)
     def supplement(self,sw):return prepare(self,sw)
     def rank(self,sw,data,src):return ranking(self.scene,sw,data,src)
 
