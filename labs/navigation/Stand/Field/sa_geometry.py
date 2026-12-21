@@ -12,14 +12,19 @@ def indices(sw,count=6,phase=0):
 def level(scene,sw,eye,yaw,pitch,ids,w,*,robust=False):
     frames,angles=sw.original
     height=w*9//16;f=sw.focal640*w/640
-    parts=[]
-    for j in ids:
+    def compare(j):
         az=yaw+angles[j]
         b=expose(gray(cv2.resize(frames[j],(w,height),interpolation=cv2.INTER_AREA)))
         rgb,d,rays=scene.view(eye,az,pitch,w=w,h=height,focal=f)
         a=cv2.cvtColor(rgb,cv2.COLOR_RGB2GRAY)
-        pairs=measure(a,b,d,rays,az,pitch,w,f,int(j))
-        if pairs is not None:parts.append(pairs)
+        return measure(a,b,d,rays,az,pitch,w,f,int(j))
+    # Concurrent requests only on the already committed immutable world. A request
+    # never runs from the scene's own ray workers.
+    if getattr(scene,'threads',1)>1 and len(ids)>1:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=3)as workers:
+            parts=[q for q in workers.map(compare,ids)if q is not None]
+    else:parts=[q for q in map(compare,ids)if q is not None]
     return fit(parts,nearest=2.2,robust=robust),parts
 
 def converge(scene,sw,hit,levels=(192,288,448,576),count=6,alternate=False):

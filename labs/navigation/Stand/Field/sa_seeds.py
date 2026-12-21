@@ -17,7 +17,7 @@ def unique(values,n):
     if len(values)<=n:return values
     position=np.rint(values[:,:3]*4).astype('i8')
     codes=(position[:,0]*100000+position[:,1])*10000+position[:,2]
-    keys=codes*192+(np.rint(values[:,3]*32.).astype('i8')%192)
+    keys=codes*192+(np.rint(values[:,3]*(192./math.tau)).astype('i8')%192)
     return values[np.sort(np.unique(keys,return_index=True)[1])[:n]]
 
 class Enhanced(Live):
