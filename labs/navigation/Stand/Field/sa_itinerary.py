@@ -57,7 +57,8 @@ def evidence(name,title):
 def summaries():
     choices=read(RESULTS/'summary-sa-series-auto-preview.json')['rows']
     batch=read(RESULTS/'summary-sa-series-walk-seven.json')['rows']
-    index=[('delivery-steppe','4,33 км · финиш'),('walk-town','9 пеших целей'),('delivery-am','8 точек на скутере'),('delivery-closer','Пешком рядом'),
+    index=[('delivery-northexit','Север · финиш'),('delivery-midnight','Ночь · потеря позиции'),
+           ('delivery-steppe','4,33 км · финиш'),('walk-town','9 пеших целей'),('delivery-am','8 точек на скутере'),('delivery-closer','Пешком рядом'),
            ('delivery-neargo','Первый подход'),('delivery-fargo','Сдвиг на трассе'),
            ('delivery-horizon','Повтор трассы'),('delivery-northern','Ночная посадка'),
            ('delivery-northday','Дневной контроль')]

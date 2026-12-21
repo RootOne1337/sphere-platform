@@ -430,6 +430,21 @@ function startDistricts(){
   highlight('districtRun',active.id);$('density').onchange=draw;draw();
 }
 startDistricts();
+function coverageNote(){
+  const groups=['range','factor','season'];
+  const sets=key=>groups.map(group=>report.metrics.paired.find(x=>x.version===key+'-'+group+'-a'));
+  const early=sets('single'), later=sets('visible');
+  if([...early,...later].some(x=>!x))return;
+  const sum=(arr,key)=>arr.reduce((v,r)=>v+r.first[key],0);
+  const packets=arr=>arr.flatMap(x=>x.sites.flatMap(s=>s.views.map(v=>v.packet)));
+  const ids=packets(early);
+  if(ids.length!==288||new Set(ids).size!==288||!packets(later).every((n,i)=>n===ids[i]))return;
+  const total=(arr)=>arr.reduce((v,r)=>v+r.always,0);
+  set($('pairedAll'),'Группы 4–6 · 72 места, 288 обзоров. За 10 с с первой попытки '+sum(early,'onTime')+
+    ', после доработки на тех же кадрах '+sum(later,'onTime')+'. Найдены во всех четырёх режимах '+total(later)+
+    ' из 72 мест. Ошибочных координат при повторе '+sum(later,'wrong')+'. Время загрузки карты учитывается отдельно.');
+}
+coverageNote();
 function compareWeather(value=String(report.metrics.paired.length-1)){
   const data=report.metrics.paired[Number(value)];
   $('pairedProtocol').href='../results/summary-sa-paired-'+data.version+'.json';

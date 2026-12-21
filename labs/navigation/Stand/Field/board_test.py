@@ -100,6 +100,9 @@ def test(preview=False):
                      'single-factor-a','visible-factor-a','single-season-a','visible-season-a')
                     if (RESULTS/f'summary-sa-paired-{tag}.json').exists()]
             series=groups[-1]
+            note=page.locator('#pairedAll').inner_text()
+            if len(groups)==12:
+                assert '72 места' in note and str(sum(q['first']['onTime'] for q in groups[7:12:2])) in note
             assert str(series['first']['onTime'])+' / 96' in page.locator('#pairMain').inner_text()
             def photos():
                 page.wait_for_function('()=>document.querySelectorAll("#pairViews img").length===4&&[...document.querySelectorAll("#pairViews img")].every(i=>i.complete&&i.naturalWidth>700)')
@@ -213,7 +216,7 @@ def test(preview=False):
             assert '86' in page.locator('#openingText').inner_text()
             if preview:
                 page.locator('#androidstart').screenshot(path=str(CACHE/'board-opening.jpg'),quality=87)
-            for name,count,first in [('delivery-steppe',11,'7,93'),('delivery-am',9,'6,71'),('delivery-al',9,'8,28'),('delivery-aj',11,'6,75'),('delivery-af',11,'7,07'),('delivery-ad',8,'6,26'),('delivery-ab',7,'6,21'),('delivery-aa',11,'8,79'),('delivery-x',8,'7,20'),('delivery-w',8,'7,35'),('delivery-o',8,'7,48'),('delivery-p',6,'8,56')]:
+            for name,count,first in [('delivery-northexit',11,'5,70'),('delivery-steppe',11,'7,93'),('delivery-am',9,'6,71'),('delivery-al',9,'8,28'),('delivery-aj',11,'6,75'),('delivery-af',11,'7,07'),('delivery-ad',8,'6,26'),('delivery-ab',7,'6,21'),('delivery-aa',11,'8,79'),('delivery-x',8,'7,20'),('delivery-w',8,'7,35'),('delivery-o',8,'7,48'),('delivery-p',6,'8,56')]:
                 page.locator('#track').select_option(value=name)
                 assert page.locator('#stops button').count()==count
                 assert 'Поиск по всей карте' in page.locator('#limitations').inner_text()
