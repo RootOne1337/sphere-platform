@@ -33,7 +33,7 @@ def feature(orb,im):
     keys,desc=orb.detectAndCompute(cv2.cvtColor(im,cv2.COLOR_BGR2GRAY),None)
     return np.array([q.pt for q in keys]),desc
 
-def follow(scene,path,seed,duration,*,compass=False):
+def follow(scene,path,seed,duration,*,compass=False,lens=None):
     from Field.sa_android_compass import Reorientation
     recovery=Reorientation(seed) if compass else None
     orb=cv2.ORB_create(800,scaleFactor=1.21,nlevels=7,edgeThreshold=19,fastThreshold=9)
@@ -50,6 +50,11 @@ def follow(scene,path,seed,duration,*,compass=False):
             now=feature(orb,im)
             if prior is None:
                 if i!=seed['anchor'] or abs(t-seed['time'])>.01:raise ValueError('Lost first frame')
+                if lens is not None:
+                    from Field.sa_android_lens import calibrate
+                    lens.update(calibrate(scene,im,seed))
+                    f=lens['chosen']
+                    if recovery:recovery.focal=f
                 prior=now;last=t;continue
             rot=pair(prior,now,matcher,f) if t-last<.8 else None
             if rot is not None:
@@ -87,7 +92,7 @@ def analyze(rows,seed):
                 largestGap=scale(max(np.diff(times))),last=ok[-1]['t'] if ok else None,
                 peakTranslation=scale(max((math.dist(r['pose'][:3],seed['eye'])for r in ok),default=0.)))
 
-def run(label,ids,duration,tag='settle-b',*,compass=False):
+def run(label,ids,duration,tag='settle-b',*,compass=False,lens=False):
     if not re.fullmatch('[a-z0-9-]+',label)or not 1<=duration<=240:raise ValueError('Invalid trial')
     target=RESULTS/f'summary-sa-android-follow-{label}.json'
     if target.exists():raise FileExistsError(target)
@@ -95,16 +100,18 @@ def run(label,ids,duration,tag='settle-b',*,compass=False):
     with closing(WorldRays())as scene:
         for i in ids:
             path=captures()[i];seed=opening(tag,i,path)
-            rows=follow(scene,path,seed,duration,compass=compass)
+            optic={} if lens else None
+            rows=follow(scene,path,seed,duration,compass=compass,lens=optic)
             cache=CACHE/f'follow-{label}-{i:02d}.json'
             if cache.exists():raise FileExistsError(cache)
             write(cache,rows)
             info=analyze(rows,seed)
-            result.append(dict(index=i,seed=seed,trace=digest(cache),stats=info))
+            result.append(dict(index=i,seed=seed,lens=optic,trace=digest(cache),stats=info))
             print('verified',i,info,flush=True)
-    write(target,dict(seconds=duration,compass=digest(SOURCE/'sa_android_compass.py') if compass else None,clips=result,code=digest(SOURCE/'sa_android_trace.py'),
+    write(target,dict(seconds=duration,lens=digest(SOURCE/'sa_android_lens.py') if lens else None,
+                      compass=digest(SOURCE/'sa_android_compass.py') if compass else None,clips=result,code=digest(SOURCE/'sa_android_trace.py'),
                       permitMotion=False,limits='Offline replay. Reacquire from the same seed only. Unconfirmed positions omitted. Times are per update, excluding video decoding. No movement truth, position or steering derived from the game server.'))
 
 if __name__=='__main__':
     psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
-    run(sys.argv[1],[int(x)for x in sys.argv[3:]if x!='--compass'],float(sys.argv[2]),compass='--compass'in sys.argv[3:])
+    run(sys.argv[1],[int(x)for x in sys.argv[3:]if x not in ('--compass','--lens')],float(sys.argv[2]),compass='--compass'in sys.argv[3:],lens='--lens'in sys.argv[3:])
