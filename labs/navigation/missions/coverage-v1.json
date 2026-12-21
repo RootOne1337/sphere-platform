@@ -1,0 +1,114 @@
+[
+  {
+    "name": "delivery-checka",
+    "site": 38,
+    "registered": true,
+    "hour": 12,
+    "weather": 1
+  },
+  {
+    "name": "delivery-checkb",
+    "site": 20,
+    "registered": true,
+    "hour": 19,
+    "weather": 4
+  },
+  {
+    "name": "delivery-checkc",
+    "site": 45,
+    "registered": true,
+    "hour": 23,
+    "weather": 8
+  },
+  {
+    "name": "delivery-checkd",
+    "site": 46,
+    "registered": true,
+    "hour": 7,
+    "weather": 9
+  },
+  {
+    "name": "delivery-checke",
+    "site": 9,
+    "registered": true,
+    "hour": 12,
+    "weather": 1
+  },
+  {
+    "name": "delivery-checkf",
+    "site": 17,
+    "registered": true,
+    "hour": 19,
+    "weather": 4
+  },
+  {
+    "name": "delivery-checkg",
+    "site": 14,
+    "registered": true,
+    "hour": 23,
+    "weather": 8
+  },
+  {
+    "name": "delivery-checkh",
+    "site": 18,
+    "registered": true,
+    "hour": 7,
+    "weather": 9
+  },
+  {
+    "name": "delivery-checki",
+    "site": 0,
+    "registered": true,
+    "hour": 12,
+    "weather": 1
+  },
+  {
+    "name": "delivery-checkj",
+    "site": 12,
+    "registered": true,
+    "hour": 19,
+    "weather": 4
+  },
+  {
+    "name": "delivery-checkk",
+    "site": 22,
+    "registered": true,
+    "hour": 23,
+    "weather": 8
+  },
+  {
+    "name": "delivery-checkl",
+    "site": 29,
+    "registered": true,
+    "hour": 7,
+    "weather": 9
+  },
+  {
+    "name": "delivery-checkm",
+    "site": 30,
+    "registered": true,
+    "hour": 12,
+    "weather": 1
+  },
+  {
+    "name": "delivery-checkn",
+    "site": 26,
+    "registered": true,
+    "hour": 19,
+    "weather": 4
+  },
+  {
+    "name": "delivery-checko",
+    "site": 27,
+    "registered": true,
+    "hour": 23,
+    "weather": 8
+  },
+  {
+    "name": "delivery-checkp",
+    "site": 31,
+    "registered": true,
+    "hour": 7,
+    "weather": 9
+  }
+]

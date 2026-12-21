@@ -7,6 +7,7 @@ from Field.sa_corridor import ahead,select as select_region
 from concurrent.futures import ThreadPoolExecutor
 from Field.sa_wide import select_lens,WideCamera
 from Field.sa_axis import inspect as inspect_axis
+from contextlib import contextmanager,nullcontext
 
 # An inventory and two fixed pickup districts, available to all trials irrespective of the selected fixture.
 STANDS=[[-1371.,2525.,8.75],[-2902.,2511.,8.625]]
@@ -50,7 +51,7 @@ def score_mission(name):
           result.get('departure',{}).get('finish'),result['commandToMove'],flush=True)
     return result
 
-def live_command(page,cam,bank,name,roads,nav,surface,vehicles,goals,video):
+def prepare_command(page,cam,bank,name,roads,nav,surface,vehicles,goals):
     cam.get();tick=time.perf_counter()
     with ThreadPoolExecutor(max_workers=1)as loader:
         def start_loader():
@@ -79,12 +80,46 @@ def live_command(page,cam,bank,name,roads,nav,surface,vehicles,goals,video):
     meta.update(window=foot.scene.corridor)
     seed['prepared']=scale(time.perf_counter()-tick)
     print('chosen',meta['road'],meta['vehicleIndex'],meta['drop'],'ready',seed['prepared'],flush=True)
+    return foot,line,path,meta,seed
+
+
+def live_command(page,cam,bank,name,roads,nav,surface,vehicles,goals,video):
+    foot,line,path,meta,seed=prepare_command(page,cam,bank,name,roads,nav,surface,vehicles,goals)
     data,clock=traverse(page,cam,foot,line,path,name,video)
     data.update(name=name,label=meta['road'],start=meta['start'],path=line.p,seed=seed,goal=path['end'],meta=meta,
                 video=video,requested=goals,inventory=vehicles)
     return data,clock
 
-def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,metre=False,fast=False,crossings=False,damped=False,strips=False,split=False,adaptive=False,compact=False):
+@contextmanager
+def navigation(*,world=True,network=True,metre=True,fast=True,crossings=True,split=True,adaptive=True,compact=True):
+    """Reusable resources only. A navigation session carries no player state."""
+    from Field.sa_roads import Streets,road_nav
+    volumes()
+    if compact:
+        from Field.sa_compact import Compact,warm
+        bank=Compact()
+        try:warm(bank)
+        except BaseException:
+            bank.close()
+            raise
+    else:bank=visual_bank(not world,1,None if world else np.vstack([fixtures(),STANDS]),metre=metre,split=split,adaptive=adaptive)
+    if fast and not compact:
+        from Field.sa_fast import search
+        bank.locate=lambda sw:search(bank,sw)
+    import contextlib
+    life=contextlib.closing(bank)if hasattr(bank,'close')else contextlib.nullcontext()
+    with life,road_nav()as mesh,walking_mesh()as nav,pavement(nav)as surface:
+        if crossings:
+            from Field.sa_corridors import NetworkAlternatives
+            roads=NetworkAlternatives(mesh)
+        else:roads=Streets(mesh)if network else road_index()
+        if network:
+            from Field.sa_checks import prime
+            prime(roads.mesh)
+        yield bank,roads,nav,surface
+
+
+def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,metre=False,fast=False,crossings=False,damped=False,strips=False,split=False,adaptive=False,compact=False,*,resources=None,prepare_only=False):
     if compact:
         if not (world and network):raise ValueError('Single map requires the road network')
         adaptive=True
@@ -106,30 +141,12 @@ def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,
     setup.update(scenario('delivery',stocks[zone],hour,weather,traffic_test=True)[0])
     # Dispose of all fixture paths and labels before the first image is captured.
     del stocks
-    from Field.sa_roads import Streets,road_nav
-    volumes()
-    if compact:
-        from Field.sa_compact import Compact,warm
-        bank=Compact()
-        try:warm(bank)
-        except BaseException:
-            bank.close()
-            raise
-    else:bank=visual_bank(not world,1,None if world else np.vstack([fixtures(),STANDS]),metre=metre,split=split,adaptive=adaptive)
-    if fast and not compact:
-        from Field.sa_fast import search
-        bank.locate=lambda sw:search(bank,sw)
+    if resources is not None and not (compact and crossings):
+        raise ValueError('Reusable services require compact and crossings')
+    session=nullcontext(resources)if resources is not None else navigation(
+        world=world,network=network,metre=metre,fast=fast,crossings=crossings,split=split,adaptive=adaptive,compact=compact)
     obs=Observer()
-    import contextlib
-    life=contextlib.closing(bank)if hasattr(bank,'close')else contextlib.nullcontext()
-    with life,road_nav()as mesh,walking_mesh()as nav,pavement(nav)as surface,run('range',overlay=setup,observe=obs,bone=True,materials=Ground())as page:
-        if crossings:
-            from Field.sa_corridors import NetworkAlternatives
-            roads=NetworkAlternatives(mesh)
-        else:roads=Streets(mesh)if network else road_index()
-        if network:
-            from Field.sa_checks import prime
-            prime(roads.mesh)
+    with session as (bank,roads,nav,surface),run('range',overlay=setup,observe=obs,bone=True,materials=Ground())as page:
         page.keyboard.press('F8',delay=78);page.wait_for_timeout(720)
         select_lens(page,1);cam=WideCamera(page,1)
         if damped:
@@ -139,6 +156,17 @@ def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,
             from Field import sa_strip_ncc
             sa_strip_ncc.preload()
             cam.strips=sa_strip_ncc
+        if prepare_only:
+            if video:raise ValueError('Preview cannot record a trip')
+            origin_time=time.perf_counter()
+            foot,line,path,meta,seed=prepare_command(page,cam,bank,name,roads,nav,surface,positions,goals)
+            seconds=scale(time.perf_counter()-origin_time)
+            # Camera-only result is frozen before reading the observer.
+            if not obs.skeleton:raise ValueError('No independent pose')
+            truth=obs.skeleton[-1]
+            return dict(name=name,seed=seed,wall=seconds,planned=scale(line.total),stops=len(goals)-1,
+                        error=scale(xy(truth[2:4],path['start'])),requested=goals,approach=meta['approach'],
+                        departure=meta['departure'],safety=meta['clearance'])
         if video:
             from Field.sa_capture_ready import prepare as prepare_capture
             capture_setup=prepare_capture(page)

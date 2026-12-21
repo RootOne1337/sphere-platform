@@ -4,6 +4,9 @@
 !/.gitattributes
 !/*.cmd
 !/README.md
+!/missions/
+!/missions/coverage-v1.json
+!/missions/demo-v1.json
 !/Stand/
 !/Stand/*.py
 !/Stand/*.html
