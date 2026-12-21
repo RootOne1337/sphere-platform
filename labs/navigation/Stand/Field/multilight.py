@@ -19,6 +19,9 @@ def ranked(bank,sweep):
     signatures=dict(channels(sweep))
     edges=bank.detail.select(bank.detail.evaluate(signatures['edges'])*bank.detail.factor,16,6.)
     low=bank.neutral.select(bank.neutral.evaluate(signatures['low'])*bank.neutral.factor,16,6.)
+    return prioritize(original,edges,low)
+
+def prioritize(original,edges,low):
     def margin(a):return a[0].score-a[1].score
     lead=low[:1] if margin(low)>.04 else []
     strong=edges[:1]if margin(edges)>.008 else[]
