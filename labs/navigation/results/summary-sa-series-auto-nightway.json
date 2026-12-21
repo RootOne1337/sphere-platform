@@ -1,0 +1,71 @@
+{
+  "map": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "drive": true,
+  "flow": true,
+  "requests": [
+    {
+      "name": "delivery-nightway",
+      "mode": "auto",
+      "site": 14,
+      "registered": true,
+      "video": true,
+      "hour": 23,
+      "weather": 8
+    }
+  ],
+  "engine": "891368b1a055cbfff32ee6f5bb91249429bc83ee0e93da2c158da0a34761e5e8",
+  "rows": [
+    {
+      "name": "delivery-nightway",
+      "mode": "scooter",
+      "site": 14,
+      "hour": 23,
+      "weather": 8,
+      "arrived": false,
+      "planned": true,
+      "automatic": true,
+      "choice": {
+        "chosen": "scooter",
+        "alternatives": {
+          "scooter": {
+            "estimated": 624.8994,
+            "ride": 3685.2638,
+            "foot": 19.5409
+          },
+          "walk": {
+            "skipped": "Slower direct estimate",
+            "optimistic": 2176.0552
+          }
+        },
+        "speed": [
+          1.4,
+          6.1
+        ],
+        "transition": 6.8
+      },
+      "reason": "repeated loss",
+      "visits": 0,
+      "fix": 6.063,
+      "ready": 7.3312,
+      "first": 7.3676,
+      "error": 0.0118,
+      "report": "262a8b0010c2bcc1d505aaa5677142e139f64da81bc4f408546e7901739f10ea",
+      "wall": 46.3811
+    }
+  ],
+  "exterior": "e17467ecee181d8d25fcae547ecef8b3fcd15031112df5f36ad03939bc3fd41c",
+  "paced": "d9c26698fd35af0124ec5624acc9a2b38c8e90f457cc7386854801a9febbbbae",
+  "limits": "One warm visual map, independent engine launches. Fixtures create the scene only. Command latency excludes engine launch and index setup. Rejections stay in the denominator.",
+  "setup": 19.0144,
+  "index": {
+    "gpuBytes": 7143389438,
+    "cpuGrowthMiB": 3560,
+    "mapLoad": 13.4828,
+    "metreLoad": 7.2086,
+    "stations": 3678365,
+    "patched": 41898,
+    "ready": 14.9295
+  },
+  "complete": true,
+  "seconds": 65.7465
+}
