@@ -10,8 +10,12 @@ EYE=re.compile(r'br_camera t=(\d+) xyz='+POINT+r' forward='+POINT+r' mode=(\d+) 
 class Observer:
     """Independent, post-run only. Do not pass this log to vision steering."""
     def __init__(self):
-        self.body=[];self.eye=[];self.skeleton=[]
+        self.body=[];self.eye=[];self.skeleton=[];self.health=[]
     def __call__(self,t,line):
+        if 'eye_health 'in line:
+            ms,hp,stars,source=line.split('eye_health ')[1].split(' ',3)
+            self.health.append([t,int(ms),float(hp),int(stars),source[:120]])
+            return
         if 'eye_sample 'in line:
             self.skeleton.append([t,*map(float,line.split('eye_sample ')[1].split())])
             return
@@ -21,7 +25,7 @@ class Observer:
             self.eye.append([t,int(m[1]),*map(float,m.group(2,3,4,5,6,7)),int(m[8]),float(m[9])])
     def export(self,origin):
         def clean(items):return [[round(row[0]-origin,5),*row[1:]]for row in items if row[0]-origin>-.68]
-        return dict(body=clean(self.body),eye=clean(self.eye),skeleton=clean(self.skeleton))
+        return dict(body=clean(self.body),eye=clean(self.eye),skeleton=clean(self.skeleton),injuries=clean(self.health))
 
 @contextmanager
 def record(page,name):

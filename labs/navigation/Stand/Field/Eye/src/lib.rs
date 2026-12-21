@@ -11,6 +11,7 @@ struct Eye {
     pitch: f32,
     offset: f32,
     scan: Option<u32>,
+    previous: Option<(u32, u8)>,
 }
 
 impl Eye {
@@ -34,6 +35,17 @@ impl Eye {
         }
         let dt = (world.time_ms.wrapping_sub(self.time) as f32 * 0.001).clamp(0.004, 0.075);
         self.time = world.time_ms;
+        let now = (player.ped.health.to_bits(), player.wanted);
+        if self.previous != Some(now) {
+            sa_mod::info(&format!(
+                "eye_health {} {:.3} {} {:?}",
+                world.time_ms,
+                player.ped.health,
+                player.wanted,
+                sa_mod::damage::last(ped)
+            ));
+            self.previous = Some(now);
+        }
         let pos = body.pos;
         let forward = body.forward;
         let wanted = forward.y.atan2(forward.x);
