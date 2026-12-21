@@ -289,10 +289,10 @@ def extract_native(data: bytes, output: Path) -> dict:
             and manifest.get("jni_lifecycle_hardened") is True
         )
         rows = manifest["artifacts"]
-        require(
-            len(rows) == 3
-            and {row["abi"] for row in rows} == {"arm64-v8a", "armeabi-v7a", "x86_64"}
-        )
+        # Accept the pinned three-ABI archive during rollout and the 1.3 universal build.
+        required = {"arm64-v8a", "armeabi-v7a", "x86_64"}
+        abis = {row["abi"] for row in rows}
+        require(len(rows) == len(abis) and abis in (required, required | {"x86"}))
         with zipfile.ZipFile(io.BytesIO(archive.read(apks[0]))) as apk:
             require(len(apk.namelist()) == len(set(apk.namelist())))
             require(

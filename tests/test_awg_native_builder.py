@@ -11,7 +11,7 @@ from scripts.build_awg_native import (
 )
 
 
-@pytest.mark.parametrize("abi,machine,elf_class", [("x86_64", 62, 2), ("arm64-v8a", 183, 2), ("armeabi-v7a", 40, 1)])
+@pytest.mark.parametrize("abi,machine,elf_class", [("x86", 3, 1), ("x86_64", 62, 2), ("arm64-v8a", 183, 2), ("armeabi-v7a", 40, 1)])
 def test_android_library_cannot_be_mislabelled_as_another_abi(abi, machine, elf_class):
     header = bytearray(64)
     header[:6] = b"\x7fELF" + bytes([elf_class, 1])
@@ -36,6 +36,7 @@ def test_clock_overlay_changes_only_pinned_copies_and_keeps_goroot_untouched(tmp
     folder = tmp_path / "go/src/runtime"
     folder.mkdir(parents=True)
     originals = {
+        "sys_linux_386.s": b"MOVL\t$1, 0(SP)\t// CLOCK_MONOTONIC\nMOVL\t$1, BX\t\t// CLOCK_MONOTONIC\n",
         "sys_linux_amd64.s": b"MOVL\t$1, DI // CLOCK_MONOTONIC\n",
         "sys_linux_arm64.s": b"#define CLOCK_MONOTONIC 1\nMOVW $CLOCK_MONOTONIC, R0\n",
         "sys_linux_arm.s": b"#define CLOCK_MONOTONIC\t1\nMOVW $CLOCK_MONOTONIC, R0\n",
@@ -44,7 +45,7 @@ def test_clock_overlay_changes_only_pinned_copies_and_keeps_goroot_untouched(tmp
         (folder / name).write_bytes(data)
     hashes = {name: hashlib.sha256(data).hexdigest() for name, data in originals.items()}
     overlay, receipt = prepare_clock_overlay(tmp_path / "go", tmp_path / "build", hashes)
-    assert len(json.loads(overlay.read_text())["Replace"]) == len(receipt) == 3
+    assert len(json.loads(overlay.read_text())["Replace"]) == len(receipt) == 4
     for name, data in originals.items():
         assert (folder / name).read_bytes() == data
         assert b"CLOCK_BOOTTIME" in (overlay.parent / name).read_bytes()

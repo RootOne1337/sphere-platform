@@ -185,7 +185,7 @@ jobs:
           go-version: "1.25.4"
           cache: false
 
-      - name: Build the pinned three-ABI WG/AWG provider
+      - name: Build the pinned four-ABI WG/AWG provider
         shell: bash
         run: |
           set -euo pipefail
@@ -221,7 +221,7 @@ jobs:
           manifest = json.loads((native / 'manifest.json').read_text())
           assert manifest['runtime_sleep_clock_patch_applied'] is True
           assert manifest['jni_lifecycle_hardened'] is True
-          assert {row['abi'] for row in manifest['artifacts']} == {'x86_64', 'arm64-v8a', 'armeabi-v7a'}
+          assert {row['abi'] for row in manifest['artifacts']} == {'x86', 'x86_64', 'arm64-v8a', 'armeabi-v7a'}
           for variant in ('dev', 'enterprise'):
               apk = pathlib.Path(f'android/app/build/outputs/apk/{variant}/debug/app-{variant}-debug.apk')
               with zipfile.ZipFile(apk) as archive:
@@ -230,7 +230,7 @@ jobs:
                   assert actual == expected, variant
                   for row in manifest['artifacts']:
                       assert hashlib.sha256(archive.read(f"lib/{row['abi']}/libwg-go.so")).hexdigest() == row['sha256'], variant
-          print('Dev/Enterprise VPN APKs contain the verified three-ABI provider')
+          print('Dev/Enterprise VPN APKs contain the verified four-ABI provider')
           PY
           if SPHERE_APP_SCOPED_VPN_CANARY=true SPHERE_AWG_NATIVE_DIR="$RUNNER_TEMP/sphere-awg-native" \
             android/gradlew -p android assembleDevRelease > "$RUNNER_TEMP/app-vpn-release-denial.log" 2>&1; then

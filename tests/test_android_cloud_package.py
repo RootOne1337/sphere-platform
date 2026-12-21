@@ -271,15 +271,24 @@ class AndroidCloudPackageTests(unittest.TestCase):
                     delivery.verify_configured_output(root, native, "a" * 40)
 
     def test_native_artifact_requires_hardened_manifest_exact_hashes_and_safe_paths(self):
-        abis = ["arm64-v8a", "armeabi-v7a", "x86_64"]
+        for abis in (
+            ["arm64-v8a", "armeabi-v7a", "x86_64"],
+            ["arm64-v8a", "armeabi-v7a", "x86", "x86_64"],
+        ):
+            with self.subTest(abis=abis):
+                self._check_native_abis(abis)
+
+    def _check_native_abis(self, abis):
         rows = [{"abi": abi, "sha256": hashlib.sha256(abi.encode()).hexdigest()} for abi in abis]
         apk = io.BytesIO()
         with zipfile.ZipFile(apk, "w") as archive:
             for abi in abis:
                 archive.writestr(f"lib/{abi}/libwg-go.so", abi.encode())
 
-        def bundle(tampered=False, traversal=False, bad_hash=False):
+        def bundle(tampered=False, traversal=False, bad_hash=False, duplicate=False):
             native_rows = [dict(row) for row in rows]
+            if duplicate:
+                native_rows.append(dict(native_rows[0]))
             if bad_hash:
                 native_rows[0]["sha256"] = "0" * 64
             manifest = {
@@ -299,7 +308,12 @@ class AndroidCloudPackageTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "native"
-            for data in [bundle(tampered=True), bundle(traversal=True), bundle(bad_hash=True)]:
+            for data in [
+                bundle(tampered=True),
+                bundle(traversal=True),
+                bundle(bad_hash=True),
+                bundle(duplicate=True),
+            ]:
                 with self.assertRaises(ValueError):
                     delivery.extract_native(data, output)
                 self.assertFalse(output.exists())

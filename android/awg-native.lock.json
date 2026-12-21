@@ -8,6 +8,7 @@
   "diagnostic_only": true,
   "runtime_sleep_clock_patch_applied": false,
   "go_runtime_clock_sources": {
+    "sys_linux_386.s": "3fac013782d0a965743b9352daea32cd19e15df1df9d0bd10b5d480567f491bd",
     "sys_linux_amd64.s": "606a963e795a1ed9cfa9393c824f27d02e31cd003ef13329d4424ca7de44a4bf",
     "sys_linux_arm64.s": "32f44653ca63c5a2dc0c801288d4f1e35366264927c83cb94f14753310752a6e",
     "sys_linux_arm.s": "89c56d14bba450a1098bc8d8a4ccb54028ca5ee3a9d43ab33892bcb3fc32e18d"

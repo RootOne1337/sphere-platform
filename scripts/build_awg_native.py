@@ -24,9 +24,10 @@ sys.path.insert(0, str(ROOT))
 from scripts.pilot.resource_guard import collect, evaluate  # noqa: E402
 
 TARGETS = {
-    "x86_64": ("amd64", "x86_64-linux-android26", 62, 2),
-    "arm64-v8a": ("arm64", "aarch64-linux-android26", 183, 2),
-    "armeabi-v7a": ("arm", "armv7a-linux-androideabi26", 40, 1),
+    "x86": ("386", "i686-linux-android21", 3, 1),
+    "x86_64": ("amd64", "x86_64-linux-android21", 62, 2),
+    "arm64-v8a": ("arm64", "aarch64-linux-android21", 183, 2),
+    "armeabi-v7a": ("arm", "armv7a-linux-androideabi21", 40, 1),
 }
 
 
@@ -56,8 +57,8 @@ def checked_source(path: Path, expected: str, url: str) -> None:
 
 
 def prepare_clock_overlay(goroot: Path, output: Path, hashes: dict[str, str]) -> tuple[Path, dict]:
-    """Only the three supported Linux assembly targets; no global Go writes."""
-    expected_files = {"sys_linux_amd64.s", "sys_linux_arm64.s", "sys_linux_arm.s"}
+    """Only the four supported Linux assembly targets; no global Go writes."""
+    expected_files = {"sys_linux_386.s", "sys_linux_amd64.s", "sys_linux_arm64.s", "sys_linux_arm.s"}
     if set(hashes) != expected_files:
         raise ValueError("Incomplete Go clock source inventory")
     replacements, receipts = {}, {}
@@ -69,7 +70,14 @@ def prepare_clock_overlay(goroot: Path, output: Path, hashes: dict[str, str]) ->
         if sha(data) != hashes[name]:
             raise ValueError("Go runtime source differs from clock lock")
         text = data.decode("utf-8")
-        if name == "sys_linux_amd64.s":
+        if name == "sys_linux_386.s":
+            # 386 uses separate vDSO and syscall arguments for nanotime.
+            for register, separator in (("0(SP)", "\t"), ("BX", "\t\t")):
+                old = f"MOVL\t$1, {register}{separator}// CLOCK_MONOTONIC"
+                if text.count(old) != 1:
+                    raise ValueError("Unexpected 386 nanotime source")
+                text = text.replace(old, old.replace("$1,", "$7,").replace("MONOTONIC", "BOOTTIME"))
+        elif name == "sys_linux_amd64.s":
             old, new = "MOVL\t$1, DI // CLOCK_MONOTONIC", "MOVL\t$7, DI // CLOCK_BOOTTIME"
             if text.count(old) != 1:
                 raise ValueError("Unexpected amd64 nanotime source")

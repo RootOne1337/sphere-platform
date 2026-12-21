@@ -42,8 +42,8 @@ val verifyNative by tasks.registering {
         require(manifest["jni_lifecycle_hardened"] == true && manifest["jni_lifecycle_patch_sha256"] == nativeLock["android_jni_lifecycle_patch_sha256"]) { "Pinned JNI lifecycle patch is required" }
         require(manifest["diagnostic_only"] == true) { "Only explicit diagnostic native artifacts are supported by this module" }
         val artifacts = manifest["artifacts"] as List<*>
-        require(artifacts.size == 3)
-        require(artifacts.map { (it as Map<*, *>)["abi"] }.toSet() == setOf("x86_64", "arm64-v8a", "armeabi-v7a"))
+        require(artifacts.size == 4)
+        require(artifacts.map { (it as Map<*, *>)["abi"] }.toSet() == setOf("x86", "x86_64", "arm64-v8a", "armeabi-v7a"))
         val expectedLibraries = artifacts.map { "${(it as Map<*, *>)["abi"]}/libwg-go.so" }.toSet()
         val actualLibraries = fileTree(nativeDirectory.resolve("jniLibs")) { include("**/*.so") }.files.map { it.relativeTo(nativeDirectory.resolve("jniLibs")).invariantSeparatorsPath }.toSet()
         require(actualLibraries == expectedLibraries) { "Unverified native library in AWG packaging directory" }
@@ -60,14 +60,19 @@ val verifyNative by tasks.registering {
 android {
     namespace = "com.sphereplatform.awgsdk"
     compileSdk = 35
-    defaultConfig { minSdk = 26; consumerProguardFiles("consumer-rules.pro") }
-    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    defaultConfig { minSdk = 21; consumerProguardFiles("consumer-rules.pro") }
+    compileOptions {
+        isCoreLibraryDesugaringEnabled = true
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
     // Never package a diagnostic library in a release AAR, even when configured.
     if (nativeDirectory != null) sourceSets.getByName("debug").jniLibs.srcDir(nativeDirectory.resolve("jniLibs"))
 }
 tasks.named("preBuild").configure { dependsOn(verifyUpstream) }
 tasks.matching { it.name.startsWith("mergeDebugJniLibFolders") }.configureEach { if (nativeDirectory != null) dependsOn(verifyNative) }
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
     implementation("org.jetbrains.kotlin:kotlin-stdlib:${libs.versions.kotlin.get()}")
     implementation("androidx.annotation:annotation:1.8.0")
     compileOnly("com.google.code.findbugs:jsr305:3.0.2")
