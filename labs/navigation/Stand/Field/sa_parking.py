@@ -24,6 +24,45 @@ def wide_seat(scene,obs,point,facing):
                 if xy(p,point)>.52 or abs(angle(h-facing))>.25 or r['sectors']<3:continue
                 return p,h,r
 
+def ground_pose(scene,image,point,facing):
+    """Treat the road graph as a proposal. Measure the floor beneath the parked scooter."""
+    from Field.sa_carriage import seed
+    centre=np.asarray(point,dtype='d')+[0.,0.,1.565]
+    z=seed(scene,[centre],facing)[0]
+    if not np.isfinite(z)or abs(z-centre[2])>.44:return
+    centre[2]=z
+    for side,turn in ((0.,0.),(0.,-.08),(0.,.08),(-.24,-.08),(.24,.08)):
+        eye=centre+side*bearing(facing-math.pi*.5)
+        yaw=angle(facing+turn)
+        for i,w in enumerate((352,288,384)):
+            r=alignment(scene,image,eye,yaw,TILT,w)
+            if not valid(r,i!=0):break
+            dx=np.asarray(r['shift'])
+            if abs(dx[4])>.014 or np.linalg.norm(dx[:3])>.46:break
+            eye=eye+dx[:3]
+            yaw=angle(yaw+dx[3])
+            if abs(eye[2]-z)>.14 or xy(eye,point)>.52 or abs(angle(yaw-facing))>.25:break
+        else:
+            if r['sectors']<3 or np.linalg.norm(dx[:3])>.060 or abs(dx[3])>.010:continue
+            return eye,yaw,r
+
+def ground_seat(page,cam,scene,image,point,facing,stamp,origin):
+    proposal=ground_pose(scene,image,point,facing)
+    if not proposal:return
+    eye,yaw,first=proposal
+    page.wait_for_timeout(114)
+    t,im=cam.get()
+    if not .105<=t-stamp<=2.5:return
+    r=alignment(scene,im,eye,yaw,TILT,448)
+    if not valid(r,True) or r['sectors']<3:return
+    if np.linalg.norm(r['shift'][:3])>.075 or abs(r['shift'][3])>.014:return
+    rider=Rider(scene,eye,yaw)
+    if not rider.update(im,t-origin,set()):return
+    if xy(rider.eye,eye)>.095 or abs(angle(rider.yaw-yaw))>.018:return
+    rider.last.update(parked='wheel surface',firstInliers=first['inliers'],checkInliers=r['inliers'],
+                      interval=scale(t-stamp),eyeHeightOverride=scale(eye[2]-point[2]-1.5))
+    return rider
+
 def stopped(cam,scene,origin,point,facing):
     proposal=wide_seat(scene,cam.observed,point,facing)
     if not proposal:return

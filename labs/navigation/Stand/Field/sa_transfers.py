@@ -146,8 +146,11 @@ def traverse(page,cam,v,line,route,name,video):
                 if valid(match,True)and np.linalg.norm(match['shift'][:3])<.09:break
             else:
                 if getattr(cam,'observed',None) is None:continue
-                from Field.sa_parking import stopped
-                bike=stopped(cam,v.scene,origin,line.p[0],facing)
+                from Field.sa_parking import stopped,ground_seat
+                bike=None
+                if hasattr(getattr(cam,'strips',None),'advance'):
+                    bike=ground_seat(page,cam,v.scene,im,line.p[0],facing,t,origin)
+                if bike is None:bike=stopped(cam,v.scene,origin,line.p[0],facing)
                 if bike is None:continue
             break
         else:
