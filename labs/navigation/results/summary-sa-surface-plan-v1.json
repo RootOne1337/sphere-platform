@@ -1,0 +1,250 @@
+{
+  "tag": "sa-surface-plan-v1",
+  "plan": [
+    {
+      "id": "surface-range-a-03",
+      "start": [
+        -1850.311207045493,
+        -1372.798579488279,
+        53.35324478149414
+      ],
+      "light": [
+        7,
+        9
+      ],
+      "density": "dense",
+      "nearby": 77,
+      "yaw": -2.0833,
+      "optics": 1,
+      "previous": 223.309,
+      "surface": "road",
+      "site": 3
+    },
+    {
+      "id": "surface-range-b-03",
+      "start": [
+        -1850.311207045493,
+        -1372.798579488279,
+        53.35324478149414
+      ],
+      "light": [
+        13,
+        1
+      ],
+      "density": "dense",
+      "nearby": 77,
+      "yaw": -2.0833,
+      "optics": 1,
+      "previous": 223.309,
+      "surface": "road",
+      "site": 3
+    },
+    {
+      "id": "surface-range-c-03",
+      "start": [
+        -1850.311207045493,
+        -1372.798579488279,
+        53.35324478149414
+      ],
+      "light": [
+        18,
+        4
+      ],
+      "density": "dense",
+      "nearby": 77,
+      "yaw": -2.0833,
+      "optics": 1,
+      "previous": 223.309,
+      "surface": "road",
+      "site": 3
+    },
+    {
+      "id": "surface-range-d-03",
+      "start": [
+        -1850.311207045493,
+        -1372.798579488279,
+        53.35324478149414
+      ],
+      "light": [
+        23,
+        8
+      ],
+      "density": "dense",
+      "nearby": 77,
+      "yaw": -2.0833,
+      "optics": 1,
+      "previous": 223.309,
+      "surface": "road",
+      "site": 3
+    },
+    {
+      "id": "surface-factor-a-02",
+      "start": [
+        -2024.3109685072093,
+        -1309.6149465022315,
+        61.31041717529297
+      ],
+      "light": [
+        13,
+        1
+      ],
+      "density": "dense",
+      "nearby": 73,
+      "yaw": -2.5406,
+      "optics": 1,
+      "previous": 185.1164,
+      "surface": "road",
+      "site": 2
+    },
+    {
+      "id": "surface-factor-b-02",
+      "start": [
+        -2024.3109685072093,
+        -1309.6149465022315,
+        61.31041717529297
+      ],
+      "light": [
+        13,
+        9
+      ],
+      "density": "dense",
+      "nearby": 73,
+      "yaw": -2.5406,
+      "optics": 1,
+      "previous": 185.1164,
+      "surface": "road",
+      "site": 2
+    },
+    {
+      "id": "surface-factor-c-02",
+      "start": [
+        -2024.3109685072093,
+        -1309.6149465022315,
+        61.31041717529297
+      ],
+      "light": [
+        23,
+        1
+      ],
+      "density": "dense",
+      "nearby": 73,
+      "yaw": -2.5406,
+      "optics": 1,
+      "previous": 185.1164,
+      "surface": "road",
+      "site": 2
+    },
+    {
+      "id": "surface-factor-d-02",
+      "start": [
+        -2024.3109685072093,
+        -1309.6149465022315,
+        61.31041717529297
+      ],
+      "light": [
+        23,
+        9
+      ],
+      "density": "dense",
+      "nearby": 73,
+      "yaw": -2.5406,
+      "optics": 1,
+      "previous": 185.1164,
+      "surface": "road",
+      "site": 2
+    },
+    {
+      "id": "surface-range-b-04",
+      "start": [
+        -915.10043481978,
+        1972.1309943321114,
+        43.79460906982422
+      ],
+      "light": [
+        18,
+        4
+      ],
+      "density": "dense",
+      "nearby": 67,
+      "yaw": 1.9475,
+      "optics": 1,
+      "previous": 135.1126,
+      "surface": "road",
+      "site": 4
+    },
+    {
+      "id": "surface-factor-a-01",
+      "start": [
+        -2718.721506248071,
+        -718.5314379567229,
+        7.5311279296875
+      ],
+      "light": [
+        23,
+        9
+      ],
+      "density": "dense",
+      "nearby": 69,
+      "yaw": -1.2503,
+      "optics": 1,
+      "previous": 156.9748,
+      "surface": "road",
+      "site": 1
+    }
+  ],
+  "sources": [
+    {
+      "baseline": "range-a-03",
+      "plan_sha256": "a654eed7ae55c124f3398523f932957a47f47445fbb3a98094c539e842cf4d7f",
+      "surface_control": false
+    },
+    {
+      "baseline": "range-b-03",
+      "plan_sha256": "308e54774243c2722807e8a7cbcb43175b128dd58630e8e23af77e2fc7d79dda",
+      "surface_control": false
+    },
+    {
+      "baseline": "range-c-03",
+      "plan_sha256": "1e7e59836e435c9e8d2c93ba9ab991b5807192f8d17128e5bfa3b6d5f1ea97ff",
+      "surface_control": false
+    },
+    {
+      "baseline": "range-d-03",
+      "plan_sha256": "8939e0cbe3f58c3c7b448e4f7a4b30b40c864456a29d88639cb11a0c485da439",
+      "surface_control": false
+    },
+    {
+      "baseline": "factor-a-02",
+      "plan_sha256": "c4f28993a800266a0f5622b8e502c8fc1a96008b68a1744eeb936d10bff078fa",
+      "surface_control": false
+    },
+    {
+      "baseline": "factor-b-02",
+      "plan_sha256": "282aeab16b309a831ec9d09cdfbcd513372b93907c9d930d7a38213ced14494f",
+      "surface_control": false
+    },
+    {
+      "baseline": "factor-c-02",
+      "plan_sha256": "ed7a89a1cb5355fefb189b0fb3465666bf33072c01bb556a3c9bbd997e5479da",
+      "surface_control": false
+    },
+    {
+      "baseline": "factor-d-02",
+      "plan_sha256": "d4c71905bd884ea85e32e38f5ea5356e9c34039577538f69eda7fc00f8c6e87e",
+      "surface_control": false
+    },
+    {
+      "baseline": "range-b-04",
+      "plan_sha256": "308e54774243c2722807e8a7cbcb43175b128dd58630e8e23af77e2fc7d79dda",
+      "surface_control": true
+    },
+    {
+      "baseline": "factor-a-01",
+      "plan_sha256": "c4f28993a800266a0f5622b8e502c8fc1a96008b68a1744eeb936d10bff078fa",
+      "surface_control": true
+    }
+  ],
+  "baseline_water": "39674696c10d7a07330d5686ee5011dd7e50c7c3adb44283d2ba67eea6a484b3",
+  "row": 188,
+  "limits": "Diagnostic re-capture. Reuse starts and weather from completed cohorts. The first eight inputs were all black there. Last two are exterior controls. No effect on first-pass totals."
+}

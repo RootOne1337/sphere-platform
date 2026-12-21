@@ -67,8 +67,9 @@ def register():
     if spec['revision']!=REV or spec['tag']!=TAG or len(spec['plan'])!=24:raise ValueError('Campaign identity')
     return spec['plan']
 
-def camera_only(job,cam_class=Camera):
+def camera_only(job,cam_class=Camera,*,surface=False):
     name=job['id']
+    if surface!=name.startswith('surface-'):raise ValueError('Surface diagnostics require a unique namespace')
     if (NATIVE/f'{name}-truth.json').exists():
         if read(NATIVE/f'{name}-truth.json')['source']!=digest(NATIVE/f'{name}-ring.npz'):raise ValueError('Source changed')
         return
@@ -80,7 +81,7 @@ def camera_only(job,cam_class=Camera):
     setup=preset()[0]
     setup.update(scenario('regions',fixture,*job['light'],traffic_test=True)[0])
     obs=Observer()
-    with run('range',overlay=setup,observe=obs,bone=True,materials=Ground())as page:
+    with run('range',overlay=setup,observe=obs,bone=True,materials=Ground(),surface=surface)as page:
         page.keyboard.press('F8',delay=78);page.wait_for_timeout(800)
         select_lens(page,1);cam=cam_class(page)
         cam.get();tic=time.perf_counter()
@@ -89,7 +90,7 @@ def camera_only(job,cam_class=Camera):
         save_packet(name,frames,stamps,dt,obs,tic)
         print('CAPTURED',name,dt,len(frames),flush=True)
 
-def capture_all(lo=0,end=24,*,spec=CONFIG,cam_class=Camera):
+def capture_all(lo=0,end=24,*,spec=CONFIG,cam_class=Camera,surface=False):
     jobs=register()if spec==CONFIG else read(spec)['plan']
     tag=read(spec)['tag']
     problems=RUNS/(tag+'-capture-issues.json')
@@ -98,7 +99,7 @@ def capture_all(lo=0,end=24,*,spec=CONFIG,cam_class=Camera):
         if shutil.disk_usage(HOME).free<15*2**30:raise RuntimeError('Free space below 15 GiB')
         count=sum(1 for entry in issues if entry['id']==j['id'])
         while count<2:
-            try:camera_only(j,cam_class)
+            try:camera_only(j,cam_class,surface=surface)
             except (TimeoutError,ValueError)as exc:
                 count+=1
                 issues.append(dict(id=j['id'],attempt=count,reason=str(exc)[:180],phase='capture'))
