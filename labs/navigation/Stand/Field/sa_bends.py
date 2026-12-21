@@ -15,17 +15,19 @@ from contextlib import closing
 def fragment(line,start,end):
     return Arc([line.at(q)for q in np.linspace(start,end,1+math.ceil((end-start)/.45))])
 
-def conduct(name,s=1091.,length=116.,smooth=True):
+def conduct(name,s=1091.,length=116.,smooth=True,trip='delivery-u',hour=15,adjust=None):
     path=NATIVE/(name+'.json')
-    if not re.fullmatch('[a-z0-9-]+',name)or path.exists():raise ValueError(name)
+    if not re.fullmatch('[a-z0-9-]+',name)or path.exists()or not re.fullmatch('delivery-[a-z0-9-]+',trip):raise ValueError(name)
     setup=preset()[0]
-    course=ramp('delivery-u',s)
-    setup.update(scenario('bend',course,15,1,traffic_test=True)[0])
-    source=read(NATIVE/'delivery-u.json');base=Arc(source['path'])
-    plan=fragment(base,s,s+length);meta=dict(axis=source['meta']['axis'])
+    course=ramp(trip,s)
+    setup.update(scenario('bend',course,hour,1,traffic_test=True)[0])
+    source=read(NATIVE/(trip+'.json'));base=Arc(source['path'])
+    if s<0 or length<25. or s+22.>=base.total:raise ValueError('Invalid section')
+    plan=fragment(base,s,min(base.total,s+length));meta=dict(axis=source['meta']['axis'],source=trip)
     with road_nav() as mesh:
         network=Streets(mesh);inspected(network,plan,meta)
         line=checked(network,plan,meta,[])if smooth else plan
+        if adjust:line=adjust(network,line,meta)
     p=np.asarray(line.p)
     low=p.min(0);high=p.max(0)
     obs=Observer()
@@ -58,10 +60,22 @@ def conduct(name,s=1091.,length=116.,smooth=True):
                 if isinstance(v,np.generic):row[k]=v.item()
         write(path,data)
     result=grade(data)
-    result.update(trace=digest(path),section=True,smoothing=meta.get('smoothing'),clearance=meta['clearance'])
+    result.update(trace=digest(path),section=True,source=trip,smoothing=meta.get('smoothing'),clearance=meta['clearance'])
     result['audit']=inspect(name,expected=result['trace'])
     if result['audit']['centrePaint']['overlap']>0:result['arrived']=False
     result.update(recoveries=[r['recovered']for r in rows if 'recovered'in r])
     save('sa-'+name,result)
     print(name,result['arrived'],phase,meta.get('smoothing'),result['crossTrack'],result['audit']['centrePaint'],flush=True)
-if __name__=='__main__':conduct(sys.argv[1],smooth='--original'not in sys.argv)
+if __name__=='__main__':
+    import argparse
+    args=argparse.ArgumentParser()
+    args.add_argument('name')
+    args.add_argument('--original',action='store_true')
+    args.add_argument('--source',default='delivery-u')
+    args.add_argument('--start',type=float,default=1091.)
+    args.add_argument('--length',type=float,default=116.)
+    args.add_argument('--hour',type=int,default=15)
+    args.add_argument('--reserve',action='store_true')
+    opts=args.parse_args()
+    from Field.sa_buffer import improve
+    conduct(opts.name,opts.start,opts.length,not opts.original,opts.source,opts.hour,improve if opts.reserve else None)

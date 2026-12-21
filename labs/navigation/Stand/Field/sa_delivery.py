@@ -66,8 +66,10 @@ def live_command(page,cam,bank,name,roads,nav,surface,vehicles,goals,video):
             path,line,meta=roads.solve(nav,surface,origin.tolist(),vehicles,goals)
             from Field.sa_clearance import inspected
             from Field.sa_smooth import checked
+            from Field.sa_buffer import improve
             inspected(roads,line,meta)
             line=checked(roads,line,meta,goals[:-1])
+            line=improve(roads,line,meta,goals[:-1])
             path['legs'][1].update(path=line.p,length=line.total)
         else:path,line,meta=dispatch(nav,surface,roads,origin.tolist(),vehicles,goals)
         if hasattr(bank,'scene'):
