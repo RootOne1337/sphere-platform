@@ -7,7 +7,7 @@
     "CURRENT_ENTRYPOINT": 8,
     "DATED_EVIDENCE": 521,
     "DESIGN_SPECIFICATION": 91,
-    "OPERATING_GUIDE": 93,
+    "OPERATING_GUIDE": 94,
     "PROJECT_POLICY": 7,
     "SUPPORTING_DOCUMENT": 7
   },
@@ -2454,6 +2454,10 @@
     },
     {
       "file": "labs/navigation/README.md",
+      "role": "OPERATING_GUIDE"
+    },
+    {
+      "file": "labs/navigation/records/INDEX.md",
       "role": "OPERATING_GUIDE"
     },
     {
