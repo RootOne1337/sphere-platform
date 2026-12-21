@@ -7,6 +7,9 @@
 !/missions/
 !/missions/coverage-v1.json
 !/missions/demo-v1.json
+!/missions/walk-preview-v1.json
+!/missions/walk-short-v1.json
+!/missions/walk-town-v1.json
 !/Stand/
 !/Stand/*.py
 !/Stand/*.html

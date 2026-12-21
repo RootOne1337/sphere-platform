@@ -1,0 +1,249 @@
+{
+  "rows": [
+    {
+      "name": "walk-approach",
+      "seconds": 0.6301,
+      "steps": 1,
+      "plan": {
+        "time": 0.63,
+        "length": 11.0,
+        "marks": [
+          0.0,
+          11.000000000000208
+        ],
+        "direct": true,
+        "snap": [
+          0.38,
+          0.38
+        ]
+      }
+    },
+    {
+      "name": "walk-surveya",
+      "seconds": 0.9683,
+      "steps": 9,
+      "plan": {
+        "time": 0.8694,
+        "length": 1199.2918,
+        "read": 1,
+        "new": 0,
+        "marks": [
+          0.0,
+          154.8322682914772,
+          244.90135772792203,
+          417.1004311047592,
+          513.5878486562693,
+          638.0376886228064,
+          815.1314212938155,
+          952.2667314279738,
+          1055.712412941204,
+          1199.2918222565327
+        ],
+        "support": 0.0269,
+        "detours": 1,
+        "centre": [
+          2300.0,
+          -2100.0,
+          20.0
+        ],
+        "warm": true,
+        "contacts": {
+          "warm": true,
+          "saved": true,
+          "count": 184335,
+          "valid": 183621,
+          "sha": "e50ae1fddf74bc72e8fe0df984e60fb89981c95f6839df30fa122230cd552ef2",
+          "conflicts": 7,
+          "admitted": 183618
+        },
+        "totalSeconds": 0.9676
+      }
+    },
+    {
+      "name": "walk-surveyb",
+      "seconds": 0.5688,
+      "steps": 3,
+      "plan": {
+        "time": 0.4967,
+        "length": 1211.536,
+        "read": 0,
+        "new": 0,
+        "marks": [
+          0.0,
+          332.71914111487877,
+          900.6567649542072,
+          1211.5359959716889
+        ],
+        "support": 0.022,
+        "detours": 0,
+        "centre": [
+          -2700.0,
+          900.0,
+          12.0
+        ],
+        "warm": true,
+        "contacts": {
+          "warm": true,
+          "saved": true,
+          "count": 142619,
+          "valid": 138801,
+          "sha": "a3696bb9b9be9e65065d1fc4c786e075199fa54b0bfa6385ff6f58a2b41c5105",
+          "conflicts": 95,
+          "admitted": 138800
+        },
+        "totalSeconds": 0.5682
+      }
+    },
+    {
+      "name": "walk-surveyc",
+      "seconds": 2.3029,
+      "steps": 5,
+      "plan": {
+        "time": 2.2324,
+        "length": 1316.9806,
+        "read": 2,
+        "new": 4,
+        "marks": [
+          0.0,
+          260.84383014945445,
+          534.2726954320244,
+          735.8913095772738,
+          1096.8155712171863,
+          1316.9805953088264
+        ],
+        "support": 0.0219,
+        "detours": 3,
+        "centre": [
+          -300.0,
+          500.0,
+          12.0
+        ],
+        "warm": true,
+        "contacts": {
+          "warm": true,
+          "saved": true,
+          "count": 140732,
+          "valid": 138966,
+          "sha": "3cecc50228868e4a5b3504e8409096d2c05b4297d58696c6464820d1603c3a38",
+          "conflicts": 134,
+          "admitted": 138966
+        },
+        "totalSeconds": 2.3023
+      }
+    },
+    {
+      "name": "walk-surveyd",
+      "seconds": 0.4031,
+      "steps": 2,
+      "plan": {
+        "time": 0.3778,
+        "length": 1175.8943,
+        "read": 0,
+        "new": 0,
+        "marks": [
+          0.0,
+          660.6757171345292,
+          1175.894341339244
+        ],
+        "support": 0.0111,
+        "detours": 0,
+        "centre": [
+          1300.0,
+          1100.0,
+          20.0
+        ],
+        "warm": true,
+        "contacts": {
+          "warm": true,
+          "saved": true,
+          "count": 39802,
+          "valid": 38910,
+          "sha": "01a0c2276be5bf14bec6b06ee9e01f5d819fffd5d946ad684a190a6e4805e48f",
+          "conflicts": 0,
+          "admitted": 38910
+        },
+        "totalSeconds": 0.4027
+      }
+    },
+    {
+      "name": "walk-surveye",
+      "seconds": 1.7566,
+      "steps": 9,
+      "plan": {
+        "time": 1.716,
+        "length": 1081.5472,
+        "read": 4,
+        "new": 2,
+        "marks": [
+          0.0,
+          141.82201483300855,
+          248.2856354313352,
+          377.5363016861625,
+          453.11911173564965,
+          604.978905813204,
+          747.9543254285066,
+          852.8301867287357,
+          969.4635823682565,
+          1081.5472266933577
+        ],
+        "support": 0.0146,
+        "detours": 2,
+        "centre": [
+          -2900.0,
+          2300.0,
+          12.0
+        ],
+        "warm": true,
+        "contacts": {
+          "warm": true,
+          "saved": true,
+          "count": 60445,
+          "valid": 59723,
+          "sha": "24a569100feee2f54b407fee2bd1d618f0780c4f6e6171963cd6e7c10d396409",
+          "conflicts": 17,
+          "admitted": 59722
+        },
+        "totalSeconds": 1.756
+      }
+    },
+    {
+      "name": "walk-surveyf",
+      "seconds": 2.5233,
+      "steps": 4,
+      "plan": {
+        "time": 2.3925,
+        "length": 1444.4267,
+        "read": 65,
+        "new": 3,
+        "marks": [
+          0.0,
+          396.30259838127927,
+          741.7869751781461,
+          1092.1960582370439,
+          1444.4267061115825
+        ],
+        "support": 0.0338,
+        "detours": 13,
+        "centre": [
+          500.0,
+          1300.0,
+          12.0
+        ],
+        "warm": true,
+        "contacts": {
+          "warm": true,
+          "saved": true,
+          "count": 230330,
+          "valid": 226183,
+          "sha": "3508733ed834ed54a6228b66727859ac193e9a24309a918b61f7026d90029cb7",
+          "conflicts": 347,
+          "admitted": 226164
+        },
+        "totalSeconds": 2.5222
+      }
+    }
+  ],
+  "source": "c121513403e73279b158bc57dc277fc4e0581ae02507f0bfa021624effbcc275",
+  "static": "d3263bc17e9bb565c63ac7fd0ef7b9459a4942e0e9d5b5980df27e934d1128d3",
+  "limits": "Stationary coordinate planner test only with the known start. No images, actor control or arrival."
+}

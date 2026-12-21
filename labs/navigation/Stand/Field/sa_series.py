@@ -11,18 +11,29 @@ from Field.sa_kerbs import inputs
 
 
 def checked(value):
-    if not isinstance(value,dict)or not {'name','site'}<=set(value):
-        raise ValueError('Each request needs a new id and one offline site')
-    if set(value)-{'name','site','hour','weather','go','registered','video'}:
+    if not isinstance(value,dict)or 'name'not in value:raise ValueError('Each request needs a new id')
+    walk=value.get('mode','scooter')=='walk'
+    if walk:
+        if set(value)-{'name','mode','spawn','hour','weather','go','video'}or not {'spawn','go'}<=set(value):
+            raise ValueError('Walking requires a spawn and ordered coordinates')
+    elif (value.get('mode','scooter')!='scooter'or 'site'not in value or
+          set(value)-{'name','site','hour','weather','go','registered','video','mode'}):
         raise ValueError('Unexpected command field')
     key=value['name']
-    if not isinstance(key,str)or not re.fullmatch('delivery-[a-z]{1,14}',key):raise ValueError('Bad request id')
-    site=value['site']
+    pattern='walk-'if walk else'delivery-'
+    if not isinstance(key,str)or not re.fullmatch(pattern+'[a-z]{1,14}',key):raise ValueError('Bad request id')
+    site=value.get('site',0)
     hour=value.get('hour',12)
     weather=value.get('weather',1)
     if any(type(n)is not int for n in (site,hour,weather))or not(0<=site<48 and 0<=hour<24 and 0<=weather<20):
         raise ValueError('Bad fixture, hour or weather')
     if any(type(value.get(k,False))is not bool for k in ('registered','video')):raise ValueError('Bad switch')
+    if walk:
+        spawn=value['spawn']
+        if (not isinstance(spawn,list)or len(spawn)!=4 or
+            not all(type(a)in (float,int)and abs(a)<10000. and math.isfinite(a)for a in spawn)
+            or abs(spawn[3])>360.):
+            raise ValueError('Expected [x,y,z,heading_degrees] for the offline scene')
     if 'go'in value:
         if value.get('registered'):raise ValueError('Choose manual coordinates or a registered route')
         goals=value['go']
@@ -32,7 +43,8 @@ def checked(value):
     for goal in goals:
         if not isinstance(goal,list)or len(goal)!=3 or not all(type(a)in (float,int)and abs(a)<10000. and math.isfinite(a) for a in goal):
             raise ValueError('Expected finite [x,y,z] points')
-    return dict(name=key,zone=site,hour=hour,weather=weather,goals=goals,video=value.get('video',False))
+    scene=dict(spawn=spawn)if walk else dict(zone=site)
+    return dict(name=key,hour=hour,weather=weather,goals=goals,video=value.get('video',False),**scene)
 
 
 def validate(group,items,drive):
@@ -64,19 +76,25 @@ def run(group,items,drive=False):
         for job in jobs:
             name=job['name']
             start=time.perf_counter()
-            desc=dict(name=name,site=job['zone'],hour=job['hour'],weather=job['weather'],arrived=False,planned=False)
+            foot='spawn'in job
+            desc=dict(name=name,mode='walk'if foot else'scooter',site=job.get('zone'),hour=job['hour'],weather=job['weather'],arrived=False,planned=False)
             try:
                 if shutil.disk_usage(HOME).free<(8 if job['video']else 3)*2**30:
                     raise ValueError('Insufficient free space on the lab drive')
-                row=delivery(**job,world=True,network=True,crossings=True,damped=True,strips=True,
-                             compact=True,resources=resources,prepare_only=not drive,exterior=True,paced=True)
+                if foot:
+                    from Field.sa_walk_command import walk
+                    row=walk(**job,resources=resources,prepare_only=not drive)
+                    if drive:desc.update(verifiedPavement=row['verifiedPavement'])
+                else:
+                    row=delivery(**job,world=True,network=True,crossings=True,damped=True,strips=True,
+                                 compact=True,resources=resources,prepare_only=not drive,exterior=True,paced=True)
                 if drive:
                     desc.update(arrived=row['arrived'],planned=True,reason=row['reason'],visits=len(row['visits']),
                                 fix=row['timeToFix'],ready=row['seed']['prepared'],first=row['commandToMove'],
                                 error=row['initialError'],report=digest(RESULTS/f'summary-sa-{name}.json'))
                 else:
                     desc.update(planned=True,fix=row['seed']['fromFirstFrame'],ready=row['wall'],error=row['error'],plan=row)
-            except ValueError as ex:
+            except (TimeoutError,ValueError) as ex:
                 desc.update(reason=str(ex)[:250])
                 evidence=NATIVE/f'{name}-reject.json'
                 if evidence.exists():desc.update(rejected=digest(evidence))
