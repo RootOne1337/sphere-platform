@@ -26,7 +26,7 @@ class Axis:
         side=np.sign((r*normals).sum(1))*np.sqrt(err2[idx,j])
         return side,self.s[j]+u
 
-def score(ref,a):
+def score(ref,a,*,projector=None):
     axis=Axis(ref)
     right=np.column_stack((np.sin(a[:,4]),-np.cos(a[:,4])))
     forward=np.column_stack((np.cos(a[:,4]),np.sin(a[:,4])))
@@ -36,7 +36,7 @@ def score(ref,a):
         for y in (-half_length,0,half_length):
             poses.append(poses[0]+x*right+y*forward)
     all_points=np.vstack(poses)
-    rows=[axis.audit(all_points[j:j+640]) for j in range(0,len(all_points),640)]
+    rows=[projector(axis,all_points)] if projector else [axis.audit(all_points[j:j+640]) for j in range(0,len(all_points),640)]
     lateral=np.hstack([r[0]for r in rows]).reshape(len(poses),-1)
     along=np.hstack([r[1]for r in rows])[:len(a)]
     ds=np.diff(a[:,7],prepend=0.)

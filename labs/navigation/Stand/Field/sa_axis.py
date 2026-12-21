@@ -21,11 +21,13 @@ def inspect(name,*,expected=None):
     for t,key,state in data['keys']:
         if key in ['a','d']:a[s[:,0]>=t,10]=state*(1 if key=='a'else-1)
     ref=Arc(r['road']);axis=Axis(ref)
-    shape=axis_score(ref,a)
+    from Field.sa_passage import Passage
+    projector=Passage(axis,a[:,1:3])
+    shape=axis_score(ref,a,projector=projector)
     side=np.c_[np.sin(a[:,4]),-np.cos(a[:,4])]
     fwd=np.c_[np.cos(a[:,4]),np.sin(a[:,4])]
     points=[a[:,1:3]+x*side+y*fwd for x in (-HALF,0.,HALF)for y in (-BIKE['size'][1]/2,0,BIKE['size'][1]/2)]
-    chunks=[axis.audit(p[j:j+400])for p in points for j in range(0,len(s),400)]
+    chunks=[projector(axis,p)for p in points]
     dist,st=[np.hstack([p[i]for p in chunks]).reshape(9,-1) for i in [0,1]]
     u=survey['s']
     indices=np.clip(np.rint((st-u[0])/(u[1]-u[0])).astype(int),0,len(u)-1)

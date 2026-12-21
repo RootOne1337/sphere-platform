@@ -283,7 +283,10 @@ def grade(data):
         with road_nav() as nav:road,survey=audit(data,nav)
         # Actor centre approximates the bike centre here. The camera is not the chassis.
         trace=np.zeros((len(x),8));trace[:,1:3]=a;trace[:,4]=x[:,8];trace[:,7]=dist
-        out['paint']=paint_inspection(trace,Arc(road['road']),road['sections'],survey)
+        from Field.sa_passage import Passage
+        from Field.axis_audit import Axis
+        ref=Arc(road['road'])
+        out['paint']=paint_inspection(trace,ref,road['sections'],survey,projector=Passage(Axis(ref),a))
     return out
 
 def trial(name,label='outer-long',start=0.,metres=90.,video=False):

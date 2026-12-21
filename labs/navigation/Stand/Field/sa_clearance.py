@@ -1,7 +1,8 @@
 """Check a plan against the local mesh and paint, including nine points on the scooter."""
 from Field import *
 from Field.outer import inspect as paint_inspection,Axis
-from Field.sa_checks import lateral as batch_lateral,supported,samples,reference
+from Field.sa_passage import Passage
+from Field.sa_checks import supported,samples,reference
 from Field.scooter import BIKE,HALF
 
 def shape(network,ride,meta):
@@ -11,6 +12,7 @@ def shape(network,ride,meta):
     track[:,1:3]=positions[:,:2]
     track[:,4]=h;track[:,7]=t
     signed=np.diff(np.unwrap(h))*180/math.pi
+    batch_lateral=Passage(Axis(ref),positions,complete=True)
     paint=paint_inspection(track,ref,meta['axis']['sections'],survey,projector=batch_lateral)
     axis=Axis(ref)
     along=np.c_[np.cos(h),np.sin(h),np.zeros(n)]

@@ -5,7 +5,8 @@ driving surface is never filled or inferred from the planned direction.
 """
 from Field import *
 from Field.arc import Arc
-from Field.sa_checks import samples,reference,supported,lateral
+from Field.sa_passage import Passage
+from Field.sa_checks import samples,reference,supported
 from Field.sa_clearance import shape,passes,Axis,BIKE,HALF
 from Field.sa_solids import volumes
 from Field.lanes import level
@@ -26,9 +27,10 @@ def covered(mesh,p,front,right):
         good[ids]=supported(mesh,q)
     return good
 
-def paint_bound(streets,meta,xyz):
+def paint_bound(streets,meta,xyz,track,take):
     ref,survey=reference(streets,meta)
-    offset,s=lateral(Axis(ref),xyz)
+    axis=Axis(ref)
+    offset,s=Passage(axis,track)(axis,xyz,take=take)
     u=survey['s']
     j=np.rint((s-u[0])/(u[1]-u[0])).astype(int).clip(0,len(u)-1)
     return offset-np.where(survey['centerKnown'][j],np.maximum(0.,survey['axis'][j]),0.)
@@ -67,7 +69,7 @@ def alternatives(streets,ride,meta):
         valid=covered(mesh,flat,along[idx],right[idx])
         subset=np.flatnonzero(valid)
         if not len(subset):return
-        valid[subset]=paint_bound(streets,meta,flat[subset])>=HALF+.62
+        valid[subset]=paint_bound(streets,meta,flat[subset],p,idx[subset])>=HALF+.62
         matrix=valid.reshape(len(block),-1)
         if not matrix.any(1).all():return
         common=np.flatnonzero(matrix.all(0))
