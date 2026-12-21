@@ -53,9 +53,9 @@ class RemoteInputMethodService : InputMethodService() {
                     RemoteKeyboardCommand.Operation.COMPOSE -> connection.setComposingText(checkNotNull(command.text), 1).also { if (it) service.compositionOwner = owner }
                     RemoteKeyboardCommand.Operation.FINISH, RemoteKeyboardCommand.Operation.RESET -> connection.finishComposingText().also { service.compositionOwner = null }
                     RemoteKeyboardCommand.Operation.DELETE_BACKWARD -> if (!connection.getSelectedText(0).isNullOrEmpty()) connection.commitText("",1)
-                        else connection.deleteSurroundingTextInCodePoints(1, 0)
+                        else deleteCharacter(connection, backward = true)
                     RemoteKeyboardCommand.Operation.DELETE_FORWARD -> if (!connection.getSelectedText(0).isNullOrEmpty()) connection.commitText("",1)
-                        else connection.deleteSurroundingTextInCodePoints(0, 1)
+                        else deleteCharacter(connection, backward = false)
                     else -> return@withContext RemoteKeyboardAdapter.Result.UNAVAILABLE
                 }
                 if (accepted) RemoteKeyboardAdapter.Result.ACCEPTED else RemoteKeyboardAdapter.Result.UNKNOWN
@@ -68,4 +68,25 @@ class RemoteInputMethodService : InputMethodService() {
             runCatching { service.currentInputConnection?.finishComposingText() != false }.getOrDefault(false)
         }
     }
+}
+
+/** Before Android 7 the IME counts UTF-16 code units. Never leave a lone surrogate. */
+internal fun deleteCharacter(connection: android.view.inputmethod.InputConnection, backward: Boolean): Boolean {
+    if (android.os.Build.VERSION.SDK_INT >= 24) {
+        return connection.deleteSurroundingTextInCodePoints(if (backward) 1 else 0, if (backward) 0 else 1)
+    }
+    val text = (if (backward) connection.getTextBeforeCursor(2, 0) else connection.getTextAfterCursor(2, 0))
+        ?: return false
+    val length = adjacentCharCount(text, backward)
+    if (length == 0) return false
+    return if (backward) connection.deleteSurroundingText(length, 0) else connection.deleteSurroundingText(0, length)
+}
+
+internal fun adjacentCharCount(text: CharSequence, backward: Boolean): Int {
+    if (text.isEmpty()) return 0
+    val i = if (backward) text.lastIndex else 0
+    if (!text[i].isSurrogate()) return 1
+    val start = if (backward) i - 1 else i
+    return if (start >= 0 && start + 1 < text.length &&
+        Character.isSurrogatePair(text[start], text[start + 1])) 2 else 0
 }
