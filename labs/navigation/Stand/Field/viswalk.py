@@ -109,18 +109,18 @@ def walk_camera(nav,camera,observer,guide,marks,hz,limit_s):
         cacheWait=stats(observer.cache_wait),overBudget=int((ev[:,9]>1./hz).sum()))
     return trace,events,summary
 
-def run_trial(name,weather,tag,hz=3,width=288,duration=0,seed=5,camera_factory=Camera):
+def run_trial(name,weather,tag,hz=3,width=288,duration=0,seed=5,camera_factory=Camera,bank=None,detector=cold):
     guide,marks,spawn=load_course(name)
     start=Pose(spawn[:3].tolist(),float(spawn[3]))
     tilt=float(np.random.default_rng(seed).uniform(-.165,-.08))
     print(name,weather,tag,'hz',hz,'width',width,flush=True)
-    bank=Spectrum()
+    if bank is None:bank=Spectrum()
     with walking_mesh()as nav,viewer()as page:
         camera=camera_factory(page,weather,start,tilt)
         t=time.perf_counter()
         images=[camera.pixels(-i*math.pi/4)for i in range(8)]
         sweep_time=time.perf_counter()-t
-        fix,scene,initial=cold(bank,images)
+        fix,scene,initial=detector(bank,images)
         print('cold',initial['accepted'],initial['total'],'sweep',round(sweep_time,3),'load',camera.reloads[0]['seconds'],flush=True)
         record=dict(route=name,condition=weather,detector=initial,captureTime=scale(sweep_time),
                     observerWidth=width,loadIndex=scale(bank.init),seed=seed,camera=camera_factory.__name__)
