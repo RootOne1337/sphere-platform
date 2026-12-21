@@ -29,10 +29,11 @@ class CrashHandlerTest {
             assertNotSame("CrashHandler must wrap Android's handler", platformHandler, installed)
             installed!!.uncaughtException(
                 Thread.currentThread(),
-                IllegalStateException("crash-handler-regression-marker"),
+                IllegalStateException("crash-handler-regression-marker apiKey=hidden-test-value"),
             )
 
             assertTrue(crashFile.readText().contains("crash-handler-regression-marker"))
+            assertTrue(!crashFile.readText().contains("hidden-test-value"))
             assertTrue("the platform handler must still terminate/report the process", delegated)
         } finally {
             Thread.setDefaultUncaughtExceptionHandler(previous)

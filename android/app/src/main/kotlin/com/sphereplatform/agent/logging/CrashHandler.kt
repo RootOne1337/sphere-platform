@@ -66,7 +66,7 @@ object CrashHandler {
                 append("\n\n")
             }
 
-            appendCrash(crashFile, entry.toByteArray(Charsets.UTF_8))
+            appendCrash(crashFile, DiagnosticFilter.clean(entry).toByteArray(Charsets.UTF_8))
         } catch (_: Exception) {
             // Если даже запись крашлога не удалась — ничего не делаем,
             // нельзя бросать исключение из UncaughtExceptionHandler.

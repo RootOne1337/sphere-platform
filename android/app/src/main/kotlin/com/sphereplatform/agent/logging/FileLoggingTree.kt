@@ -37,7 +37,7 @@ class FileLoggingTree @Inject constructor(
     companion object {
         internal const val MAX_FILE_SIZE = 512 * 1024L
         private const val MAX_FILE_COUNT = 5
-        // Count AND bytes are bounded: at most 4 MiB of encoded queued payload.
+        // Count AND bytes are bounded: at most 1 MiB of encoded queued payload.
         private const val MAX_QUEUE_SIZE = 256
         private const val MAX_QUEUE_BYTES = 1024 * 1024
         private const val MAX_ENTRY_BYTES = 16 * 1024
@@ -114,7 +114,7 @@ class FileLoggingTree @Inject constructor(
             if (trace != null) append('\n').append(trace.text)
             append('\n')
         }
-        val encoded = boundedEntry(entry, message.length > MAX_ENTRY_BYTES ||
+        val encoded = boundedEntry(DiagnosticFilter.clean(entry), message.length > MAX_ENTRY_BYTES ||
             tagPart.length > 512 || trace?.truncated == true)
         // Never wait for disk I/O. Prefer the newest diagnostic evidence on
         // overflow; serializing producers prevents their eviction/offers racing.
@@ -173,7 +173,8 @@ class FileLoggingTree @Inject constructor(
                 // A missing/unreadable file must not hide other retained logs.
             }
         }
-        return chunks.asReversed().joinToString("")
+        // Also filter retained records written by older versions.
+        return DiagnosticFilter.clean(chunks.asReversed().joinToString(""))
     }
 
     /**

@@ -140,6 +140,17 @@ class FileLoggingTreeTest {
     }
 
     @Test
+    fun `credentials are removed before an entry enters the disk queue`() {
+        stopWriter()
+        tree.i("failure api_key=synthetic-secret")
+        val queue = FileLoggingTree::class.java.getDeclaredField("queue")
+            .apply { isAccessible = true }.get(tree) as java.util.concurrent.LinkedBlockingQueue<*>
+        val line = (queue.single() as ByteArray).toString(Charsets.UTF_8)
+        assertTrue("failure" in line)
+        assertFalse("synthetic-secret" in line)
+    }
+
+    @Test
     fun `blocked writer retains newest evidence within a one MiB queue budget`() {
         stopWriter()
         repeat(1000) { tree.i("queued-$it " + "Я🚗".repeat(4000)) }

@@ -6,6 +6,7 @@ import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.sphereplatform.agent.BuildConfig
 import com.sphereplatform.agent.logging.CrashHandler
+import com.sphereplatform.agent.logging.DiagnosticDebugTree
 import com.sphereplatform.agent.logging.FileLoggingTree
 import com.sphereplatform.agent.service.ServiceWatchdog
 import com.sphereplatform.agent.service.BootRecoveryJobService
@@ -49,7 +50,7 @@ class SphereApp : Application(), Configuration.Provider {
         // Always plant file tree first so logs are never lost
         Timber.plant(fileLoggingTree)
         if (BuildConfig.DEBUG) {
-            Timber.plant(Timber.DebugTree())
+            Timber.plant(DiagnosticDebugTree())
         }
 
         // Persist this independent boot path BEFORE optional WorkManager setup.

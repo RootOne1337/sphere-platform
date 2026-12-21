@@ -81,9 +81,9 @@ class LogcatCollector @Inject constructor() {
         reader.join(1_000)
         if (reader.isAlive) throw IOException("logcat output reader did not finish")
         readFailure.get()?.let { throw IOException("Could not read logcat output", it) }
-        String(output.get() ?: ByteArray(0), Charsets.UTF_8)
+        DiagnosticFilter.clean(String(output.get() ?: ByteArray(0), Charsets.UTF_8))
     }.getOrElse { e ->
-        val msg = "LogcatCollector: failed to read logcat — ${e.message}"
+        val msg = "LogcatCollector: failed to read logcat — ${e.javaClass.simpleName}"
         Timber.w(e, msg)
         msg
     }

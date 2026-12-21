@@ -13,6 +13,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.sphereplatform.agent.logging.CrashHandler
+import com.sphereplatform.agent.logging.DiagnosticFilter
 import com.sphereplatform.agent.logging.FileLoggingTree
 import com.sphereplatform.agent.logging.LogcatCollector
 import com.sphereplatform.agent.provisioning.InstanceRegistrationGuard
@@ -184,7 +185,7 @@ class LogUploadWorker @AssistedInject constructor(
                 loggingTree.readRecentWebSocketLifecycleLogs(32 * 1024),
             )
 
-            val logs = capUtf8Tail(buildString {
+            val logs = capUtf8Tail(DiagnosticFilter.clean(buildString {
                 append("=== FILE LOGS ===\n")
                 append(fileLogs)
                 append("\n=== SPHERE LOGCAT ===\n")
@@ -195,7 +196,8 @@ class LogUploadWorker @AssistedInject constructor(
                 append(crashSnapshot?.text ?: "No persisted uncaught crash record")
                 append("\n=== FILE LOGGER HEALTH ===\n")
                 append("dropped_entries_total=${loggingTree.getDroppedEntryCount()} counter_scope=process\n")
-            })
+                append("write_errors_total=${loggingTree.writeErrorCount()} counter_scope=process\n")
+            }))
 
             val body = logs.toRequestBody("text/plain; charset=utf-8".toMediaType())
             for ((routeIndex, route) in routes.withIndex()) {

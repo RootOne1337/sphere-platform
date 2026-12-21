@@ -276,11 +276,23 @@ class LogUploadWorkerTest {
     @Test fun `queue overflow count reaches authenticated diagnostics even with oversized logcat`() = runTest {
         prepareUploadCredentials()
         every { loggingTree.getDroppedEntryCount() } returns 744L
+        every { loggingTree.writeErrorCount() } returns 12L
         every { logcatCollector.collectSphereOnly(lines = 300) } returns "x".repeat(600 * 1024)
         assertEquals(Result.success(), worker().doWork())
         val body = Buffer().also { requests.single().body!!.writeTo(it) }.readByteArray()
         assertTrue(body.size <= 480 * 1024)
         assertTrue(body.toString(Charsets.UTF_8).contains("dropped_entries_total=744 counter_scope=process"))
+        assertTrue(body.toString(Charsets.UTF_8).contains("write_errors_total=12 counter_scope=process"))
+    }
+
+    @Test fun `old diagnostics are filtered before upload`() = runTest {
+        prepareUploadCredentials()
+        every { loggingTree.readRecentLogs(any()) } returns "recovered apiKey=sample-value"
+        every { logcatCollector.collectSphereOnly(lines = 300) } returns "Authorization: Bearer sample-value"
+        assertEquals(Result.success(), worker().doWork())
+        val body = Buffer().also { requests.single().body!!.writeTo(it) }.readUtf8()
+        assertTrue(body.contains("recovered"))
+        assertTrue(!body.contains("sample-value"))
     }
 
     private fun prepareUploadCredentials(routes: List<String> = listOf("https://management.test")) {
