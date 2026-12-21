@@ -36,7 +36,9 @@ def record(page,name):
     path=NATIVE/(name+'.webm')
     with path.open('wb')as io:
         page.expose_function('saLocalChunk',lambda s:io.write(base64.b64decode(s)))
-        page.evaluate(CAPTURE.replace('8000000','14000000'),'saLocalChunk')
+        script=getattr(page,'_sphere_record',None)
+        if script is not None:del page._sphere_record
+        page.evaluate(script or CAPTURE.replace('8000000','14000000'),'saLocalChunk')
         try:yield
         finally:page.evaluate('()=>window.sphereStopVideo()')
 

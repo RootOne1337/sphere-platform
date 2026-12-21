@@ -145,7 +145,11 @@ def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,
             from Field import sa_strip_ncc
             sa_strip_ncc.preload()
             cam.strips=sa_strip_ncc
+        if video:
+            from Field.sa_capture_ready import prepare as prepare_capture
+            capture_setup=prepare_capture(page)
         data,clock=live_command(page,cam,bank,name,roads,nav,surface,positions,goals,video)
+        if video:data['seed'].update(captureSetup=capture_setup)
         if damped:data['seed'].update(response=cam.damping.sha)
         data['seed'].update(metre=metre,parallel=fast,roadTexture=strips,correctedRows=bank.metre.rebound if split else 0)
         if compact:data['seed'].update(singleMap=bank.load)
