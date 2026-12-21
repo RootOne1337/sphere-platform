@@ -11,6 +11,7 @@ from Field.sa_focus import plane,unique,order_set,LAT,MID,FINE,spaced,ring,grid
 from Field.sa_separation import clear_body,confirm,volumes
 from Field.sa_twins import twins,challenge
 from Field.sa_landmarks import verify as objects
+from Field.sa_relief import verify as relief
 
 def channels(x):
     dark,mid,bright=np.percentile(x,[10.,50.,90.])
@@ -71,6 +72,7 @@ class AllWeather(Global):
     def evidence(self,sw,out):
         if out.get('hold')and clear_body(out):confirm(self.scene,sw,out)
         if not out['accept']:objects(self.scene,sw,out)
+        if not out['accept']:relief(self.scene,sw,out)
         if out.get('accept'):challenge(self.scene,sw,out)
     def supplement(self,sw):return prepare(self,sw)
     def rank(self,sw,data,src):return ranking(self.scene,sw,data,src)
