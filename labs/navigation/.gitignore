@@ -20,6 +20,8 @@
 !/Stand/Field/*.cl
 !/Stand/Field/*.md
 !/Stand/Field/appearance-v1.npz
+!/Stand/Field/camera-expanded-v1.npz
+!/Stand/Field/camera-angular-v1.npz
 !/records/
 !/records/*.md
 !/results/
