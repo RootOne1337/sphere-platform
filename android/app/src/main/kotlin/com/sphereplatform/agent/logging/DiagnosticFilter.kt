@@ -13,7 +13,7 @@ internal object DiagnosticFilter {
     // Drop the rest of the affected line, including quoted values containing
     // whitespace, embedded separators and multiple credentials in one URL.
     private val secret = Pattern.compile(
-        """(?i)(?:\bBearer[ \t]+|(?:https?|wss?)://[^\s/@]+@|""" +
+        """(?i)(?:\bBearer[ \t]+|[?&]key=|(?:https?|wss?)://[^\s/@]+@|""" +
             """(?<![a-z0-9])(?:authorization|cookie|api[-_]?key|(?:access|refresh|id)?[-_]?token|""" +
             """(?:enrollment|enroll|private|preshared)[-_]?key|password|passphrase|client[-_]?secret)""" +
             """["']?[ \t]*[:=])[^\r\n]*""",

@@ -1,6 +1,7 @@
 package com.sphereplatform.agent.workers
 
 import android.content.Context
+import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
 import java.time.ZonedDateTime
@@ -15,7 +16,9 @@ internal class LogUploadCooldown(
     private val elapsedTime: () -> Long = SystemClock::elapsedRealtime,
     private val bootCount: () -> Int = {
         try {
-            Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
+            if (Build.VERSION.SDK_INT >= 24) {
+                Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
+            } else -1
         } catch (_: SecurityException) {
             -1
         }

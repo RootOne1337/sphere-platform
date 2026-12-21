@@ -10,6 +10,7 @@ class DiagnosticFilterTest {
             "auth failed Bearer example-secret",
             "wss://user:example-secret@unit.invalid/stream",
             "https://unit.invalid/?api_key=example-secret",
+            "sphere://enroll?server=unit.invalid&key=example-secret",
             "X-Api-Key: example-secret",
             "privateKey = example-secret",
             "PresharedKey=example-secret",

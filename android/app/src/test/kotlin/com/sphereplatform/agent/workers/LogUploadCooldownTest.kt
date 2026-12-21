@@ -20,6 +20,16 @@ class LogUploadCooldownTest {
         RuntimeEnvironment.getApplication(), { wall }, { elapsed }, { boot },
     )
 
+    @Test fun unknownBootCounterUsesTheBoundedWallClockDeadline() {
+        boot = -1
+        assertTrue(cooldown().record("no-counter", "120"))
+        elapsed += 180_000
+        wall += 119_999
+        assertTrue(cooldown().isActive("no-counter"))
+        wall++
+        assertFalse(cooldown().isActive("no-counter"))
+    }
+
     @Test fun `deadline is shared across worker recreation and unaffected by same boot wall change`() {
         assertTrue(cooldown().record("device-A", "900"))
         wall += 3_600_000
