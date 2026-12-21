@@ -25,6 +25,7 @@ internal object AppVpnEnvelope {
     @Synchronized fun expiresAt(operation: UUID): Long =
         (store().getCreationDate(PREFIX + operation)?.time ?: throw VpnPreparationException("vpn_recipient_unavailable")) + 300000
     @Synchronized fun recipient(operation: UUID): ByteArray {
+        if (android.os.Build.VERSION.SDK_INT < 23) throw VpnPreparationException("vpn_keystore_api_23_required")
         try {
             val keys = store(); val alias = PREFIX + operation
             val now = System.currentTimeMillis()

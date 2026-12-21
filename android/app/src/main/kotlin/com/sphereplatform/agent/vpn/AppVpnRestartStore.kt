@@ -32,6 +32,7 @@ internal class AndroidVpnRestartCipher(private val packageName: String) : VpnRes
     private val alias = "sphere_app_vpn_restart_v1"
     private val aad get() = (packageName + ":vpn-restart-v1").toByteArray(Charsets.UTF_8)
     @Synchronized private fun key(create: Boolean): SecretKey {
+        if (android.os.Build.VERSION.SDK_INT < 23) throw VpnPreparationException("vpn_keystore_api_23_required")
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         if (store.containsAlias(alias)) return store.getKey(alias, null) as SecretKey
         if (!create) throw VpnPreparationException("vpn_restart_key_unavailable")
@@ -126,7 +127,7 @@ internal object AppVpnAutoStart {
     const val RESTORE = "com.sphereplatform.agent.vpn.RESTORE_AFTER_BOOT"
     fun hasState(context: Context): Boolean {
         return try {
-            if (!BuildConfig.APP_SCOPED_VPN_CANARY || VpnProcessIdentity.isVpnProcess(context)) return false
+            if (android.os.Build.VERSION.SDK_INT < 23 || !BuildConfig.APP_SCOPED_VPN_CANARY || VpnProcessIdentity.isVpnProcess(context)) return false
             val directory = File(context.filesDir, "app-vpn-v1")
             if (File(directory, "restart.disabled").exists() || File(directory, "restart.disabled.bak").exists()) return false
             File(directory, "restart.enc").exists() || File(directory, "restart.enc.bak").exists()

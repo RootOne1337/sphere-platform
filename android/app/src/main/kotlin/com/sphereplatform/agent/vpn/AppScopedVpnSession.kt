@@ -39,7 +39,8 @@ internal class AndroidScopedTunPlatform(private val service: VpnService) : Scope
             if (Build.VERSION.SDK_INT >= 29) service.isLockdownEnabled else Settings.Secure.getInt(service.contentResolver, "always_on_vpn_lockdown", 0) != 0
         } catch (_: Exception) { throw VpnPreparationException("vpn_lockdown_unverified") }
         if (lockdown) throw VpnPreparationException("vpn_lockdown_conflicts_with_control_bypass")
-        val manager = service.getSystemService(ConnectivityManager::class.java)
+        val manager = androidx.core.content.ContextCompat.getSystemService(service, ConnectivityManager::class.java)
+            ?: throw VpnPreparationException("vpn_network_service_unavailable")
         if (manager.allNetworks.any { manager.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true }) throw VpnPreparationException("vpn_other_network_active")
         val fresh = AppTrafficSelectionResolver.resolve(AppTrafficSelection(config.apps.packages,
             mode = config.apps.mode, killSwitch = config.apps.mode, ipv6 = config.apps.ipv6),

@@ -1,5 +1,7 @@
 package com.sphereplatform.agent.vpn
 
+import com.sphereplatform.agent.compat.awaitExit
+import com.sphereplatform.agent.compat.terminate
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -61,9 +63,9 @@ class KillSwitchManager @Inject constructor(
     private fun iptables(args: String) {
         val process = Runtime.getRuntime().exec(arrayOf("su", "-c", "iptables $args"))
         // FIX C1: timeout — предотвращаем бесконечное зависание при stuck su-процессе
-        val finished = process.waitFor(ROOT_CMD_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        val finished = process.awaitExit(ROOT_CMD_TIMEOUT_SECONDS, TimeUnit.SECONDS)
         if (!finished) {
-            process.destroyForcibly()
+            process.terminate()
             Timber.e("iptables $args → TIMEOUT after ${ROOT_CMD_TIMEOUT_SECONDS}s — процесс убит")
             return
         }

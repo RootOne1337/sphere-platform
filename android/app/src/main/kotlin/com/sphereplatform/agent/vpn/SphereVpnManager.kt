@@ -1,5 +1,7 @@
 package com.sphereplatform.agent.vpn
 
+import com.sphereplatform.agent.compat.awaitExit
+import com.sphereplatform.agent.compat.terminate
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -80,7 +82,11 @@ class SphereVpnManager @Inject constructor(
 
     private fun checkTunnelInterface(): Boolean {
         return try {
-            val cm = context.getSystemService(ConnectivityManager::class.java)
+            val cm = androidx.core.content.ContextCompat.getSystemService(context, ConnectivityManager::class.java) ?: return false
+            if (android.os.Build.VERSION.SDK_INT < 23) {
+                @Suppress("DEPRECATION")
+                return cm.allNetworks.any { cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true }
+            }
             val activeNetwork = cm.activeNetwork ?: return false
             val caps = cm.getNetworkCapabilities(activeNetwork) ?: return false
             caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
@@ -114,9 +120,9 @@ class SphereVpnManager @Inject constructor(
         val stderr = process.errorStream.bufferedReader().use {
             it.readText().take(MAX_OUTPUT_CHARS)
         }
-        val finished = process.waitFor(ROOT_CMD_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        val finished = process.awaitExit(ROOT_CMD_TIMEOUT_SECONDS, TimeUnit.SECONDS)
         if (!finished) {
-            process.destroyForcibly()
+            process.terminate()
             Timber.e("Root command timed out after ${ROOT_CMD_TIMEOUT_SECONDS}s: $command")
             return ShellResult(-1, stdout, "TIMEOUT: process killed after ${ROOT_CMD_TIMEOUT_SECONDS}s")
         }

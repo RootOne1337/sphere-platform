@@ -44,6 +44,12 @@ class AppScopedVpnClient @Inject constructor(@ApplicationContext private val con
     private val pending = ConcurrentHashMap<String, CompletableDeferred<AppVpnSnapshot>>()
     private val current = MutableStateFlow<AppVpnSnapshot?>(null)
     internal val snapshots = current.asStateFlow()
+
+    /** A permission grant alone does not warrant spinning up a second process. */
+    internal fun hasLocalState(): Boolean = AppVpnAutoStart.hasState(context) || runCatching {
+        val directory = java.io.File(context.filesDir, "app-vpn-v1")
+        java.io.File(directory, "guard.json").isFile || java.io.File(directory, "guard.json.bak").isFile
+    }.getOrDefault(true)
     @Volatile private var remote: IBinder? = null
     private var readiness: CompletableDeferred<IBinder>? = null
     private var connection: ServiceConnection? = null
@@ -70,6 +76,7 @@ class AppScopedVpnClient @Inject constructor(@ApplicationContext private val con
     } else null
 
     internal suspend fun request(payload: JsonObject): AppVpnSnapshot = withContext(Dispatchers.IO) {
+        if (android.os.Build.VERSION.SDK_INT < 23) throw VpnPreparationException("vpn_keystore_api_23_required")
         if (!BuildConfig.APP_SCOPED_VPN_CANARY || VpnProcessIdentity.isVpnProcess(context)) throw VpnPreparationException("vpn_provider_not_enabled")
         val text = payload.toString()
         val command = AppVpnCommand.parse(text)

@@ -89,9 +89,11 @@ class AppScopedVpnService : VpnService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (!BuildConfig.APP_SCOPED_VPN_CANARY) { stopSelf(); return START_NOT_STICKY }
-        val manager = getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(NotificationChannel(CHANNEL, "VPN выбранных приложений", NotificationManager.IMPORTANCE_LOW))
-        val notification = NotificationCompat.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_sphere)
+        if (Build.VERSION.SDK_INT >= 26) {
+            val manager = getSystemService(NotificationManager::class.java)
+            manager.createNotificationChannel(NotificationChannel(CHANNEL, "VPN выбранных приложений", NotificationManager.IMPORTANCE_LOW))
+        }
+        val notification = NotificationCompat.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_status_sphere)
             .setContentTitle("Sphere · VPN приложений").setContentText("Управление Sphere работает вне туннеля")
             .setOngoing(true).setOnlyAlertOnce(true).build()
         if (Build.VERSION.SDK_INT >= 34) startForeground(NOTIFICATION, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
@@ -228,7 +230,8 @@ class AppScopedVpnService : VpnService() {
                         AppTunnelReceipt(command.sessionId.toString(), "DISCONNECTED_CONFIRMED", null)
                     }
                     runtime = null; prepared = null; preparedCommand = null; activeId = null
-                    stopForeground(STOP_FOREGROUND_REMOVE); stopSelf()
+                    androidx.core.app.ServiceCompat.stopForeground(this@AppScopedVpnService, androidx.core.app.ServiceCompat.STOP_FOREGROUND_REMOVE)
+                    stopSelf()
                     state
                 }
                 else -> throw VpnPreparationException("vpn_action_unsupported")
