@@ -1,0 +1,88 @@
+{
+  "metres": 1079.4112,
+  "samples": 17446,
+  "spacing": 0.34,
+  "halfWidth": 0.21,
+  "rays": 52338,
+  "missing": 0,
+  "gapLength": 0.0,
+  "highSteps": 0,
+  "heightJump": {
+    "min": 0.0,
+    "p50": 0.0,
+    "p90": 0.0,
+    "p95": 0.0001,
+    "p99": 0.0002,
+    "max": 0.1032
+  },
+  "centre": {
+    "metres": {
+      "footpath": 1078.0513,
+      "other": 1.3599,
+      "paving": 0.0,
+      "road": 0.0,
+      "unsupported": 0.0,
+      "overlap": 0.0,
+      "confirmed": 1078.0513
+    },
+    "segments": {
+      "footpath": 3171,
+      "other": 4
+    },
+    "blocked": 11,
+    "roadSamples": [],
+    "uncertainSamples": [
+      316.17,
+      316.51,
+      316.85,
+      317.19
+    ]
+  },
+  "left": {
+    "metres": {
+      "footpath": 1076.3515,
+      "other": 3.0597,
+      "paving": 0.0,
+      "road": 0.0,
+      "unsupported": 0.0,
+      "overlap": 0.0,
+      "confirmed": 1076.3515
+    },
+    "segments": {
+      "footpath": 3166,
+      "other": 9
+    },
+    "blocked": 0,
+    "roadSamples": [],
+    "uncertainSamples": [
+      126.47,
+      316.51,
+      316.85,
+      317.19,
+      317.53,
+      317.87,
+      318.21,
+      425.64
+    ]
+  },
+  "right": {
+    "metres": {
+      "footpath": 1079.4112,
+      "paving": 0.0,
+      "road": 0.0,
+      "other": 0.0,
+      "unsupported": 0.0,
+      "overlap": 0.0,
+      "confirmed": 1079.4112
+    },
+    "segments": {
+      "footpath": 3175
+    },
+    "blocked": 18,
+    "roadSamples": [],
+    "uncertainSamples": []
+  },
+  "trace": "553f0109b7b1eca10ea09b2a1d9cf319a349e2cfe0e0bc759d677e7d509b43bc",
+  "id": "journey-i",
+  "scope": "Centreline and 21 cm margins. Static floor and materials, no assertion about Android. Intervals are classified conservatively by the weakest sample."
+}

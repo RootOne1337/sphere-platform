@@ -1,0 +1,2160 @@
+{
+  "revision": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "version": "0.22.0",
+  "runs": [
+    {
+      "id": "live-block-1-10-day",
+      "result": "arrived",
+      "route": "block-1-10",
+      "preset": "day",
+      "seed": 7301,
+      "camera": "Camera",
+      "cold": {
+        "accepted": true,
+        "capture": 1.4956,
+        "fix": 2.9738,
+        "index": 13.3692,
+        "total": 4.4694,
+        "candidates": 1
+      },
+      "trace": "a7b498990e247a2edbbe3d0bbc151b044ef478a94765cf60e9dee6bb8c859a60",
+      "kind": "walk",
+      "duration": 772.0667,
+      "metres": 1197.749,
+      "tickCount": 23163,
+      "stops": 10,
+      "visited": 10,
+      "stopError": 0.0895,
+      "farthest": 369.6532,
+      "endpoint": 329.1374,
+      "maxSpeed": 1.6321,
+      "finalSpeed": 0.0,
+      "observationHash": "269ceab495e7991e169578e4f26912cfcaf5a474a6d7381e52743849a60187a7",
+      "feedbackHz": 3,
+      "images": 2317,
+      "matched": 2317,
+      "holds": 0,
+      "p95Frame": 0.0279,
+      "worstFrame": 0.9296,
+      "late": 11,
+      "errXY": {
+        "min": 0.0,
+        "p50": 0.0038,
+        "p90": 0.0104,
+        "p95": 0.0123,
+        "p99": 0.0148,
+        "max": 0.0181
+      },
+      "errYaw": {
+        "min": 0.0,
+        "p50": 0.0096,
+        "p90": 0.0256,
+        "p95": 0.0315,
+        "p99": 0.0458,
+        "max": 0.0936
+      },
+      "errZ": {
+        "min": 0.0,
+        "p50": 0.0008,
+        "p90": 0.0021,
+        "p95": 0.0026,
+        "p99": 0.0037,
+        "max": 0.0058
+      },
+      "firstLoad": 6.5558,
+      "groundTruthInController": false,
+      "footing": {
+        "rays": 69489,
+        "missingRays": 0,
+        "highSteps": 0,
+        "gapLength": 0.0
+      },
+      "material": {
+        "pavement": 1197.74
+      },
+      "crossingFaults": null,
+      "planner": 2.0094,
+      "coldToPlan": 6.4788,
+      "atlasArrival": true,
+      "title": "Жилой квартал"
+    },
+    {
+      "id": "live-block-14-4-night",
+      "result": "arrived",
+      "route": "block-14-4",
+      "preset": "night",
+      "seed": 7314,
+      "camera": "Camera",
+      "cold": {
+        "accepted": true,
+        "capture": 1.2404,
+        "fix": 6.761,
+        "index": 13.3692,
+        "total": 8.0014,
+        "candidates": 3
+      },
+      "trace": "b59320a0e5a478ca34aff53943ac739eb665f4934b83fb53e237b5f8b8feb533",
+      "kind": "walk",
+      "duration": 783.0333,
+      "metres": 1209.6973,
+      "tickCount": 23492,
+      "stops": 4,
+      "visited": 4,
+      "stopError": 0.0901,
+      "farthest": 667.8969,
+      "endpoint": 667.8969,
+      "maxSpeed": 1.6321,
+      "finalSpeed": 0.0,
+      "observationHash": "5b43c1feef7836aca3624b4ec5969d1e9f3c975f0556db8d49719b59b89098f4",
+      "feedbackHz": 3,
+      "images": 2350,
+      "matched": 2350,
+      "holds": 0,
+      "p95Frame": 0.0273,
+      "worstFrame": 0.8558,
+      "late": 9,
+      "errXY": {
+        "min": 0.0,
+        "p50": 0.0043,
+        "p90": 0.0111,
+        "p95": 0.013,
+        "p99": 0.0158,
+        "max": 0.0206
+      },
+      "errYaw": {
+        "min": 0.0,
+        "p50": 0.0144,
+        "p90": 0.0358,
+        "p95": 0.0449,
+        "p99": 0.0615,
+        "max": 0.1168
+      },
+      "errZ": {
+        "min": 0.0,
+        "p50": 0.0012,
+        "p90": 0.0033,
+        "p95": 0.004,
+        "p99": 0.006,
+        "max": 0.0123
+      },
+      "firstLoad": 6.9315,
+      "groundTruthInController": false,
+      "footing": {
+        "rays": 70476,
+        "missingRays": 0,
+        "highSteps": 0,
+        "gapLength": 0.0
+      },
+      "material": {
+        "pavement": 1209.69
+      },
+      "crossingFaults": null,
+      "planner": 1.7587,
+      "coldToPlan": 9.7601,
+      "atlasArrival": true,
+      "title": "Западный район"
+    },
+    {
+      "id": "live-block-22-3-day",
+      "result": "arrived",
+      "route": "block-22-3",
+      "preset": "day",
+      "seed": 7322,
+      "camera": "Camera",
+      "cold": {
+        "accepted": true,
+        "capture": 2.0845,
+        "fix": 4.6868,
+        "index": 13.3692,
+        "total": 6.7713,
+        "candidates": 2
+      },
+      "trace": "39f821e5a92168dae6b1854ad9c6f8168395e21cdd7c8d9caf91a893894ce1b8",
+      "kind": "walk",
+      "duration": 756.6,
+      "metres": 1174.216,
+      "tickCount": 22699,
+      "stops": 3,
+      "visited": 3,
+      "stopError": 0.077,
+      "farthest": 799.4156,
+      "endpoint": 799.4156,
+      "maxSpeed": 1.6321,
+      "finalSpeed": 0.0,
+      "observationHash": "b403e6dfbb826c541c7464c6a829ea5c01de7e1d149077b502adc0d62edeecec",
+      "feedbackHz": 3,
+      "images": 2270,
+      "matched": 2270,
+      "holds": 0,
+      "p95Frame": 0.0312,
+      "worstFrame": 0.178,
+      "late": 0,
+      "errXY": {
+        "min": 0.0,
+        "p50": 0.0044,
+        "p90": 0.0112,
+        "p95": 0.0131,
+        "p99": 0.0156,
+        "max": 0.0192
+      },
+      "errYaw": {
+        "min": 0.0,
+        "p50": 0.0088,
+        "p90": 0.0224,
+        "p95": 0.0274,
+        "p99": 0.0358,
+        "max": 0.0497
+      },
+      "errZ": {
+        "min": 0.0,
+        "p50": 0.0018,
+        "p90": 0.0044,
+        "p95": 0.0055,
+        "p99": 0.0075,
+        "max": 0.0095
+      },
+      "firstLoad": 8.2175,
+      "groundTruthInController": false,
+      "footing": {
+        "rays": 68097,
+        "missingRays": 0,
+        "highSteps": 0,
+        "gapLength": 0.0
+      },
+      "material": {
+        "pavement": 1174.21
+      },
+      "crossingFaults": null,
+      "planner": 0.9064,
+      "coldToPlan": 7.6777,
+      "atlasArrival": true,
+      "title": "Открытая тропа"
+    },
+    {
+      "id": "live-block-2-6-fog",
+      "result": "arrived",
+      "route": "block-2-6",
+      "preset": "fog",
+      "seed": 7302,
+      "camera": "Camera",
+      "cold": {
+        "accepted": true,
+        "capture": 1.3184,
+        "fix": 2.8918,
+        "index": 5.7559,
+        "total": 4.2102,
+        "candidates": 1
+      },
+      "trace": "219c85d938aea70c2d92d05516f6a430b7f4935b823ae9ca8ce912010066d420",
+      "kind": "walk",
+      "duration": 934.6333,
+      "metres": 1383.3829,
+      "tickCount": 28040,
+      "stops": 6,
+      "visited": 6,
+      "stopError": 0.0893,
+      "farthest": 459.0345,
+      "endpoint": 459.0345,
+      "maxSpeed": 1.632,
+      "finalSpeed": 0.0,
+      "observationHash": "bae9543bed0575cd39de7a512f7fed6ffed4f331abf868206db3573f08ea27e6",
+      "feedbackHz": 3,
+      "images": 2804,
+      "matched": 2804,
+      "holds": 0,
+      "p95Frame": 0.032,
+      "worstFrame": 0.6719,
+      "late": 2,
+      "errXY": {
+        "min": 0.0,
+        "p50": 0.0041,
+        "p90": 0.0108,
+        "p95": 0.0126,
+        "p99": 0.0151,
+        "max": 0.0196
+      },
+      "errYaw": {
+        "min": 0.0,
+        "p50": 0.0109,
+        "p90": 0.0292,
+        "p95": 0.039,
+        "p99": 0.0602,
+        "max": 0.0839
+      },
+      "errZ": {
+        "min": 0.0,
+        "p50": 0.0007,
+        "p90": 0.002,
+        "p95": 0.0025,
+        "p99": 0.0036,
+        "max": 0.0164
+      },
+      "firstLoad": 9.3949,
+      "groundTruthInController": false,
+      "footing": {
+        "rays": 84120,
+        "missingRays": 0,
+        "highSteps": 0,
+        "gapLength": 0.0
+      },
+      "material": {
+        "pavement": 1382.16,
+        "untyped": 1.2
+      },
+      "crossingFaults": null,
+      "planner": 3.973,
+      "coldToPlan": 8.1832,
+      "atlasArrival": true,
+      "title": "Обход в тумане"
+    },
+    {
+      "id": "live-block-18-10-mobile-slot",
+      "result": "arrived",
+      "route": "block-18-10",
+      "preset": "mobile-slot",
+      "seed": 7318,
+      "camera": "Camera",
+      "cold": {
+        "accepted": true,
+        "capture": 1.6685,
+        "fix": 2.8873,
+        "index": 6.6071,
+        "total": 4.5558,
+        "candidates": 1
+      },
+      "trace": "6a9a9850803c889280a1534a5422b1cbad25f4d44af3daab3ce6b67efa0e9de7",
+      "kind": "walk",
+      "duration": 719.4333,
+      "metres": 1078.9302,
+      "tickCount": 21584,
+      "stops": 10,
+      "visited": 10,
+      "stopError": 0.0804,
+      "farthest": 731.3615,
+      "endpoint": 731.3615,
+      "maxSpeed": 1.6321,
+      "finalSpeed": 0.0,
+      "observationHash": "7b62525ab2cdfd879a89ca8a54067e8bbbca5ee40464f51a2ed9c717f60f317f",
+      "feedbackHz": 3,
+      "images": 2159,
+      "matched": 2159,
+      "holds": 0,
+      "p95Frame": 0.049,
+      "worstFrame": 0.4776,
+      "late": 7,
+      "errXY": {
+        "min": 0.0,
+        "p50": 0.0039,
+        "p90": 0.0106,
+        "p95": 0.0126,
+        "p99": 0.0154,
+        "max": 0.0471
+      },
+      "errYaw": {
+        "min": 0.0,
+        "p50": 0.0148,
+        "p90": 0.036,
+        "p95": 0.0433,
+        "p99": 0.0622,
+        "max": 0.1008
+      },
+      "errZ": {
+        "min": 0.0,
+        "p50": 0.001,
+        "p90": 0.0024,
+        "p95": 0.0029,
+        "p99": 0.0044,
+        "max": 0.0077
+      },
+      "firstLoad": 5.8964,
+      "groundTruthInController": false,
+      "footing": {
+        "rays": 64752,
+        "missingRays": 0,
+        "highSteps": 0,
+        "gapLength": 0.0
+      },
+      "material": {
+        "pavement": 1078.8,
+        "missing": 0.11
+      },
+      "crossingFaults": null,
+      "planner": 1.5545,
+      "coldToPlan": 6.1103,
+      "atlasArrival": true,
+      "title": "Десять целей в квартале"
+    },
+    {
+      "id": "live-block-4-5-mobile-slot",
+      "result": "arrived",
+      "route": "block-4-5",
+      "preset": "mobile-slot",
+      "seed": 7304,
+      "camera": "Camera",
+      "cold": {
+        "accepted": true,
+        "capture": 2.6291,
+        "fix": 6.5489,
+        "index": 6.6071,
+        "total": 9.178,
+        "candidates": 2
+      },
+      "trace": "b0fd42fbef3b784e9c6c638e1cdcf73724455dc016af9be968d4a4061ab1b497",
+      "kind": "walk",
+      "duration": 971.5667,
+      "metres": 1437.7351,
+      "tickCount": 29148,
+      "stops": 5,
+      "visited": 5,
+      "stopError": 0.0941,
+      "farthest": 606.4247,
+      "endpoint": 606.4247,
+      "maxSpeed": 1.632,
+      "finalSpeed": 0.0,
+      "observationHash": "3bdbf4a2afe2e8575f6679856f22b149648529b7576e67400d65b2ac8de339be",
+      "feedbackHz": 3,
+      "images": 2915,
+      "matched": 2915,
+      "holds": 0,
+      "p95Frame": 0.0441,
+      "worstFrame": 0.4476,
+      "late": 2,
+      "errXY": {
+        "min": 0.0,
+        "p50": 0.004,
+        "p90": 0.0105,
+        "p95": 0.0124,
+        "p99": 0.015,
+        "max": 0.0188
+      },
+      "errYaw": {
+        "min": 0.0,
+        "p50": 0.0166,
+        "p90": 0.0494,
+        "p95": 0.0613,
+        "p99": 0.0839,
+        "max": 0.1189
+      },
+      "errZ": {
+        "min": 0.0,
+        "p50": 0.0011,
+        "p90": 0.0026,
+        "p95": 0.0031,
+        "p99": 0.0044,
+        "max": 0.008
+      },
+      "firstLoad": 9.5761,
+      "groundTruthInController": false,
+      "footing": {
+        "rays": 87444,
+        "missingRays": 0,
+        "highSteps": 0,
+        "gapLength": 0.0
+      },
+      "material": {
+        "pavement": 1375.96,
+        "untyped": 61.49,
+        "missing": 0.26
+      },
+      "crossingFaults": null,
+      "planner": 1.8184,
+      "coldToPlan": 10.9964,
+      "atlasArrival": true,
+      "title": "Пять целей у дороги"
+    },
+    {
+      "id": "lane-outer-city-fog",
+      "result": "arrived",
+      "route": "outer-city",
+      "preset": "fog",
+      "seed": 613,
+      "camera": "CameraOnBike",
+      "cold": {
+        "accepted": true,
+        "capture": 1.2046,
+        "fix": 3.7046,
+        "index": 4.6106,
+        "total": 4.9092,
+        "candidates": 2
+      },
+      "trace": "b6e9f22b6d71e01c02e25ab896914c7dc8776e5d0a2a994d6ed691e6281199c9",
+      "kind": "ride",
+      "duration": 208.0,
+      "metres": 1540.2292,
+      "tickCount": 6241,
+      "stops": 10,
+      "visited": 10,
+      "stopError": 0.0779,
+      "farthest": 1201.9589,
+      "endpoint": 1201.9589,
+      "maxSpeed": 11.4686,
+      "finalSpeed": 0.0,
+      "observationHash": "6126372d741856668a3ed91bc4a28277ca2b635e443744d62dade8c18bcdf11e",
+      "feedbackHz": 6,
+      "images": 1249,
+      "matched": 1249,
+      "holds": 0,
+      "p95Frame": 0.0333,
+      "worstFrame": 0.0731,
+      "late": 0,
+      "errXY": {
+        "min": 0.0,
+        "p50": 0.0036,
+        "p90": 0.0179,
+        "p95": 0.0237,
+        "p99": 0.0343,
+        "max": 0.0826
+      },
+      "errYaw": {
+        "min": 0.0,
+        "p50": 0.0132,
+        "p90": 0.0354,
+        "p95": 0.0457,
+        "p99": 0.0647,
+        "max": 0.0867
+      },
+      "errZ": {
+        "min": 0.0,
+        "p50": 0.0016,
+        "p90": 0.0036,
+        "p95": 0.0044,
+        "p99": 0.0054,
+        "max": 0.0069
+      },
+      "firstLoad": 12.5198,
+      "groundTruthInController": false,
+      "bodyClearance": 0.8555,
+      "axisOverlap": 0.0,
+      "negative": 0.0,
+      "left": 3,
+      "right": 2,
+      "wrongTurns": [],
+      "steer": 17.0058,
+      "lean": 16.761,
+      "lat": 2.9543,
+      "goal": 0.0784,
+      "bearing": 0.6078,
+      "atlasArrival": true,
+      "title": "Перестроение в тумане"
+    },
+    {
+      "id": "depth-outer-long-day",
+      "result": "arrived",
+      "route": "outer-long",
+      "preset": "day",
+      "seed": 610,
+      "camera": "CameraOnBike",
+      "cold": {
+        "accepted": true,
+        "capture": 1.8028,
+        "fix": 4.9135,
+        "index": 12.9858,
+        "total": 6.7163,
+        "candidates": 2
+      },
+      "trace": "e47f0edd288524859cfeec79b961fda44b9014b7b5367bd258bf9d825f59d1aa",
+      "kind": "ride",
+      "duration": 109.7,
+      "metres": 1011.6488,
+      "tickCount": 3292,
+      "stops": 4,
+      "visited": 4,
+      "stopError": 0.1442,
+      "farthest": 867.9015,
+      "endpoint": 867.9015,
+      "maxSpeed": 11.4686,
+      "finalSpeed": 0.0,
+      "observationHash": "096275556b94e8ecfdcbbdd965aeec8df96645dd2ffdcdb1e6d421d0c67795e3",
+      "feedbackHz": 6,
+      "images": 659,
+      "matched": 659,
+      "holds": 0,
+      "p95Frame": 0.0348,
+      "worstFrame": 0.2306,
+      "late": 3,
+      "errXY": {
+        "min": 0.0001,
+        "p50": 0.0035,
+        "p90": 0.0185,
+        "p95": 0.0246,
+        "p99": 0.0339,
+        "max": 0.0378
+      },
+      "errYaw": {
+        "min": 0.0,
+        "p50": 0.016,
+        "p90": 0.0386,
+        "p95": 0.0463,
+        "p99": 0.0601,
+        "max": 0.0699
+      },
+      "errZ": {
+        "min": 0.0,
+        "p50": 0.0014,
+        "p90": 0.003,
+        "p95": 0.0036,
+        "p99": 0.0048,
+        "max": 0.0056
+      },
+      "firstLoad": 6.3312,
+      "groundTruthInController": false,
+      "bodyClearance": 7.0008,
+      "axisOverlap": 0.0,
+      "negative": 0.0,
+      "left": 0,
+      "right": 0,
+      "wrongTurns": [],
+      "steer": 2.4663,
+      "lean": 7.1701,
+      "lat": 1.2341,
+      "goal": 0.1444,
+      "bearing": 0.9492,
+      "atlasArrival": true,
+      "title": "Крайняя правая полоса"
+    },
+    {
+      "id": "proof-dock-1-fog",
+      "result": "arrived",
+      "route": "dock-1",
+      "preset": "fog",
+      "seed": 613,
+      "camera": "CameraOnBike",
+      "cold": {
+        "accepted": true,
+        "capture": 1.1876,
+        "fix": 3.6307,
+        "index": 4.6683,
+        "total": 4.8183,
+        "candidates": 2
+      },
+      "trace": "561f2ebea8eb35a29dd14b7bda11ca156eecfbd2596cd9fbdb802ca422bfff5f",
+      "kind": "ride",
+      "duration": 237.6667,
+      "metres": 1759.8405,
+      "tickCount": 7131,
+      "stops": 10,
+      "visited": 10,
+      "stopError": 0.1335,
+      "farthest": 1392.4353,
+      "endpoint": 1392.4353,
+      "maxSpeed": 11.441,
+      "finalSpeed": 0.0,
+      "observationHash": "1d3cf19b03c836677afdd50b479f522a3f7e3aa8ab95da369ea7c6a83b9d0c5a",
+      "feedbackHz": 6,
+      "images": 1427,
+      "matched": 1427,
+      "holds": 0,
+      "p95Frame": 0.0315,
+      "worstFrame": 0.0676,
+      "late": 0,
+      "errXY": {
+        "min": 0.0,
+        "p50": 0.0034,
+        "p90": 0.0146,
+        "p95": 0.0191,
+        "p99": 0.0278,
+        "max": 0.0545
+      },
+      "errYaw": {
+        "min": 0.0,
+        "p50": 0.0131,
+        "p90": 0.0391,
+        "p95": 0.0493,
+        "p99": 0.0735,
+        "max": 0.1217
+      },
+      "errZ": {
+        "min": 0.0,
+        "p50": 0.0017,
+        "p90": 0.0038,
+        "p95": 0.0045,
+        "p99": 0.0062,
+        "max": 0.0103
+      },
+      "firstLoad": 8.1975,
+      "groundTruthInController": false,
+      "bodyClearance": 0.862,
+      "axisOverlap": 0.0,
+      "negative": 0.0,
+      "left": 5,
+      "right": 4,
+      "wrongTurns": [],
+      "steer": 17.0621,
+      "lean": 17.0998,
+      "lat": 3.0176,
+      "goal": 0.0739,
+      "bearing": 0.37,
+      "atlasArrival": true,
+      "title": "Та же дорога по старой линии"
+    },
+    {
+      "id": "visual-city-day",
+      "result": "arrived",
+      "route": "quarter-material",
+      "preset": "day",
+      "seed": 5,
+      "camera": "Camera",
+      "cold": {
+        "accepted": true,
+        "capture": 2.4286,
+        "fix": 2.1538,
+        "index": 1.6502,
+        "total": 4.5824,
+        "candidates": 1
+      },
+      "trace": "c5a5eae558da250ce5f4a98eb2dae5e2bd01b261d587ccb31c6f3890c1193ca7",
+      "kind": "walk",
+      "duration": 1098.0667,
+      "metres": 1497.3711,
+      "tickCount": 32943,
+      "stops": 10,
+      "visited": 10,
+      "stopError": 0.0914,
+      "farthest": 311.703,
+      "endpoint": 0.0677,
+      "maxSpeed": 1.632,
+      "finalSpeed": 0.0,
+      "observationHash": "649b1ac45145e862d7ee67523846c0e9cdec639d2c728c7f322fa03dff81fe0e",
+      "feedbackHz": 3,
+      "images": 3295,
+      "matched": 3295,
+      "holds": 0,
+      "p95Frame": 0.0436,
+      "worstFrame": 0.799,
+      "late": 5,
+      "errXY": {
+        "min": 0.0,
+        "p50": 0.0033,
+        "p90": 0.0093,
+        "p95": 0.011,
+        "p99": 0.0138,
+        "max": 0.0588
+      },
+      "errYaw": {
+        "min": 0.0,
+        "p50": 0.0077,
+        "p90": 0.0209,
+        "p95": 0.027,
+        "p99": 0.046,
+        "max": 0.1218
+      },
+      "errZ": {
+        "min": 0.0,
+        "p50": 0.0008,
+        "p90": 0.0021,
+        "p95": 0.0025,
+        "p99": 0.0038,
+        "max": 0.0061
+      },
+      "firstLoad": 8.8397,
+      "groundTruthInController": false,
+      "footing": {
+        "rays": 98829,
+        "missingRays": 0,
+        "highSteps": 0,
+        "gapLength": 0.0
+      },
+      "material": {
+        "pavement": 1456.589,
+        "crossing": 40.685
+      },
+      "crossingFaults": 0,
+      "atlasArrival": true,
+      "title": "Квартал с возвратом"
+    },
+    {
+      "id": "visual-city-mixed",
+      "result": "arrived",
+      "route": "quarter-material",
+      "preset": "fog",
+      "seed": 9021,
+      "camera": "Mixed",
+      "cold": {
+        "accepted": true,
+        "capture": 1.4837,
+        "fix": 2.3739,
+        "index": 1.719,
+        "total": 3.8576,
+        "candidates": 1
+      },
+      "trace": "a7b9f8ca0062f6108e96adadea5cf91343771e103daa9b9874402b94452887b4",
+      "kind": "walk",
+      "duration": 1067.0333,
+      "metres": 1497.9134,
+      "tickCount": 32012,
+      "stops": 10,
+      "visited": 10,
+      "stopError": 0.0879,
+      "farthest": 311.7103,
+      "endpoint": 0.0707,
+      "maxSpeed": 1.7062,
+      "finalSpeed": 0.0,
+      "observationHash": "3e8bac11ad6bb0ffb3e5b73ae0c2c94e1458a6d316b3b021a1f3f67b785c9804",
+      "feedbackHz": 3,
+      "images": 3213,
+      "matched": 3197,
+      "holds": 36,
+      "p95Frame": 0.0435,
+      "worstFrame": 0.8035,
+      "late": 6,
+      "errXY": {
+        "min": 0.0,
+        "p50": 0.0089,
+        "p90": 0.0233,
+        "p95": 0.0275,
+        "p99": 0.0334,
+        "max": 0.0804
+      },
+      "errYaw": {
+        "min": 0.0,
+        "p50": 0.0074,
+        "p90": 0.0199,
+        "p95": 0.026,
+        "p99": 0.0488,
+        "max": 0.7567
+      },
+      "errZ": {
+        "min": 0.0,
+        "p50": 0.0008,
+        "p90": 0.0021,
+        "p95": 0.0026,
+        "p99": 0.004,
+        "max": 0.0073
+      },
+      "firstLoad": 9.3023,
+      "groundTruthInController": false,
+      "footing": {
+        "rays": 96036,
+        "missingRays": 0,
+        "highSteps": 0,
+        "gapLength": 0.0
+      },
+      "material": {
+        "pavement": 1457.172,
+        "crossing": 40.652
+      },
+      "crossingFaults": 0,
+      "atlasArrival": true,
+      "title": "Квартал с пропусками"
+    },
+    {
+      "id": "visual-steppe-fog",
+      "result": "arrived",
+      "route": "open-steppe-4",
+      "preset": "fog",
+      "seed": 109,
+      "camera": "Camera",
+      "cold": {
+        "accepted": true,
+        "capture": 0.8596,
+        "fix": 2.303,
+        "index": 1.8317,
+        "total": 3.1626,
+        "candidates": 1
+      },
+      "trace": "378f1b89fa29189e4f37807ee8dc293025473284c01ecbff5a8fc73cd0fc820b",
+      "kind": "walk",
+      "duration": 988.7,
+      "metres": 1572.1354,
+      "tickCount": 29662,
+      "stops": 4,
+      "visited": 4,
+      "stopError": 0.0764,
+      "farthest": 692.3497,
+      "endpoint": 0.0715,
+      "maxSpeed": 1.6321,
+      "finalSpeed": 0.0,
+      "observationHash": "73240ecc9b7c9a464936a365dd5e12122ccde42d1955ee4e362debf163526b8e",
+      "feedbackHz": 3,
+      "images": 2967,
+      "matched": 2967,
+      "holds": 0,
+      "p95Frame": 0.0289,
+      "worstFrame": 0.3657,
+      "late": 2,
+      "errXY": {
+        "min": 0.0,
+        "p50": 0.0043,
+        "p90": 0.0114,
+        "p95": 0.0133,
+        "p99": 0.0157,
+        "max": 0.0186
+      },
+      "errYaw": {
+        "min": 0.0,
+        "p50": 0.0084,
+        "p90": 0.0217,
+        "p95": 0.0262,
+        "p99": 0.0364,
+        "max": 0.0539
+      },
+      "errZ": {
+        "min": 0.0,
+        "p50": 0.0009,
+        "p90": 0.0024,
+        "p95": 0.0029,
+        "p99": 0.004,
+        "max": 0.0174
+      },
+      "firstLoad": 5.9609,
+      "groundTruthInController": false,
+      "footing": {
+        "rays": 88986,
+        "missingRays": 0,
+        "highSteps": 0,
+        "gapLength": 0.0
+      },
+      "material": {
+        "pavement": 1162.6,
+        "untyped": 409.53
+      },
+      "crossingFaults": null,
+      "atlasArrival": true,
+      "title": "Степь в тумане"
+    },
+    {
+      "id": "visual-steppe-mixed",
+      "result": "arrived",
+      "route": "open-steppe-10",
+      "preset": "night",
+      "seed": 125,
+      "camera": "Mixed",
+      "cold": {
+        "accepted": true,
+        "capture": 0.9407,
+        "fix": 2.0494,
+        "index": 1.5186,
+        "total": 2.9901,
+        "candidates": 1
+      },
+      "trace": "3d29ca519a0b961fb14a63be36575d8a13df6103970ea0c2d329453f9650ac28",
+      "kind": "walk",
+      "duration": 968.5,
+      "metres": 1572.2012,
+      "tickCount": 29056,
+      "stops": 10,
+      "visited": 10,
+      "stopError": 0.0754,
+      "farthest": 692.3606,
+      "endpoint": 0.0617,
+      "maxSpeed": 1.7064,
+      "finalSpeed": 0.0,
+      "observationHash": "13eaadbd6c53b7b8801faf91ce22ea7dd80279b803b0d45d40a9eaa28cc200ce",
+      "feedbackHz": 3,
+      "images": 2917,
+      "matched": 2901,
+      "holds": 36,
+      "p95Frame": 0.0289,
+      "worstFrame": 0.3783,
+      "late": 2,
+      "errXY": {
+        "min": 0.0,
+        "p50": 0.0111,
+        "p90": 0.0278,
+        "p95": 0.0323,
+        "p99": 0.0378,
+        "max": 0.0889
+      },
+      "errYaw": {
+        "min": 0.0,
+        "p50": 0.0089,
+        "p90": 0.0222,
+        "p95": 0.0277,
+        "p99": 0.0384,
+        "max": 0.476
+      },
+      "errZ": {
+        "min": 0.0,
+        "p50": 0.0009,
+        "p90": 0.0023,
+        "p95": 0.0028,
+        "p99": 0.005,
+        "max": 0.0207
+      },
+      "firstLoad": 5.2533,
+      "groundTruthInController": false,
+      "footing": {
+        "rays": 87168,
+        "missingRays": 0,
+        "highSteps": 0,
+        "gapLength": 0.0
+      },
+      "material": {
+        "pavement": 1185.74,
+        "untyped": 386.46
+      },
+      "crossingFaults": null,
+      "atlasArrival": true,
+      "title": "Степь с пропусками"
+    },
+    {
+      "id": "visual-lake-night",
+      "result": "arrived",
+      "route": "open-lake-10",
+      "preset": "night",
+      "seed": 882,
+      "camera": "Camera",
+      "cold": {
+        "accepted": true,
+        "capture": 1.5263,
+        "fix": 2.0376,
+        "index": 1.7117,
+        "total": 3.5639,
+        "candidates": 1
+      },
+      "trace": "2d75555cf1ad3eabc9f46083099ea5115d23cf375a190507ccd82f76b78aeaa3",
+      "kind": "walk",
+      "duration": 684.6333,
+      "metres": 1058.1655,
+      "tickCount": 20540,
+      "stops": 10,
+      "visited": 10,
+      "stopError": 0.0812,
+      "farthest": 729.1961,
+      "endpoint": 647.8913,
+      "maxSpeed": 1.6321,
+      "finalSpeed": 0.0,
+      "observationHash": "0e51cdb7890b5b3568f6cb93aa7e4f0bc8defca5d2821198ba4f42fb9b5eb102",
+      "feedbackHz": 3,
+      "images": 2054,
+      "matched": 2054,
+      "holds": 0,
+      "p95Frame": 0.0396,
+      "worstFrame": 0.6765,
+      "late": 9,
+      "errXY": {
+        "min": 0.0,
+        "p50": 0.004,
+        "p90": 0.0109,
+        "p95": 0.0128,
+        "p99": 0.0152,
+        "max": 0.0182
+      },
+      "errYaw": {
+        "min": 0.0,
+        "p50": 0.0096,
+        "p90": 0.0237,
+        "p95": 0.0282,
+        "p99": 0.0386,
+        "max": 0.0569
+      },
+      "errZ": {
+        "min": 0.0,
+        "p50": 0.0006,
+        "p90": 0.0016,
+        "p95": 0.002,
+        "p99": 0.0038,
+        "max": 0.009
+      },
+      "firstLoad": 8.5715,
+      "groundTruthInController": false,
+      "footing": {
+        "rays": 61620,
+        "missingRays": 0,
+        "highSteps": 0,
+        "gapLength": 0.0
+      },
+      "material": {
+        "pavement": 743.45,
+        "untyped": 314.7
+      },
+      "crossingFaults": null,
+      "atlasArrival": true,
+      "title": "Тропа у озера"
+    },
+    {
+      "id": "climb-dock-0-day",
+      "result": "arrived",
+      "route": "dock-0",
+      "preset": "day",
+      "seed": 612,
+      "camera": "CameraOnBike",
+      "cold": {
+        "accepted": true,
+        "capture": 2.4255,
+        "fix": 3.364,
+        "index": 1.9455,
+        "total": 5.7895,
+        "candidates": 1
+      },
+      "trace": "c1985d3b89033416e5dc08d07898e978d5c7547906c57f61ba03b5ccc97d252b",
+      "kind": "ride",
+      "duration": 263.8667,
+      "metres": 2043.0791,
+      "tickCount": 7917,
+      "stops": 10,
+      "visited": 10,
+      "stopError": 0.1947,
+      "farthest": 1065.3595,
+      "endpoint": 978.9695,
+      "maxSpeed": 11.4686,
+      "finalSpeed": 0.0,
+      "observationHash": "0c0048455e3576ea6f1da63015d0b9e635f5fec04eac59623cff3b5c7beed8c8",
+      "feedbackHz": 6,
+      "images": 1584,
+      "matched": 1584,
+      "holds": 0,
+      "p95Frame": 0.0512,
+      "worstFrame": 1.4078,
+      "late": 30,
+      "errXY": {
+        "min": 0.0,
+        "p50": 0.0034,
+        "p90": 0.0193,
+        "p95": 0.0256,
+        "p99": 0.0347,
+        "max": 0.0659
+      },
+      "errYaw": {
+        "min": 0.0,
+        "p50": 0.0107,
+        "p90": 0.0277,
+        "p95": 0.0341,
+        "p99": 0.0524,
+        "max": 0.0959
+      },
+      "errZ": {
+        "min": 0.0,
+        "p50": 0.0012,
+        "p90": 0.0029,
+        "p95": 0.0037,
+        "p99": 0.005,
+        "max": 0.0064
+      },
+      "firstLoad": 8.0583,
+      "groundTruthInController": false,
+      "bodyClearance": 0.3379,
+      "axisOverlap": 0.0,
+      "negative": 0.0,
+      "left": 5,
+      "right": 6,
+      "wrongTurns": [],
+      "steer": 30.5561,
+      "lean": 17.6103,
+      "lat": 3.1138,
+      "goal": 0.1407,
+      "bearing": 1.4908,
+      "atlasArrival": true,
+      "title": "Подъём и спуск"
+    },
+    {
+      "id": "climb-dock-3-mobile-slot",
+      "result": "arrived",
+      "route": "dock-3",
+      "preset": "mobile-slot",
+      "seed": 923,
+      "camera": "CameraOnBike",
+      "cold": {
+        "accepted": true,
+        "capture": 2.5379,
+        "fix": 4.2804,
+        "index": 1.9455,
+        "total": 6.8183,
+        "candidates": 2
+      },
+      "trace": "110d25d4cb27167f2f2ff406c86b0d3794b7443b28deffa0a3353df54d66b128",
+      "kind": "ride",
+      "duration": 174.5667,
+      "metres": 1191.944,
+      "tickCount": 5238,
+      "stops": 10,
+      "visited": 10,
+      "stopError": 0.158,
+      "farthest": 826.1957,
+      "endpoint": 826.1957,
+      "maxSpeed": 11.4686,
+      "finalSpeed": 0.0,
+      "observationHash": "ae705fe93c3864bec98b77cb6f58f83ad32a9afa6f3e971bc145f165508dfb58",
+      "feedbackHz": 6,
+      "images": 1048,
+      "matched": 1048,
+      "holds": 0,
+      "p95Frame": 0.044,
+      "worstFrame": 1.0688,
+      "late": 12,
+      "errXY": {
+        "min": 0.0,
+        "p50": 0.0034,
+        "p90": 0.014,
+        "p95": 0.0183,
+        "p99": 0.0278,
+        "max": 0.0501
+      },
+      "errYaw": {
+        "min": 0.0,
+        "p50": 0.0142,
+        "p90": 0.043,
+        "p95": 0.0519,
+        "p99": 0.0842,
+        "max": 0.2427
+      },
+      "errZ": {
+        "min": 0.0,
+        "p50": 0.0018,
+        "p90": 0.0046,
+        "p95": 0.0062,
+        "p99": 0.016,
+        "max": 0.0676
+      },
+      "firstLoad": 9.9601,
+      "groundTruthInController": false,
+      "bodyClearance": 0.9455,
+      "axisOverlap": 0.0,
+      "negative": 0.0,
+      "left": 5,
+      "right": 3,
+      "wrongTurns": [],
+      "steer": 16.8412,
+      "lean": 17.2461,
+      "lat": 3.0449,
+      "goal": 0.1587,
+      "bearing": 0.8306,
+      "atlasArrival": true,
+      "title": "Городская дорога"
+    },
+    {
+      "id": "climb-dock-4-night",
+      "result": "arrived",
+      "route": "dock-4",
+      "preset": "night",
+      "seed": 714,
+      "camera": "CameraOnBike",
+      "cold": {
+        "accepted": true,
+        "capture": 1.7545,
+        "fix": 2.8593,
+        "index": 1.9455,
+        "total": 4.6138,
+        "candidates": 1
+      },
+      "trace": "b4c9477c995da82699d678f959ad7a33fe7fbb3970bffe7a9b633c5ba9c5214d",
+      "kind": "ride",
+      "duration": 190.7667,
+      "metres": 1260.6843,
+      "tickCount": 5724,
+      "stops": 10,
+      "visited": 10,
+      "stopError": 0.1517,
+      "farthest": 905.6852,
+      "endpoint": 905.6852,
+      "maxSpeed": 11.4686,
+      "finalSpeed": 0.0,
+      "observationHash": "b7bbd539f45cfb97b7459301975194b943a5d1183a56db9c056262a8fe682e17",
+      "feedbackHz": 6,
+      "images": 1145,
+      "matched": 1145,
+      "holds": 0,
+      "p95Frame": 0.0329,
+      "worstFrame": 1.1016,
+      "late": 10,
+      "errXY": {
+        "min": 0.0,
+        "p50": 0.0029,
+        "p90": 0.0148,
+        "p95": 0.0203,
+        "p99": 0.0315,
+        "max": 0.0402
+      },
+      "errYaw": {
+        "min": 0.0001,
+        "p50": 0.0138,
+        "p90": 0.0348,
+        "p95": 0.0441,
+        "p99": 0.0709,
+        "max": 0.3895
+      },
+      "errZ": {
+        "min": 0.0,
+        "p50": 0.0015,
+        "p90": 0.0037,
+        "p95": 0.0046,
+        "p99": 0.0127,
+        "max": 0.0502
+      },
+      "firstLoad": 10.3846,
+      "groundTruthInController": false,
+      "bodyClearance": 0.8639,
+      "axisOverlap": 0.0,
+      "negative": 0.0,
+      "left": 6,
+      "right": 4,
+      "wrongTurns": [],
+      "steer": 17.0839,
+      "lean": 18.0147,
+      "lat": 3.1902,
+      "goal": 0.152,
+      "bearing": 0.985,
+      "atlasArrival": true,
+      "title": "Ночной поворот"
+    },
+    {
+      "id": "climb-dock-5-day",
+      "result": "arrived",
+      "route": "dock-5",
+      "preset": "day",
+      "seed": 542,
+      "camera": "CameraOnBike",
+      "cold": {
+        "accepted": true,
+        "capture": 1.9083,
+        "fix": 2.2816,
+        "index": 1.9455,
+        "total": 4.1899,
+        "candidates": 1
+      },
+      "trace": "d9d3bc687c2573f952cacf8b629341203b3155d5e718d70b4d82dbd8f99d5f31",
+      "kind": "ride",
+      "duration": 183.4667,
+      "metres": 1317.0472,
+      "tickCount": 5505,
+      "stops": 10,
+      "visited": 10,
+      "stopError": 0.0441,
+      "farthest": 1231.6812,
+      "endpoint": 1231.6812,
+      "maxSpeed": 11.4674,
+      "finalSpeed": 0.0,
+      "observationHash": "88a6f973c3624dda4dc13a8707820f078e8d0431dc91bd5a14201426e03e5c2f",
+      "feedbackHz": 6,
+      "images": 1101,
+      "matched": 1101,
+      "holds": 0,
+      "p95Frame": 0.0425,
+      "worstFrame": 0.8423,
+      "late": 15,
+      "errXY": {
+        "min": 0.0,
+        "p50": 0.0033,
+        "p90": 0.0153,
+        "p95": 0.0214,
+        "p99": 0.0323,
+        "max": 0.079
+      },
+      "errYaw": {
+        "min": 0.0,
+        "p50": 0.0139,
+        "p90": 0.0386,
+        "p95": 0.0464,
+        "p99": 0.0684,
+        "max": 0.1219
+      },
+      "errZ": {
+        "min": 0.0,
+        "p50": 0.0016,
+        "p90": 0.004,
+        "p95": 0.0046,
+        "p99": 0.0066,
+        "max": 0.0398
+      },
+      "firstLoad": 7.3024,
+      "groundTruthInController": false,
+      "bodyClearance": 0.8534,
+      "axisOverlap": 0.0,
+      "negative": 0.0,
+      "left": 3,
+      "right": 2,
+      "wrongTurns": [],
+      "steer": 17.0258,
+      "lean": 17.4143,
+      "lat": 3.0768,
+      "goal": 0.0237,
+      "bearing": -0.0605,
+      "atlasArrival": true,
+      "title": "Дневной проезд"
+    },
+    {
+      "id": "climb-dock-6-fog",
+      "result": "arrived",
+      "route": "dock-6",
+      "preset": "fog",
+      "seed": 350,
+      "camera": "CameraOnBike",
+      "cold": {
+        "accepted": true,
+        "capture": 0.8888,
+        "fix": 3.342,
+        "index": 1.9455,
+        "total": 4.2308,
+        "candidates": 2
+      },
+      "trace": "f39e944cb5109fe400c3897a69002bc960c83bb7d763ee373f6876cd44d46be3",
+      "kind": "ride",
+      "duration": 199.5333,
+      "metres": 1481.4158,
+      "tickCount": 5987,
+      "stops": 10,
+      "visited": 10,
+      "stopError": 0.0258,
+      "farthest": 1382.6941,
+      "endpoint": 1382.6941,
+      "maxSpeed": 11.4686,
+      "finalSpeed": 0.0,
+      "observationHash": "43b378dd87c5d41513d19d3d5eb7112b93db27ca378f22fed90282ee45aa3a88",
+      "feedbackHz": 6,
+      "images": 1198,
+      "matched": 1198,
+      "holds": 0,
+      "p95Frame": 0.0408,
+      "worstFrame": 1.1528,
+      "late": 14,
+      "errXY": {
+        "min": 0.0,
+        "p50": 0.0035,
+        "p90": 0.0173,
+        "p95": 0.0237,
+        "p99": 0.0345,
+        "max": 0.086
+      },
+      "errYaw": {
+        "min": 0.0,
+        "p50": 0.0131,
+        "p90": 0.0406,
+        "p95": 0.0492,
+        "p99": 0.0712,
+        "max": 0.1041
+      },
+      "errZ": {
+        "min": 0.0,
+        "p50": 0.0017,
+        "p90": 0.0039,
+        "p95": 0.0047,
+        "p99": 0.0066,
+        "max": 0.0371
+      },
+      "firstLoad": 7.8825,
+      "groundTruthInController": false,
+      "bodyClearance": 1.1635,
+      "axisOverlap": 0.0,
+      "negative": 0.0,
+      "left": 2,
+      "right": 2,
+      "wrongTurns": [],
+      "steer": 14.8764,
+      "lean": 16.0888,
+      "lat": 2.8294,
+      "goal": 0.0109,
+      "bearing": -0.0419,
+      "atlasArrival": true,
+      "title": "Дорога в тумане"
+    }
+  ],
+  "media": [
+    {
+      "label": "O14",
+      "title": "Северный район · 3,68 км",
+      "detail": "Позиция найдена за 5,70 с, движение началось через 6,99 с. Пешком 11,27 м, на скутере 3 680 м через 10 точек, после высадки 7,81 м пешком. Один повторный поиск. До цели 62 см. Первые секунды записи показывают начало движения.",
+      "url": "file:///H:/Sphere-Navigation/reports/sa-north.webm",
+      "bytes": 739528300,
+      "sha256": "ad4b4f4abe0247239f24e60170c8cc2e391a406c44141d83464e44c2955a16eb",
+      "seconds": 621.267,
+      "source": "lab-engine",
+      "trip": "delivery-northexit",
+      "offset": 0.0462,
+      "chapters": [
+        {
+          "at": 6.6,
+          "label": "Посадка"
+        },
+        {
+          "at": 42.0,
+          "label": "Поворот у перекрёстка"
+        },
+        {
+          "at": 206.4,
+          "label": "Повторный поиск"
+        },
+        {
+          "at": 230.0,
+          "label": "Связка трёх поворотов"
+        },
+        {
+          "at": 509.0,
+          "label": "Перед десятой точкой"
+        },
+        {
+          "at": 609.4,
+          "label": "Высадка"
+        }
+      ],
+      "checkpoints": [
+        {
+          "at": 77.0758,
+          "metres": 0.1448
+        },
+        {
+          "at": 124.4606,
+          "metres": 0.271
+        },
+        {
+          "at": 171.4688,
+          "metres": 0.1157
+        },
+        {
+          "at": 230.5959,
+          "metres": 0.0755
+        },
+        {
+          "at": 287.722,
+          "metres": 0.0217
+        },
+        {
+          "at": 334.2384,
+          "metres": 0.0618
+        },
+        {
+          "at": 390.5284,
+          "metres": 0.0346
+        },
+        {
+          "at": 453.1116,
+          "metres": 0.0709
+        },
+        {
+          "at": 503.267,
+          "metres": 0.0151
+        },
+        {
+          "at": 553.973,
+          "metres": 0.0126
+        }
+      ]
+    },
+    {
+      "label": "O13",
+      "title": "4,33 км и десять точек",
+      "detail": "До скутера 12,28 м. На скутере 4 328 м, все 10 точек в пределах 19 см. Четыре остановки для проверки позиции. После высадки 8,41 м пешком. До цели 78 см. Позиция найдена за 7,93 с. Первый шаг через 10,05 с. Съёмка началась перед движением.",
+      "url": "file:///H:/Sphere-Navigation/reports/sa-highway.webm",
+      "bytes": 870828718,
+      "sha256": "1ea1d707d8f1d87a65f1ad986fde6398fa4853b349571e816f1b0d7e797639bb",
+      "seconds": 740.086,
+      "source": "lab-engine",
+      "trip": "delivery-steppe",
+      "offset": 0.0483,
+      "chapters": [
+        {
+          "at": 7.3,
+          "label": "Посадка"
+        },
+        {
+          "at": 152.3,
+          "label": "Повторный поиск"
+        },
+        {
+          "at": 195.0,
+          "label": "Поворот к третьей цели"
+        },
+        {
+          "at": 282.0,
+          "label": "Перекрёсток"
+        },
+        {
+          "at": 370.2,
+          "label": "Повторный поиск"
+        },
+        {
+          "at": 466.1,
+          "label": "Повторный поиск"
+        },
+        {
+          "at": 559.4,
+          "label": "Повторный поиск"
+        },
+        {
+          "at": 705.0,
+          "label": "Последние повороты"
+        },
+        {
+          "at": 727.0,
+          "label": "Высадка"
+        }
+      ],
+      "checkpoints": [
+        {
+          "at": 77.877,
+          "metres": 0.1393
+        },
+        {
+          "at": 133.4646,
+          "metres": 0.1277
+        },
+        {
+          "at": 202.4518,
+          "metres": 0.0526
+        },
+        {
+          "at": 277.4355,
+          "metres": 0.016
+        },
+        {
+          "at": 342.2534,
+          "metres": 0.0922
+        },
+        {
+          "at": 401.3198,
+          "metres": 0.1412
+        },
+        {
+          "at": 461.1456,
+          "metres": 0.0941
+        },
+        {
+          "at": 520.6386,
+          "metres": 0.187
+        },
+        {
+          "at": 582.3701,
+          "metres": 0.1241
+        },
+        {
+          "at": 652.1954,
+          "metres": 0.1294
+        }
+      ]
+    },
+    {
+      "label": "O12",
+      "title": "Возврат без остановок для поиска",
+      "detail": "Пешком до скутера, 2 504 м через 8 точек, высадка и ещё 7,7 м пешком. До первого нажатия 7,85 с. В этом заезде 10 быстрых смен направления камеры, в предыдущем 24. На 132 м осевая разметка не видна. Съёмка после поиска.",
+      "url": "file:///H:/Sphere-Navigation/reports/sa-return-paced.webm",
+      "bytes": 471661438,
+      "sha256": "09dbc7ba340a6497ded152e68a6c6dfa0e0785baaf66c3b73810250b471f7825",
+      "seconds": 426.069,
+      "source": "lab-engine",
+      "trip": "delivery-am",
+      "offset": 0.0226,
+      "chapters": [
+        {
+          "at": 6.6,
+          "label": "Посадка"
+        },
+        {
+          "at": 69.0,
+          "label": "Разворот по кварталу"
+        },
+        {
+          "at": 101.0,
+          "label": "Подъём"
+        },
+        {
+          "at": 135.0,
+          "label": "Обратный проезд"
+        },
+        {
+          "at": 415.7,
+          "label": "Высадка"
+        }
+      ],
+      "checkpoints": [
+        {
+          "at": 68.4391,
+          "metres": 0.1123
+        },
+        {
+          "at": 118.2005,
+          "metres": 0.0704
+        },
+        {
+          "at": 161.3397,
+          "metres": 0.0766
+        },
+        {
+          "at": 204.7873,
+          "metres": 0.1186
+        },
+        {
+          "at": 244.8467,
+          "metres": 0.113
+        },
+        {
+          "at": 288.6101,
+          "metres": 0.147
+        },
+        {
+          "at": 330.8564,
+          "metres": 0.0695
+        },
+        {
+          "at": 369.6893,
+          "metres": 0.1603
+        }
+      ]
+    },
+    {
+      "label": "O11",
+      "title": "Обратный путь и восемь точек",
+      "detail": "Пешком к скутеру, разворот вокруг квартала, обратный проезд по той же улице и финиш пешком. На скутере пройдено 2 504 м. Две остановки для проверки позиции. До цели осталось 61 см. Запись после поиска.",
+      "url": "file:///H:/Sphere-Navigation/reports/sa-return.webm",
+      "bytes": 478253290,
+      "sha256": "6582a9f4f903d559708422ddcf100291c41afd0491c70a5d6edebfc073adaab8",
+      "seconds": 431.001,
+      "source": "lab-engine",
+      "trip": "delivery-al",
+      "offset": 2.1613,
+      "chapters": [
+        {
+          "at": 6.5,
+          "label": "Посадка"
+        },
+        {
+          "at": 71.0,
+          "label": "Разворот по кварталу"
+        },
+        {
+          "at": 101.0,
+          "label": "Подъём"
+        },
+        {
+          "at": 135.0,
+          "label": "Обратный проезд"
+        },
+        {
+          "at": 138.7,
+          "label": "Повторный поиск"
+        },
+        {
+          "at": 213.3,
+          "label": "Повторный поиск"
+        },
+        {
+          "at": 420.3,
+          "label": "Высадка"
+        }
+      ],
+      "checkpoints": [
+        {
+          "at": 68.2988,
+          "metres": 0.0964
+        },
+        {
+          "at": 118.5824,
+          "metres": 0.0977
+        },
+        {
+          "at": 162.8794,
+          "metres": 0.1374
+        },
+        {
+          "at": 205.631,
+          "metres": 0.2041
+        },
+        {
+          "at": 248.7863,
+          "metres": 0.2388
+        },
+        {
+          "at": 293.0556,
+          "metres": 0.1146
+        },
+        {
+          "at": 335.4066,
+          "metres": 0.1756
+        },
+        {
+          "at": 374.0547,
+          "metres": 0.0842
+        }
+      ]
+    },
+    {
+      "label": "O10",
+      "title": "Склоны и десять точек",
+      "detail": "Пешком к скутеру, 2 880 м по дороге, высадка и пеший финиш. До цели осталось 72 см. Скутер четырежды остановился для повторной проверки и поехал дальше. На спуске отрабатывает измерение высоты дороги. Съёмка началась после поиска.",
+      "url": "file:///H:/Sphere-Navigation/reports/sa-ridge.webm",
+      "bytes": 583178081,
+      "sha256": "879a09d610aa2abf37693aea6c035d3b969624dd85b00c44ce9f281233621267",
+      "seconds": 500.402,
+      "source": "lab-engine",
+      "trip": "delivery-aj",
+      "offset": 2.1414,
+      "chapters": [
+        {
+          "at": 6.5,
+          "label": "Посадка"
+        },
+        {
+          "at": 123.0,
+          "label": "Повторный поиск"
+        },
+        {
+          "at": 141.9,
+          "label": "Повторный поиск"
+        },
+        {
+          "at": 147.0,
+          "label": "Подъём"
+        },
+        {
+          "at": 269.0,
+          "label": "Спуск с разметкой"
+        },
+        {
+          "at": 435.2,
+          "label": "Повторный поиск"
+        },
+        {
+          "at": 450.0,
+          "label": "Разворот"
+        },
+        {
+          "at": 482.2,
+          "label": "Повторный поиск"
+        },
+        {
+          "at": 489.6,
+          "label": "Высадка"
+        }
+      ],
+      "checkpoints": [
+        {
+          "at": 60.9431,
+          "metres": 0.0885
+        },
+        {
+          "at": 98.1185,
+          "metres": 0.1917
+        },
+        {
+          "at": 138.4711,
+          "metres": 0.1902
+        },
+        {
+          "at": 183.3897,
+          "metres": 0.043
+        },
+        {
+          "at": 218.0666,
+          "metres": 0.1076
+        },
+        {
+          "at": 267.7012,
+          "metres": 0.0993
+        },
+        {
+          "at": 308.7544,
+          "metres": 0.0526
+        },
+        {
+          "at": 357.4679,
+          "metres": 0.1983
+        },
+        {
+          "at": 394.1983,
+          "metres": 0.0592
+        },
+        {
+          "at": 431.2401,
+          "metres": 0.0582
+        }
+      ]
+    },
+    {
+      "label": "O09",
+      "title": "Мост и десять точек",
+      "detail": "Пешком до скутера, 2 292 м по дороге и ещё 8 м пешком. На мосту скутер остановился для повторного поиска. Дальше доехал сам. До цели осталось 68 см. Съёмка началась после определения позиции.",
+      "url": "file:///H:/Sphere-Navigation/reports/sa-bridge.webm",
+      "bytes": 441983666,
+      "sha256": "6cb3085ab38b61f55354be2a1ca69f7a9346725a2b7103c47e070b88f5a56167",
+      "seconds": 387.824,
+      "source": "lab-engine",
+      "trip": "delivery-af",
+      "offset": 2.1551,
+      "chapters": [
+        {
+          "at": 6.3,
+          "label": "Посадка"
+        },
+        {
+          "at": 262.0,
+          "label": "Въезд на мост"
+        },
+        {
+          "at": 330.5,
+          "label": "Повторный поиск"
+        },
+        {
+          "at": 377.1,
+          "label": "Высадка"
+        }
+      ],
+      "checkpoints": [
+        {
+          "at": 53.7778,
+          "metres": 0.1459
+        },
+        {
+          "at": 85.9753,
+          "metres": 0.1104
+        },
+        {
+          "at": 116.6203,
+          "metres": 0.0698
+        },
+        {
+          "at": 149.6528,
+          "metres": 0.1754
+        },
+        {
+          "at": 183.1461,
+          "metres": 0.1732
+        },
+        {
+          "at": 212.3925,
+          "metres": 0.2116
+        },
+        {
+          "at": 243.6516,
+          "metres": 0.1018
+        },
+        {
+          "at": 274.0078,
+          "metres": 0.2025
+        },
+        {
+          "at": 302.3295,
+          "metres": 0.1572
+        },
+        {
+          "at": 335.869,
+          "metres": 0.1018
+        }
+      ]
+    },
+    {
+      "label": "O08",
+      "title": "Плавность на поворотах",
+      "detail": "На том же пути, что в O07, руль пять раз быстро сменил направление вместо прежних 25. Пройдены семь точек и пеший участок до финиша. До цели осталось 78 см.",
+      "url": "file:///H:/Sphere-Navigation/reports/sa-damped.webm",
+      "bytes": 283924198,
+      "sha256": "b402ebeb1ba7909092f4966f569e7db7025fa8b2aacd69f6d244b39981b3d3b9",
+      "seconds": 239.271,
+      "source": "lab-engine",
+      "trip": "delivery-ad",
+      "offset": 2.1292,
+      "chapters": [
+        {
+          "at": 6.6,
+          "label": "Посадка"
+        },
+        {
+          "at": 190.0,
+          "label": "Два поворота"
+        },
+        {
+          "at": 228.6,
+          "label": "Высадка"
+        }
+      ],
+      "checkpoints": [
+        {
+          "at": 44.3641,
+          "metres": 0.1458
+        },
+        {
+          "at": 73.6193,
+          "metres": 0.0679
+        },
+        {
+          "at": 95.845,
+          "metres": 0.079
+        },
+        {
+          "at": 119.3002,
+          "metres": 0.034
+        },
+        {
+          "at": 142.8627,
+          "metres": 0.0983
+        },
+        {
+          "at": 166.3758,
+          "metres": 0.1025
+        },
+        {
+          "at": 196.0128,
+          "metres": 0.1174
+        }
+      ]
+    },
+    {
+      "label": "O07",
+      "title": "Подъём и два поворота",
+      "detail": "Офлайн-движок · Поиск по всей карте за 7,20 с. Подход к скутеру, 1 375 м через семь точек и пеший финиш. До цели 61 см. Запись начинается после поиска. Связка поворотов на 03:10, высадка на 03:56.",
+      "url": "file:///H:/Sphere-Navigation/reports/sa-hill.webm",
+      "bytes": 293123581,
+      "sha256": "c71325010d3f1a0ae55ae56ece72f93dbc87fda96f29f1188ed551ed1683791d",
+      "seconds": 245.643,
+      "source": "lab-engine",
+      "trip": "delivery-x",
+      "offset": 2.1423,
+      "chapters": [
+        {
+          "at": 6.6,
+          "label": "Посадка"
+        },
+        {
+          "at": 190.0,
+          "label": "Два поворота"
+        },
+        {
+          "at": 234.9,
+          "label": "Высадка"
+        }
+      ],
+      "checkpoints": [
+        {
+          "at": 43.8846,
+          "metres": 0.1408
+        },
+        {
+          "at": 73.6113,
+          "metres": 0.1461
+        },
+        {
+          "at": 95.4243,
+          "metres": 0.1955
+        },
+        {
+          "at": 119.1961,
+          "metres": 0.056
+        },
+        {
+          "at": 142.5025,
+          "metres": 0.1332
+        },
+        {
+          "at": 166.7188,
+          "metres": 0.1216
+        },
+        {
+          "at": 197.639,
+          "metres": 0.0342
+        }
+      ]
+    },
+    {
+      "label": "O06",
+      "title": "Семь точек в тумане",
+      "detail": "Офлайн-движок · Первое лицо. Подход к скутеру, 1 210 м езды и пеший финиш. Три остановки для повторной привязки. Все семь точек пройдены, до цели 75 см. Старт из девяти мест. Туман задан на стенде.",
+      "url": "file:///H:/Sphere-Navigation/reports/sa-city-fog.webm",
+      "bytes": 279764150,
+      "sha256": "aea6de9a6636a86d350682f7dfe8b9095853bb155d8b138c1063432381d7a2f0",
+      "seconds": 237.635,
+      "source": "lab-engine"
+    },
+    {
+      "label": "O05",
+      "title": "По координатам через три точки",
+      "detail": "Офлайн-движок · Первое лицо. Старт среди девяти мест, выбор стоянки у цели, 181 м на скутере и пеший финиш. До цели 63 см. Геометрия проезда проверялась по двум обследованным дорогам.",
+      "url": "file:///H:/Sphere-Navigation/reports/sa-delivery.webm",
+      "bytes": 62543708,
+      "sha256": "3c5f119d9b790f04647076e8e9f7ea697965b22b01374d2042afb4034adc442e",
+      "seconds": 53.184,
+      "source": "lab-engine"
+    },
+    {
+      "label": "O04",
+      "title": "Левый поворот в городе",
+      "detail": "Офлайн-движок · Первое лицо. Старт из восьми мест, скутер, левый поворот, переход на правую полосу и пеший финиш. На выходе из поворота минимальный расчётный зазор до центра разметки составил 24 см.",
+      "url": "file:///H:/Sphere-Navigation/reports/sa-city.webm",
+      "bytes": 65525635,
+      "sha256": "e696e0da8ef8f21860d80970c628a0b9be567037a1f61ed27576e90d6bf9810f",
+      "seconds": 56.476,
+      "source": "lab-engine"
+    },
+    {
+      "label": "O03",
+      "title": "Два пеших участка и скутер",
+      "detail": "Офлайн-движок · Первое лицо. Старт из восьми зон, посадка, 198 м по правой полосе, остановка и пеший финиш. На 13 м разметка не подтверждена. Оптика 114,5°. На краю кадра виден дефект неба.",
+      "url": "file:///H:/Sphere-Navigation/reports/sa-transfer.webm",
+      "bytes": 70095454,
+      "sha256": "fd43953854fa5629d1269d5124159b8c4642aa09b71219ec556545c6cf57c015",
+      "seconds": 56.862,
+      "source": "lab-engine"
+    },
+    {
+      "label": "O01",
+      "title": "Пешком к скутеру",
+      "detail": "Офлайн-движок · Проверка посадки, разгона и торможения с заданной длительностью нажатий. Камера закреплена на голове. Самостоятельная езда по полосе здесь не проверялась.",
+      "url": "file:///H:/Sphere-Navigation/reports/sa-rider.webm",
+      "bytes": 18494043,
+      "sha256": "e0fb7a04a6b2f9117fcb895123040658bcd24a6a2f33d9bc97f9d58190f7d6ed",
+      "seconds": 15.126,
+      "source": "lab-engine"
+    },
+    {
+      "label": "O02",
+      "title": "Пешком с двумя поворотами",
+      "detail": "Офлайн-движок · Маршрут на 105 м с коррекцией по изображению. Съёмка до восстановления дальности у части зданий. В конце видна пятиэтажка с плоской крышей.",
+      "url": "file:///H:/Sphere-Navigation/reports/sa-walk-layers.webm",
+      "bytes": 79783564,
+      "sha256": "27ba034084b7c048c300e41174edbeb025459c09ee39e69f433f0424ca470014",
+      "seconds": 68.137,
+      "source": "lab-engine"
+    },
+    {
+      "label": "R05",
+      "title": "Батырево · первый выход",
+      "detail": "Цель в 68 м. В журнале подтверждено смещение на 2,32 м. Затем навигатор теряет положение. Дальше в кадре долго нет движения.",
+      "url": "file:///D:/SphereRouteLabArtifacts/2026-11-23-ariane/live-preflight/3019-search-replay/live-walk-now-053045/walk-batyrevo-live-053712.webm",
+      "bytes": 82122557,
+      "sha256": "f424158d7fb47638f8e1c60cc6a23843c462a8849f5e1e42488ef54bf235c4a1",
+      "seconds": 239.7,
+      "source": "live-android-webm"
+    },
+    {
+      "label": "R19",
+      "title": "У клиники · поиск позиции",
+      "detail": "В начале виден поворот у здания. В журнале попытка заканчивается закрытием канала управления. Прибытие не подтверждено.",
+      "url": "file:///D:/SphereRouteLabArtifacts/2026-11-23-ariane/live-preflight/3019-search-replay/production-clinic-walk-065451/clinic-walk-065503.webm",
+      "bytes": 47245807,
+      "sha256": "dd090f15769711016ff4306d70a75e960e2b143589db06a41e6cf27f36282912",
+      "seconds": 162.2,
+      "source": "live-android-webm"
+    },
+    {
+      "label": "R06",
+      "title": "Батырево · повторный поиск",
+      "detail": "Повтор с восстановлением позиции. В журнале нет подтверждённого прохода до цели.",
+      "url": "file:///D:/SphereRouteLabArtifacts/2026-11-23-ariane/live-preflight/3019-search-replay/live-walk-now-053045/walk-batyrevo-patched-054134.webm",
+      "bytes": 31411411,
+      "sha256": "b0c1ebc2041def469fbc47311d803cfc08c574acd377a8aaca877d83da445a81",
+      "seconds": 100.5,
+      "source": "live-android-webm"
+    },
+    {
+      "label": "R04",
+      "title": "Батырево · детализация",
+      "detail": "Проверка тротуаров завершилась ошибкой запроса. Для сравнения сохранены исходные кадры.",
+      "url": "file:///D:/SphereRouteLabArtifacts/2026-11-23-ariane/live-preflight/3019-search-replay/live-walk-now-053045/walk-batyrevo-high-detail-054335.webm",
+      "bytes": 35469748,
+      "sha256": "94f89bba3a04922c774d387b42f12e52e90c009d4d241df359a52b0257ef2e4d",
+      "seconds": 100.9,
+      "source": "live-android-webm"
+    }
+  ],
+  "missions": {
+    "ids": [
+      "live-block-1-10-day",
+      "live-block-14-4-night",
+      "live-block-22-3-day",
+      "live-block-2-6-fog",
+      "live-block-18-10-mobile-slot",
+      "live-block-4-5-mobile-slot"
+    ],
+    "distance": 7481.7105,
+    "rays": 444378,
+    "steps": 148126,
+    "observations": 14815,
+    "matched": 14815,
+    "stops": 38,
+    "planned": 38,
+    "ready": {
+      "min": 6.1103,
+      "p50": 7.9304,
+      "p90": 10.3782,
+      "p95": 10.6873,
+      "p99": 10.9346,
+      "max": 10.9964
+    }
+  }
+}

@@ -47,7 +47,9 @@ def markdown_files(root: Path) -> list[str]:
 def document_role(file: str, entrypoints: list[str]) -> str:
     if file in entrypoints or file == "docs/operations/WORK-STATUS.md":
         return "CURRENT_ENTRYPOINT"
-    if file.startswith(("docs/audits/", "docs/history/")) or file.endswith("04-EXECUTION-REPORT.md") or "ANALYSIS-FARMING" in file:
+    if file in {"labs/navigation/README.md", "labs/navigation/records/INDEX.md"}:
+        return "OPERATING_GUIDE"
+    if file.startswith(("docs/audits/", "docs/history/", "labs/navigation/records/NAV-")) or file.endswith("04-EXECUTION-REPORT.md") or "ANALYSIS-FARMING" in file:
         return "DATED_EVIDENCE"
     if file.startswith(("specs/", "docs/specs/", "docs/design/", "docs/load-test/")) or file.endswith("AI-READINESS.md"):
         return "DESIGN_SPECIFICATION"
@@ -514,7 +516,8 @@ def validate_inventory(root: Path, registry: dict, inventory: dict) -> list[str]
     for record in records:
         if record["role"] not in ROLES or record["role"] != document_role(record["file"], registry["authoritativeEntrypoints"]):
             errors.append(f"{record['file']}: incorrect documentation role")
-        if record["role"] in {"CURRENT_ENTRYPOINT", "OPERATING_GUIDE", "PROJECT_POLICY", "ADR"}:
+        if (record["role"] in {"CURRENT_ENTRYPOINT", "OPERATING_GUIDE", "PROJECT_POLICY", "ADR"}
+                or record["file"].startswith("labs/navigation/")):
             errors.extend(local_link_errors(root, record["file"], indexed_paths, indexed_directories))
     return errors
 

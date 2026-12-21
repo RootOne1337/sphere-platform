@@ -1,0 +1,52 @@
+{
+  "inference": "f564715e470fb61f217facd69d62d8dc2ce8c3fffdaefaf5f670aff62cd1bea1",
+  "source": "c7f35dfa596763139d5f77ee48b99b07f917e767498c77d3a0e6c5b8b7e1ffbc",
+  "pose": {
+    "eye": [
+      822.1744668945313,
+      767.3181604492188,
+      13.877089909362793
+    ],
+    "heading": 1.5440862419128418,
+    "pitch": -0.17204249003189703
+  },
+  "views": [
+    {
+      "view": 0,
+      "frame": 893,
+      "bearing": 1.5440862419128418,
+      "pitch": -0.17309249003189703,
+      "images": [
+        {
+          "image": "station-sensor-0.jpg",
+          "bytes": 83574,
+          "sha256": "865208bce216c2caef59dc3590ee31a3c514c6f03b128271f90f80c1a1aed6aa"
+        },
+        {
+          "image": "station-reference-0.jpg",
+          "bytes": 143637,
+          "sha256": "59f10b9b1d8492e6d7bc5774881fe1bf8dadc9c7ca511df68a758b292410b485"
+        }
+      ]
+    },
+    {
+      "view": 3,
+      "frame": 975,
+      "bearing": 0.05907284785346656,
+      "pitch": -0.17308249003189702,
+      "images": [
+        {
+          "image": "station-sensor-3.jpg",
+          "bytes": 81177,
+          "sha256": "b4ea1228536e60a8c87b511f78db26c813b24cdcc48d9788108e463a14528d07"
+        },
+        {
+          "image": "station-reference-3.jpg",
+          "bytes": 162448,
+          "sha256": "58815c425b0301f31ac87982aff7e0e10b327ab2bb4a9b98c808c94b3bb5b885"
+        }
+      ]
+    }
+  ],
+  "truth": false
+}

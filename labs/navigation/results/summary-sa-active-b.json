@@ -1,0 +1,100 @@
+{
+  "reason": "no progress",
+  "label": "outer-long",
+  "start": 18.0,
+  "planned": 214.9968,
+  "approach": 6.4626,
+  "seconds": 10.3369,
+  "arrived": false,
+  "observations": 14,
+  "updates": 1,
+  "health": 100.1,
+  "seated": false,
+  "travel": 0.0,
+  "endpoint": 204.3118,
+  "crossTrack": {
+    "min": 0.3071,
+    "p50": 0.3071,
+    "p90": 0.3071,
+    "p95": 0.3071,
+    "p99": 0.3071,
+    "max": 0.3071
+  },
+  "speed": {
+    "min": 0.0,
+    "p50": 0.0,
+    "p90": 0.0,
+    "p95": 0.0,
+    "p99": 0.0,
+    "max": 0.0
+  },
+  "endSpeed": 0.0,
+  "furthest": 0.0,
+  "vision": {
+    "valid": 1,
+    "samples": 1,
+    "error": {
+      "min": 0.004,
+      "p50": 0.004,
+      "p90": 0.004,
+      "p95": 0.004,
+      "p99": 0.004,
+      "max": 0.004
+    },
+    "heading": {
+      "min": 0.0015,
+      "p50": 0.0015,
+      "p90": 0.0015,
+      "p95": 0.0015,
+      "p99": 0.0015,
+      "max": 0.0015
+    },
+    "longestMiss": 0,
+    "gaps": null,
+    "processing": {
+      "min": 0.0249,
+      "p50": 0.0249,
+      "p90": 0.0249,
+      "p95": 0.0249,
+      "p99": 0.0249,
+      "max": 0.0249
+    }
+  },
+  "steer": 1,
+  "plannedTurns": {
+    "left": 0,
+    "right": 0,
+    "absoluteDeg": 58,
+    "maxDeg": 8
+  },
+  "paint": {
+    "trip": 0.0,
+    "dual": 0.0,
+    "steady": 0.0,
+    "transition": 0.0,
+    "approach": 0.0,
+    "visible": 0.0,
+    "unknown": 0.0,
+    "outside": 0.0,
+    "samples": 14,
+    "crossed": 0,
+    "body": {
+      "min": 1.7702,
+      "p50": 1.7702,
+      "p90": 1.7702,
+      "p95": 1.7702,
+      "p99": 1.7702,
+      "max": 1.7702
+    },
+    "uncoveredCruise": 0.0,
+    "lateral": {
+      "min": 7.7404,
+      "p50": 7.7404,
+      "p90": 7.7404,
+      "p95": 7.7404,
+      "p99": 7.7404,
+      "max": 7.7404
+    },
+    "examples": []
+  }
+}

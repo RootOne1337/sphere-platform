@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark"><title>Навигация · От первого лица · Sphere</title>
+<style>/*STYLES*/</style>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="#top" aria-label="Sphere, наверх"><svg viewBox="0 0 42 42" width="36" height="36" fill="none" aria-hidden="true"><circle cx="21" cy="21" r="18" stroke="currentColor" stroke-width="2"/><path d="M29 10 24 24 10 30l6-14Z" fill="currentColor"/><circle cx="20" cy="20" r="3.3" fill="#0b1318"/></svg>SPHERE <i>/</i> NAV</a>
+<nav><a href="#clips">Записи</a><a href="#paired">Точность</a><a href="#tracks">Траектории</a><a href="#itinerary">Маршруты</a><a href="#commands">Команды</a><a href="#follow">Android</a><a href="#log">Журнал</a></nav>
+<a href="overview.html" class="legacy">Архив 0.4 ↗</a></div></header>
+<main id="top" class="wrap">
+<div class="intro"><div><div class="kicker"><i></i>Лаборатория навигации &nbsp; / &nbsp; 0.22.0</div><h1>От первого лица</h1></div>
+<p class="subtitle">21 декабря 2026<br>Офлайн-движок и архив Android</p></div>
+<section id="clips" class="viewer">
+  <div class="cinema">
+    <video id="film" controls muted playsinline preload="metadata" aria-label="Видео испытания от первого лица"></video>
+    <div id="replay" hidden>
+      <div class="cueRow"><span id="clipStage"></span><a id="traceNow" href="#tracks">Этот момент на карте ↗</a></div>
+      <div id="chapterRow" aria-label="Эпизоды поездки"></div>
+      <div class="visitRow" id="visitRow" aria-label="Промежуточные точки"></div>
+    </div>
+    <div class="caption"><div><div id="clipMeta" class="kicker"></div><h2 id="clipTitle"></h2></div>
+    <a class="openFile" id="openMovie" href="#" target="_blank" rel="noopener">Открыть файл ↗</a></div>
+    <p id="clipText"></p>
+  </div>
+  <div class="playbox"><div class="line"><h2>Испытания</h2><span id="clipCount" class="mono"></span></div>
+  <div class="playlist" id="playlist"></div><p class="fine">На каждой записи указан источник. Android снят в ноябре. Проходы на движке выполнены локально с картой и материалами клиента.</p></div>
+</section>
+<section id="paired" aria-labelledby="pairTitle">
+<div class="sectionhead"><div><div class="kicker">Поиск по всей карте · 24 места × 4 режима</div><h2 id="pairTitle">Как меняется точность в одном месте</h2></div>
+<a class="legacy" id="pairedProtocol" href="../results/summary-sa-paired-mt-pair-1.json">Протокол ↗</a></div>
+<p class="fine" id="pairedAll"></p>
+<div class="line openingModes"><div class="seg" id="pairedMethod" aria-label="Группа обзоров">
+
+</div><span class="fine" id="pairedModeText"></span></div>
+<div class="numbers" id="pairMain"></div>
+<div class="lightStrip" id="lightStrip" aria-label="Результаты по условиям съёмки"></div>
+<p class="fine" id="repeatNote" hidden></p>
+<div class="panel pairBox">
+  <div class="line"><strong id="pairHeading">Точка обзора</strong>
+    <div class="seg" id="pairSelect" aria-label="Какие точки показывать">
+      <button value="all">Все</button><button value="varies">Есть отличия</button><button value="passed">Всегда найдено</button><button value="none">Не найдено</button>
+    </div>
+  </div>
+  <div id="pairedPlace" aria-label="Выбор места"></div>
+  <div id="pairViews" aria-live="polite"></div>
+  <div class="line"><span class="fine" id="pairTip"></span><a id="pairNext" href="#paired">Следующая точка →</a></div>
+</div>
+<p class="fine" id="pairLimits"></p>
+</section>
+<section id="districts" aria-labelledby="districtTitle">
+<div class="sectionhead"><div><div class="kicker">Случайные места · Без списка стартов</div><h2 id="districtTitle">Две серии по 24 старта</h2></div>
+<p>Каждая ячейка открывает три кадра одной съёмки. Время включает оборот камеры и поиск с уже загруженной картой. Допуск до 2 м и 5°.</p></div>
+<div class="line"><div id="districtRun" class="seg" aria-label="Версия поиска"></div>
+<label class="sr" for="density">Плотность</label><select id="density"><option value="all">Все участки</option><option value="sparse">Мало объектов</option><option value="medium">Средняя плотность</option><option value="dense">Плотная застройка</option></select></div>
+<div id="districtStats" class="numbers"></div>
+<div class="panel districtPanel">
+  <div class="sceneCards" id="districtCells" aria-label="Точки съёмки"></div>
+  <div id="districtInfo" aria-live="polite">
+    <div class="line"><h3 id="siteTitle"></h3><span class="mono" id="siteLabel"></span></div>
+    <div id="districtFrames"></div>
+    <p class="note" id="siteDetail"></p>
+    <p class="fine" id="siteSource"></p>
+  </div>
+</div>
+<p id="districtTiming"></p>
+<p id="districtLimits" class="fine"></p>
+</section>
+<section id="measure">
+<div class="sectionhead"><div><div class="kicker">С одного оборота камеры</div><h2>Старт по изображению</h2></div>
+<p>Одинаковые кадры в двух режимах. Допуск до 2 м и 5°. Время включает съёмку и обработку при уже загруженной карте.</p></div>
+<div class="seg" id="setGroup" aria-label="Серия стартов"><button value="dual" aria-pressed="true">14 после доработки</button><button value="offset">14 до доработки</button><button value="base">7 исходных</button></div>
+<div class="numbers" id="proof"></div>
+<div class="viewer compare">
+  <div>
+    <div class="frames"><img id="corrected" src="sa-ground-after.png" alt="Результат после изменения"><img id="before" src="sa-ground-before.png" alt="Результат до изменения"><span id="edge"></span><b>ДО</b><b>ПОСЛЕ</b>
+    <input id="wipe" type="range" min="0" max="100" value="50" aria-label="Сравнить два кадра"></div>
+    <div class="line under"><div class="seg" id="material"><button value="ground" aria-pressed="true">Трава</button><button value="leaf">Листва</button><button value="lens">Ракурс</button><button value="sky">Небо</button></div><a id="openResult" class="openFile" href="sa-ground-after.png" target="_blank" rel="noopener">Весь кадр ↗</a></div>
+    <p class="note" id="matNote"></p>
+  </div>
+  <div class="playbox"><div class="kicker">За 10 секунд</div><h2>Сверка по районам</h2>
+  <div class="scoreScroll" tabindex="0" aria-label="Результаты по точкам"><table class="scores"><thead><tr><th>Точка</th><th>Вся карта</th><th>7 мест</th></tr></thead><tbody id="results"></tbody></table></div>
+  <p class="fine" id="sourceMode"></p>
+  </div>
+</div>
+<div id="integrity" class="story"></div>
+</section>
+<section id="itinerary" aria-labelledby="itineraryTitle">
+<div class="sectionhead"><div><div class="kicker">Пройденный путь &nbsp; / &nbsp; Данные движка</div><h2 id="itineraryTitle">От команды до финиша</h2></div>
+<a id="routeSource" class="legacy">Протокол ↗</a></div>
+<div class="routePicks" id="routePicks" aria-label="Выберите попытку"></div>
+<div class="numbers" id="routeCounts"></div>
+<div class="panel streetCompare routeCompare">
+ <div>
+  <div class="routeFrame"><svg id="routeTrace" viewBox="0 0 640 352" role="img" aria-label="Схема маршрута"></svg></div>
+  <div class="streetNames routeKey"><span>Пройдено</span><span>Цель впереди</span><span>План</span></div>
+ </div>
+ <aside aria-live="polite">
+  <div class="kicker" id="routeMode"></div><h3 id="routeResult"></h3>
+  <div id="routeSteps"></div><p id="routeNote" class="fine"></p>
+ </aside>
+</div>
+<p class="fine" id="routeChoice"></p>
+</section>
+<section id="commands" aria-labelledby="cmdTitle">
+<div class="sectionhead"><div><div class="kicker">С чистого старта &nbsp; / &nbsp; Без движения</div><h2 id="cmdTitle">От обзора до готового пути</h2></div>
+<a class="legacy" href="../results/summary-sa-series-coverage-first.json">16 команд ↗</a></div>
+<div class="numbers" id="cmdCounts"></div>
+<div class="panel streetCompare cmdGrid">
+<div>
+ <div id="cmdList" aria-label="Стартовые площадки и время подготовки в секундах"></div>
+ <div class="streetNames"><span>Путь готов</span><span>Отказ на старте</span></div>
+</div>
+<aside aria-live="polite">
+ <div class="kicker" id="cmdLight"></div><h3 id="cmdOutcome"></h3>
+ <div id="cmdClock"></div>
+ <div id="cmdStory"></div>
+ <p class="fine" id="cmdFinish"></p>
+</aside>
+</div>
+<p class="fine" id="cmdMethod"></p>
+<p class="fine"><a href="../records/NAV-20261221-040-commands.md">Запуск и формат координат ↗</a> &nbsp; · &nbsp; <a href="../missions/demo-v1.json">Пример команды ↗</a> &nbsp; · &nbsp; <a href="#search">Покрытие карты</a></p>
+</section>
+<section id="streets" aria-labelledby="streetHeading">
+<div class="sectionhead"><div><div class="kicker">Сеть дорог &nbsp; / &nbsp; Проверка до поездки</div><h2 id="streetHeading">Как проложены 48 маршрутов</h2></div>
+<a id="streetSource" class="legacy">Протокол ↗</a></div>
+<div class="line openingModes"><div class="seg" id="streetStage" aria-label="Что изменилось в расчёте">
+<button value="0">Дороги</button><button value="1">Мосты</button><button value="2">Перестроение</button><button value="3">Опора колёс</button><button value="4">Обратный путь</button><button value="5">Высота на склоне</button>
+</div><span class="fine">Одни и те же команды на каждом этапе</span></div>
+<div class="numbers" id="streetCounts"></div>
+<div class="panel streetCompare">
+<div>
+ <div id="streetGrid" aria-label="Выбор команды"></div>
+ <div class="streetNames"><span>Проверен</span><span>Есть разрыв</span><span>Нет плана</span></div>
+</div>
+<aside aria-live="polite">
+ <div class="kicker" id="streetRoute"></div><h3 id="streetStatus"></h3>
+ <div id="streetContext"></div>
+ <p class="fine" id="streetNote"></p>
+</aside>
+</div>
+<p class="fine"><a href="../records/NAV-20261221-036-returns.md">Разбор обратного пути и поворотов ↗</a> · Здесь показан предварительный расчёт. Проверяются пересадки, разметка и девять точек корпуса. Время дано без поиска позиции. <a href="#tracks">Открыть фактические поездки ↓</a></p>
+</section>
+<section id="tracks">
+<div class="sectionhead"><div><div class="kicker">01 &nbsp; / &nbsp; Движение</div><h2>Путь по контрольным точкам</h2></div>
+<p>На вкладке «Движок» показаны пройденные отрезки с управлением по видео. Отдельно приведены расчётные пешие и дорожные маршруты. Каждая остановка сохранена.</p></div>
+
+<div class="panel">
+  <div class="line title"><div class="seg" id="kind" aria-label="Тип маршрута"><button type="button" value="engine" aria-pressed="true">Движок</button><button type="button" value="walk">Расчёт пешком</button><button type="button" value="ride">Расчёт на скутере</button></div>
+  <label class="sr" for="track">Маршрут</label><select id="track"></select></div>
+  <div class="routegrid">
+    <div class="routeleft">
+      <div class="map"><canvas id="route" aria-label="Пройденная траектория, контрольные точки и направление"></canvas><div class="north">↑ &nbsp; С</div><div class="chip" id="sceneType"></div></div>
+      <div class="timeline">
+        <button id="run" title="Воспроизвести траекторию" aria-label="Воспроизвести траекторию">▶</button>
+        <span id="elapsed" class="mono"></span>
+        <input aria-label="Время прохождения" id="slider" type="range" min="0" max="1000" step="1">
+        <span id="runtime" class="mono"></span>
+        <select id="rate" aria-label="Множитель времени"><option value="1">1×</option><option value="5">5×</option><option value="15" selected>15×</option><option value="45">45×</option></select>
+      </div>
+      <div id="readout" class="readout"></div>
+    </div>
+    <div class="detail">
+      <div class="line"><span class="kicker">Контроль пути</span><span class="tag success" id="finish"></span></div>
+      <div class="distance" id="range"></div>
+      <div id="routeFacts" class="facts"></div>
+      <div class="stops"><strong>Перейти к точке</strong><div id="stops"></div></div>
+      <p class="fine" id="limitations"></p>
+    </div>
+  </div>
+</div>
+<p class="note">Для схемы оставлены выбранные отсчёты и все достигнутые цели. Ошибки вычислены по полным записям. Загрузка движка и карты учитывается отдельно.</p>
+<div class="kicker subheading">Отдельная симуляция &nbsp; / &nbsp; 30 Гц</div><div class="numbers" id="walking"></div>
+<div class="story" id="laneStory"></div>
+</section>
+<section id="search">
+<div class="sectionhead"><div><div class="kicker">02 &nbsp; / &nbsp; Панорамы</div><h2>Где поиск сработал</h2></div>
+<p>Для точного старта нужны обе ошибки в пределах допуска. До 0,5 м по положению и до 3° по направлению. Отказ запрещает движение.</p></div>
+<div class="panel">
+ <div class="line title"><select id="series" aria-label="Серия испытаний"></select>
+ <div class="seg" id="weather" aria-label="Условия"><button value="all" aria-pressed="true">Все</button><button value="day">День</button><button value="night">Ночь</button><button value="fog">Туман</button><button value="mobile-slot">Профиль игры</button></div></div>
+ <div class="routegrid">
+  <div class="coverage"><canvas id="city" aria-label="Испытанные места и сеть дорог"></canvas><div class="legend"><span>Верно</span><span>Отказ</span><span>Ошибка</span></div></div>
+  <div class="detail">
+    <select id="where" aria-label="Характер участка"><option value="all">Все участки</option><option value="walk">Пешеходные</option><option value="ride">Дорожные</option><option value="open">Мало ориентиров</option><option value="mixed">Средняя плотность</option><option value="dense">Плотная застройка</option></select>
+    <div class="kicker" id="sample"></div>
+    <div class="distance" id="score"></div><div class="segment" id="strip"></div>
+    <div id="scores" class="facts"></div>
+    <div class="observation"><label class="sr" for="case">Положение на карте</label><select id="case"></select><p id="caseinfo"></p></div>
+    <p class="fine" id="experiment"></p>
+  </div>
+ </div>
+</div>
+<p class="note">Медиана и 95-й процентиль рассчитаны по всем попыткам поиска, включая отказы. Съёмка отмечена отдельно. В виртуальном мире камера меняет направление без физической задержки, а проверяющий использует ту же карту, что и симулятор.</p>
+</section>
+<section id="androidstart" aria-labelledby="openingTitle">
+ <div class="sectionhead"><div><div class="kicker">Android &nbsp; / &nbsp; С первого кадра</div><h2 id="openingTitle">Поиск на записях из игры</h2></div>
+ <p>Алгоритм получает только изображение. Выберите запись, чтобы посмотреть углы и время. Координат сервера в архиве нет. Движение при этой проверке отключено.</p></div>
+ <div class="line openingModes"><div id="openingMode" class="seg" aria-label="Обработка начала видео"></div><a id="openReceipt" class="openFile" target="_blank" rel="noopener">Протокол ↗</a></div>
+ <div class="numbers" id="openingSummary"></div>
+ <div class="openingGrid" id="openingGrid" aria-label="Записи реального клиента"></div>
+ <div class="openingDetail" aria-live="polite">
+  <div class="kicker" id="openingTag"></div><h3 id="openingResult"></h3>
+  <p id="openingText"></p><div class="openingLine" id="openingLine"></div>
+  <div class="line openingTimes" id="openingTimes"></div>
+ </div>
+ <p class="fine" id="openingScope"></p>
+</section>
+<section id="follow" aria-labelledby="followTitle" hidden>
+ <div class="sectionhead"><div><div class="kicker">Android &nbsp; / &nbsp; 54 секунды после старта</div><h2 id="followTitle">Удерживается ли позиция</h2></div>
+ <a id="followProof" class="legacy">Протокол ↗</a></div>
+ <div class="numbers" id="followFacts"></div>
+ <div id="followClips" class="seg" aria-label="Записи Android после определения места"></div>
+ <div class="panel followBox">
+  <div class="followViewer">
+   <video id="followPlayer" controls muted playsinline preload="metadata" aria-label="Исходная запись игры на Android"></video>
+   <div class="line"><strong id="followName"></strong><a class="openFile" id="followOpen" target="_blank" rel="noopener">Оригинал ↗</a></div>
+   <p class="fine" id="followOffset"></p>
+  </div>
+  <div>
+   <div class="kicker">Проверки по времени записи</div>
+   <div id="followBars"></div>
+   <div class="line followLegend"><span>Подтверждено</span><span>Отказ</span><span>Нет кадра</span><span>Крен</span></div>
+   <p class="fine" id="followStory"></p>
+  </div>
+ </div>
+ <p class="fine">Кадры проверены примерно пять раз в секунду после получения координат. Подтверждение означает совпадение видимых деталей с моделью местности. Камера могла стоять на месте. Серверные координаты неизвестны. Время проверки кадра не включает чтение видео. <a href="#client">Сравнение освещения ↓</a></p>
+</section>
+<section id="client">
+<div class="sectionhead"><div><div class="kicker">03 &nbsp; / &nbsp; Реальная запись</div><h2>Клиент и стенд</h2></div>
+<p>Камера поставлена по оценке из видеозаписи. Время и погода на сервере неизвестны. Прямое сравнение выявляет различия в освещении, сезонных объектах и обработке цвета.</p></div>
+<div class="line pairs">
+  <div class="seg" id="pairSite" aria-label="Сцена"><button value="waterfront" aria-pressed="true">У воды</button><button value="garage">Гараж</button><button value="station">Вокзал</button></div>
+  <div class="seg" id="pairMode" aria-label="Свет в стенде"><button value="cross1" aria-pressed="true">Базовый свет</button><button value="cross2">Прямой перенос таблицы</button></div>
+</div>
+<div class="paired">
+  <a id="androidLink" target="_blank" rel="noopener"><img id="androidStill" alt="Кадр из архива Android"><div class="line"><strong>Android</strong><span id="pairStamp" class="mono"></span></div></a>
+  <a id="standLink" target="_blank" rel="noopener"><img id="standStill" alt="Запуск тестового движка"><div class="line"><strong>Стенд</strong><span id="pairTime" class="mono"></span></div></a>
+</div>
+<div class="numbers" id="crossStats"></div>
+<p class="fine">Изображения открываются без коррекции. Для измерений совмещены лучи обеих камер в масштабе 640 × 360. Яркость измеряется по шкале 0–255. Совпадения считаются среди 1 100 углов, допуск 3 пикселя. Эти значения не показывают ошибку положения в метрах.</p>
+
+<div class="sectionhead"><div><div class="kicker">Проверка по геометрии</div><h2>Ночной вокзал</h2></div>
+<p>Перетащите границу между кадром из игры и видом, построенным с найденной позиции. Сравните башню, края дороги и окна.</p></div>
+<div class="viewer compare">
+ <div><div class="frames"><img id="scene" alt="Вид из найденной позиции"><img id="raw" alt="Сенсорный кадр из игровой записи"><span id="slice"></span><b>КЛИЕНТ</b><b>КАРТА</b>
+ <input id="compare" type="range" min="0" max="100" value="54" aria-label="Доля кадра из реальной записи"></div>
+ <div class="line under"><div class="seg" id="perspective"><button value="0" aria-pressed="true">Улица</button><button value="3">Вход</button></div><span class="mono">R02 · 640 × 360</span></div>
+ </div>
+ <div class="playbox"><div class="kicker">Проверка совпадения</div>
+ <h2>Плитка дала направление</h2><p>18 совпадений помогли оценить высоту камеры и поворот. Среди 2 360 возможных положений нужное место сначала было четвёртым. Сравнение вида выше горизонта подняло его на первое место.</p>
+ <div class="facts"><div><span>Окно записи</span><b>9,77 с</b></div><div><span>Вычисления</span><b>5,97 с</b></div><div><span>От первого кадра</span><b>15,74 с</b></div></div>
+ <p class="fine">Два перекрывающихся фрагмента согласуются. Независимой координаты из игры нет. Время этой записи превышает цель 10 секунд.</p></div>
+</div>
+</section>
+<section id="log"><div class="sectionhead"><div><div class="kicker">04 &nbsp; / &nbsp; Результаты</div><h2>Журнал испытаний</h2></div><p>Файлы хранятся локально. Полные исходные записи в отчёт не встроены.</p></div>
+<div class="resources">
+<a href="../records/NAV-20261221-035-sharpness.md"><b>35 &nbsp; Записи Android</b><span>Как проверить все восемь пригодных поворотов ↗</span></a>
+<a href="../records/NAV-20261221-034-ridge.md"><b>34 &nbsp; Склоны и перекрёстки</b><span>Вся поездка, остановки, повороты и подход к цели ↗</span></a>
+<a href="../records/NAV-20261221-033-compact.md"><b>33 &nbsp; Один индекс</b><span>Те же снимки при меньшем объёме видеопамяти ↗</span></a>
+<a href="../records/NAV-20261221-032-validation.md"><b>32 &nbsp; Проверка без подсказок</b><span>Те же 96 обзоров и 24 незнакомых места ↗</span></a>
+<a href="../records/NAV-20261221-031-camera.md"><b>31 &nbsp; Силуэты и обочина</b><span>Как различать похожие дома и участки дороги ↗</span></a>
+<a href="../records/NAV-20261221-030-grades.md"><b>30 &nbsp; Скорость на склоне</b><span>Две остановки на длинном маршруте и проверка ускорения ↗</span></a>
+<a href="../records/NAV-20261220-029-crossing.md"><b>29 &nbsp; Через мост</b><span>Десять точек, повторный поиск и пеший финиш ↗</span></a>
+<a href="../records/NAV-20261220-028-dark.md"><b>28 &nbsp; Тёмные участки</b><span>Проверка положения на однородном покрытии ↗</span></a>
+<a href="../records/NAV-20261220-027-turns.md"><b>27 &nbsp; Два поворота</b><span>Повтор после изменения управления рулём ↗</span></a>
+<a href="../records/NAV-20261220-026-bridge.md"><b>26 &nbsp; Проезд по мосту</b><span>Как выбрать правильную высоту дороги ↗</span></a>
+<a href="../records/NAV-20261220-025-new96.md"><b>25 &nbsp; Вторая серия</b><span>Девяносто шесть обзоров в новых местах ↗</span></a>
+<a href="../records/NAV-20261220-001-field.md"><b>01 &nbsp; План и протокол</b><span>Контрольные опыты и ограничения ↗</span></a>
+<a href="../records/NAV-20261220-002-motion.md"><b>02 &nbsp; Движение</b><span>Модель движения, потеря изображения и движение вслепую ↗</span></a>
+<a href="../records/NAV-20261220-003-vision.md"><b>03 &nbsp; Локализация</b><span>Разбор отказов, участков карты и записи у вокзала ↗</span></a>
+<a href="../records/NAV-20261220-004-routes.md"><b>04 &nbsp; Проходимость</b><span>Обходы, проверка разметки и задержки ↗</span></a>
+<a href="../records/NAV-20261220-005-android.md"><b>05 &nbsp; Android</b><span>Проверка 177 исходных файлов и граница автономного запуска ↗</span></a>
+<a href="../records/NAV-20261220-024-steering.md"><b>24 &nbsp; Руль и камера</b><span>Разбор двух поворотов и ошибки прогноза ↗</span></a>
+<a href="../records/NAV-20261220-023-bridges.md"><b>23 &nbsp; Мосты</b><span>48 команд и проверка опоры скутера ↗</span></a>
+<a href="../records/NAV-20261220-022-openings.md"><b>22 &nbsp; Старт с Android</b><span>Семь подтверждений на 21 записи ↗</span></a>
+<a href="../records/NAV-20261220-021-ten-stops.md"><b>21 &nbsp; Десять точек</b><span>Три заезда, коррекция полосы и поворот на спуске ↗</span></a>
+<a href="../records/NAV-20261220-020-hill.md"><b>20 &nbsp; Подъём и повороты</b><span>Четыре заезда, выход за ось и семь точек ↗</span></a>
+<a href="../records/NAV-20261220-017-streets.md"><b>17 &nbsp; Дорожная сеть</b><span>48 пар адресов и 62 промежуточные точки ↗</span></a>
+<a href="../records/NAV-20261220-012-city.md"><b>12 &nbsp; Через город</b><span>От старта до пешего финиша в тумане ↗</span></a>
+<a href="../records/NAV-20261220-011-districts.md"><b>11 &nbsp; В разных районах</b><span>Как поймать ошибку первого обзора ↗</span></a>
+<a href="../records/NAV-20261220-016-command.md"><b>16 &nbsp; Два заезда</b><span>От первой панорамы до пешего финиша без списка стартов ↗</span></a>
+<a href="../records/NAV-20261220-015-volumes.md"><b>15 &nbsp; Препятствия</b><span>Как обнаружили старт внутри дома ↗</span></a>
+<a href="../records/NAV-20261220-014-independent.md"><b>14 &nbsp; Новые места</b><span>Первая попытка в 24 незнакомых местах ↗</span></a>
+<a href="../records/NAV-20261220-013-global.md"><b>13 &nbsp; Видимость</b><span>Проверка карты при разном освещении ↗</span></a>
+<a href="../records/NAV-20261220-010-transfers.md"><b>10 &nbsp; По координатам</b><span>Посадка, проверка поворотов и финиш ↗</span></a>
+<a href="../records/NAV-20261220-009-retrieval.md"><b>09 &nbsp; Обзор</b><span>Сравнение методов поиска по карте ↗</span></a>
+<a href="../records/NAV-20261220-006-engine.md"><b>06 &nbsp; Движок</b><span>Длинные проходы и пересадка на скутер ↗</span></a>
+<a href="../records/NAV-20261220-007-client.md"><b>07 &nbsp; Архив клиента</b><span>Различия между выбранным обзором и первыми секундами записи ↗</span></a>
+<a href="../records/NAV-20261220-008-weather.md"><b>08 &nbsp; Сравнение света</b><span>Три места, погода, экспозиция и подтверждённые расхождения ↗</span></a>
+<a href="../results/summary-field.json"><b>Сводка и контрольные суммы</b><span>Маршруты и исходные видео · JSON ↗</span></a>
+</div></section>
+<footer><span>SPHERE &nbsp; / &nbsp; NAV &nbsp; · &nbsp; 0.22.0</span><a href="#top">Наверх ↑</a></footer>
+</main>
+<script>const report=/*SNAPSHOT*/;
+/*APP*/</script></body></html>

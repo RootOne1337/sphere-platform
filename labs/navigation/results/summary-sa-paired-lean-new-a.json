@@ -1,0 +1,1112 @@
+{
+  "version": "lean-new-a",
+  "sites": 24,
+  "packets": 96,
+  "first": {
+    "n": 96,
+    "onTime": 85,
+    "accurate": 85,
+    "wrong": 0,
+    "rejected": 11,
+    "totalSeconds": {
+      "min": 4.5382,
+      "p50": 5.95,
+      "p90": 8.5808,
+      "p95": 9.0444,
+      "p99": 9.274,
+      "max": 9.8079
+    },
+    "confirmedSeconds": {
+      "min": 5.5877,
+      "p50": 5.918,
+      "p90": 7.1815,
+      "p95": 7.8618,
+      "p99": 8.8794,
+      "max": 9.8079
+    },
+    "metres": {
+      "min": 0.0003,
+      "p50": 0.0068,
+      "p90": 0.0103,
+      "p95": 0.0114,
+      "p99": 0.0138,
+      "max": 0.014
+    },
+    "degrees": {
+      "min": 0.0018,
+      "p50": 0.0557,
+      "p90": 0.1038,
+      "p95": 0.1228,
+      "p99": 0.1635,
+      "max": 0.1995
+    }
+  },
+  "acquisitionFailures": [],
+  "afterRetry": {
+    "n": 96,
+    "onTime": 85,
+    "accurate": 85,
+    "wrong": 0,
+    "rejected": 11,
+    "totalSeconds": {
+      "min": 4.5382,
+      "p50": 5.95,
+      "p90": 8.5808,
+      "p95": 9.0444,
+      "p99": 9.274,
+      "max": 9.8079
+    },
+    "confirmedSeconds": {
+      "min": 5.5877,
+      "p50": 5.918,
+      "p90": 7.1815,
+      "p95": 7.8618,
+      "p99": 8.8794,
+      "max": 9.8079
+    },
+    "metres": {
+      "min": 0.0003,
+      "p50": 0.0068,
+      "p90": 0.0103,
+      "p95": 0.0114,
+      "p99": 0.0138,
+      "max": 0.014
+    },
+    "degrees": {
+      "min": 0.0018,
+      "p50": 0.0557,
+      "p90": 0.1038,
+      "p95": 0.1228,
+      "p99": 0.1635,
+      "max": 0.1995
+    }
+  },
+  "always": 16,
+  "never": 0,
+  "exposures": [
+    {
+      "hour": 13,
+      "weather": 1,
+      "total": 24,
+      "first": {
+        "n": 24,
+        "onTime": 22,
+        "accurate": 22,
+        "wrong": 0,
+        "rejected": 2,
+        "totalSeconds": {
+          "min": 5.5995,
+          "p50": 5.8331,
+          "p90": 8.4408,
+          "p95": 9.0244,
+          "p99": 9.2097,
+          "max": 9.2459
+        },
+        "confirmedSeconds": {
+          "min": 5.5995,
+          "p50": 5.7965,
+          "p90": 7.0629,
+          "p95": 7.8865,
+          "p99": 8.507,
+          "max": 8.6616
+        },
+        "metres": {
+          "min": 0.0011,
+          "p50": 0.0075,
+          "p90": 0.01,
+          "p95": 0.0102,
+          "p99": 0.0112,
+          "max": 0.0115
+        },
+        "degrees": {
+          "min": 0.002,
+          "p50": 0.0471,
+          "p90": 0.0803,
+          "p95": 0.1145,
+          "p99": 0.1196,
+          "max": 0.1205
+        }
+      },
+      "acquisitionFailures": 0,
+      "afterRetry": {
+        "n": 24,
+        "onTime": 22,
+        "accurate": 22,
+        "wrong": 0,
+        "rejected": 2,
+        "totalSeconds": {
+          "min": 5.5995,
+          "p50": 5.8331,
+          "p90": 8.4408,
+          "p95": 9.0244,
+          "p99": 9.2097,
+          "max": 9.2459
+        },
+        "confirmedSeconds": {
+          "min": 5.5995,
+          "p50": 5.7965,
+          "p90": 7.0629,
+          "p95": 7.8865,
+          "p99": 8.507,
+          "max": 8.6616
+        },
+        "metres": {
+          "min": 0.0011,
+          "p50": 0.0075,
+          "p90": 0.01,
+          "p95": 0.0102,
+          "p99": 0.0112,
+          "max": 0.0115
+        },
+        "degrees": {
+          "min": 0.002,
+          "p50": 0.0471,
+          "p90": 0.0803,
+          "p95": 0.1145,
+          "p99": 0.1196,
+          "max": 0.1205
+        }
+      }
+    },
+    {
+      "hour": 18,
+      "weather": 4,
+      "total": 24,
+      "first": {
+        "n": 24,
+        "onTime": 24,
+        "accurate": 24,
+        "wrong": 0,
+        "rejected": 0,
+        "totalSeconds": {
+          "min": 5.5877,
+          "p50": 5.9354,
+          "p90": 6.5158,
+          "p95": 6.9856,
+          "p99": 7.1683,
+          "max": 7.2016
+        },
+        "confirmedSeconds": {
+          "min": 5.5877,
+          "p50": 5.9354,
+          "p90": 6.5158,
+          "p95": 6.9856,
+          "p99": 7.1683,
+          "max": 7.2016
+        },
+        "metres": {
+          "min": 0.0003,
+          "p50": 0.0059,
+          "p90": 0.0115,
+          "p95": 0.012,
+          "p99": 0.0134,
+          "max": 0.0138
+        },
+        "degrees": {
+          "min": 0.0018,
+          "p50": 0.0507,
+          "p90": 0.0807,
+          "p95": 0.0872,
+          "p99": 0.1739,
+          "max": 0.1995
+        }
+      },
+      "acquisitionFailures": 0,
+      "afterRetry": {
+        "n": 24,
+        "onTime": 24,
+        "accurate": 24,
+        "wrong": 0,
+        "rejected": 0,
+        "totalSeconds": {
+          "min": 5.5877,
+          "p50": 5.9354,
+          "p90": 6.5158,
+          "p95": 6.9856,
+          "p99": 7.1683,
+          "max": 7.2016
+        },
+        "confirmedSeconds": {
+          "min": 5.5877,
+          "p50": 5.9354,
+          "p90": 6.5158,
+          "p95": 6.9856,
+          "p99": 7.1683,
+          "max": 7.2016
+        },
+        "metres": {
+          "min": 0.0003,
+          "p50": 0.0059,
+          "p90": 0.0115,
+          "p95": 0.012,
+          "p99": 0.0134,
+          "max": 0.0138
+        },
+        "degrees": {
+          "min": 0.0018,
+          "p50": 0.0507,
+          "p90": 0.0807,
+          "p95": 0.0872,
+          "p99": 0.1739,
+          "max": 0.1995
+        }
+      }
+    },
+    {
+      "hour": 23,
+      "weather": 8,
+      "total": 24,
+      "first": {
+        "n": 24,
+        "onTime": 20,
+        "accurate": 20,
+        "wrong": 0,
+        "rejected": 4,
+        "totalSeconds": {
+          "min": 4.5382,
+          "p50": 6.2034,
+          "p90": 8.0026,
+          "p95": 9.0193,
+          "p99": 9.651,
+          "max": 9.8079
+        },
+        "confirmedSeconds": {
+          "min": 5.6549,
+          "p50": 6.2034,
+          "p90": 6.6483,
+          "p95": 7.1757,
+          "p99": 9.2815,
+          "max": 9.8079
+        },
+        "metres": {
+          "min": 0.0012,
+          "p50": 0.0083,
+          "p90": 0.0102,
+          "p95": 0.0102,
+          "p99": 0.0104,
+          "max": 0.0104
+        },
+        "degrees": {
+          "min": 0.0081,
+          "p50": 0.0466,
+          "p90": 0.0724,
+          "p95": 0.0759,
+          "p99": 0.094,
+          "max": 0.0985
+        }
+      },
+      "acquisitionFailures": 0,
+      "afterRetry": {
+        "n": 24,
+        "onTime": 20,
+        "accurate": 20,
+        "wrong": 0,
+        "rejected": 4,
+        "totalSeconds": {
+          "min": 4.5382,
+          "p50": 6.2034,
+          "p90": 8.0026,
+          "p95": 9.0193,
+          "p99": 9.651,
+          "max": 9.8079
+        },
+        "confirmedSeconds": {
+          "min": 5.6549,
+          "p50": 6.2034,
+          "p90": 6.6483,
+          "p95": 7.1757,
+          "p99": 9.2815,
+          "max": 9.8079
+        },
+        "metres": {
+          "min": 0.0012,
+          "p50": 0.0083,
+          "p90": 0.0102,
+          "p95": 0.0102,
+          "p99": 0.0104,
+          "max": 0.0104
+        },
+        "degrees": {
+          "min": 0.0081,
+          "p50": 0.0466,
+          "p90": 0.0724,
+          "p95": 0.0759,
+          "p99": 0.094,
+          "max": 0.0985
+        }
+      }
+    },
+    {
+      "hour": 7,
+      "weather": 9,
+      "total": 24,
+      "first": {
+        "n": 24,
+        "onTime": 19,
+        "accurate": 19,
+        "wrong": 0,
+        "rejected": 5,
+        "totalSeconds": {
+          "min": 5.5901,
+          "p50": 6.7064,
+          "p90": 8.9229,
+          "p95": 9.0202,
+          "p99": 9.1027,
+          "max": 9.1245
+        },
+        "confirmedSeconds": {
+          "min": 5.5901,
+          "p50": 5.8747,
+          "p90": 7.7857,
+          "p95": 8.5202,
+          "p99": 8.6661,
+          "max": 8.7026
+        },
+        "metres": {
+          "min": 0.0013,
+          "p50": 0.0058,
+          "p90": 0.0105,
+          "p95": 0.0113,
+          "p99": 0.0135,
+          "max": 0.014
+        },
+        "degrees": {
+          "min": 0.0066,
+          "p50": 0.0884,
+          "p90": 0.1323,
+          "p95": 0.1526,
+          "p99": 0.1559,
+          "max": 0.1567
+        }
+      },
+      "acquisitionFailures": 0,
+      "afterRetry": {
+        "n": 24,
+        "onTime": 19,
+        "accurate": 19,
+        "wrong": 0,
+        "rejected": 5,
+        "totalSeconds": {
+          "min": 5.5901,
+          "p50": 6.7064,
+          "p90": 8.9229,
+          "p95": 9.0202,
+          "p99": 9.1027,
+          "max": 9.1245
+        },
+        "confirmedSeconds": {
+          "min": 5.5901,
+          "p50": 5.8747,
+          "p90": 7.7857,
+          "p95": 8.5202,
+          "p99": 8.6661,
+          "max": 8.7026
+        },
+        "metres": {
+          "min": 0.0013,
+          "p50": 0.0058,
+          "p90": 0.0105,
+          "p95": 0.0113,
+          "p99": 0.0135,
+          "max": 0.014
+        },
+        "degrees": {
+          "min": 0.0066,
+          "p50": 0.0884,
+          "p90": 0.1323,
+          "p95": 0.1526,
+          "p99": 0.1559,
+          "max": 0.1567
+        }
+      }
+    }
+  ],
+  "density": {
+    "sparse": {
+      "total": 32,
+      "first": {
+        "n": 32,
+        "onTime": 24,
+        "accurate": 24,
+        "wrong": 0,
+        "rejected": 8,
+        "totalSeconds": {
+          "min": 4.5382,
+          "p50": 6.2171,
+          "p90": 9.0089,
+          "p95": 9.1052,
+          "p99": 9.2086,
+          "max": 9.2459
+        },
+        "confirmedSeconds": {
+          "min": 5.5901,
+          "p50": 5.95,
+          "p90": 7.4854,
+          "p95": 7.8777,
+          "p99": 8.5239,
+          "max": 8.7026
+        },
+        "metres": {
+          "min": 0.0003,
+          "p50": 0.0069,
+          "p90": 0.0092,
+          "p95": 0.0095,
+          "p99": 0.0128,
+          "max": 0.0138
+        },
+        "degrees": {
+          "min": 0.0018,
+          "p50": 0.0508,
+          "p90": 0.0934,
+          "p95": 0.1436,
+          "p99": 0.1886,
+          "max": 0.1995
+        }
+      },
+      "acquisitionFailures": 0,
+      "afterRetry": {
+        "n": 32,
+        "onTime": 24,
+        "accurate": 24,
+        "wrong": 0,
+        "rejected": 8,
+        "totalSeconds": {
+          "min": 4.5382,
+          "p50": 6.2171,
+          "p90": 9.0089,
+          "p95": 9.1052,
+          "p99": 9.2086,
+          "max": 9.2459
+        },
+        "confirmedSeconds": {
+          "min": 5.5901,
+          "p50": 5.95,
+          "p90": 7.4854,
+          "p95": 7.8777,
+          "p99": 8.5239,
+          "max": 8.7026
+        },
+        "metres": {
+          "min": 0.0003,
+          "p50": 0.0069,
+          "p90": 0.0092,
+          "p95": 0.0095,
+          "p99": 0.0128,
+          "max": 0.0138
+        },
+        "degrees": {
+          "min": 0.0018,
+          "p50": 0.0508,
+          "p90": 0.0934,
+          "p95": 0.1436,
+          "p99": 0.1886,
+          "max": 0.1995
+        }
+      }
+    },
+    "dense": {
+      "total": 32,
+      "first": {
+        "n": 32,
+        "onTime": 31,
+        "accurate": 31,
+        "wrong": 0,
+        "rejected": 1,
+        "totalSeconds": {
+          "min": 5.6257,
+          "p50": 6.1654,
+          "p90": 8.3888,
+          "p95": 8.7988,
+          "p99": 9.5471,
+          "max": 9.8079
+        },
+        "confirmedSeconds": {
+          "min": 5.6257,
+          "p50": 6.1355,
+          "p90": 7.3892,
+          "p95": 8.5808,
+          "p99": 9.464,
+          "max": 9.8079
+        },
+        "metres": {
+          "min": 0.0015,
+          "p50": 0.0077,
+          "p90": 0.011,
+          "p95": 0.0118,
+          "p99": 0.0134,
+          "max": 0.014
+        },
+        "degrees": {
+          "min": 0.002,
+          "p50": 0.0562,
+          "p90": 0.1163,
+          "p95": 0.1207,
+          "p99": 0.1225,
+          "max": 0.1232
+        }
+      },
+      "acquisitionFailures": 0,
+      "afterRetry": {
+        "n": 32,
+        "onTime": 31,
+        "accurate": 31,
+        "wrong": 0,
+        "rejected": 1,
+        "totalSeconds": {
+          "min": 5.6257,
+          "p50": 6.1654,
+          "p90": 8.3888,
+          "p95": 8.7988,
+          "p99": 9.5471,
+          "max": 9.8079
+        },
+        "confirmedSeconds": {
+          "min": 5.6257,
+          "p50": 6.1355,
+          "p90": 7.3892,
+          "p95": 8.5808,
+          "p99": 9.464,
+          "max": 9.8079
+        },
+        "metres": {
+          "min": 0.0015,
+          "p50": 0.0077,
+          "p90": 0.011,
+          "p95": 0.0118,
+          "p99": 0.0134,
+          "max": 0.014
+        },
+        "degrees": {
+          "min": 0.002,
+          "p50": 0.0562,
+          "p90": 0.1163,
+          "p95": 0.1207,
+          "p99": 0.1225,
+          "max": 0.1232
+        }
+      }
+    },
+    "medium": {
+      "total": 32,
+      "first": {
+        "n": 32,
+        "onTime": 30,
+        "accurate": 30,
+        "wrong": 0,
+        "rejected": 2,
+        "totalSeconds": {
+          "min": 4.5562,
+          "p50": 5.8004,
+          "p90": 6.3573,
+          "p95": 6.9279,
+          "p99": 8.6301,
+          "max": 9.1245
+        },
+        "confirmedSeconds": {
+          "min": 5.5877,
+          "p50": 5.8004,
+          "p90": 6.3097,
+          "p95": 6.4031,
+          "p99": 7.2123,
+          "max": 7.5295
+        },
+        "metres": {
+          "min": 0.0012,
+          "p50": 0.0059,
+          "p90": 0.0102,
+          "p95": 0.0106,
+          "p99": 0.0116,
+          "max": 0.0119
+        },
+        "degrees": {
+          "min": 0.0081,
+          "p50": 0.0565,
+          "p90": 0.0964,
+          "p95": 0.1183,
+          "p99": 0.1482,
+          "max": 0.1567
+        }
+      },
+      "acquisitionFailures": 0,
+      "afterRetry": {
+        "n": 32,
+        "onTime": 30,
+        "accurate": 30,
+        "wrong": 0,
+        "rejected": 2,
+        "totalSeconds": {
+          "min": 4.5562,
+          "p50": 5.8004,
+          "p90": 6.3573,
+          "p95": 6.9279,
+          "p99": 8.6301,
+          "max": 9.1245
+        },
+        "confirmedSeconds": {
+          "min": 5.5877,
+          "p50": 5.8004,
+          "p90": 6.3097,
+          "p95": 6.4031,
+          "p99": 7.2123,
+          "max": 7.5295
+        },
+        "metres": {
+          "min": 0.0012,
+          "p50": 0.0059,
+          "p90": 0.0102,
+          "p95": 0.0106,
+          "p99": 0.0116,
+          "max": 0.0119
+        },
+        "degrees": {
+          "min": 0.0081,
+          "p50": 0.0565,
+          "p90": 0.0964,
+          "p95": 0.1183,
+          "p99": 0.1482,
+          "max": 0.1567
+        }
+      }
+    }
+  },
+  "siteResults": [
+    {
+      "site": 0,
+      "ids": [
+        "climate-b-00",
+        "climate-c-00",
+        "climate-d-00",
+        "climate-a-00"
+      ],
+      "first": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "completed": 2
+    },
+    {
+      "site": 1,
+      "ids": [
+        "climate-d-01",
+        "climate-a-01",
+        "climate-b-01",
+        "climate-c-01"
+      ],
+      "first": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "completed": 4
+    },
+    {
+      "site": 2,
+      "ids": [
+        "climate-c-02",
+        "climate-d-02",
+        "climate-a-02",
+        "climate-b-02"
+      ],
+      "first": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "completed": 4
+    },
+    {
+      "site": 3,
+      "ids": [
+        "climate-d-03",
+        "climate-a-03",
+        "climate-b-03",
+        "climate-c-03"
+      ],
+      "first": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "completed": 4
+    },
+    {
+      "site": 4,
+      "ids": [
+        "climate-a-04",
+        "climate-b-04",
+        "climate-c-04",
+        "climate-d-04"
+      ],
+      "first": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "completed": 4
+    },
+    {
+      "site": 5,
+      "ids": [
+        "climate-d-05",
+        "climate-a-05",
+        "climate-b-05",
+        "climate-c-05"
+      ],
+      "first": [
+        false,
+        true,
+        true,
+        false
+      ],
+      "completed": 2
+    },
+    {
+      "site": 6,
+      "ids": [
+        "climate-a-06",
+        "climate-b-06",
+        "climate-c-06",
+        "climate-d-06"
+      ],
+      "first": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "completed": 4
+    },
+    {
+      "site": 7,
+      "ids": [
+        "climate-b-07",
+        "climate-c-07",
+        "climate-d-07",
+        "climate-a-07"
+      ],
+      "first": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "completed": 4
+    },
+    {
+      "site": 8,
+      "ids": [
+        "climate-d-08",
+        "climate-a-08",
+        "climate-b-08",
+        "climate-c-08"
+      ],
+      "first": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "completed": 3
+    },
+    {
+      "site": 9,
+      "ids": [
+        "climate-a-09",
+        "climate-b-09",
+        "climate-c-09",
+        "climate-d-09"
+      ],
+      "first": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "completed": 2
+    },
+    {
+      "site": 10,
+      "ids": [
+        "climate-c-10",
+        "climate-d-10",
+        "climate-a-10",
+        "climate-b-10"
+      ],
+      "first": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "completed": 4
+    },
+    {
+      "site": 11,
+      "ids": [
+        "climate-a-11",
+        "climate-b-11",
+        "climate-c-11",
+        "climate-d-11"
+      ],
+      "first": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "completed": 4
+    },
+    {
+      "site": 12,
+      "ids": [
+        "climate-c-12",
+        "climate-d-12",
+        "climate-a-12",
+        "climate-b-12"
+      ],
+      "first": [
+        true,
+        true,
+        false,
+        true
+      ],
+      "completed": 3
+    },
+    {
+      "site": 13,
+      "ids": [
+        "climate-b-13",
+        "climate-c-13",
+        "climate-d-13",
+        "climate-a-13"
+      ],
+      "first": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "completed": 3
+    },
+    {
+      "site": 14,
+      "ids": [
+        "climate-c-14",
+        "climate-d-14",
+        "climate-a-14",
+        "climate-b-14"
+      ],
+      "first": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "completed": 4
+    },
+    {
+      "site": 15,
+      "ids": [
+        "climate-b-15",
+        "climate-c-15",
+        "climate-d-15",
+        "climate-a-15"
+      ],
+      "first": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "completed": 4
+    },
+    {
+      "site": 16,
+      "ids": [
+        "climate-d-16",
+        "climate-a-16",
+        "climate-b-16",
+        "climate-c-16"
+      ],
+      "first": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "completed": 4
+    },
+    {
+      "site": 17,
+      "ids": [
+        "climate-c-17",
+        "climate-d-17",
+        "climate-a-17",
+        "climate-b-17"
+      ],
+      "first": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "completed": 4
+    },
+    {
+      "site": 18,
+      "ids": [
+        "climate-b-18",
+        "climate-c-18",
+        "climate-d-18",
+        "climate-a-18"
+      ],
+      "first": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "completed": 4
+    },
+    {
+      "site": 19,
+      "ids": [
+        "climate-a-19",
+        "climate-b-19",
+        "climate-c-19",
+        "climate-d-19"
+      ],
+      "first": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "completed": 4
+    },
+    {
+      "site": 20,
+      "ids": [
+        "climate-d-20",
+        "climate-a-20",
+        "climate-b-20",
+        "climate-c-20"
+      ],
+      "first": [
+        true,
+        true,
+        false,
+        true
+      ],
+      "completed": 3
+    },
+    {
+      "site": 21,
+      "ids": [
+        "climate-b-21",
+        "climate-c-21",
+        "climate-d-21",
+        "climate-a-21"
+      ],
+      "first": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "completed": 3
+    },
+    {
+      "site": 22,
+      "ids": [
+        "climate-c-22",
+        "climate-d-22",
+        "climate-a-22",
+        "climate-b-22"
+      ],
+      "first": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "completed": 4
+    },
+    {
+      "site": 23,
+      "ids": [
+        "climate-a-23",
+        "climate-b-23",
+        "climate-c-23",
+        "climate-d-23"
+      ],
+      "first": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "completed": 4
+    }
+  ],
+  "contrasts": [
+    {
+      "first": 0,
+      "second": 1,
+      "both": 22,
+      "firstOnly": 0,
+      "secondOnly": 2,
+      "neither": 0
+    },
+    {
+      "first": 0,
+      "second": 2,
+      "both": 19,
+      "firstOnly": 3,
+      "secondOnly": 1,
+      "neither": 1
+    },
+    {
+      "first": 0,
+      "second": 3,
+      "both": 18,
+      "firstOnly": 4,
+      "secondOnly": 1,
+      "neither": 1
+    },
+    {
+      "first": 1,
+      "second": 2,
+      "both": 20,
+      "firstOnly": 4,
+      "secondOnly": 0,
+      "neither": 0
+    },
+    {
+      "first": 1,
+      "second": 3,
+      "both": 19,
+      "firstOnly": 5,
+      "secondOnly": 0,
+      "neither": 0
+    },
+    {
+      "first": 2,
+      "second": 3,
+      "both": 16,
+      "firstOnly": 4,
+      "secondOnly": 3,
+      "neither": 1
+    }
+  ],
+  "limits": "Paired offline captures. The same 24 starting poses recur four times. Compare joint time/weather regimes. First-pass numerator excludes retries and denominator includes all attempts. Warm total includes rotation, frame decoding and search. No in-game deployment claim.",
+  "registration": "33d87779828593e5362e34c0ce931c5ce708bb1d9302fb40c7bf14e092342294",
+  "startup": 15.2477,
+  "completed": "2026-12-21T01:07:43.776025+00:00"
+}

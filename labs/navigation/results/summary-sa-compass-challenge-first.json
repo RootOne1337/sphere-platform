@@ -1,0 +1,754 @@
+{
+  "positive": 8,
+  "negatives": 94,
+  "acceptedWrong": 0,
+  "cases": [
+    {
+      "index": 5,
+      "positive": {
+        "shift": 0.0072,
+        "turn": -0.0487,
+        "anchor": "recent",
+        "score": 0.4426,
+        "gap": 0.2523,
+        "secondsSince": 1.0,
+        "degrees": -90.0031
+      },
+      "controls": [
+        {
+          "source": 3,
+          "hit": null
+        },
+        {
+          "source": 7,
+          "hit": null
+        },
+        {
+          "source": 16,
+          "hit": null
+        },
+        {
+          "source": 18,
+          "hit": null
+        },
+        {
+          "source": 19,
+          "hit": null
+        },
+        {
+          "offset": [
+            4.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            -4.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            4.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            -4.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            13.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            -13.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            13.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            -13.0,
+            0.0
+          ],
+          "hit": null
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "positive": {
+        "shift": 0.0152,
+        "turn": -0.041,
+        "anchor": "recent",
+        "score": 0.4389,
+        "gap": 0.2266,
+        "secondsSince": 1.0,
+        "degrees": -89.9954
+      },
+      "controls": [
+        {
+          "source": 3,
+          "hit": null
+        },
+        {
+          "source": 7,
+          "hit": null
+        },
+        {
+          "source": 16,
+          "hit": null
+        },
+        {
+          "source": 18,
+          "hit": null
+        },
+        {
+          "source": 19,
+          "hit": null
+        },
+        {
+          "offset": [
+            4.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            -4.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            4.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            -4.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            13.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            -13.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            13.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            -13.0,
+            0.0
+          ],
+          "hit": null
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "positive": {
+        "shift": 0.0123,
+        "turn": 0.2074,
+        "anchor": "recent",
+        "score": 0.6083,
+        "gap": 0.4164,
+        "secondsSince": 1.0,
+        "degrees": -89.747
+      },
+      "controls": [
+        {
+          "source": 5,
+          "hit": null
+        },
+        {
+          "source": 1,
+          "hit": null
+        },
+        {
+          "source": 6,
+          "hit": null
+        },
+        {
+          "offset": [
+            4.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            -4.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            4.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            -4.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            13.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            -13.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            13.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            -13.0,
+            0.0
+          ],
+          "hit": null
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "positive": {
+        "shift": 0.0059,
+        "turn": -0.084,
+        "anchor": "recent",
+        "score": 0.4598,
+        "gap": 0.2955,
+        "secondsSince": 1.0,
+        "degrees": -90.0384
+      },
+      "controls": [
+        {
+          "source": 3,
+          "hit": null
+        },
+        {
+          "source": 7,
+          "hit": null
+        },
+        {
+          "source": 16,
+          "hit": null
+        },
+        {
+          "source": 18,
+          "hit": null
+        },
+        {
+          "source": 19,
+          "hit": null
+        },
+        {
+          "offset": [
+            4.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            -4.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            4.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            -4.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            13.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            -13.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            13.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            -13.0,
+            0.0
+          ],
+          "hit": null
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "positive": {
+        "shift": 0.0218,
+        "turn": 0.2275,
+        "anchor": "recent",
+        "score": 0.6824,
+        "gap": 0.3118,
+        "secondsSince": 1.0,
+        "degrees": -89.7269
+      },
+      "controls": [
+        {
+          "source": 5,
+          "hit": null
+        },
+        {
+          "source": 1,
+          "hit": null
+        },
+        {
+          "source": 6,
+          "hit": null
+        },
+        {
+          "offset": [
+            4.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            -4.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            4.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            -4.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            13.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            -13.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            13.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            -13.0,
+            0.0
+          ],
+          "hit": null
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "positive": {
+        "shift": 0.0107,
+        "turn": 0.6338,
+        "anchor": "recent",
+        "score": 0.727,
+        "gap": 0.4789,
+        "secondsSince": 1.0,
+        "degrees": -89.3206
+      },
+      "controls": [
+        {
+          "source": 5,
+          "hit": null
+        },
+        {
+          "source": 1,
+          "hit": null
+        },
+        {
+          "source": 6,
+          "hit": null
+        },
+        {
+          "offset": [
+            4.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            -4.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            4.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            -4.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            13.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            -13.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            13.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            -13.0,
+            0.0
+          ],
+          "hit": null
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "positive": {
+        "shift": 0.0246,
+        "turn": 0.268,
+        "anchor": "recent",
+        "score": 0.7127,
+        "gap": 0.5004,
+        "secondsSince": 1.0,
+        "degrees": -89.6863
+      },
+      "controls": [
+        {
+          "source": 5,
+          "hit": null
+        },
+        {
+          "source": 1,
+          "hit": null
+        },
+        {
+          "source": 6,
+          "hit": null
+        },
+        {
+          "offset": [
+            4.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            -4.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            4.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            -4.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            13.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            -13.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            13.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            -13.0,
+            0.0
+          ],
+          "hit": null
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "positive": {
+        "shift": 0.0143,
+        "turn": 0.3871,
+        "anchor": "recent",
+        "score": 0.7592,
+        "gap": 0.3955,
+        "secondsSince": 1.0,
+        "degrees": -89.5672
+      },
+      "controls": [
+        {
+          "source": 5,
+          "hit": null
+        },
+        {
+          "source": 1,
+          "hit": null
+        },
+        {
+          "source": 6,
+          "hit": null
+        },
+        {
+          "offset": [
+            4.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            -4.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            4.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            -4.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            13.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            -13.0,
+            0.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            13.0,
+            0.0
+          ],
+          "hit": null
+        },
+        {
+          "offset": [
+            0.0,
+            -13.0,
+            0.0
+          ],
+          "hit": null
+        }
+      ]
+    }
+  ],
+  "mechanism": "8a7b5a135c75e5cbd993ca20de7ff8615ca1e3844c271053bc0763e43ea79ab6",
+  "source": "8cd40cb08fca4f834925371f0288f3b5cebfe71c0c30f9c0d96d745b23cd54ba",
+  "limits": "No independent ground truth. The positive frame participated in the opening. Controls use the same camera at deliberately shifted locations and unrelated real frames. No steering."
+}

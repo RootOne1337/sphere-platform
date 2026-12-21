@@ -1,0 +1,66 @@
+[
+  {
+    "id": "safe-stop-foot",
+    "trace": "152786f32825baab5a22a12a9e28647ed4d6eed2cd4cd5d69aaa7d19a4f239e8",
+    "result": "lost_visual",
+    "verified": true,
+    "finalSpeed": 0.0,
+    "fromSpeed": 1.7012,
+    "metres": 0.8138,
+    "delay": 0.8667,
+    "disabledAt": 12.0,
+    "heldFor": 0.4333,
+    "initial": [
+      12.0,
+      667.0316,
+      297.1177,
+      11.5909,
+      3.1242,
+      1.7012,
+      0.0129,
+      16.1347
+    ],
+    "terminal": [
+      13.3,
+      666.218,
+      297.1306,
+      11.5853,
+      3.1261,
+      0.0,
+      0.0,
+      16.9484
+    ]
+  },
+  {
+    "id": "safe-stop-ride",
+    "trace": "e43a20e0393227a42be4422f4fb0fd8aec2fbeaa358398a74bec7126b6174881",
+    "result": "lost_visual",
+    "verified": true,
+    "finalSpeed": 0.0,
+    "fromSpeed": 11.2241,
+    "metres": 9.7954,
+    "delay": 2.1,
+    "disabledAt": 12.0,
+    "heldFor": 0.5,
+    "initial": [
+      12.0,
+      -2905.2837,
+      2621.1169,
+      8.5781,
+      1.5209,
+      11.2241,
+      -0.0079,
+      115.3886
+    ],
+    "terminal": [
+      14.6,
+      -2904.79,
+      2630.8999,
+      8.5784,
+      1.5203,
+      0.0,
+      -0.0,
+      125.1841
+    ]
+  }
+]

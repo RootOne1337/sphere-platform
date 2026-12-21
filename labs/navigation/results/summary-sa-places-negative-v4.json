@@ -1,0 +1,83 @@
+{
+  "defined": "Six locations, correct anchor held out of each of the seven tests",
+  "results": [
+    {
+      "id": "yard",
+      "accepted": false,
+      "elapsed": 0.006,
+      "votes": [
+        0.2049,
+        0.1871,
+        0.1423
+      ],
+      "checked": 0
+    },
+    {
+      "id": "town",
+      "accepted": false,
+      "elapsed": 0.0059,
+      "votes": [
+        0.1981,
+        0.176,
+        0.1587
+      ],
+      "checked": 0
+    },
+    {
+      "id": "central",
+      "accepted": false,
+      "elapsed": 0.4606,
+      "votes": [
+        0.2936,
+        0.1664,
+        0.1577
+      ],
+      "checked": 1
+    },
+    {
+      "id": "outskirts",
+      "accepted": false,
+      "elapsed": 0.7686,
+      "votes": [
+        0.3797,
+        0.2077,
+        0.1398
+      ],
+      "checked": 1
+    },
+    {
+      "id": "north",
+      "accepted": false,
+      "elapsed": 0.4773,
+      "votes": [
+        0.4058,
+        0.2238,
+        0.1866
+      ],
+      "checked": 1
+    },
+    {
+      "id": "rural",
+      "accepted": false,
+      "elapsed": 0.0058,
+      "votes": [
+        0.1933,
+        0.1704,
+        0.1399
+      ],
+      "checked": 0
+    },
+    {
+      "id": "center4",
+      "accepted": false,
+      "elapsed": 0.0058,
+      "votes": [
+        0.1661,
+        0.1438,
+        0.1173
+      ],
+      "checked": 0
+    }
+  ],
+  "errors": 0
+}

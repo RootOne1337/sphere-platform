@@ -1,0 +1,492 @@
+{
+  "tag": "sa-districts-22",
+  "revision": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "seed": 2026122104,
+  "plan": [
+    {
+      "id": "factor-d-00",
+      "start": [
+        -76.58961039019185,
+        -1784.8438146608341,
+        31.605566024780273
+      ],
+      "light": [
+        13,
+        9
+      ],
+      "density": "dense",
+      "nearby": 79,
+      "yaw": -0.7527,
+      "optics": 1,
+      "previous": 135.8004,
+      "surface": "road",
+      "site": 0
+    },
+    {
+      "id": "factor-d-01",
+      "start": [
+        -2718.721506248071,
+        -718.5314379567229,
+        7.5311279296875
+      ],
+      "light": [
+        23,
+        1
+      ],
+      "density": "dense",
+      "nearby": 69,
+      "yaw": -1.2503,
+      "optics": 1,
+      "previous": 156.9748,
+      "surface": "road",
+      "site": 1
+    },
+    {
+      "id": "factor-d-02",
+      "start": [
+        -2024.3109685072093,
+        -1309.6149465022315,
+        61.31041717529297
+      ],
+      "light": [
+        23,
+        9
+      ],
+      "density": "dense",
+      "nearby": 73,
+      "yaw": -2.5406,
+      "optics": 1,
+      "previous": 185.1164,
+      "surface": "road",
+      "site": 2
+    },
+    {
+      "id": "factor-d-03",
+      "start": [
+        -1580.671404357329,
+        958.1850402986515,
+        15.0
+      ],
+      "light": [
+        23,
+        9
+      ],
+      "density": "dense",
+      "nearby": 73,
+      "yaw": 2.0917,
+      "optics": 1,
+      "previous": 195.7373,
+      "surface": "road",
+      "site": 3
+    },
+    {
+      "id": "factor-d-04",
+      "start": [
+        1835.1819972125888,
+        691.6153587829358,
+        13.78215503692627
+      ],
+      "light": [
+        13,
+        1
+      ],
+      "density": "dense",
+      "nearby": 78,
+      "yaw": -1.3942,
+      "optics": 1,
+      "previous": 247.0797,
+      "surface": "road",
+      "site": 4
+    },
+    {
+      "id": "factor-d-05",
+      "start": [
+        72.91950634769017,
+        -1005.6916429888108,
+        40.09272003173828
+      ],
+      "light": [
+        13,
+        9
+      ],
+      "density": "dense",
+      "nearby": 57,
+      "yaw": -1.3619,
+      "optics": 1,
+      "previous": 104.5454,
+      "surface": "road",
+      "site": 5
+    },
+    {
+      "id": "factor-d-06",
+      "start": [
+        1099.1163414466953,
+        -1131.2896788350563,
+        36.0388069152832
+      ],
+      "light": [
+        23,
+        1
+      ],
+      "density": "dense",
+      "nearby": 79,
+      "yaw": -1.5622,
+      "optics": 1,
+      "previous": 132.5464,
+      "surface": "road",
+      "site": 6
+    },
+    {
+      "id": "factor-d-07",
+      "start": [
+        -2281.3699651684237,
+        -2542.5356930285366,
+        2.3851146697998047
+      ],
+      "light": [
+        13,
+        1
+      ],
+      "density": "dense",
+      "nearby": 65,
+      "yaw": -2.8942,
+      "optics": 1,
+      "previous": 114.9865,
+      "surface": "road",
+      "site": 7
+    },
+    {
+      "id": "factor-d-08",
+      "start": [
+        -805.5838900470325,
+        -2689.1067269273094,
+        30.75
+      ],
+      "light": [
+        13,
+        9
+      ],
+      "density": "medium",
+      "nearby": 29,
+      "yaw": 1.1038,
+      "optics": 1,
+      "previous": 196.9212,
+      "surface": "road",
+      "site": 8
+    },
+    {
+      "id": "factor-d-09",
+      "start": [
+        2220.2697629695995,
+        -2567.612075878047,
+        21.0
+      ],
+      "light": [
+        23,
+        9
+      ],
+      "density": "medium",
+      "nearby": 33,
+      "yaw": 0.4951,
+      "optics": 1,
+      "previous": 139.9523,
+      "surface": "road",
+      "site": 9
+    },
+    {
+      "id": "factor-d-10",
+      "start": [
+        -2795.538110206135,
+        1142.8872318802048,
+        8.875
+      ],
+      "light": [
+        13,
+        9
+      ],
+      "density": "medium",
+      "nearby": 25,
+      "yaw": -2.8562,
+      "optics": 1,
+      "previous": 108.9271,
+      "surface": "footpath",
+      "site": 10
+    },
+    {
+      "id": "factor-d-11",
+      "start": [
+        -2389.2797099736695,
+        -1695.2293031172549,
+        7.125
+      ],
+      "light": [
+        23,
+        9
+      ],
+      "density": "medium",
+      "nearby": 19,
+      "yaw": 1.2445,
+      "optics": 1,
+      "previous": 399.3923,
+      "surface": "road",
+      "site": 11
+    },
+    {
+      "id": "factor-d-12",
+      "start": [
+        -2000.2390995356893,
+        -2148.5241535038826,
+        7.125
+      ],
+      "light": [
+        13,
+        1
+      ],
+      "density": "medium",
+      "nearby": 33,
+      "yaw": 0.9796,
+      "optics": 1,
+      "previous": 197.541,
+      "surface": "road",
+      "site": 12
+    },
+    {
+      "id": "factor-d-13",
+      "start": [
+        1995.1236554939348,
+        -2261.864047178286,
+        11.899886131286621
+      ],
+      "light": [
+        23,
+        1
+      ],
+      "density": "medium",
+      "nearby": 25,
+      "yaw": -1.502,
+      "optics": 1,
+      "previous": 165.1881,
+      "surface": "footpath",
+      "site": 13
+    },
+    {
+      "id": "factor-d-14",
+      "start": [
+        -1167.5931294330414,
+        -2768.762778607567,
+        29.685449600219727
+      ],
+      "light": [
+        13,
+        1
+      ],
+      "density": "medium",
+      "nearby": 37,
+      "yaw": 0.0512,
+      "optics": 1,
+      "previous": 173.9282,
+      "surface": "road",
+      "site": 14
+    },
+    {
+      "id": "factor-d-15",
+      "start": [
+        -2600.428285725332,
+        -2277.29609142465,
+        6.819299697875977
+      ],
+      "light": [
+        23,
+        1
+      ],
+      "density": "medium",
+      "nearby": 49,
+      "yaw": -2.3713,
+      "optics": 1,
+      "previous": 215.1337,
+      "surface": "road",
+      "site": 15
+    },
+    {
+      "id": "factor-d-16",
+      "start": [
+        794.4477827795052,
+        1363.8523587843636,
+        11.239457130432129
+      ],
+      "light": [
+        23,
+        1
+      ],
+      "density": "sparse",
+      "nearby": 0,
+      "yaw": 2.4685,
+      "optics": 1,
+      "previous": 125.9306,
+      "surface": "road",
+      "site": 16
+    },
+    {
+      "id": "factor-d-17",
+      "start": [
+        1963.1694234979468,
+        1788.7138224152477,
+        14.625
+      ],
+      "light": [
+        23,
+        9
+      ],
+      "density": "sparse",
+      "nearby": 10,
+      "yaw": 1.1732,
+      "optics": 1,
+      "previous": 102.3248,
+      "surface": "road",
+      "site": 17
+    },
+    {
+      "id": "factor-d-18",
+      "start": [
+        52.61972626311898,
+        453.57935943764915,
+        11.25
+      ],
+      "light": [
+        13,
+        1
+      ],
+      "density": "sparse",
+      "nearby": 1,
+      "yaw": 1.1644,
+      "optics": 1,
+      "previous": 127.4363,
+      "surface": "road",
+      "site": 18
+    },
+    {
+      "id": "factor-d-19",
+      "start": [
+        1741.8207503200854,
+        2967.4739016513017,
+        11.125
+      ],
+      "light": [
+        23,
+        9
+      ],
+      "density": "sparse",
+      "nearby": 12,
+      "yaw": 0.5019,
+      "optics": 1,
+      "previous": 173.8531,
+      "surface": "road",
+      "site": 19
+    },
+    {
+      "id": "factor-d-20",
+      "start": [
+        385.8575777178486,
+        596.2049230642222,
+        11.375
+      ],
+      "light": [
+        23,
+        1
+      ],
+      "density": "sparse",
+      "nearby": 0,
+      "yaw": 1.025,
+      "optics": 1,
+      "previous": 102.5544,
+      "surface": "road",
+      "site": 20
+    },
+    {
+      "id": "factor-d-21",
+      "start": [
+        2696.323431779908,
+        2609.2124830351268,
+        15.198860168457031
+      ],
+      "light": [
+        13,
+        9
+      ],
+      "density": "sparse",
+      "nearby": 8,
+      "yaw": 1.6385,
+      "optics": 1,
+      "previous": 238.8091,
+      "surface": "road",
+      "site": 21
+    },
+    {
+      "id": "factor-d-22",
+      "start": [
+        686.299786578959,
+        601.231623453073,
+        11.125
+      ],
+      "light": [
+        13,
+        9
+      ],
+      "density": "sparse",
+      "nearby": 5,
+      "yaw": 0.7378,
+      "optics": 1,
+      "previous": 113.2774,
+      "surface": "road",
+      "site": 22
+    },
+    {
+      "id": "factor-d-23",
+      "start": [
+        -2945.4321650691377,
+        1531.8837256444388,
+        4.625
+      ],
+      "light": [
+        13,
+        1
+      ],
+      "density": "sparse",
+      "nearby": 5,
+      "yaw": -0.1173,
+      "optics": 1,
+      "previous": 117.6501,
+      "surface": "footpath",
+      "site": 23
+    }
+  ],
+  "densityDefinition": "Large object centres within 85 m. Sparse up to 12, dense from 57. Sites separated by at least 220 m.",
+  "thresholds": {
+    "seconds": 10.0,
+    "xy": 2.0,
+    "heading": 5.0
+  },
+  "engine": "Local desktop test runtime with mobile tables. No Android world or traffic.",
+  "method": "No catalogue or current pose. Camera at first accepted sweep timestamp. Warm map. Sum of actual look-around and subsequent processing.",
+  "stationModes": [
+    1,
+    2
+  ],
+  "offset": 0.42,
+  "ground": [
+    "road",
+    "footpath",
+    "paving"
+  ],
+  "paired": true,
+  "group": 3,
+  "staticBoxes": "f985f4b206192969313e44966c8fe8a58460e6901a043c30664d2cb565f26986",
+  "prior": [
+    "49ac48ae80e1907f350f37e815444983173e7402b4260834e8fe58cf3360107c",
+    "492d5c0607879a435d949e7f926f42f1cf2da6a0077c8da6c854ea6663ae53e5",
+    "7b9f59dbbab289fde5e5e100adc9e17f4effc54935d3ca61cb8765a45b9819da",
+    "05bb6b3cdaefdd9e7de44158824ca3dc1067c8cc628dbd5996e2a3f91b778325",
+    "1cf8446b4c6008b37bd8a86a327a18dbe9cfbb3587bfaf73b949817c4c7b713f",
+    "a654eed7ae55c124f3398523f932957a47f47445fbb3a98094c539e842cf4d7f"
+  ]
+}

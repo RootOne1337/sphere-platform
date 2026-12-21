@@ -1,0 +1,162 @@
+{
+  "name": "mix-g",
+  "reason": "seat unconfirmed",
+  "arrived": false,
+  "duration": 13.3634,
+  "bike": {
+    "reason": "seat unconfirmed",
+    "label": "outer-city",
+    "start": 14.0,
+    "planned": 176.1859,
+    "approach": 5.8879,
+    "seconds": 13.3634,
+    "arrived": false,
+    "observations": 3,
+    "updates": 0,
+    "health": 100.1
+  },
+  "initialError": 0.0174,
+  "timeToFix": 5.8879,
+  "mode": "catalogue",
+  "health": 100.1,
+  "setup": {
+    "standOff": 1.28,
+    "firstSidewalk": 3.47,
+    "lastSidewalk": 3.47,
+    "bikeDirection": 0.435418574372747,
+    "finalDirection": 1.5707796808431331,
+    "plannedApproach": 12.8845,
+    "plannedDeparture": 12.6736,
+    "optics": 1
+  },
+  "conditions": [
+    [
+      -9.32934,
+      300,
+      12,
+      0,
+      1,
+      1,
+      1
+    ],
+    [
+      10.40439,
+      20008,
+      12,
+      20,
+      1,
+      1,
+      1
+    ]
+  ],
+  "entryPressed": 1,
+  "actions": 26,
+  "approach": {
+    "samples": 262,
+    "images": 96,
+    "located": 91,
+    "error": {
+      "min": 0.0059,
+      "p50": 0.0315,
+      "p90": 0.0535,
+      "p95": 0.0659,
+      "p99": 0.1169,
+      "max": 0.1566
+    },
+    "finish": 0.811,
+    "onFoot": true,
+    "ground": {
+      "metres": 12.0264,
+      "samples": 262,
+      "spacing": 0.34,
+      "halfWidth": 0.21,
+      "rays": 786,
+      "missing": 0,
+      "gapLength": 0.0,
+      "highSteps": 0,
+      "heightJump": {
+        "min": 0.0,
+        "p50": 0.0,
+        "p90": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.1
+      },
+      "centre": {
+        "metres": {
+          "footpath": 10.6901,
+          "road": 1.0022,
+          "unsupported": 0.3341,
+          "paving": 0.0,
+          "other": 0.0,
+          "overlap": 0.0,
+          "confirmed": 10.6901
+        },
+        "segments": {
+          "footpath": 32,
+          "unsupported": 1,
+          "road": 3
+        },
+        "blocked": 0,
+        "roadSamples": [
+          11.02,
+          11.36,
+          11.69
+        ],
+        "uncertainSamples": [
+          10.69
+        ]
+      },
+      "left": {
+        "metres": {
+          "footpath": 10.356,
+          "road": 1.3363,
+          "unsupported": 0.3341,
+          "paving": 0.0,
+          "other": 0.0,
+          "overlap": 0.0,
+          "confirmed": 10.356
+        },
+        "segments": {
+          "footpath": 31,
+          "unsupported": 1,
+          "road": 4
+        },
+        "blocked": 0,
+        "roadSamples": [
+          10.69,
+          11.02,
+          11.36,
+          11.69
+        ],
+        "uncertainSamples": [
+          10.02
+        ]
+      },
+      "right": {
+        "metres": {
+          "footpath": 11.3582,
+          "road": 0.6681,
+          "paving": 0.0,
+          "other": 0.0,
+          "unsupported": 0.0,
+          "overlap": 0.0,
+          "confirmed": 11.3582
+        },
+        "segments": {
+          "footpath": 34,
+          "road": 2
+        },
+        "blocked": 0,
+        "roadSamples": [
+          11.36,
+          11.69
+        ],
+        "uncertainSamples": []
+      }
+    }
+  },
+  "checkpoints": [],
+  "rideMetres": 176.1859,
+  "trace": "495b06e2024255cbfe7895a11e526d9a88b9793ef05abbca1b3b765fc0052800"
+}

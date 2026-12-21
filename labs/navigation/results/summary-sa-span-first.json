@@ -1,0 +1,174 @@
+{
+  "index": {
+    "map": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+    "deck": "62a20da7ade09365394c766581c0c791c050ef69384392f9d51c2875284be654",
+    "world": "ace3d8807fbbb9bf13c4736a0504e7b1859d155b9d0f9549c578dc7617ba8afd",
+    "joint": "25416fe9e768e42b297577cc5071199b2e74fdf9ec4ab7d83e2150dae22a8bee",
+    "sourceTiles": 2811,
+    "roads": 8843,
+    "physical": 22072,
+    "links": 63600,
+    "jointPairs": 128,
+    "boxes": 4,
+    "data": "526329e1c6513e465cc9b28bb83d77544e62699d245527b5d7268f5fb314cdbf",
+    "size": 349653
+  },
+  "rows": [
+    {
+      "start": [
+        132,
+        182
+      ],
+      "offset": 2.48,
+      "samples": 751,
+      "previous": 745,
+      "supported": 751,
+      "extra": {
+        "mesh": 5,
+        "joint": 1
+      },
+      "gaps": 0,
+      "offLane": 0,
+      "examples": [],
+      "outside": []
+    },
+    {
+      "start": [
+        132,
+        182
+      ],
+      "offset": 7.65,
+      "samples": 751,
+      "previous": 18,
+      "supported": 21,
+      "extra": {
+        "mesh": 3
+      },
+      "gaps": 730,
+      "offLane": 0,
+      "examples": [
+        [
+          -2655.881,
+          416.421,
+          19.75
+        ],
+        [
+          -2655.739,
+          416.887,
+          19.75
+        ],
+        [
+          -2655.597,
+          417.354,
+          19.75
+        ]
+      ],
+      "outside": []
+    },
+    {
+      "start": [
+        148,
+        49
+      ],
+      "offset": 2.48,
+      "samples": 751,
+      "previous": 745,
+      "supported": 751,
+      "extra": {
+        "mesh": 3,
+        "joint": 3
+      },
+      "gaps": 0,
+      "offLane": 0,
+      "examples": [],
+      "outside": []
+    },
+    {
+      "start": [
+        148,
+        49
+      ],
+      "offset": 7.65,
+      "samples": 751,
+      "previous": 746,
+      "supported": 751,
+      "extra": {
+        "mesh": 3,
+        "joint": 2
+      },
+      "gaps": 0,
+      "offLane": 0,
+      "examples": [],
+      "outside": []
+    },
+    {
+      "start": [
+        107,
+        118
+      ],
+      "offset": 2.48,
+      "samples": 586,
+      "previous": 582,
+      "supported": 586,
+      "extra": {
+        "joint": 4
+      },
+      "gaps": 0,
+      "offLane": 0,
+      "examples": [],
+      "outside": []
+    },
+    {
+      "start": [
+        107,
+        118
+      ],
+      "offset": 7.65,
+      "samples": 586,
+      "previous": 582,
+      "supported": 586,
+      "extra": {
+        "joint": 4
+      },
+      "gaps": 0,
+      "offLane": 0,
+      "examples": [],
+      "outside": []
+    },
+    {
+      "start": [
+        107,
+        128
+      ],
+      "offset": 2.48,
+      "samples": 586,
+      "previous": 582,
+      "supported": 586,
+      "extra": {
+        "joint": 4
+      },
+      "gaps": 0,
+      "offLane": 0,
+      "examples": [],
+      "outside": []
+    },
+    {
+      "start": [
+        107,
+        128
+      ],
+      "offset": 7.65,
+      "samples": 586,
+      "previous": 582,
+      "supported": 586,
+      "extra": {
+        "joint": 4
+      },
+      "gaps": 0,
+      "offLane": 0,
+      "examples": [],
+      "outside": []
+    }
+  ],
+  "scope": "Point support, two original bridges with matching structural and visual surfaces. Off-lane controls at 18 m. No claim about markings or actual crossing."
+}

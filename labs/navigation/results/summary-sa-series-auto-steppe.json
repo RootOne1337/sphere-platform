@@ -1,0 +1,69 @@
+{
+  "map": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "drive": true,
+  "flow": true,
+  "requests": [
+    {
+      "name": "delivery-steppe",
+      "mode": "auto",
+      "site": 9,
+      "registered": true,
+      "video": true
+    }
+  ],
+  "engine": "ab2b70d07416cfb96732496fc36169f6e7d8a119d2b6a15f2210d39127d57d63",
+  "rows": [
+    {
+      "name": "delivery-steppe",
+      "mode": "scooter",
+      "site": 9,
+      "hour": 12,
+      "weather": 1,
+      "arrived": true,
+      "planned": true,
+      "automatic": true,
+      "choice": {
+        "chosen": "scooter",
+        "alternatives": {
+          "scooter": {
+            "estimated": 732.0063,
+            "ride": 4333.47,
+            "foot": 20.7219
+          },
+          "walk": {
+            "skipped": "Slower direct estimate",
+            "optimistic": 2829.9552
+          }
+        },
+        "speed": [
+          1.4,
+          6.1
+        ],
+        "transition": 6.8
+      },
+      "reason": "arrived",
+      "visits": 10,
+      "fix": 7.9321,
+      "ready": 10.0034,
+      "first": 10.0518,
+      "error": 0.0087,
+      "report": "43ac154c0818a570ff35f181f61ef1e6fc721077f121b50f71bcea4281bf7cd3",
+      "wall": 785.6685
+    }
+  ],
+  "exterior": "e17467ecee181d8d25fcae547ecef8b3fcd15031112df5f36ad03939bc3fd41c",
+  "paced": "d9c26698fd35af0124ec5624acc9a2b38c8e90f457cc7386854801a9febbbbae",
+  "limits": "One warm visual map, independent engine launches. Fixtures create the scene only. Command latency excludes engine launch and index setup. Rejections stay in the denominator.",
+  "setup": 21.8749,
+  "index": {
+    "gpuBytes": 7143389438,
+    "cpuGrowthMiB": 3554,
+    "mapLoad": 15.856,
+    "metreLoad": 14.6541,
+    "stations": 3678365,
+    "patched": 41898,
+    "ready": 17.4191
+  },
+  "complete": true,
+  "seconds": 807.8974
+}

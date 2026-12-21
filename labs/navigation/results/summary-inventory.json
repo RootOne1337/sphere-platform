@@ -1,0 +1,386 @@
+{
+  "at": "2026-12-19T22:21:49.120547+05:00",
+  "stats": {
+    "files": 624562,
+    "bytes": 364088740395,
+    "indexed": 121897,
+    "excluded": 9275,
+    "excerpts": 11746,
+    "denied": 103,
+    "badDates": 15,
+    "dbBytes": 131559424
+  },
+  "groups": [
+    {
+      "root": "D:\\SphereRouteLab",
+      "priority": "P1",
+      "phase": "map",
+      "files": 909,
+      "bytes": 113643801222
+    },
+    {
+      "root": "D:\\SphereRouteLab",
+      "priority": "P1",
+      "phase": "source",
+      "files": 141,
+      "bytes": 4092148
+    },
+    {
+      "root": "D:\\SphereRouteLab",
+      "priority": "P1",
+      "phase": "unclassified",
+      "files": 4603,
+      "bytes": 448827780
+    },
+    {
+      "root": "D:\\SphereRouteLab",
+      "priority": "P2",
+      "phase": "report",
+      "files": 237,
+      "bytes": 1759363
+    },
+    {
+      "root": "D:\\SphereRouteLab",
+      "priority": "P3",
+      "phase": "metrics",
+      "files": 92,
+      "bytes": 33025551
+    },
+    {
+      "root": "D:\\SphereRouteLab",
+      "priority": "P5",
+      "phase": "temporary",
+      "files": 2,
+      "bytes": 97766
+    },
+    {
+      "root": "D:\\SphereRouteLabArtifacts",
+      "priority": "P1",
+      "phase": "map",
+      "files": 2400,
+      "bytes": 28634160400
+    },
+    {
+      "root": "D:\\SphereRouteLabArtifacts",
+      "priority": "P1",
+      "phase": "original",
+      "files": 317,
+      "bytes": 8523558041
+    },
+    {
+      "root": "D:\\SphereRouteLabArtifacts",
+      "priority": "P1",
+      "phase": "source",
+      "files": 4588,
+      "bytes": 41885048
+    },
+    {
+      "root": "D:\\SphereRouteLabArtifacts",
+      "priority": "P1",
+      "phase": "unclassified",
+      "files": 39314,
+      "bytes": 11875943096
+    },
+    {
+      "root": "D:\\SphereRouteLabArtifacts",
+      "priority": "P2",
+      "phase": "report",
+      "files": 2442,
+      "bytes": 58966690
+    },
+    {
+      "root": "D:\\SphereRouteLabArtifacts",
+      "priority": "P3",
+      "phase": "metrics",
+      "files": 7794,
+      "bytes": 201336370
+    },
+    {
+      "root": "D:\\SphereRouteLabArtifacts",
+      "priority": "P4",
+      "phase": "preview",
+      "files": 1039,
+      "bytes": 105206271
+    },
+    {
+      "root": "D:\\SphereRouteLabArtifacts",
+      "priority": "P5",
+      "phase": "temporary",
+      "files": 1197,
+      "bytes": 940445541
+    },
+    {
+      "root": "H:\\Sphere-Navigation\\Stand",
+      "priority": "P1",
+      "phase": "map",
+      "files": 1,
+      "bytes": 68708
+    },
+    {
+      "root": "H:\\Sphere-Navigation\\Stand",
+      "priority": "P1",
+      "phase": "source",
+      "files": 30,
+      "bytes": 85629
+    },
+    {
+      "root": "H:\\Sphere-Navigation\\Stand",
+      "priority": "P1",
+      "phase": "unclassified",
+      "files": 8,
+      "bytes": 2884313
+    },
+    {
+      "root": "H:\\Sphere-Navigation\\Stand",
+      "priority": "P2",
+      "phase": "report",
+      "files": 1,
+      "bytes": 7934
+    },
+    {
+      "root": "H:\\Sphere-Navigation\\Stand",
+      "priority": "P3",
+      "phase": "metrics",
+      "files": 36,
+      "bytes": 1029043
+    },
+    {
+      "root": "H:\\Sphere-Navigation\\results",
+      "priority": "P1",
+      "phase": "original",
+      "files": 1,
+      "bytes": 6561138
+    },
+    {
+      "root": "H:\\Sphere-Navigation\\results",
+      "priority": "P1",
+      "phase": "unclassified",
+      "files": 11,
+      "bytes": 5047861
+    },
+    {
+      "root": "H:\\Sphere-Navigation\\results",
+      "priority": "P2",
+      "phase": "report",
+      "files": 8,
+      "bytes": 200267
+    },
+    {
+      "root": "H:\\Sphere-Navigation\\results",
+      "priority": "P3",
+      "phase": "metrics",
+      "files": 2,
+      "bytes": 13411
+    },
+    {
+      "root": "H:\\SphereRouteLabArtifacts",
+      "priority": "P1",
+      "phase": "map",
+      "files": 1163,
+      "bytes": 1255966569
+    },
+    {
+      "root": "H:\\SphereRouteLabArtifacts",
+      "priority": "P1",
+      "phase": "original",
+      "files": 69,
+      "bytes": 593844629
+    },
+    {
+      "root": "H:\\SphereRouteLabArtifacts",
+      "priority": "P1",
+      "phase": "source",
+      "files": 750,
+      "bytes": 6440279
+    },
+    {
+      "root": "H:\\SphereRouteLabArtifacts",
+      "priority": "P1",
+      "phase": "unclassified",
+      "files": 82380,
+      "bytes": 8460642288
+    },
+    {
+      "root": "H:\\SphereRouteLabArtifacts",
+      "priority": "P2",
+      "phase": "report",
+      "files": 115,
+      "bytes": 4767072
+    },
+    {
+      "root": "H:\\SphereRouteLabArtifacts",
+      "priority": "P3",
+      "phase": "metrics",
+      "files": 919,
+      "bytes": 143747741
+    },
+    {
+      "root": "H:\\SphereRouteLabArtifacts",
+      "priority": "P5",
+      "phase": "temporary",
+      "files": 176,
+      "bytes": 286069
+    },
+    {
+      "root": "I:\\SphereRouteLab",
+      "priority": "P1",
+      "phase": "map",
+      "files": 11107,
+      "bytes": 76561429843
+    },
+    {
+      "root": "I:\\SphereRouteLab",
+      "priority": "P1",
+      "phase": "original",
+      "files": 1513,
+      "bytes": 18150472279
+    },
+    {
+      "root": "I:\\SphereRouteLab",
+      "priority": "P1",
+      "phase": "source",
+      "files": 56525,
+      "bytes": 643901128
+    },
+    {
+      "root": "I:\\SphereRouteLab",
+      "priority": "P1",
+      "phase": "unclassified",
+      "files": 319127,
+      "bytes": 75224598256
+    },
+    {
+      "root": "I:\\SphereRouteLab",
+      "priority": "P2",
+      "phase": "report",
+      "files": 15734,
+      "bytes": 200924895
+    },
+    {
+      "root": "I:\\SphereRouteLab",
+      "priority": "P3",
+      "phase": "metrics",
+      "files": 43258,
+      "bytes": 13926607157
+    },
+    {
+      "root": "I:\\SphereRouteLab",
+      "priority": "P4",
+      "phase": "preview",
+      "files": 2158,
+      "bytes": 448175507
+    },
+    {
+      "root": "I:\\SphereRouteLab",
+      "priority": "P5",
+      "phase": "temporary",
+      "files": 1556,
+      "bytes": 528347666
+    },
+    {
+      "root": "J:\\SphereRouteLab",
+      "priority": "P1",
+      "phase": "map",
+      "files": 529,
+      "bytes": 2488120954
+    },
+    {
+      "root": "J:\\SphereRouteLab",
+      "priority": "P1",
+      "phase": "original",
+      "files": 1,
+      "bytes": 1370383
+    },
+    {
+      "root": "J:\\SphereRouteLab",
+      "priority": "P1",
+      "phase": "source",
+      "files": 1227,
+      "bytes": 8519332
+    },
+    {
+      "root": "J:\\SphereRouteLab",
+      "priority": "P1",
+      "phase": "unclassified",
+      "files": 12885,
+      "bytes": 761720085
+    },
+    {
+      "root": "J:\\SphereRouteLab",
+      "priority": "P2",
+      "phase": "report",
+      "files": 919,
+      "bytes": 28324163
+    },
+    {
+      "root": "J:\\SphereRouteLab",
+      "priority": "P3",
+      "phase": "metrics",
+      "files": 1971,
+      "bytes": 11239181
+    },
+    {
+      "root": "J:\\SphereRouteLab",
+      "priority": "P5",
+      "phase": "temporary",
+      "files": 6,
+      "bytes": 20649
+    },
+    {
+      "root": "J:\\sphere-reconcile-20261129",
+      "priority": "P1",
+      "phase": "map",
+      "files": 4,
+      "bytes": 25090
+    },
+    {
+      "root": "J:\\sphere-reconcile-20261129",
+      "priority": "P1",
+      "phase": "original",
+      "files": 79,
+      "bytes": 851426
+    },
+    {
+      "root": "J:\\sphere-reconcile-20261129",
+      "priority": "P1",
+      "phase": "source",
+      "files": 3031,
+      "bytes": 33429913
+    },
+    {
+      "root": "J:\\sphere-reconcile-20261129",
+      "priority": "P1",
+      "phase": "unclassified",
+      "files": 498,
+      "bytes": 52758109
+    },
+    {
+      "root": "J:\\sphere-reconcile-20261129",
+      "priority": "P2",
+      "phase": "report",
+      "files": 450,
+      "bytes": 1846420
+    },
+    {
+      "root": "J:\\sphere-reconcile-20261129",
+      "priority": "P3",
+      "phase": "metrics",
+      "files": 1184,
+      "bytes": 15185706
+    },
+    {
+      "root": "J:\\sphere-reconcile-20261129",
+      "priority": "P4",
+      "phase": "preview",
+      "files": 40,
+      "bytes": 6144774
+    },
+    {
+      "root": "J:\\sphere-reconcile-20261129",
+      "priority": "P5",
+      "phase": "temporary",
+      "files": 15,
+      "bytes": 29241
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "input": "5e0162bb5dae8f2da7a0ac34b50f6d85a1bb94861d4bbcd1bd933cb183fcd864",
+  "frames": 108,
+  "results": {
+    "host": {
+      "valid": 101,
+      "samples": 108,
+      "error": {
+        "min": 0.0009,
+        "p50": 0.0311,
+        "p90": 0.1381,
+        "p95": 0.1816,
+        "p99": 0.252,
+        "max": 0.6126
+      },
+      "heading": {
+        "min": 0.0011,
+        "p50": 0.0562,
+        "p90": 0.1959,
+        "p95": 0.236,
+        "p99": 0.337,
+        "max": 0.3735
+      },
+      "longestMiss": 4,
+      "gaps": {
+        "min": 0.0173,
+        "p50": 0.0807,
+        "p90": 0.0989,
+        "p95": 0.1006,
+        "p99": 0.168,
+        "max": 0.3311
+      },
+      "processing": {
+        "min": 0.0179,
+        "p50": 0.031,
+        "p90": 0.0601,
+        "p95": 0.0711,
+        "p99": 0.1095,
+        "max": 0.1178
+      },
+      "misses": [
+        0.0331,
+        3.5681,
+        3.6328,
+        3.7161,
+        3.7496,
+        4.466,
+        5.3329
+      ],
+      "remaining": 0
+    },
+    "media": {
+      "valid": 68,
+      "samples": 79,
+      "error": {
+        "min": 0.0015,
+        "p50": 0.039,
+        "p90": 0.2299,
+        "p95": 0.4819,
+        "p99": 0.7503,
+        "max": 0.8668
+      },
+      "heading": {
+        "min": 0.0011,
+        "p50": 0.0689,
+        "p90": 0.2445,
+        "p95": 0.4685,
+        "p99": 0.8329,
+        "max": 1.3511
+      },
+      "longestMiss": 5,
+      "gaps": {
+        "min": 0.0173,
+        "p50": 0.0816,
+        "p90": 0.1012,
+        "p95": 0.13,
+        "p99": 0.1536,
+        "max": 0.1691
+      },
+      "processing": {
+        "min": 0.0285,
+        "p50": 0.0316,
+        "p90": 0.072,
+        "p95": 0.0757,
+        "p99": 0.0882,
+        "max": 0.0925
+      },
+      "misses": [
+        0.0331,
+        1.1661,
+        1.5671,
+        3.0015,
+        4.2347,
+        5.0157,
+        5.1508,
+        5.2327,
+        5.3329,
+        5.35,
+        5.4324
+      ],
+      "remaining": 29
+    }
+  },
+  "source": {
+    "sa_sensor": "28fa66c8a47b55d1719faff888060c65e52187f8b444933c784ed1c601e0d3e2",
+    "sa_bike": "d8f8b97af4f2adc9556f5e1932d3bcf7df0c94a68b991471d838b6f11753f120",
+    "sa_approach": "e740ccba607e2c2d76a22826beb110709cc0a6f1139f7814aed5c1e6e0729dda"
+  },
+  "limits": "Known parking site, original accelerator schedule. A timing ablation only. Frame count can vary slightly with processing budget."
+}

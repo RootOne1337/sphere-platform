@@ -1,0 +1,57 @@
+{
+  "rows": [
+    {
+      "profile": 0,
+      "before": {
+        "white": 0,
+        "mean": 116.3976,
+        "width": 74,
+        "dark": 0
+      },
+      "after": {
+        "white": 0,
+        "mean": 116.5198,
+        "width": 74,
+        "dark": 0
+      },
+      "edgeChange": 0.3625,
+      "centreChange": 0.6637
+    },
+    {
+      "profile": 1,
+      "before": {
+        "white": 965,
+        "mean": 159.512,
+        "width": 74,
+        "dark": 0
+      },
+      "after": {
+        "white": 0,
+        "mean": 151.5259,
+        "width": 74,
+        "dark": 0
+      },
+      "edgeChange": 8.4137,
+      "centreChange": 0.4889
+    },
+    {
+      "profile": 2,
+      "before": {
+        "white": 1910,
+        "mean": 151.1921,
+        "width": 74,
+        "dark": 0
+      },
+      "after": {
+        "white": 0,
+        "mean": 132.8,
+        "width": 74,
+        "dark": 0
+      },
+      "edgeChange": 18.6282,
+      "centreChange": 0.5487
+    }
+  ],
+  "patch": "0c74c97b328660850b03ba3638a632f666a627ff18a33998cfaa8bfa9fb27b0a",
+  "scope": "Same fixed course and look direction on separate starts. Sky and clock may advance between frames."
+}

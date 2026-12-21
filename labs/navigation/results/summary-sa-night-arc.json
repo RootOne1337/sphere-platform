@@ -1,0 +1,61 @@
+{
+  "tag": "night-arc",
+  "source": "delivery-midnight",
+  "start": 164,
+  "planned": 147.9788,
+  "reason": "repeated loss",
+  "seated": true,
+  "metres": 54.099,
+  "end": 91.9199,
+  "furthest": 54.7637,
+  "crossTrack": {
+    "min": 0.0,
+    "p50": 0.1839,
+    "p90": 0.7738,
+    "p95": 0.9307,
+    "p99": 0.9808,
+    "max": 0.9931
+  },
+  "hour": 23,
+  "weather": 8,
+  "visual": {
+    "valid": 132,
+    "samples": 150,
+    "error": {
+      "min": 0.0008,
+      "p50": 0.0336,
+      "p90": 0.2864,
+      "p95": 0.3834,
+      "p99": 0.4987,
+      "max": 0.7951
+    },
+    "heading": {
+      "min": 0.0006,
+      "p50": 0.0823,
+      "p90": 1.1289,
+      "p95": 1.5404,
+      "p99": 3.1138,
+      "max": 3.294
+    },
+    "longestMiss": 5,
+    "gaps": {
+      "min": 0.0165,
+      "p50": 0.0833,
+      "p90": 0.134,
+      "p95": 0.1504,
+      "p99": 1.6275,
+      "max": 3.2477
+    },
+    "processing": {
+      "min": 0.0196,
+      "p50": 0.038,
+      "p90": 0.1116,
+      "p95": 0.1165,
+      "p99": 0.1242,
+      "max": 0.1258
+    }
+  },
+  "strips": 11,
+  "recoveries": 2,
+  "scope": "Known parking site, timed keys and camera only. No global localization, mounting or dismounting credit."
+}

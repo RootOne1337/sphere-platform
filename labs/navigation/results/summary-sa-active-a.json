@@ -1,0 +1,12 @@
+{
+  "reason": "seat unconfirmed",
+  "label": "outer-long",
+  "start": 18.0,
+  "planned": 214.9968,
+  "approach": 6.4318,
+  "seconds": 9.7694,
+  "arrived": false,
+  "observations": 2,
+  "updates": 0,
+  "health": 100.1
+}

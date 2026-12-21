@@ -38,6 +38,24 @@ class ImpactRulesTests(unittest.TestCase):
                 self.assertIn(expected, candidates)
                 self.assertNotIn(path, result["unmappedPaths"])
 
+    def test_navigation_review_covers_source_data_and_registry(self):
+        paths = [
+            "labs/navigation/Stand/Field/sa_delivery.py",
+            "labs/navigation/results/summary-sa-survey-visible.json",
+            "labs/navigation/records/NAV-20261221-051-light.md",
+            "scripts/navigation_records.py",
+            "scripts/check_navigation_evidence.py",
+        ]
+        groups = {item["area"]: item for item in analyze(paths)["areas"]}
+        navigation = groups["Navigation laboratory"]
+        self.assertCountEqual(navigation["matchedPaths"], paths)
+        self.assertIn("labs/navigation/records/INDEX.md", navigation["reviewCandidates"])
+        self.assertIn("python scripts/check_navigation_evidence.py", navigation["suggestedChecks"])
+        self.assertNotIn("Script and route studio", groups)
+
+    def test_build_context_and_changelog_have_review_paths(self):
+        self.assertFalse(analyze([".dockerignore", "CHANGELOG.md"])["unmappedPaths"])
+
     def test_generic_api_router_does_not_trigger_route_studio(self):
         result = analyze(["backend/api/v1/users/router.py"])
         self.assertNotIn("Script and route studio", [group["area"] for group in result["areas"]])

@@ -1,0 +1,470 @@
+{
+  "centres": [
+    [
+      822.0,
+      767.0,
+      14.0
+    ],
+    [
+      -2930.0,
+      2375.0,
+      10.25
+    ],
+    [
+      -2889.0,
+      2394.0,
+      10.25
+    ],
+    [
+      -2931.60009765625,
+      1415.049560546875,
+      10.475000381469727
+    ],
+    [
+      -2853.798583984375,
+      2754.916748046875,
+      10.225000381469727
+    ],
+    [
+      215.73094177246094,
+      279.60009765625,
+      12.850000381469727
+    ],
+    [
+      422.997802734375,
+      1165.2197265625,
+      12.787847518920898
+    ],
+    [
+      1135.0780029296875,
+      1412.2066650390625,
+      14.765321731567383
+    ],
+    [
+      2093.60009765625,
+      -2394.489501953125,
+      22.600000381469727
+    ],
+    [
+      2642.75,
+      -2419.0,
+      22.725000381469727
+    ]
+  ],
+  "setup": 1.0,
+  "bytes": 4102108,
+  "source": "245296c60ae97689f41ca04de452255e6295a82927ca9c6572232bfacd3a46be",
+  "trace": "031145519c23da95ba8ad79faddb12033375a9e3be4fe005389130005e2198bf",
+  "results": [
+    {
+      "id": "R02",
+      "sha256": "c7f35dfa596763139d5f77ee48b99b07f917e767498c77d3a0e6c5b8b7e1ffbc",
+      "times": [
+        32.662,
+        33.558,
+        34.386,
+        34.985,
+        35.886,
+        36.788,
+        37.389
+      ],
+      "span": 4.727,
+      "sampleIds": [
+        893,
+        920,
+        948,
+        966,
+        993,
+        1020,
+        1038
+      ],
+      "readAndHash": 0.5119,
+      "decision": {
+        "group": 0,
+        "score": 0.4766,
+        "margin": 0.1342,
+        "rankSeconds": 0.111,
+        "fix": {
+          "cameraXYZ": [
+            822.1632,
+            767.3335,
+            13.8923
+          ],
+          "frames": [
+            0,
+            1,
+            2,
+            4,
+            5
+          ],
+          "spanDeg": 136.7837,
+          "diameter": 0.0116
+        },
+        "reason": "consistent",
+        "retries": 0,
+        "valid": 7,
+        "seconds": 2.3058
+      },
+      "observationAndCompute": 7.0328,
+      "removed": 0,
+      "without": {
+        "group": 1,
+        "score": 0.3424,
+        "margin": 0.0011,
+        "rankSeconds": 0.106,
+        "fix": null,
+        "reason": "weak-candidate",
+        "retries": 0,
+        "valid": 0,
+        "seconds": 0.106
+      }
+    },
+    {
+      "id": "R03",
+      "sha256": "ec867525517a7573c47b341ce895249eccf75a5cb77188bf01890716a0c40b8b",
+      "times": [
+        4.618,
+        5.486,
+        6.325,
+        6.896,
+        7.801,
+        8.691,
+        9.277
+      ],
+      "span": 4.659,
+      "sampleIds": [
+        103,
+        129,
+        156,
+        174,
+        198,
+        223,
+        241
+      ],
+      "readAndHash": 0.1899,
+      "decision": {
+        "group": 1,
+        "score": 0.6748,
+        "margin": 0.1333,
+        "rankSeconds": 0.1046,
+        "fix": {
+          "cameraXYZ": [
+            -2929.7137,
+            2375.2325,
+            10.2294
+          ],
+          "frames": [
+            0,
+            1,
+            2
+          ],
+          "spanDeg": 65.5682,
+          "diameter": 0.0315
+        },
+        "reason": "consistent",
+        "retries": 0,
+        "valid": 4,
+        "seconds": 2.069
+      },
+      "observationAndCompute": 6.728,
+      "removed": 1,
+      "without": {
+        "group": 3,
+        "score": 0.5415,
+        "margin": 0.0526,
+        "rankSeconds": 0.099,
+        "fix": null,
+        "reason": "weak-candidate",
+        "retries": 0,
+        "valid": 0,
+        "seconds": 0.099
+      }
+    },
+    {
+      "id": "R07",
+      "sha256": "a0b1d8b46ce600d7b143e022970811255dda72130ea0bfb3ad821e8c957897ec",
+      "times": [
+        40.356,
+        41.25,
+        41.843,
+        42.725,
+        43.599,
+        44.443,
+        45.062
+      ],
+      "span": 4.706,
+      "sampleIds": [
+        1053,
+        1080,
+        1098,
+        1121,
+        1143,
+        1163,
+        1181
+      ],
+      "readAndHash": 0.5032,
+      "decision": {
+        "group": 1,
+        "score": 0.6784,
+        "margin": 0.0999,
+        "rankSeconds": 0.1154,
+        "fix": {
+          "cameraXYZ": [
+            -2929.7095,
+            2375.2342,
+            10.2291
+          ],
+          "frames": [
+            0,
+            1,
+            3,
+            5
+          ],
+          "spanDeg": 88.7771,
+          "diameter": 0.0293
+        },
+        "reason": "consistent",
+        "retries": 0,
+        "valid": 7,
+        "seconds": 1.9684
+      },
+      "observationAndCompute": 6.6744,
+      "removed": 1,
+      "without": {
+        "group": 3,
+        "score": 0.5785,
+        "margin": 0.07,
+        "rankSeconds": 0.1031,
+        "fix": null,
+        "reason": "insufficient-independent-views",
+        "retries": 3,
+        "valid": 0,
+        "seconds": 0.7108
+      }
+    },
+    {
+      "id": "R16",
+      "sha256": "6041237e864145bcc4938ccdfd31d679f2e9aee3149d2bd4abb788454fce384a",
+      "times": [
+        4.679,
+        5.529,
+        6.397,
+        6.975,
+        7.843,
+        8.716,
+        9.596
+      ],
+      "span": 4.917,
+      "sampleIds": [
+        146,
+        170,
+        195,
+        213,
+        238,
+        265,
+        292
+      ],
+      "readAndHash": 0.2033,
+      "decision": {
+        "group": 2,
+        "score": 0.447,
+        "margin": 0.1118,
+        "rankSeconds": 0.1022,
+        "fix": {
+          "cameraXYZ": [
+            -2889.2702,
+            2393.7551,
+            10.2294
+          ],
+          "frames": [
+            0,
+            2,
+            3
+          ],
+          "spanDeg": 66.6536,
+          "diameter": 0.0331
+        },
+        "reason": "consistent",
+        "retries": 0,
+        "valid": 4,
+        "seconds": 2.2934
+      },
+      "observationAndCompute": 7.2104,
+      "removed": 2,
+      "without": {
+        "group": 3,
+        "score": 0.3352,
+        "margin": 0.0262,
+        "rankSeconds": 0.1041,
+        "fix": null,
+        "reason": "weak-candidate",
+        "retries": 0,
+        "valid": 0,
+        "seconds": 0.1041
+      }
+    },
+    {
+      "id": "R19",
+      "sha256": "dd090f15769711016ff4306d70a75e960e2b143589db06a41e6cf27f36282912",
+      "times": [
+        6.622,
+        7.48,
+        8.356,
+        8.919,
+        9.752,
+        10.62,
+        11.513
+      ],
+      "span": 4.891,
+      "sampleIds": [
+        202,
+        227,
+        255,
+        272,
+        299,
+        329,
+        359
+      ],
+      "readAndHash": 0.2442,
+      "decision": {
+        "group": 2,
+        "score": 0.4081,
+        "margin": 0.0943,
+        "rankSeconds": 0.1165,
+        "fix": null,
+        "reason": "insufficient-independent-views",
+        "retries": 3,
+        "valid": 2,
+        "seconds": 2.5701
+      },
+      "observationAndCompute": 7.4611,
+      "removed": 2,
+      "without": {
+        "group": 3,
+        "score": 0.3138,
+        "margin": 0.0418,
+        "rankSeconds": 0.1034,
+        "fix": null,
+        "reason": "weak-candidate",
+        "retries": 0,
+        "valid": 0,
+        "seconds": 0.1034
+      }
+    },
+    {
+      "id": "R01",
+      "sha256": "953558f92f7765caaa7d21489d0aaa342bb40e5e6f9c18c9425d5081502cdc16",
+      "times": [
+        5.384,
+        6.231,
+        7.059,
+        7.909,
+        8.504,
+        9.385,
+        10.243
+      ],
+      "span": 4.859,
+      "sampleIds": [
+        155,
+        182,
+        206,
+        233,
+        251,
+        279,
+        305
+      ],
+      "readAndHash": 0.202,
+      "decision": {
+        "group": 7,
+        "score": 0.2335,
+        "margin": 0.0024,
+        "rankSeconds": 0.1261,
+        "fix": null,
+        "reason": "weak-candidate",
+        "retries": 0,
+        "valid": 0,
+        "seconds": 0.1261
+      },
+      "observationAndCompute": 4.9851,
+      "removed": null,
+      "without": null
+    },
+    {
+      "id": "R06",
+      "sha256": "b0c1ebc2041def469fbc47311d803cfc08c574acd377a8aaca877d83da445a81",
+      "times": [
+        6.9,
+        7.769,
+        8.639,
+        9.236,
+        10.108,
+        11.004,
+        11.588
+      ],
+      "span": 4.688,
+      "sampleIds": [
+        208,
+        231,
+        255,
+        273,
+        299,
+        326,
+        344
+      ],
+      "readAndHash": 0.2067,
+      "decision": {
+        "group": 6,
+        "score": 0.2939,
+        "margin": 0.0387,
+        "rankSeconds": 0.1057,
+        "fix": null,
+        "reason": "weak-candidate",
+        "retries": 0,
+        "valid": 0,
+        "seconds": 0.1057
+      },
+      "observationAndCompute": 4.7937,
+      "removed": null,
+      "without": null
+    },
+    {
+      "id": "R14",
+      "sha256": "d40ad79991813a380b604311100ba520db3e01b84613e8a341fdcc3797a1de26",
+      "times": [
+        8.223,
+        9.08,
+        9.684,
+        10.562,
+        11.442,
+        12.356,
+        12.949
+      ],
+      "span": 4.726,
+      "sampleIds": [
+        233,
+        260,
+        277,
+        305,
+        330,
+        351,
+        365
+      ],
+      "readAndHash": 0.2036,
+      "decision": {
+        "group": 3,
+        "score": 0.2898,
+        "margin": 0.0207,
+        "rankSeconds": 0.1116,
+        "fix": null,
+        "reason": "weak-candidate",
+        "retries": 0,
+        "valid": 0,
+        "seconds": 0.1116
+      },
+      "observationAndCompute": 4.8376,
+      "removed": null,
+      "without": null
+    }
+  ],
+  "evidence": "Archive consistency only. No known server XYZ or command output. R02, R03 and R16 supplied the rounded first three references. Other seven are lab fixtures. Reported time combines recorded span and warm computation, excluding archive I/O, hash check and setup."
+}

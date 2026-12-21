@@ -1,0 +1,101 @@
+{
+  "map": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "drive": true,
+  "requests": [
+    {
+      "name": "walk-town",
+      "mode": "walk",
+      "spawn": [
+        2093.60009765625,
+        -2394.320068359375,
+        21.0,
+        90.0
+      ],
+      "hour": 12,
+      "weather": 1,
+      "go": [
+        [
+          2239.1257293756676,
+          -2380.894576133936,
+          21.0
+        ],
+        [
+          2297.0290351528397,
+          -2341.12,
+          21.0
+        ],
+        [
+          2391.971682330656,
+          -2426.8,
+          21.0
+        ],
+        [
+          2416.7200000000003,
+          -2347.73789912384,
+          21.0
+        ],
+        [
+          2453.6800000000003,
+          -2416.1192480466584,
+          21.0
+        ],
+        [
+          2340.178848991079,
+          -2481.12,
+          21.0
+        ],
+        [
+          2204.913827483912,
+          -2486.943927038235,
+          21.0
+        ],
+        [
+          2228.0248674309073,
+          -2574.3800734956208,
+          21.0
+        ],
+        [
+          2358.48,
+          -2589.5890134339334,
+          21.076000213623047
+        ]
+      ]
+    }
+  ],
+  "engine": "f27849c6f98a8a5b0eeeed5f0316ac80a5b65aebb0ab4803bf0b5497642187a7",
+  "rows": [
+    {
+      "name": "walk-town",
+      "mode": "walk",
+      "site": null,
+      "hour": 12,
+      "weather": 1,
+      "arrived": true,
+      "planned": true,
+      "verifiedPavement": false,
+      "reason": "arrived",
+      "visits": 9,
+      "fix": 5.725,
+      "ready": 6.7791,
+      "first": 6.8182,
+      "error": 0.0163,
+      "report": "9eeba53131f906a39c24b4ec0cd56bab45aa0f44dc57cdd4b7faa110b334b6af",
+      "wall": 806.3118
+    }
+  ],
+  "exterior": "e17467ecee181d8d25fcae547ecef8b3fcd15031112df5f36ad03939bc3fd41c",
+  "paced": "d9c26698fd35af0124ec5624acc9a2b38c8e90f457cc7386854801a9febbbbae",
+  "limits": "One warm visual map, independent engine launches. Fixtures create the scene only. Command latency excludes engine launch and index setup. Rejections stay in the denominator.",
+  "setup": 19.6249,
+  "index": {
+    "gpuBytes": 7143389438,
+    "cpuGrowthMiB": 3560,
+    "mapLoad": 14.0823,
+    "metreLoad": 7.2436,
+    "stations": 3678365,
+    "patched": 41898,
+    "ready": 15.5304
+  },
+  "complete": true,
+  "seconds": 826.2592
+}

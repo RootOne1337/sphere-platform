@@ -1,0 +1,105 @@
+{
+  "map": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "survey": "57fa4ccbf94dc169d82f4c8989a1232d6fbb790f266f815394cc5c5cdac2d732",
+  "cases": [
+    {
+      "id": 14,
+      "via": 10,
+      "ready": true,
+      "initial": {
+        "graphOverlap": 0.0,
+        "axisOverlap": 0.0,
+        "unknown": 339.0991,
+        "unsupported": 0.0,
+        "outerCross": 0.0,
+        "wobble": 26.7549,
+        "minimum": 0.9449,
+        "turns": {
+          "left": 4,
+          "right": 9,
+          "absoluteDeg": 1461,
+          "maxDeg": 67
+        },
+        "missingOuter": 0.0
+      },
+      "metres": 3691.3355,
+      "destinations": [
+        [
+          -2870.22,
+          2716.77,
+          8.38
+        ],
+        [
+          -2578.69,
+          2859.59,
+          8.38
+        ],
+        [
+          -2255.52,
+          2860.71,
+          15.75
+        ],
+        [
+          -1913.85,
+          2844.05,
+          49.37
+        ],
+        [
+          -2048.95,
+          2666.44,
+          56.75
+        ],
+        [
+          -2366.4,
+          2580.61,
+          56.75
+        ],
+        [
+          -2456.63,
+          2349.32,
+          47.12
+        ],
+        [
+          -2508.29,
+          2034.37,
+          19.75
+        ],
+        [
+          -2595.85,
+          1718.9,
+          13.18
+        ],
+        [
+          -2877.74,
+          1666.91,
+          8.62
+        ],
+        [
+          -2931.075,
+          1336.25,
+          8.875
+        ]
+      ],
+      "planning": 0.8686,
+      "preflight": 0.0449,
+      "length": 3691.3355,
+      "deviation": {
+        "min": 0.0001,
+        "p50": 0.0016,
+        "p90": 0.0042,
+        "p95": 0.0047,
+        "p99": 0.0051,
+        "max": 0.0053
+      },
+      "nodes": 251,
+      "angles": {
+        "left": 4,
+        "right": 9,
+        "absoluteDeg": 1461,
+        "maxDeg": 67
+      }
+    }
+  ],
+  "planner": "NetworkAlternatives",
+  "limits": "Diagnostic check-ins chosen from initial endpoint-only plans. Re-solving includes all coordinates and a revised inventory order. This measures planning only."
+}

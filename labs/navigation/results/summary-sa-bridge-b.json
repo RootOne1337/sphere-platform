@@ -1,0 +1,185 @@
+{
+  "light": [
+    21,
+    9
+  ],
+  "arrived": false,
+  "reason": "no fix",
+  "routeMetres": 97.2782,
+  "goalDistance": 65.7133,
+  "travelMetres": 31.2128,
+  "duration": 28.3285,
+  "mounted": true,
+  "observations": 706,
+  "initialError": 0.0,
+  "indexSeconds": null,
+  "firstImageSeconds": null,
+  "inliers": 0,
+  "landmarks": 0,
+  "good": 254,
+  "samples": 259,
+  "trackError": {
+    "min": 0.001,
+    "p50": 0.0289,
+    "p90": 0.0502,
+    "p95": 0.0584,
+    "p99": 0.0784,
+    "max": 0.1656
+  },
+  "lateral": {
+    "min": 0.0009,
+    "p50": 0.0653,
+    "p90": 0.1484,
+    "p95": 0.1804,
+    "p99": 0.2787,
+    "max": 0.2837
+  },
+  "gap": {
+    "min": 0.0161,
+    "p50": 0.083,
+    "p90": 0.0999,
+    "p95": 0.1004,
+    "p99": 0.1165,
+    "max": 0.1671
+  },
+  "processing": {
+    "min": 0.0154,
+    "p50": 0.0187,
+    "p90": 0.0211,
+    "p95": 0.0217,
+    "p99": 0.1167,
+    "max": 0.1249
+  },
+  "wide": 5,
+  "reinit": 0,
+  "recoveries": 0,
+  "keys": 32,
+  "starts": 1,
+  "firstKey": 0.0686,
+  "courseOnly": true,
+  "health": [
+    100.1,
+    100.1
+  ],
+  "visited": 0,
+  "requested": 1,
+  "goals": [],
+  "plan": {
+    "ready": 0.0,
+    "time": null
+  },
+  "tracker": {
+    "refreshed": 0,
+    "cacheWait": null,
+    "rolls": []
+  },
+  "start": {
+    "pose": [
+      -120.01787951417003,
+      79.48513129831892,
+      12.724873775654387,
+      -1.6362797071619775,
+      -0.020568527477106614
+    ],
+    "fromFirstFrame": null,
+    "load": null,
+    "mode": "diagnostic",
+    "inliers": 0,
+    "landmarks": 0
+  },
+  "startup": null,
+  "weather": {
+    "begin": [
+      2.58507,
+      5013,
+      21,
+      5,
+      9,
+      9,
+      9
+    ],
+    "end": [
+      27.82828,
+      30006,
+      21,
+      30,
+      9,
+      9,
+      9
+    ],
+    "clockSamples": 6,
+    "codes": [
+      [
+        9,
+        9,
+        9
+      ]
+    ]
+  },
+  "conditions": [
+    [
+      -2.08807,
+      300,
+      21,
+      0,
+      9,
+      9,
+      9
+    ],
+    [
+      2.58507,
+      5013,
+      21,
+      5,
+      9,
+      9,
+      9
+    ],
+    [
+      7.61362,
+      10006,
+      21,
+      10,
+      9,
+      9,
+      9
+    ],
+    [
+      12.64618,
+      15013,
+      21,
+      15,
+      9,
+      9,
+      9
+    ],
+    [
+      17.64224,
+      20006,
+      21,
+      20,
+      9,
+      9,
+      9
+    ],
+    [
+      22.67336,
+      25013,
+      21,
+      25,
+      9,
+      9,
+      9
+    ],
+    [
+      27.82828,
+      30006,
+      21,
+      30,
+      9,
+      9,
+      9
+    ]
+  ],
+  "sampledStart": true
+}

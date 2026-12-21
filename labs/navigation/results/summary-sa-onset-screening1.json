@@ -1,0 +1,494 @@
+{
+  "limit": 8.5,
+  "inputs": 21,
+  "qualified": 7,
+  "accepted": 2,
+  "before10": 2,
+  "trials": [
+    {
+      "id": "R00",
+      "sha256": "8f3ff5a657e445bc712fef5d57a73b701e6ac6b2f73416fc0915f8398a4b52c5",
+      "arc": {
+        "scanned": 30,
+        "lastImage": 8.38,
+        "end": 8.3938,
+        "seconds": 0.7194,
+        "segments": 1,
+        "span": 0.0,
+        "chosen": []
+      },
+      "readerWall": 0.9268,
+      "accepted": false,
+      "inTime": false
+    },
+    {
+      "id": "R01",
+      "sha256": "953558f92f7765caaa7d21489d0aaa342bb40e5e6f9c18c9425d5081502cdc16",
+      "arc": {
+        "scanned": 17,
+        "lastImage": 4.544,
+        "end": 4.5573,
+        "seconds": 0.2499,
+        "segments": 1,
+        "span": 101.1135,
+        "chosen": [
+          2.249,
+          2.525,
+          4.252,
+          4.544
+        ]
+      },
+      "readerWall": 0.3645,
+      "accepted": false,
+      "inTime": false,
+      "decision": {
+        "group": 7,
+        "score": 0.2421,
+        "margin": 0.0073,
+        "rankSeconds": 0.0611,
+        "fix": null,
+        "reason": "weak-candidate",
+        "retries": 0,
+        "valid": 0,
+        "seconds": 0.0611
+      },
+      "combined": 4.6184
+    },
+    {
+      "id": "R02",
+      "sha256": "c7f35dfa596763139d5f77ee48b99b07f917e767498c77d3a0e6c5b8b7e1ffbc",
+      "arc": {
+        "scanned": 30,
+        "lastImage": 8.295,
+        "end": 8.311,
+        "seconds": 0.4612,
+        "segments": 1,
+        "span": 61.9983,
+        "chosen": []
+      },
+      "readerWall": 0.6612,
+      "accepted": false,
+      "inTime": false
+    },
+    {
+      "id": "R03",
+      "sha256": "ec867525517a7573c47b341ce895249eccf75a5cb77188bf01890716a0c40b8b",
+      "arc": {
+        "scanned": 24,
+        "lastImage": 7.801,
+        "end": 7.8188,
+        "seconds": 0.4207,
+        "segments": 2,
+        "span": 96.088,
+        "chosen": [
+          4.618,
+          6.042,
+          7.491,
+          7.801
+        ]
+      },
+      "readerWall": 0.6093,
+      "accepted": true,
+      "inTime": true,
+      "decision": {
+        "group": 1,
+        "score": 0.6743,
+        "margin": 0.1008,
+        "rankSeconds": 0.0652,
+        "fix": {
+          "cameraXYZ": [
+            -2929.7108,
+            2375.2305,
+            10.229
+          ],
+          "frames": [
+            0,
+            1,
+            2
+          ],
+          "spanDeg": 66.3401,
+          "diameter": 0.0221
+        },
+        "reason": "consistent",
+        "retries": 0,
+        "valid": 3,
+        "seconds": 1.5232
+      },
+      "combined": 9.342
+    },
+    {
+      "id": "R04",
+      "sha256": "94f89bba3a04922c774d387b42f12e52e90c009d4d241df359a52b0257ef2e4d",
+      "arc": {
+        "scanned": 30,
+        "lastImage": 8.345,
+        "end": 8.3585,
+        "seconds": 0.4324,
+        "segments": 1,
+        "span": 33.5277,
+        "chosen": []
+      },
+      "readerWall": 0.6287,
+      "accepted": false,
+      "inTime": false
+    },
+    {
+      "id": "R05",
+      "sha256": "f424158d7fb47638f8e1c60cc6a23843c462a8849f5e1e42488ef54bf235c4a1",
+      "arc": {
+        "scanned": 30,
+        "lastImage": 8.344,
+        "end": 8.3592,
+        "seconds": 0.4342,
+        "segments": 1,
+        "span": 75.5633,
+        "chosen": []
+      },
+      "readerWall": 0.6267,
+      "accepted": false,
+      "inTime": false
+    },
+    {
+      "id": "R06",
+      "sha256": "b0c1ebc2041def469fbc47311d803cfc08c574acd377a8aaca877d83da445a81",
+      "arc": {
+        "scanned": 22,
+        "lastImage": 6.048,
+        "end": 6.06,
+        "seconds": 0.3195,
+        "segments": 1,
+        "span": 95.3915,
+        "chosen": [
+          2.577,
+          3.744,
+          5.757,
+          6.048
+        ]
+      },
+      "readerWall": 0.4653,
+      "accepted": false,
+      "inTime": false,
+      "decision": {
+        "group": 6,
+        "score": 0.3316,
+        "margin": 0.0321,
+        "rankSeconds": 0.0588,
+        "fix": null,
+        "reason": "weak-candidate",
+        "retries": 0,
+        "valid": 0,
+        "seconds": 0.0588
+      },
+      "combined": 6.1188
+    },
+    {
+      "id": "R07",
+      "sha256": "a0b1d8b46ce600d7b143e022970811255dda72130ea0bfb3ad821e8c957897ec",
+      "arc": {
+        "scanned": 20,
+        "lastImage": 5.481,
+        "end": 5.4965,
+        "seconds": 0.3053,
+        "segments": 1,
+        "span": 96.8973,
+        "chosen": [
+          2.546,
+          3.423,
+          5.196,
+          5.481
+        ]
+      },
+      "readerWall": 0.4451,
+      "accepted": false,
+      "inTime": false,
+      "decision": {
+        "group": 1,
+        "score": 0.6597,
+        "margin": 0.1972,
+        "rankSeconds": 0.0631,
+        "fix": null,
+        "reason": "insufficient-independent-views",
+        "retries": 2,
+        "valid": 2,
+        "seconds": 2.0056
+      },
+      "combined": 7.5021
+    },
+    {
+      "id": "R08",
+      "sha256": "ab410da13ae71f6ae9d44b64b84ee5769e2de176735c01ff6d6add06550df455",
+      "arc": {
+        "scanned": 30,
+        "lastImage": 8.265,
+        "end": 8.2799,
+        "seconds": 0.4461,
+        "segments": 4,
+        "span": 13.0176,
+        "chosen": []
+      },
+      "readerWall": 0.6483,
+      "accepted": false,
+      "inTime": false
+    },
+    {
+      "id": "R09",
+      "sha256": "1ab97e8261575b31b1494ff7dd908998c300b673ed408f6e1e291aca5aa2d335",
+      "arc": {
+        "scanned": 27,
+        "lastImage": 8.198,
+        "end": 8.2142,
+        "seconds": 0.4172,
+        "segments": 1,
+        "span": 0.0,
+        "chosen": []
+      },
+      "readerWall": 0.6019,
+      "accepted": false,
+      "inTime": false
+    },
+    {
+      "id": "R10",
+      "sha256": "297d7ec14039e7c6dc5a3fa1c9295f66a602f8bc1b9e73be85957857b23d5ecd",
+      "arc": {
+        "scanned": 30,
+        "lastImage": 8.494,
+        "end": 8.5089,
+        "seconds": 0.4409,
+        "segments": 2,
+        "span": 0.0,
+        "chosen": []
+      },
+      "readerWall": 0.6385,
+      "accepted": false,
+      "inTime": false
+    },
+    {
+      "id": "R11",
+      "sha256": "1ad76c4b3a14a09ea03f939b4e3bf517320e3121dcb9198df94fcd43cb27b88f",
+      "arc": {
+        "scanned": 29,
+        "lastImage": 8.255,
+        "end": 8.2698,
+        "seconds": 0.4158,
+        "segments": 4,
+        "span": 0.0,
+        "chosen": []
+      },
+      "readerWall": 0.6043,
+      "accepted": false,
+      "inTime": false
+    },
+    {
+      "id": "R12",
+      "sha256": "f5d374665bda2150fb69f512c3377f3f478c6abc19471b96935fedc19c7ad945",
+      "arc": {
+        "scanned": 30,
+        "lastImage": 8.391,
+        "end": 8.4075,
+        "seconds": 0.446,
+        "segments": 4,
+        "span": 0.0,
+        "chosen": []
+      },
+      "readerWall": 0.6421,
+      "accepted": false,
+      "inTime": false
+    },
+    {
+      "id": "R13",
+      "sha256": "96afbd03ac7bfbe49d4c22970c7cbb2d2d061550162e67aa9d6fa020a94cbc68",
+      "arc": {
+        "scanned": 30,
+        "lastImage": 8.365,
+        "end": 8.3797,
+        "seconds": 0.4452,
+        "segments": 2,
+        "span": 0.0,
+        "chosen": []
+      },
+      "readerWall": 0.64,
+      "accepted": false,
+      "inTime": false
+    },
+    {
+      "id": "R14",
+      "sha256": "d40ad79991813a380b604311100ba520db3e01b84613e8a341fdcc3797a1de26",
+      "arc": {
+        "scanned": 30,
+        "lastImage": 8.497,
+        "end": 8.5078,
+        "seconds": 0.3517,
+        "segments": 3,
+        "span": 33.7793,
+        "chosen": []
+      },
+      "readerWall": 0.5472,
+      "accepted": false,
+      "inTime": false
+    },
+    {
+      "id": "R15",
+      "sha256": "aee0a95718ce30e209fda4b45b2ba263c1474eb32d82f0b8e8201beaf4f2e5e9",
+      "arc": {
+        "scanned": 30,
+        "lastImage": 8.336,
+        "end": 8.3473,
+        "seconds": 0.4414,
+        "segments": 8,
+        "span": 0.0,
+        "chosen": []
+      },
+      "readerWall": 0.636,
+      "accepted": false,
+      "inTime": false
+    },
+    {
+      "id": "R16",
+      "sha256": "6041237e864145bcc4938ccdfd31d679f2e9aee3149d2bd4abb788454fce384a",
+      "arc": {
+        "scanned": 15,
+        "lastImage": 4.091,
+        "end": 4.106,
+        "seconds": 0.2005,
+        "segments": 1,
+        "span": 96.9484,
+        "chosen": [
+          2.045,
+          2.939,
+          3.788,
+          4.091
+        ]
+      },
+      "readerWall": 0.3052,
+      "accepted": true,
+      "inTime": true,
+      "decision": {
+        "group": 2,
+        "score": 0.3692,
+        "margin": 0.1066,
+        "rankSeconds": 0.0638,
+        "fix": {
+          "cameraXYZ": [
+            -2889.2749,
+            2393.7577,
+            10.2301
+          ],
+          "frames": [
+            1,
+            2,
+            3
+          ],
+          "spanDeg": 66.6937,
+          "diameter": 0.0231
+        },
+        "reason": "consistent",
+        "retries": 0,
+        "valid": 3,
+        "seconds": 1.7589
+      },
+      "combined": 5.8649
+    },
+    {
+      "id": "R17",
+      "sha256": "0670eff71df0565c5b57f08d40d433c5ba272d8bbbf2582bcf141c420c4f8e8d",
+      "arc": {
+        "scanned": 30,
+        "lastImage": 8.328,
+        "end": 8.3443,
+        "seconds": 0.4631,
+        "segments": 1,
+        "span": 0.0,
+        "chosen": []
+      },
+      "readerWall": 0.6639,
+      "accepted": false,
+      "inTime": false
+    },
+    {
+      "id": "R18",
+      "sha256": "22b91517bd84e5c096f4d6fdecbadb5f1310eba61fbfdb994c0ec14c46adb6a4",
+      "arc": {
+        "scanned": 14,
+        "lastImage": 3.849,
+        "end": 3.8633,
+        "seconds": 0.1927,
+        "segments": 2,
+        "span": 64.6381,
+        "chosen": [
+          2.407,
+          2.707,
+          3.272,
+          3.573,
+          3.849
+        ]
+      },
+      "readerWall": 0.2954,
+      "accepted": false,
+      "inTime": false,
+      "decision": {
+        "group": 2,
+        "score": 0.3791,
+        "margin": 0.1037,
+        "rankSeconds": 0.0705,
+        "fix": null,
+        "reason": "insufficient-independent-views",
+        "retries": 1,
+        "valid": 4,
+        "seconds": 2.1518
+      },
+      "combined": 6.0151
+    },
+    {
+      "id": "R19",
+      "sha256": "dd090f15769711016ff4306d70a75e960e2b143589db06a41e6cf27f36282912",
+      "arc": {
+        "scanned": 22,
+        "lastImage": 6.056,
+        "end": 6.0675,
+        "seconds": 0.2917,
+        "segments": 2,
+        "span": 100.9106,
+        "chosen": [
+          3.47,
+          3.741,
+          4.574,
+          6.056
+        ]
+      },
+      "readerWall": 0.436,
+      "accepted": false,
+      "inTime": false,
+      "decision": {
+        "group": 2,
+        "score": 0.3465,
+        "margin": 0.1049,
+        "rankSeconds": 0.053,
+        "fix": null,
+        "reason": "insufficient-independent-views",
+        "retries": 2,
+        "valid": 2,
+        "seconds": 1.9573
+      },
+      "combined": 8.0248
+    },
+    {
+      "id": "R20",
+      "sha256": "d09ca58b00e0b3e72b1145d04fcdb58e0ee2f6303b2473d700d421dfe88d6d9b",
+      "arc": {
+        "scanned": 29,
+        "lastImage": 8.359,
+        "end": 8.375,
+        "seconds": 0.4304,
+        "segments": 12,
+        "span": 0.0,
+        "chosen": []
+      },
+      "readerWall": 0.643,
+      "accepted": false,
+      "inTime": false
+    }
+  ],
+  "diagnostic": "7b7c3585300c61e4f3e312a3f55c32cceacadc2154fd81321e80cc7a8dc2d2a2",
+  "code": "830b4a9177d85830d82b50cc2c12d647e50ce0a91f46d18e52e0949ceffbd1b8",
+  "scope": "First turn in each complete Android recording without manual window selection. Warm sites from three rounded estimates plus seven course starts. Timestamps model live arrival, include online selection, exclude offline decode/hash and initial setup. No authoritative coordinates. No control output."
+}

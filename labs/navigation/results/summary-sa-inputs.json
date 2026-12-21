@@ -1,0 +1,81 @@
+{
+  "build": "16.116.0",
+  "light": {
+    "original": "c38b9c14ae77c19a84f33a12b3ce1e79d9fd1f141ad553f4646a45207a3df046",
+    "mobile": "909a7a9284351b77bada4305c7bedfac3e47b19b50fa1ad8fca924f8ed14acc0",
+    "table": "f9b50c7e34cbe3a9d8ead045f86fa116dcb3fbfe2ca4dafda53f5a7454a99856",
+    "groups": 22,
+    "slots": 176,
+    "mapped": 48,
+    "fields": [
+      "AmbientRGB",
+      "AmbientPhysicalRGB",
+      "DirectionalRGB",
+      "SkyTopRGB",
+      "SkyBottomRGB",
+      "SunCoreRGB",
+      "SunCoronaRGB",
+      "SunSize",
+      "SpriteSize",
+      "SpriteBrght",
+      "Shad",
+      "LightShad",
+      "PoleShad",
+      "FarClip",
+      "FogStart",
+      "LightGnd",
+      "CloudRGB",
+      "FluffyBottomRGB",
+      "WaterRGBA",
+      "PostFX1ARGB",
+      "PostFX2ARGB"
+    ],
+    "modifiedSlots": 176,
+    "repairedShortRows": [
+      [
+        134,
+        49
+      ]
+    ],
+    "day": {
+      "group": 1,
+      "slot": 4,
+      "changed": 25,
+      "original": [
+        5000.0,
+        4000.0
+      ],
+      "mobile": [
+        800.0,
+        100.0
+      ]
+    },
+    "unmapped": {
+      "SkyUnderRGB": "eight slots in group 3",
+      "pcOnly": "3 trailing fields; extra colours 2 kept"
+    },
+    "nonEquivalent": [
+      "lighting model",
+      "postprocessing",
+      "particles",
+      "dynamic weather",
+      "client draw limits"
+    ]
+  },
+  "handling": {
+    "original": "b6d06109441c342a000e8bec367ffac1bd949cd12690372dc01a2c025d6c0240",
+    "mobile": "c6c705c6449119dc7ccb3339bca3151a95894f07a803f9f09c100fc32faf8b96",
+    "table": "95edd45bfa09b8dc7b3ae59d5d3b42f45162c46305d401c063df88bb4298ee7f",
+    "vehicle": "462,faggio,faggio,bike,moped,faggio,bikev,moped,10,0,0,16,0.464,0.464,-1",
+    "changes": [
+      [
+        3,
+        "5.0",
+        "10.0"
+      ]
+    ],
+    "matchingLines": 2,
+    "dragField": "fDragMult",
+    "collisionResponse": "mobile physics.json has no equivalent engine table"
+  }
+}

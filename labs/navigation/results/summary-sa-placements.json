@@ -1,0 +1,88 @@
+{
+  "source": "e508c8ad1749d3ca6ac1d4831cdc69d54c1a1f2d1a5d51c25d067dc142c47011",
+  "table": "ccd9a98f0164270b7af2361004a3a18c3b8934f9d43c8d949e605cc41c31e0fc",
+  "mobile": "c73582d5cbdb370a4ed37183b3aff67c3ce0274ceb6dcb177f57bf34fac94b0b",
+  "cells": 151,
+  "current": 143100,
+  "mobilePlacements": 132543,
+  "exterior": 139721,
+  "mobileExterior": 126683,
+  "exact": 100238,
+  "approximate": 0,
+  "matchedExterior": 97071,
+  "regions": 150,
+  "linkedLod": 42487,
+  "onlyInLab": 42650,
+  "ofWhichLabLod": 42489,
+  "onlyInMobile": 29612,
+  "ofWhichMobileLod": 6,
+  "unreadPlacements": 3,
+  "unresolvedDefinitions": 286,
+  "definitions": 10470,
+  "verifiedPlacements": 86438,
+  "differingDistances": 0,
+  "different": {
+    "flags": 36084,
+    "drawLastOnly": 36084,
+    "missingLink": 630,
+    "unresolvedDefinition": 10633,
+    "otherParent": 48
+  },
+  "ranges": [],
+  "limits": "All client data/maps IPL tables, including optional packages. Compare by original id, interior, XYZ and quaternion with multiplicity. Approximate grouping to centimetre and 1e-4 quaternion components. LOD comparison checks the child and parent IDs against lods.info. Matching definitions do not certify rendered output.",
+  "previous": {
+    "sha256": "3547ecdeab7a0260d7534095394244c09d74de9b43156377fd92170205d0aede",
+    "models": 7464,
+    "affected": 14912,
+    "ranges": [
+      [
+        "150 -> 299",
+        6823
+      ],
+      [
+        "150 -> 300",
+        3322
+      ],
+      [
+        "150 -> 185",
+        1636
+      ],
+      [
+        "150 -> 200",
+        667
+      ],
+      [
+        "150 -> 375",
+        557
+      ],
+      [
+        "150 -> 199",
+        428
+      ],
+      [
+        "150 -> 250",
+        353
+      ],
+      [
+        "150 -> 325",
+        239
+      ],
+      [
+        "150 -> 500",
+        190
+      ],
+      [
+        "150 -> 350",
+        121
+      ],
+      [
+        "150 -> 750",
+        94
+      ],
+      [
+        "150 -> 160",
+        74
+      ]
+    ]
+  }
+}

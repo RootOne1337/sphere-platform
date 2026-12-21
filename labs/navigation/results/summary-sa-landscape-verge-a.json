@@ -1,0 +1,4661 @@
+{
+  "controls": 500,
+  "false": 0,
+  "wrong": 0,
+  "cases": [
+    {
+      "id": "trial-a-05",
+      "source": true,
+      "accepted": true,
+      "time": 1.7337,
+      "xy": 0.0017,
+      "degrees": 0.0112,
+      "method": "fixed patch agreement beyond the road",
+      "verge": null,
+      "twins": null,
+      "occluding": null,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 10
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 13
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 7
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 5
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 8
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "trial-a-12",
+      "source": true,
+      "accepted": true,
+      "time": 1.4574,
+      "xy": 0.0076,
+      "degrees": 0.1544,
+      "method": null,
+      "verge": null,
+      "twins": null,
+      "occluding": true,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 61
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 29
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 6
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 5
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "trial-b-12",
+      "source": false,
+      "accepted": true,
+      "time": 1.6113,
+      "xy": 0.0045,
+      "degrees": 0.1658,
+      "method": null,
+      "verge": null,
+      "twins": null,
+      "occluding": true,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 58
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 27
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 7
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 16
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 12
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 7
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "trial-b-22",
+      "source": true,
+      "accepted": true,
+      "time": 0.9503,
+      "xy": 0.0086,
+      "degrees": 0.1753,
+      "method": "road translations",
+      "verge": null,
+      "twins": null,
+      "occluding": null,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 21
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 47
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 29
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 49
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 12
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 9
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 6
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 8
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 5
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 7
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "trial-c-05",
+      "source": true,
+      "accepted": true,
+      "time": 2.0866,
+      "xy": 0.0065,
+      "degrees": 0.0439,
+      "method": "fixed patch agreement beyond the road",
+      "verge": null,
+      "twins": null,
+      "occluding": null,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 12
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 5
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 21
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 17
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "trial-c-12",
+      "source": true,
+      "accepted": true,
+      "time": 1.5564,
+      "xy": 0.0079,
+      "degrees": 0.1617,
+      "method": null,
+      "verge": null,
+      "twins": null,
+      "occluding": true,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 148
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 132
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 24
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 6
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 51
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 9
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 33
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 13
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 13
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "trial-c-21",
+      "source": true,
+      "accepted": true,
+      "time": 0.4746,
+      "xy": 0.0069,
+      "degrees": 0.0231,
+      "method": null,
+      "verge": null,
+      "twins": null,
+      "occluding": null,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 5
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 15
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 16
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 5
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 9
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "trial-c-22",
+      "source": true,
+      "accepted": true,
+      "time": 0.6003,
+      "xy": 0.0059,
+      "degrees": 0.0324,
+      "method": null,
+      "verge": null,
+      "twins": null,
+      "occluding": null,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 37
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 51
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 46
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 62
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 10
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 8
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 7
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 7
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 17
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "trial-d-05",
+      "source": true,
+      "accepted": true,
+      "time": 1.3847,
+      "xy": 0.0084,
+      "degrees": 0.0127,
+      "method": "road translations",
+      "verge": null,
+      "twins": null,
+      "occluding": null,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 21
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 7
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 14
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 6
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "trial-d-12",
+      "source": false,
+      "accepted": true,
+      "time": 1.76,
+      "xy": 0.0107,
+      "degrees": 0.2231,
+      "method": null,
+      "verge": null,
+      "twins": null,
+      "occluding": true,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 104
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 5
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 116
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 21
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 30
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 7
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 17
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 6
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "trial-d-21",
+      "source": true,
+      "accepted": true,
+      "time": 0.6117,
+      "xy": 0.0075,
+      "degrees": 0.0575,
+      "method": null,
+      "verge": null,
+      "twins": null,
+      "occluding": null,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 5
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 13
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 16
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 9
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "trial-d-22",
+      "source": true,
+      "accepted": true,
+      "time": 0.5871,
+      "xy": 0.0035,
+      "degrees": 0.0267,
+      "method": null,
+      "verge": null,
+      "twins": null,
+      "occluding": null,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 33
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 69
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 43
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 60
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 15
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 8
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 8
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 12
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 6
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 19
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "trial-a-00",
+      "source": true,
+      "accepted": true,
+      "time": 1.0959,
+      "xy": 0.0023,
+      "degrees": 0.0128,
+      "method": null,
+      "verge": null,
+      "twins": null,
+      "occluding": true,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 11
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 78
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 64
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 7
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 12
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 7
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 9
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 6
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 6
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 8
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "trial-a-20",
+      "source": true,
+      "accepted": true,
+      "time": 0.9473,
+      "xy": 0.0033,
+      "degrees": 0.0692,
+      "method": "road translations",
+      "verge": null,
+      "twins": null,
+      "occluding": null,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 77
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 76
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 7
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 8
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "trial-b-11",
+      "source": false,
+      "accepted": true,
+      "time": 2.4955,
+      "xy": 0.0052,
+      "degrees": 0.0784,
+      "method": null,
+      "verge": null,
+      "twins": {
+        "total": 13,
+        "strong": 13,
+        "confirmed": true,
+        "winnerIndex": 0,
+        "winner": [
+          -2836.3162,
+          1464.7777,
+          10.664654316711426
+        ],
+        "compared": 1,
+        "gap": 0.0497,
+        "proofs": [
+          {
+            "other": [
+              -2711.847837328542,
+              1366.1197519416776,
+              10.664654316711424
+            ],
+            "models": 5,
+            "render": [
+              {
+                "pixels": 7370,
+                "witness": 5314,
+                "mass": 4576.8408,
+                "advantage": 0.1277,
+                "gap": 584.6478,
+                "votes": 15,
+                "contrary": 1,
+                "positive": 604.4152,
+                "negative": 34.8358,
+                "sectors": [
+                  -19.0903,
+                  24.1721,
+                  8.752,
+                  37.6451,
+                  4.026,
+                  0.0,
+                  50.2028,
+                  0.0,
+                  21.5786,
+                  30.1668,
+                  0.0,
+                  55.2138,
+                  78.6953,
+                  19.0948,
+                  7.1247,
+                  24.8784,
+                  7.1693,
+                  40.3499,
+                  42.9107,
+                  -34.8358,
+                  11.1127,
+                  63.9262,
+                  52.842,
+                  58.7126
+                ],
+                "horizontal": 180.9928,
+                "vertical": 198.2229,
+                "detail": 256.7902
+              },
+              {
+                "pixels": 27305,
+                "witness": 19770,
+                "mass": 16664.2773,
+                "advantage": 0.1517,
+                "gap": 2527.2734,
+                "votes": 18,
+                "contrary": 0,
+                "positive": 2385.0784,
+                "negative": -0.0,
+                "sectors": [
+                  101.9022,
+                  129.4716,
+                  171.0078,
+                  200.6124,
+                  10.3841,
+                  0.0,
+                  142.9667,
+                  0.0,
+                  27.2778,
+                  87.2332,
+                  0.0,
+                  284.1911,
+                  190.7878,
+                  82.6848,
+                  118.1366,
+                  103.9916,
+                  149.4577,
+                  91.3448,
+                  55.3869,
+                  -15.0939,
+                  118.8689,
+                  153.9124,
+                  138.8444,
+                  183.9046
+                ],
+                "horizontal": 812.2996,
+                "vertical": 767.0759,
+                "detail": 1184.8727
+              }
+            ],
+            "candidate": {
+              "usable": true,
+              "inliers": 6282,
+              "ratio": 0.9927,
+              "views": 10,
+              "distinctive": 69,
+              "agree": 66,
+              "distinctRatio": 0.9565,
+              "azimuths": 3,
+              "residual": 0.3722
+            },
+            "rival": {
+              "usable": true,
+              "inliers": 1938,
+              "ratio": 0.5426,
+              "views": 8,
+              "distinctive": 34,
+              "agree": 26,
+              "distinctRatio": 0.7647,
+              "azimuths": 2,
+              "residual": 0.6646
+            },
+            "exclusive": {
+              "first": {
+                "all": {
+                  "n": 297,
+                  "agree": 13,
+                  "fraction": 0.0438,
+                  "score": 0.415,
+                  "lift": -0.0553,
+                  "views": 6,
+                  "cells": 9,
+                  "sectors": 2,
+                  "limit": 13
+                },
+                "near": {
+                  "n": 6,
+                  "agree": 1,
+                  "fraction": 0.1667,
+                  "score": 0.4724,
+                  "lift": 0.1137,
+                  "views": 1,
+                  "cells": 1,
+                  "sectors": 0,
+                  "limit": 1
+                },
+                "far": {
+                  "n": 291,
+                  "agree": 12,
+                  "fraction": 0.0412,
+                  "score": 0.4138,
+                  "lift": -0.0624,
+                  "views": 5,
+                  "cells": 8,
+                  "sectors": 2,
+                  "limit": 12
+                },
+                "upper": {
+                  "n": 218,
+                  "agree": 7,
+                  "fraction": 0.0321,
+                  "score": 0.4095,
+                  "lift": -0.0771,
+                  "views": 4,
+                  "cells": 5,
+                  "sectors": 1,
+                  "limit": 7
+                }
+              },
+              "second": {
+                "all": {
+                  "n": 179,
+                  "agree": 2,
+                  "fraction": 0.0112,
+                  "score": 0.309,
+                  "lift": -0.117,
+                  "views": 2,
+                  "cells": 2,
+                  "sectors": 0,
+                  "limit": 2
+                },
+                "near": {
+                  "n": 13,
+                  "agree": 0,
+                  "fraction": 0.0,
+                  "score": 0.288,
+                  "lift": -0.2085,
+                  "views": 0,
+                  "cells": 0,
+                  "sectors": 0,
+                  "limit": 0
+                },
+                "far": {
+                  "n": 166,
+                  "agree": 2,
+                  "fraction": 0.012,
+                  "score": 0.3107,
+                  "lift": -0.1223,
+                  "views": 2,
+                  "cells": 2,
+                  "sectors": 0,
+                  "limit": 2
+                },
+                "upper": {
+                  "n": 171,
+                  "agree": 2,
+                  "fraction": 0.0117,
+                  "score": 0.3117,
+                  "lift": -0.1227,
+                  "views": 2,
+                  "cells": 2,
+                  "sectors": 0,
+                  "limit": 2
+                }
+              }
+            }
+          }
+        ],
+        "reason": "non-shared geometry",
+        "seconds": 1.6766
+      },
+      "occluding": null,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 18
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 51
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 20
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 43
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 11
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 5
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "trial-b-15",
+      "source": true,
+      "accepted": true,
+      "time": 1.0569,
+      "xy": 0.0075,
+      "degrees": 0.0429,
+      "method": null,
+      "verge": null,
+      "twins": null,
+      "occluding": true,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 9
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 8
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 23
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 30
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 14
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 20
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "trial-b-20",
+      "source": true,
+      "accepted": true,
+      "time": 1.7757,
+      "xy": 0.0106,
+      "degrees": 0.0935,
+      "method": "fixed patch agreement beyond the road",
+      "verge": null,
+      "twins": null,
+      "occluding": null,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 102
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 5
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 61
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 5
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 9
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 6
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 8
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "trial-c-00",
+      "source": true,
+      "accepted": true,
+      "time": 0.8237,
+      "xy": 0.0075,
+      "degrees": 0.0024,
+      "method": null,
+      "verge": null,
+      "twins": null,
+      "occluding": true,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 35
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 41
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "trial-c-06",
+      "source": true,
+      "accepted": true,
+      "time": 0.6535,
+      "xy": 0.0016,
+      "degrees": 0.0574,
+      "method": null,
+      "verge": null,
+      "twins": null,
+      "occluding": null,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 9
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 5
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 35
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "trial-c-09",
+      "source": true,
+      "accepted": true,
+      "time": 1.2894,
+      "xy": 0.0083,
+      "degrees": 0.0575,
+      "method": null,
+      "verge": null,
+      "twins": null,
+      "occluding": true,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 6
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 5
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 5
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 5
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 5
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 7
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "trial-c-11",
+      "source": false,
+      "accepted": true,
+      "time": 2.3623,
+      "xy": 0.004,
+      "degrees": 0.1071,
+      "method": null,
+      "verge": null,
+      "twins": {
+        "total": 13,
+        "strong": 13,
+        "confirmed": true,
+        "winnerIndex": 0,
+        "winner": [
+          -2836.3175,
+          1464.7775,
+          10.664554316711426
+        ],
+        "compared": 1,
+        "gap": 0.0464,
+        "proofs": [
+          {
+            "other": [
+              -2711.8465373291365,
+              1366.1199519406146,
+              10.66455431671142
+            ],
+            "models": 5,
+            "render": [
+              {
+                "pixels": 7358,
+                "witness": 4860,
+                "mass": 4211.3672,
+                "advantage": 0.0723,
+                "gap": 304.52,
+                "votes": 12,
+                "contrary": 3,
+                "positive": 384.5843,
+                "negative": 116.4734,
+                "sectors": [
+                  -1.5155,
+                  15.9096,
+                  1.5433,
+                  35.3425,
+                  4.276,
+                  0.0,
+                  57.3925,
+                  0.1551,
+                  3.8595,
+                  31.8633,
+                  0.0,
+                  60.5652,
+                  71.0869,
+                  10.9565,
+                  37.9982,
+                  16.9689,
+                  2.0224,
+                  -5.1961,
+                  -49.7781,
+                  -39.4499,
+                  -27.2453,
+                  38.3652,
+                  20.793,
+                  18.6069
+                ],
+                "horizontal": 128.0076,
+                "vertical": 67.0843,
+                "detail": 136.7852
+              },
+              {
+                "pixels": 27268,
+                "witness": 17291,
+                "mass": 13959.9941,
+                "advantage": 0.1357,
+                "gap": 1894.8313,
+                "votes": 16,
+                "contrary": 0,
+                "positive": 1746.5967,
+                "negative": -0.0,
+                "sectors": [
+                  39.9844,
+                  45.2611,
+                  74.762,
+                  177.1203,
+                  9.1413,
+                  0.0,
+                  151.6718,
+                  0.035,
+                  6.309,
+                  77.2308,
+                  0.0,
+                  311.7044,
+                  184.9705,
+                  73.0405,
+                  104.6149,
+                  100.5627,
+                  125.9615,
+                  68.0992,
+                  -3.7545,
+                  59.83,
+                  6.8787,
+                  63.3404,
+                  131.811,
+                  86.2562
+                ],
+                "horizontal": 641.9761,
+                "vertical": 543.3423,
+                "detail": 886.891
+              }
+            ],
+            "candidate": {
+              "usable": true,
+              "inliers": 6270,
+              "ratio": 0.9922,
+              "views": 10,
+              "distinctive": 69,
+              "agree": 67,
+              "distinctRatio": 0.971,
+              "azimuths": 4,
+              "residual": 0.3725
+            },
+            "rival": {
+              "usable": true,
+              "inliers": 1999,
+              "ratio": 0.5831,
+              "views": 7,
+              "distinctive": 28,
+              "agree": 19,
+              "distinctRatio": 0.6786,
+              "azimuths": 2,
+              "residual": 0.6303
+            },
+            "exclusive": {
+              "first": {
+                "all": {
+                  "n": 302,
+                  "agree": 24,
+                  "fraction": 0.0795,
+                  "score": 0.3746,
+                  "lift": -0.0279,
+                  "views": 3,
+                  "cells": 9,
+                  "sectors": 2,
+                  "limit": 18
+                },
+                "near": {
+                  "n": 8,
+                  "agree": 3,
+                  "fraction": 0.375,
+                  "score": 0.5391,
+                  "lift": 0.2165,
+                  "views": 1,
+                  "cells": 1,
+                  "sectors": 1,
+                  "limit": 3
+                },
+                "far": {
+                  "n": 294,
+                  "agree": 21,
+                  "fraction": 0.0714,
+                  "score": 0.3702,
+                  "lift": -0.0373,
+                  "views": 2,
+                  "cells": 8,
+                  "sectors": 1,
+                  "limit": 15
+                },
+                "upper": {
+                  "n": 223,
+                  "agree": 19,
+                  "fraction": 0.0852,
+                  "score": 0.375,
+                  "lift": -0.044,
+                  "views": 3,
+                  "cells": 7,
+                  "sectors": 1,
+                  "limit": 16
+                }
+              },
+              "second": {
+                "all": {
+                  "n": 144,
+                  "agree": 2,
+                  "fraction": 0.0139,
+                  "score": 0.2802,
+                  "lift": -0.1733,
+                  "views": 2,
+                  "cells": 2,
+                  "sectors": 0,
+                  "limit": 2
+                },
+                "near": {
+                  "n": 13,
+                  "agree": 0,
+                  "fraction": 0.0,
+                  "score": 0.3169,
+                  "lift": -0.1032,
+                  "views": 0,
+                  "cells": 0,
+                  "sectors": 0,
+                  "limit": 0
+                },
+                "far": {
+                  "n": 131,
+                  "agree": 2,
+                  "fraction": 0.0153,
+                  "score": 0.2766,
+                  "lift": -0.1876,
+                  "views": 2,
+                  "cells": 2,
+                  "sectors": 0,
+                  "limit": 2
+                },
+                "upper": {
+                  "n": 137,
+                  "agree": 2,
+                  "fraction": 0.0146,
+                  "score": 0.282,
+                  "lift": -0.1868,
+                  "views": 2,
+                  "cells": 2,
+                  "sectors": 0,
+                  "limit": 2
+                }
+              }
+            }
+          }
+        ],
+        "reason": "non-shared geometry",
+        "seconds": 1.6545
+      },
+      "occluding": null,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 8
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 52
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 8
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 31
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 7
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 22
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 7
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "trial-c-17",
+      "source": false,
+      "accepted": true,
+      "time": 1.3594,
+      "xy": 0.0081,
+      "degrees": 0.008,
+      "method": "non-planar verge and fixed foreground patches",
+      "verge": {
+        "all": {
+          "n": 1659,
+          "agree": 245,
+          "fraction": 0.1477,
+          "limit": 141,
+          "sectors": 20,
+          "views": 9,
+          "cells": 59,
+          "similarity": 0.4009,
+          "margin": 0.3094
+        },
+        "slanted": {
+          "n": 646,
+          "agree": 42,
+          "fraction": 0.065,
+          "limit": 40,
+          "sectors": 7,
+          "views": 7,
+          "cells": 23,
+          "similarity": 0.2782,
+          "margin": 0.2342
+        },
+        "raised": {
+          "n": 242,
+          "agree": 12,
+          "fraction": 0.0496,
+          "limit": 12,
+          "sectors": 2,
+          "views": 3,
+          "cells": 9,
+          "similarity": 0.2723,
+          "margin": 0.2078
+        },
+        "road": {
+          "n": 1005,
+          "agree": 203,
+          "fraction": 0.202,
+          "limit": 122,
+          "sectors": 18,
+          "views": 8,
+          "cells": 44,
+          "similarity": 0.4795,
+          "margin": 0.3396
+        },
+        "further": {
+          "n": 533,
+          "agree": 27,
+          "fraction": 0.0507,
+          "limit": 27,
+          "sectors": 4,
+          "views": 5,
+          "cells": 22,
+          "similarity": 0.3034,
+          "margin": 0.1892
+        },
+        "upper": {
+          "n": 224,
+          "agree": 11,
+          "fraction": 0.0491,
+          "limit": 11,
+          "sectors": 2,
+          "views": 3,
+          "cells": 9,
+          "similarity": 0.2626,
+          "margin": 0.1955
+        },
+        "distance": 1.6664
+      },
+      "twins": null,
+      "occluding": null,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 6
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 10
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 11
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 19
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 5
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 5
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "trial-c-19",
+      "source": false,
+      "accepted": true,
+      "time": 1.6989,
+      "xy": 0.0027,
+      "degrees": 0.0302,
+      "method": "non-planar verge and fixed foreground patches",
+      "verge": {
+        "all": {
+          "n": 1166,
+          "agree": 339,
+          "fraction": 0.2907,
+          "limit": 114,
+          "sectors": 15,
+          "views": 9,
+          "cells": 70,
+          "similarity": 0.6359,
+          "margin": 0.3631
+        },
+        "slanted": {
+          "n": 67,
+          "agree": 18,
+          "fraction": 0.2687,
+          "limit": 13,
+          "sectors": 2,
+          "views": 5,
+          "cells": 3,
+          "similarity": 0.4511,
+          "margin": 0.2396
+        },
+        "raised": {
+          "n": 82,
+          "agree": 22,
+          "fraction": 0.2683,
+          "limit": 14,
+          "sectors": 2,
+          "views": 6,
+          "cells": 4,
+          "similarity": 0.396,
+          "margin": 0.22
+        },
+        "road": {
+          "n": 1084,
+          "agree": 317,
+          "fraction": 0.2924,
+          "limit": 100,
+          "sectors": 13,
+          "views": 8,
+          "cells": 66,
+          "similarity": 0.654,
+          "margin": 0.3739
+        },
+        "further": {
+          "n": 524,
+          "agree": 102,
+          "fraction": 0.1947,
+          "limit": 63,
+          "sectors": 9,
+          "views": 9,
+          "cells": 38,
+          "similarity": 0.5442,
+          "margin": 0.3002
+        },
+        "upper": {
+          "n": 73,
+          "agree": 22,
+          "fraction": 0.3014,
+          "limit": 14,
+          "sectors": 2,
+          "views": 6,
+          "cells": 4,
+          "similarity": 0.4701,
+          "margin": 0.2469
+        },
+        "distance": 1.6673
+      },
+      "twins": null,
+      "occluding": null,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 56
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "trial-d-00",
+      "source": false,
+      "accepted": true,
+      "time": 1.0857,
+      "xy": 0.0125,
+      "degrees": 0.1568,
+      "method": "non-planar verge and fixed foreground patches",
+      "verge": {
+        "all": {
+          "n": 2227,
+          "agree": 516,
+          "fraction": 0.2317,
+          "limit": 178,
+          "sectors": 23,
+          "views": 9,
+          "cells": 63,
+          "similarity": 0.5043,
+          "margin": 0.3858
+        },
+        "slanted": {
+          "n": 710,
+          "agree": 78,
+          "fraction": 0.1099,
+          "limit": 72,
+          "sectors": 11,
+          "views": 8,
+          "cells": 27,
+          "similarity": 0.3525,
+          "margin": 0.207
+        },
+        "raised": {
+          "n": 583,
+          "agree": 4,
+          "fraction": 0.0069,
+          "limit": 4,
+          "sectors": 1,
+          "views": 2,
+          "cells": 4,
+          "similarity": 0.2571,
+          "margin": 0.1936
+        },
+        "road": {
+          "n": 1207,
+          "agree": 438,
+          "fraction": 0.3629,
+          "limit": 169,
+          "sectors": 23,
+          "views": 9,
+          "cells": 59,
+          "similarity": 0.6386,
+          "margin": 0.5155
+        },
+        "further": {
+          "n": 892,
+          "agree": 57,
+          "fraction": 0.0639,
+          "limit": 40,
+          "sectors": 7,
+          "views": 5,
+          "cells": 22,
+          "similarity": 0.2431,
+          "margin": 0.1898
+        },
+        "upper": {
+          "n": 299,
+          "agree": 62,
+          "fraction": 0.2074,
+          "limit": 28,
+          "sectors": 4,
+          "views": 3,
+          "cells": 15,
+          "similarity": 0.4232,
+          "margin": 0.3062
+        },
+        "distance": 1.8803
+      },
+      "twins": null,
+      "occluding": null,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 65
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 49
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 5
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 8
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "trial-d-17",
+      "source": true,
+      "accepted": true,
+      "time": 1.3384,
+      "xy": 0.0008,
+      "degrees": 0.1356,
+      "method": null,
+      "verge": null,
+      "twins": null,
+      "occluding": true,
+      "controls": [
+        {
+          "step": 0.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 5
+        },
+        {
+          "step": 0.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 10
+        },
+        {
+          "step": 0.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 5
+        },
+        {
+          "step": 0.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 19
+        },
+        {
+          "step": 2.4,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 2.4,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 2.4,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 2.4,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 4.65,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 4
+        },
+        {
+          "step": 4.65,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 4.65,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 4.65,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 8.63,
+          "bearing": 0.0,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 8.63,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 1
+        },
+        {
+          "step": 8.63,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 3
+        },
+        {
+          "step": 8.63,
+          "bearing": 4.7124,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 0.12,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": -0.12,
+          "passVerge": false,
+          "points": 2
+        },
+        {
+          "step": 0.0,
+          "bearing": 1.5708,
+          "passVerge": false,
+          "points": 0
+        },
+        {
+          "step": 0.0,
+          "bearing": 3.1416,
+          "passVerge": false,
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "pair-c-05",
+      "source": true,
+      "accepted": true,
+      "twins": {
+        "total": 15,
+        "strong": 1,
+        "confirmed": true,
+        "winnerIndex": 1,
+        "winner": [
+          490.8059138867188,
+          1290.3524568359376,
+          12.664300190734862
+        ],
+        "compared": 1,
+        "gap": 0.0125,
+        "proofs": [
+          {
+            "other": [
+              749.1928838867187,
+              1261.5524068359375,
+              12.664300190734862
+            ],
+            "models": 11,
+            "render": [
+              {
+                "pixels": 9767,
+                "witness": 2866,
+                "mass": 3142.8066,
+                "advantage": 0.0432,
+                "gap": 135.7224,
+                "votes": 7,
+                "contrary": 5,
+                "positive": 242.266,
+                "negative": 98.6859,
+                "sectors": [
+                  -19.5535,
+                  -18.7045,
+                  -17.0883,
+                  -7.9016,
+                  0.8597,
+                  -39.4404,
+                  85.8479,
+                  37.8234,
+                  32.9286,
+                  20.2741,
+                  4.4249,
+                  49.582,
+                  7.9138,
+                  -0.1366,
+                  -0.2727,
+                  1.2202,
+                  -2.7426,
+                  -1.1255,
+                  -0.8137,
+                  -0.0031,
+                  7.8962,
+                  1.493,
+                  -2.8598,
+                  -3.8992
+                ],
+                "horizontal": 52.3621,
+                "vertical": 20.6609,
+                "detail": 78.3743
+              },
+              {
+                "pixels": 38212,
+                "witness": 9434,
+                "mass": 9365.3652,
+                "advantage": 0.0471,
+                "gap": 441.5139,
+                "votes": 4,
+                "contrary": 2,
+                "positive": 372.3629,
+                "negative": 125.4648,
+                "sectors": [
+                  -53.4738,
+                  -71.991,
+                  7.5058,
+                  27.7518,
+                  -3.437,
+                  56.9668,
+                  143.472,
+                  124.1088,
+                  38.3507,
+                  -21.5775,
+                  66.0063,
+                  66.5363,
+                  7.855,
+                  4.2267,
+                  -0.965,
+                  0.3233,
+                  0.4882,
+                  -0.0233,
+                  -0.7239,
+                  0.7711,
+                  38.2459,
+                  3.9517,
+                  4.0903,
+                  3.0548
+                ],
+                "horizontal": 138.7585,
+                "vertical": 101.2415,
+                "detail": 251.8925
+              }
+            ],
+            "candidate": {
+              "usable": true,
+              "inliers": 5805,
+              "ratio": 0.9911,
+              "views": 5,
+              "distinctive": 71,
+              "agree": 55,
+              "distinctRatio": 0.7746,
+              "azimuths": 4,
+              "residual": 0.5768
+            },
+            "rival": {
+              "usable": true,
+              "inliers": 5449,
+              "ratio": 0.982,
+              "views": 3,
+              "distinctive": 70,
+              "agree": 8,
+              "distinctRatio": 0.1143,
+              "azimuths": 0,
+              "residual": 0.7191
+            }
+          }
+        ],
+        "recheck": {
+          "pairs": 3531,
+          "inliers": 3480,
+          "ratio": 0.9856,
+          "sectors": 12,
+          "views": 6,
+          "residual": 0.1938,
+          "spread": 183.6513,
+          "shift": [
+            -0.0002,
+            -0.0035,
+            0.0003,
+            -0.0001,
+            -0.0003
+          ],
+          "accepted": true
+        },
+        "previous": {
+          "eye": [
+            749.1928838867187,
+            1261.5524068359375,
+            12.664300190734862
+          ],
+          "heading": 0.8758520318031311,
+          "pitch": -0.29241531433504736
+        },
+        "correction": 259.9871,
+        "originalTest": {
+          "eye": [
+            749.1928838867187,
+            1261.5524068359375,
+            12.664300190734862
+          ],
+          "heading": 0.8758520318031311,
+          "pitch": -0.29241531433504736,
+          "checks": [
+            {
+              "pairs": 990,
+              "inliers": 883,
+              "ratio": 0.8919,
+              "sectors": 12,
+              "views": 6,
+              "residual": 0.4665,
+              "spread": 50.0134,
+              "shift": [
+                -0.0044,
+                -0.0046,
+                -0.0129,
+                -0.0005,
+                0.0004
+              ],
+              "accepted": true
+            },
+            {
+              "pairs": 2807,
+              "inliers": 2651,
+              "ratio": 0.9444,
+              "sectors": 12,
+              "views": 6,
+              "residual": 0.3373,
+              "spread": 155.1514,
+              "shift": [
+                0.0013,
+                0.0002,
+                0.0017,
+                0.0005,
+                0.0007
+              ],
+              "accepted": true
+            },
+            {
+              "pairs": 3193,
+              "inliers": 3126,
+              "ratio": 0.979,
+              "sectors": 12,
+              "views": 6,
+              "residual": 0.2134,
+              "spread": 179.3578,
+              "shift": [
+                0.0001,
+                -0.0003,
+                0.0009,
+                -0.0001,
+                -0.0007
+              ],
+              "accepted": true
+            },
+            {
+              "pairs": 3346,
+              "inliers": 3302,
+              "ratio": 0.9868,
+              "sectors": 12,
+              "views": 6,
+              "residual": 0.2631,
+              "spread": 177.8263,
+              "shift": [
+                -0.0001,
+                0.0001,
+                -0.0004,
+                0.0002,
+                0.0004
+              ],
+              "accepted": true
+            }
+          ],
+          "accepted": true,
+          "elapsed": 0.1926
+        },
+        "originalHold": {
+          "passed": true,
+          "check": {
+            "pairs": 3300,
+            "inliers": 3229,
+            "ratio": 0.9785,
+            "sectors": 12,
+            "views": 6,
+            "residual": 0.1921,
+            "spread": 139.3875,
+            "shift": [
+              0.0008,
+              0.0015,
+              -0.0003,
+              -0.0002,
+              -0.0001
+            ],
+            "accepted": true
+          },
+          "all": {
+            "total": 3300,
+            "agree": 3227,
+            "ratio": 0.9779,
+            "spread": 12,
+            "median": 0.2075
+          },
+          "near": {
+            "total": 2639,
+            "agree": 2622,
+            "ratio": 0.9936,
+            "spread": 12,
+            "median": 0.2208
+          },
+          "above": {
+            "total": 697,
+            "agree": 658,
+            "ratio": 0.944,
+            "spread": 5,
+            "median": 0.1659
+          },
+          "far": {
+            "total": 357,
+            "agree": 323,
+            "ratio": 0.9048,
+            "spread": 3,
+            "median": 0.1315
+          },
+          "views": [
+            1,
+            4,
+            9,
+            12,
+            17,
+            21
+          ]
+        },
+        "originalContext": {
+          "total": 0.4694,
+          "range": [
+            0.3695,
+            0.5909,
+            0.4954
+          ],
+          "sectors": [
+            0.3856,
+            0.199,
+            0.2508,
+            0.4164,
+            0.5445,
+            0.305,
+            0.3404,
+            0.4102,
+            0.2374,
+            0.1669,
+            0.5088,
+            0.5337,
+            0.6344,
+            0.5885,
+            0.7062,
+            0.6188
+          ],
+          "counts": [
+            3002,
+            3065,
+            3068,
+            3040,
+            3010,
+            4277,
+            4124,
+            3353,
+            3025,
+            3033,
+            5070,
+            4533,
+            4916,
+            5270,
+            4731,
+            3129
+          ],
+          "pixels": 60646,
+          "p10": 0.2182,
+          "views": 16,
+          "positive": 13,
+          "strong": 4,
+          "witnesses": [
+            {
+              "total": 0.6854,
+              "pixels": 10288,
+              "votes": 8,
+              "confirmed": 7,
+              "strong": 6
+            },
+            {
+              "total": 0.5223,
+              "pixels": 6454,
+              "votes": 5,
+              "confirmed": 3,
+              "strong": 3
+            },
+            {
+              "total": 0.5931,
+              "pixels": 12630,
+              "votes": 9,
+              "confirmed": 7,
+              "strong": 6
+            },
+            {
+              "total": 0.4205,
+              "pixels": 47969,
+              "votes": 16,
+              "confirmed": 11,
+              "strong": 2
+            }
+          ],
+          "seconds": 0.0534
+        },
+        "reason": "non-shared geometry",
+        "seconds": 0.8812
+      },
+      "controls": [],
+      "xy": 0.0025,
+      "degrees": 0.0725
+    },
+    {
+      "id": "pair-d-05",
+      "source": true,
+      "accepted": true,
+      "twins": {
+        "total": 15,
+        "strong": 1,
+        "confirmed": true,
+        "winnerIndex": 0,
+        "winner": [
+          490.8034895019531,
+          1290.3501224609374,
+          12.664800190734864
+        ],
+        "compared": 1,
+        "gap": 0.0318,
+        "proofs": [
+          {
+            "other": [
+              749.190459501953,
+              1261.5500724609374,
+              12.664800190734864
+            ],
+            "models": 11,
+            "render": [
+              {
+                "pixels": 9677,
+                "witness": 2906,
+                "mass": 3748.8335,
+                "advantage": 0.388,
+                "gap": 1454.6602,
+                "votes": 15,
+                "contrary": 2,
+                "positive": 1463.4426,
+                "negative": 7.7986,
+                "sectors": [
+                  26.1264,
+                  51.061,
+                  47.4735,
+                  111.7054,
+                  91.174,
+                  174.2507,
+                  204.1264,
+                  211.8956,
+                  201.4106,
+                  71.4377,
+                  144.2523,
+                  110.5766,
+                  3.6385,
+                  1.9619,
+                  -2.4528,
+                  4.1431,
+                  -3.7145,
+                  -4.0841,
+                  -2.6586,
+                  0.2835,
+                  -1.8207,
+                  9.2116,
+                  0.0643,
+                  4.5976
+                ],
+                "horizontal": 162.2059,
+                "vertical": 488.2789,
+                "detail": 1005.2192
+              },
+              {
+                "pixels": 38068,
+                "witness": 10552,
+                "mass": 12886.5791,
+                "advantage": 0.3168,
+                "gap": 4082.5317,
+                "votes": 13,
+                "contrary": 3,
+                "positive": 4133.8584,
+                "negative": 26.5283,
+                "sectors": [
+                  79.0228,
+                  106.4241,
+                  159.8241,
+                  381.7497,
+                  345.71,
+                  304.1309,
+                  376.6702,
+                  658.0391,
+                  537.2684,
+                  344.4385,
+                  604.0176,
+                  226.949,
+                  -15.7085,
+                  1.7337,
+                  -10.9392,
+                  -4.2639,
+                  9.6144,
+                  -8.3402,
+                  -7.2489,
+                  -6.5489,
+                  3.2428,
+                  1.4148,
+                  1.0262,
+                  -5.6946
+                ],
+                "horizontal": 688.5383,
+                "vertical": 1278.3348,
+                "detail": 2644.5735
+              }
+            ],
+            "candidate": {
+              "usable": true,
+              "inliers": 4275,
+              "ratio": 0.9944,
+              "views": 3,
+              "distinctive": 54,
+              "agree": 46,
+              "distinctRatio": 0.8519,
+              "azimuths": 4,
+              "residual": 0.4742
+            },
+            "rival": {
+              "usable": true,
+              "inliers": 4004,
+              "ratio": 0.9877,
+              "views": 1,
+              "distinctive": 28,
+              "agree": 1,
+              "distinctRatio": 0.0357,
+              "azimuths": 0,
+              "residual": 0.8209
+            }
+          }
+        ],
+        "reason": "non-shared geometry",
+        "seconds": 0.6699
+      },
+      "controls": [],
+      "xy": 0.0057,
+      "degrees": 0.0274
+    },
+    {
+      "id": "district-13",
+      "source": true,
+      "accepted": true,
+      "twins": {
+        "total": 25,
+        "strong": 1,
+        "confirmed": true,
+        "winnerIndex": 0,
+        "winner": [
+          565.4718078125,
+          1199.656233203125,
+          12.66410062561035
+        ],
+        "compared": 1,
+        "gap": 0.0164,
+        "proofs": [
+          {
+            "other": [
+              823.8588278125,
+              1170.856183203125,
+              12.66410062561035
+            ],
+            "models": 13,
+            "render": [
+              {
+                "pixels": 9863,
+                "witness": 3462,
+                "mass": 3534.3379,
+                "advantage": 0.0935,
+                "gap": 330.3331,
+                "votes": 8,
+                "contrary": 9,
+                "positive": 382.9673,
+                "negative": 104.5578,
+                "sectors": [
+                  -6.1708,
+                  -13.0384,
+                  -10.822,
+                  5.5572,
+                  31.1481,
+                  20.4465,
+                  28.5093,
+                  134.1937,
+                  57.4821,
+                  79.6592,
+                  53.4786,
+                  -24.6355,
+                  -20.7011,
+                  15.4211,
+                  -12.8099,
+                  -0.0539,
+                  -3.9742,
+                  -1.3112,
+                  -8.0922,
+                  0.069,
+                  -4.3138,
+                  -1.2934,
+                  6.1134,
+                  5.471
+                ],
+                "horizontal": 132.5073,
+                "vertical": 55.7061,
+                "detail": 177.6496
+              },
+              {
+                "pixels": 38625,
+                "witness": 13282,
+                "mass": 12678.2363,
+                "advantage": 0.1277,
+                "gap": 1619.3523,
+                "votes": 7,
+                "contrary": 0,
+                "positive": 1582.6639,
+                "negative": -0.0,
+                "sectors": [
+                  -10.1208,
+                  8.3708,
+                  -8.8246,
+                  8.5998,
+                  18.6027,
+                  176.5132,
+                  280.219,
+                  400.2367,
+                  197.3931,
+                  256.0373,
+                  246.5201,
+                  35.9258,
+                  36.5612,
+                  25.7444,
+                  -11.2702,
+                  -10.8541,
+                  -8.8402,
+                  3.2605,
+                  3.3832,
+                  -15.5997,
+                  -10.47,
+                  7.4811,
+                  3.3356,
+                  -12.8527
+                ],
+                "horizontal": 674.343,
+                "vertical": 334.312,
+                "detail": 763.3715
+              }
+            ],
+            "candidate": {
+              "usable": true,
+              "inliers": 4256,
+              "ratio": 0.9603,
+              "views": 3,
+              "distinctive": 182,
+              "agree": 168,
+              "distinctRatio": 0.9231,
+              "azimuths": 5,
+              "residual": 0.3161
+            },
+            "rival": {
+              "usable": true,
+              "inliers": 4177,
+              "ratio": 0.9567,
+              "views": 1,
+              "distinctive": 12,
+              "agree": 1,
+              "distinctRatio": 0.0833,
+              "azimuths": 0,
+              "residual": 0.5586
+            }
+          }
+        ],
+        "reason": "non-shared geometry",
+        "seconds": 0.6533
+      },
+      "controls": [],
+      "xy": 0.0061,
+      "degrees": 0.0537
+    }
+  ],
+  "scope": "Only previous high-scoring proposals. Controls test the fixed verge gate alone. No timing or generalisation claim."
+}

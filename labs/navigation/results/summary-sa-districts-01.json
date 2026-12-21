@@ -1,0 +1,423 @@
+{
+  "tag": "sa-districts-01",
+  "revision": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "seed": 183040736,
+  "plan": [
+    {
+      "id": "district-00",
+      "start": [
+        -2929.6765711691783,
+        2172.6058983840353,
+        8.625
+      ],
+      "light": [
+        12,
+        1
+      ],
+      "density": "sparse",
+      "nearby": 3,
+      "yaw": -0.1974,
+      "optics": 1,
+      "previous": 331.4083
+    },
+    {
+      "id": "district-01",
+      "start": [
+        -1613.3103164741824,
+        -2156.745024445999,
+        28.039392471313477
+      ],
+      "light": [
+        8,
+        9
+      ],
+      "density": "sparse",
+      "nearby": 7,
+      "yaw": -2.6583,
+      "optics": 1,
+      "previous": 286.9719
+    },
+    {
+      "id": "district-02",
+      "start": [
+        2076.6396069069856,
+        639.2075259011212,
+        12.02231216430664
+      ],
+      "light": [
+        17,
+        4
+      ],
+      "density": "dense",
+      "nearby": 75,
+      "yaw": -0.4442,
+      "optics": 1,
+      "previous": 428.3821
+    },
+    {
+      "id": "district-03",
+      "start": [
+        -510.4869544900945,
+        -1310.5065591670739,
+        30.625
+      ],
+      "light": [
+        22,
+        8
+      ],
+      "density": "dense",
+      "nearby": 84,
+      "yaw": -1.9005,
+      "optics": 1,
+      "previous": 194.1718
+    },
+    {
+      "id": "district-04",
+      "start": [
+        -2323.569060052988,
+        326.7570558953332,
+        22.875
+      ],
+      "light": [
+        22,
+        8
+      ],
+      "density": "dense",
+      "nearby": 115,
+      "yaw": -2.4874,
+      "optics": 1,
+      "previous": 122.4614
+    },
+    {
+      "id": "district-05",
+      "start": [
+        1109.883313117816,
+        1306.5468016947602,
+        18.90392303466797
+      ],
+      "light": [
+        17,
+        4
+      ],
+      "density": "sparse",
+      "nearby": 6,
+      "yaw": 2.5316,
+      "optics": 1,
+      "previous": 103.6995
+    },
+    {
+      "id": "district-06",
+      "start": [
+        -1820.139223849588,
+        2760.8024034458936,
+        57.054710388183594
+      ],
+      "light": [
+        22,
+        8
+      ],
+      "density": "medium",
+      "nearby": 34,
+      "yaw": 2.7662,
+      "optics": 1,
+      "previous": 181.1266
+    },
+    {
+      "id": "district-07",
+      "start": [
+        -1020.5765017449883,
+        2056.5716277931833,
+        42.402713775634766
+      ],
+      "light": [
+        8,
+        9
+      ],
+      "density": "dense",
+      "nearby": 67,
+      "yaw": 1.0529,
+      "optics": 1,
+      "previous": 145.1133
+    },
+    {
+      "id": "district-08",
+      "start": [
+        820.8355102110241,
+        556.1933985745414,
+        11.25
+      ],
+      "light": [
+        12,
+        1
+      ],
+      "density": "sparse",
+      "nearby": 8,
+      "yaw": 1.7113,
+      "optics": 1,
+      "previous": 177.6574
+    },
+    {
+      "id": "district-09",
+      "start": [
+        2559.2841234694215,
+        -2499.526376833755,
+        21.0
+      ],
+      "light": [
+        17,
+        4
+      ],
+      "density": "medium",
+      "nearby": 35,
+      "yaw": 0.0757,
+      "optics": 1,
+      "previous": 115.9787
+    },
+    {
+      "id": "district-10",
+      "start": [
+        -2197.497683520992,
+        1369.8652887014814,
+        8.875
+      ],
+      "light": [
+        17,
+        4
+      ],
+      "density": "medium",
+      "nearby": 50,
+      "yaw": -3.0092,
+      "optics": 1,
+      "previous": 115.4822
+    },
+    {
+      "id": "district-11",
+      "start": [
+        1324.3900099913826,
+        -1563.4460519580432,
+        28.5
+      ],
+      "light": [
+        12,
+        1
+      ],
+      "density": "dense",
+      "nearby": 86,
+      "yaw": 3.0791,
+      "optics": 1,
+      "previous": 136.4779
+    },
+    {
+      "id": "district-12",
+      "start": [
+        -1103.8062509478727,
+        -2444.736829083721,
+        28.286958694458008
+      ],
+      "light": [
+        22,
+        8
+      ],
+      "density": "medium",
+      "nearby": 38,
+      "yaw": -0.8506,
+      "optics": 1,
+      "previous": 299.9233
+    },
+    {
+      "id": "district-13",
+      "start": [
+        565.6307933703109,
+        1199.5338216213793,
+        11.125
+      ],
+      "light": [
+        22,
+        8
+      ],
+      "density": "sparse",
+      "nearby": 8,
+      "yaw": 2.5365,
+      "optics": 1,
+      "previous": 118.4682
+    },
+    {
+      "id": "district-14",
+      "start": [
+        -113.46685144624787,
+        -1088.465636071397,
+        39.875
+      ],
+      "light": [
+        12,
+        1
+      ],
+      "density": "dense",
+      "nearby": 98,
+      "yaw": -0.004,
+      "optics": 1,
+      "previous": 197.0253
+    },
+    {
+      "id": "district-15",
+      "start": [
+        -2442.4854437818963,
+        2731.285278415856,
+        53.63254928588867
+      ],
+      "light": [
+        8,
+        9
+      ],
+      "density": "medium",
+      "nearby": 36,
+      "yaw": -1.5228,
+      "optics": 1,
+      "previous": 146.6762
+    },
+    {
+      "id": "district-16",
+      "start": [
+        -1053.3625494022242,
+        -171.18896697689888,
+        223.8762664794922
+      ],
+      "light": [
+        8,
+        9
+      ],
+      "density": "sparse",
+      "nearby": 4,
+      "yaw": 0.2903,
+      "optics": 1,
+      "previous": 194.1029
+    },
+    {
+      "id": "district-17",
+      "start": [
+        -2797.4094684454726,
+        916.1526467238762,
+        7.288715839385986
+      ],
+      "light": [
+        8,
+        9
+      ],
+      "density": "medium",
+      "nearby": 13,
+      "yaw": -1.577,
+      "optics": 1,
+      "previous": 178.4279
+    },
+    {
+      "id": "district-18",
+      "start": [
+        -1779.599615482268,
+        2538.8635573315337,
+        56.875
+      ],
+      "light": [
+        12,
+        1
+      ],
+      "density": "medium",
+      "nearby": 34,
+      "yaw": -1.0519,
+      "optics": 1,
+      "previous": 101.18
+    },
+    {
+      "id": "district-19",
+      "start": [
+        2807.5681650791803,
+        -2518.6812473307245,
+        20.875
+      ],
+      "light": [
+        17,
+        4
+      ],
+      "density": "sparse",
+      "nearby": 7,
+      "yaw": -3.088,
+      "optics": 1,
+      "previous": 132.5735
+    },
+    {
+      "id": "district-20",
+      "start": [
+        -2010.4278927992468,
+        -735.9119299841055,
+        40.5
+      ],
+      "light": [
+        17,
+        4
+      ],
+      "density": "dense",
+      "nearby": 82,
+      "yaw": 0.775,
+      "optics": 1,
+      "previous": 119.7785
+    },
+    {
+      "id": "district-21",
+      "start": [
+        459.7259174364318,
+        176.28778904390072,
+        1.625
+      ],
+      "light": [
+        22,
+        8
+      ],
+      "density": "sparse",
+      "nearby": 0,
+      "yaw": 1.3942,
+      "optics": 1,
+      "previous": 230.8709
+    },
+    {
+      "id": "district-22",
+      "start": [
+        -2511.6645161365827,
+        1533.602554855757,
+        8.782763481140137
+      ],
+      "light": [
+        8,
+        9
+      ],
+      "density": "dense",
+      "nearby": 60,
+      "yaw": -1.529,
+      "optics": 1,
+      "previous": 102.1318
+    },
+    {
+      "id": "district-23",
+      "start": [
+        1792.1686856218575,
+        2297.670974413422,
+        14.875
+      ],
+      "light": [
+        12,
+        1
+      ],
+      "density": "medium",
+      "nearby": 23,
+      "yaw": -0.3896,
+      "optics": 1,
+      "previous": 192.5897
+    }
+  ],
+  "densityDefinition": "Large object centres within 85 m. Sparse up to 12, dense from 57. Sites separated by at least 220 m.",
+  "thresholds": {
+    "seconds": 10.0,
+    "xy": 2.0,
+    "heading": 5.0
+  },
+  "engine": "Local desktop test runtime with mobile tables. No Android world or traffic.",
+  "method": "No catalogue or current pose. Camera at first accepted sweep timestamp. Warm map. Sum of actual look-around and subsequent processing."
+}

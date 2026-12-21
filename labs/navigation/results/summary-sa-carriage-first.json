@@ -1,0 +1,48 @@
+{
+  "input": "b5e251a69cd62aef4f4f5961ec7c0c795220de8421da16ca1f17734c044441db",
+  "image": "c73f52643f77b6234a659b3d83a35ef552e11698a33c0ed4c4dedaa1897d306e",
+  "source": "2d1779ebeb4a6255efd8f32766051c18cbeb9f62694a73c0c3e3ec37cfc101ec",
+  "plannedSeed": 54.6447,
+  "actualAltitude": 54.9446,
+  "trials": [
+    {
+      "rest": false,
+      "position": [
+        -1892.0804276345034,
+        2835.1091704516857,
+        54.924153125000004
+      ],
+      "heading": 1.5665833333333332,
+      "proof": {
+        "inliers": 349,
+        "ratio": 0.9208,
+        "residual": 0.2946,
+        "tried": 1,
+        "periphery": false,
+        "shift": 1.7985,
+        "search": 0.1045
+      },
+      "error": 0.0032
+    },
+    {
+      "rest": true,
+      "position": [
+        -1892.0863545607067,
+        2835.1062833931687,
+        54.953584515380854
+      ],
+      "heading": 1.5659999999999998,
+      "proof": {
+        "inliers": 371,
+        "ratio": 0.9562,
+        "residual": 0.2928,
+        "tried": 3,
+        "periphery": false,
+        "shift": 1.7959,
+        "search": 0.1686
+      },
+      "error": 0.0034
+    }
+  ],
+  "scope": "Two prior settings on one held frame. Verification at rest is still necessary before resuming."
+}

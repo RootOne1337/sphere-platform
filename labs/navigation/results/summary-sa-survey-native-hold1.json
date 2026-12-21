@@ -1,0 +1,76 @@
+{
+  "first": {
+    "n": 24,
+    "onTime": 12,
+    "false": 0,
+    "rejected": 12,
+    "slow": 0
+  },
+  "includingCaptureRetries": {
+    "n": 24,
+    "onTime": 12,
+    "false": 0,
+    "rejected": 12,
+    "slow": 0
+  },
+  "acquisitionFailures": [],
+  "total": 24,
+  "conditions": {
+    "density": {
+      "medium": {
+        "n": 8,
+        "onTime": 4,
+        "false": 0,
+        "rejected": 4,
+        "slow": 0
+      },
+      "sparse": {
+        "n": 8,
+        "onTime": 5,
+        "false": 0,
+        "rejected": 3,
+        "slow": 0
+      },
+      "dense": {
+        "n": 8,
+        "onTime": 3,
+        "false": 0,
+        "rejected": 5,
+        "slow": 0
+      }
+    },
+    "light": {
+      "[23, 8]": {
+        "n": 6,
+        "onTime": 0,
+        "false": 0,
+        "rejected": 6,
+        "slow": 0
+      },
+      "[7, 9]": {
+        "n": 6,
+        "onTime": 2,
+        "false": 0,
+        "rejected": 4,
+        "slow": 0
+      },
+      "[18, 4]": {
+        "n": 6,
+        "onTime": 5,
+        "false": 0,
+        "rejected": 1,
+        "slow": 0
+      },
+      "[13, 1]": {
+        "n": 6,
+        "onTime": 5,
+        "false": 0,
+        "rejected": 1,
+        "slow": 0
+      }
+    }
+  },
+  "startup": 19.9504,
+  "completed": "2026-12-20T19:50:54.716709+00:00",
+  "seal": "456c99fa092978807e1c489ffb202fa443415f4f917b358bcb7c978c05a30024"
+}

@@ -1,0 +1,1167 @@
+{
+  "scope": "Known-pose comparison only. No credit for independent recognition.",
+  "map": {
+    "models": [
+      {
+        "model": 528,
+        "name": "b007224",
+        "faces": 2981,
+        "before": 1,
+        "after": 15
+      },
+      {
+        "model": 3950,
+        "name": "b020070",
+        "faces": 2925,
+        "before": 1,
+        "after": 20
+      },
+      {
+        "model": 3951,
+        "name": "b020071",
+        "faces": 2431,
+        "before": 1,
+        "after": 30
+      },
+      {
+        "model": 5225,
+        "name": "b030585",
+        "faces": 7438,
+        "before": 1,
+        "after": 4
+      },
+      {
+        "model": 5272,
+        "name": "b030632",
+        "faces": 6483,
+        "before": 1,
+        "after": 3
+      }
+    ],
+    "extra": 14,
+    "report": "b8386448cc23b59a0d3d37fa8764359a9a6e8e0f8eb7075b3fb2f9804f0d8ab4",
+    "faces": 22258
+  },
+  "results": [
+    {
+      "id": "trial-a-21",
+      "result": {
+        "test": {
+          "eye": [
+            -2785.6708999999996,
+            2023.3451,
+            10.1952
+          ],
+          "heading": 0.5420956623249578,
+          "pitch": -0.29241531433504736,
+          "checks": [
+            {
+              "pairs": 1280,
+              "inliers": 1051,
+              "ratio": 0.8211,
+              "sectors": 12,
+              "views": 6,
+              "residual": 0.5462,
+              "spread": 59.5767,
+              "shift": [
+                0.004,
+                0.001,
+                0.0028,
+                0.0009,
+                -0.0002
+              ],
+              "accepted": true
+            },
+            {
+              "pairs": 3155,
+              "inliers": 2939,
+              "ratio": 0.9315,
+              "sectors": 12,
+              "views": 6,
+              "residual": 0.3899,
+              "spread": 168.9575,
+              "shift": [
+                0.0016,
+                0.0006,
+                -0.002,
+                0.0003,
+                0.0009
+              ],
+              "accepted": true
+            },
+            {
+              "pairs": 3329,
+              "inliers": 3167,
+              "ratio": 0.9513,
+              "sectors": 12,
+              "views": 6,
+              "residual": 0.2932,
+              "spread": 178.2045,
+              "shift": [
+                -0.0015,
+                -0.0008,
+                0.0001,
+                -0.0,
+                -0.0003
+              ],
+              "accepted": true
+            },
+            {
+              "pairs": 3390,
+              "inliers": 3260,
+              "ratio": 0.9617,
+              "sectors": 12,
+              "views": 6,
+              "residual": 0.2933,
+              "spread": 173.5348,
+              "shift": [
+                0.001,
+                0.0007,
+                -0.0005,
+                0.0001,
+                0.0004
+              ],
+              "accepted": true
+            }
+          ],
+          "accepted": true,
+          "elapsed": 0.3126
+        },
+        "accept": true,
+        "initial": {
+          "eye": [
+            -2785.676,
+            2023.3436,
+            10.1948
+          ],
+          "heading": 0.5407956623249578,
+          "score": 0.0
+        },
+        "kind": "resident",
+        "context": {
+          "total": 0.4547,
+          "range": [
+            0.4107,
+            0.5517,
+            0.3265
+          ],
+          "sectors": [
+            0.4991,
+            0.6736,
+            0.6758,
+            0.7047,
+            0.3723,
+            0.232,
+            0.2511,
+            0.3013,
+            0.2414,
+            0.3506,
+            0.3385,
+            0.3548,
+            0.3301,
+            0.3444,
+            0.3197,
+            0.4466
+          ],
+          "counts": [
+            5043,
+            5118,
+            5311,
+            5001,
+            3604,
+            3036,
+            3042,
+            2953,
+            2865,
+            2695,
+            2950,
+            2924,
+            2781,
+            2983,
+            3617,
+            4126
+          ],
+          "pixels": 58049,
+          "p10": 0.2462,
+          "views": 16,
+          "positive": 14,
+          "strong": 3,
+          "witnesses": [
+            {
+              "total": 0.7176,
+              "pixels": 10273,
+              "votes": 7,
+              "confirmed": 6,
+              "strong": 5
+            },
+            {
+              "total": 0.4564,
+              "pixels": 3402,
+              "votes": 7,
+              "confirmed": 3,
+              "strong": 2
+            },
+            {
+              "total": 0.456,
+              "pixels": 3460,
+              "votes": 7,
+              "confirmed": 3,
+              "strong": 2
+            },
+            {
+              "total": 0.3806,
+              "pixels": 46730,
+              "votes": 16,
+              "confirmed": 9,
+              "strong": 2
+            }
+          ],
+          "seconds": 0.0838
+        },
+        "hold": {
+          "passed": false,
+          "check": {
+            "pairs": 3373,
+            "inliers": 3290,
+            "ratio": 0.9754,
+            "sectors": 12,
+            "views": 6,
+            "residual": 0.2736,
+            "spread": 156.5102,
+            "shift": [
+              0.0006,
+              -0.0,
+              0.0002,
+              0.0,
+              -0.0004
+            ],
+            "accepted": true
+          },
+          "all": {
+            "total": 3373,
+            "agree": 3284,
+            "ratio": 0.9736,
+            "spread": 12,
+            "median": 0.2673
+          },
+          "near": {
+            "total": 3143,
+            "agree": 3078,
+            "ratio": 0.9793,
+            "spread": 12,
+            "median": 0.2683
+          },
+          "above": {
+            "total": 192,
+            "agree": 182,
+            "ratio": 0.9479,
+            "spread": 5,
+            "median": 0.2389
+          },
+          "far": {
+            "total": 187,
+            "agree": 178,
+            "ratio": 0.9519,
+            "spread": 5,
+            "median": 0.2369
+          },
+          "views": [
+            1,
+            5,
+            9,
+            12,
+            17,
+            21
+          ]
+        },
+        "confirm": {
+          "pairs": 2300,
+          "inliers": 2245,
+          "ratio": 0.9761,
+          "sectors": 12,
+          "views": 4,
+          "residual": 0.3478,
+          "spread": 101.2037,
+          "shift": [
+            -0.0014,
+            -0.0009,
+            -0.0009,
+            -0.0003,
+            0.0011
+          ],
+          "accepted": true
+        },
+        "translations": {
+          "count": 38,
+          "rank": 1,
+          "score": [
+            0.3629516363143921,
+            0.33550789952278137,
+            0.300597608089447,
+            0.34273970127105713,
+            0.419817179441452,
+            0.36276501417160034,
+            0.7319854497909546,
+            0.4861755967140198
+          ],
+          "difference": [
+            0.21812163293361664,
+            0.102889284491539,
+            0.21328052878379822,
+            0.2660754919052124,
+            0.15452805161476135,
+            0.17333875596523285,
+            0.19439959526062012,
+            -0.08823269605636597
+          ]
+        },
+        "distinct": "alternative surroundings and three bearing groups"
+      }
+    },
+    {
+      "id": "trial-b-21",
+      "result": {
+        "test": {
+          "eye": [
+            -2785.6706000000004,
+            2023.3450999999998,
+            10.194500000000001
+          ],
+          "heading": 0.5423956623249577,
+          "pitch": -0.2922153143350474,
+          "checks": [
+            {
+              "pairs": 1041,
+              "inliers": 848,
+              "ratio": 0.8146,
+              "sectors": 12,
+              "views": 6,
+              "residual": 0.5059,
+              "spread": 50.3303,
+              "shift": [
+                0.0051,
+                0.0004,
+                -0.0002,
+                0.0014,
+                0.0006
+              ],
+              "accepted": true
+            },
+            {
+              "pairs": 3027,
+              "inliers": 2833,
+              "ratio": 0.9359,
+              "sectors": 12,
+              "views": 6,
+              "residual": 0.4268,
+              "spread": 163.9048,
+              "shift": [
+                -0.0002,
+                0.0003,
+                -0.0004,
+                0.0002,
+                0.0004
+              ],
+              "accepted": true
+            },
+            {
+              "pairs": 3284,
+              "inliers": 3157,
+              "ratio": 0.9613,
+              "sectors": 12,
+              "views": 6,
+              "residual": 0.2959,
+              "spread": 175.5144,
+              "shift": [
+                -0.0011,
+                -0.0003,
+                0.0013,
+                -0.0001,
+                -0.0005
+              ],
+              "accepted": true
+            },
+            {
+              "pairs": 3332,
+              "inliers": 3259,
+              "ratio": 0.9781,
+              "sectors": 12,
+              "views": 6,
+              "residual": 0.3015,
+              "spread": 172.2118,
+              "shift": [
+                0.0006,
+                0.0003,
+                -0.001,
+                0.0001,
+                0.0005
+              ],
+              "accepted": true
+            },
+            {
+              "pairs": 5754,
+              "inliers": 5638,
+              "ratio": 0.9798,
+              "sectors": 12,
+              "views": 10,
+              "residual": 0.3148,
+              "spread": 253.1206,
+              "shift": [
+                0.0006,
+                0.0003,
+                0.0004,
+                -0.0002,
+                0.0
+              ],
+              "accepted": true
+            }
+          ],
+          "accepted": true,
+          "elapsed": 0.2572
+        },
+        "accept": true,
+        "initial": {
+          "eye": [
+            -2785.675,
+            2023.3444,
+            10.1948
+          ],
+          "heading": 0.5407956623249578,
+          "score": 0.0
+        },
+        "kind": "resident",
+        "context": {
+          "total": 0.4788,
+          "range": [
+            0.4254,
+            0.569,
+            0.4624
+          ],
+          "sectors": [
+            0.5155,
+            0.666,
+            0.7131,
+            0.7159,
+            0.4142,
+            0.2532,
+            0.2806,
+            0.306,
+            0.2155,
+            0.3737,
+            0.4158,
+            0.3757,
+            0.3876,
+            0.3032,
+            0.412,
+            0.455
+          ],
+          "counts": [
+            5058,
+            5137,
+            5287,
+            4991,
+            3687,
+            3083,
+            3044,
+            2963,
+            2843,
+            2647,
+            2964,
+            2919,
+            2777,
+            2987,
+            3617,
+            4109
+          ],
+          "pixels": 58113,
+          "p10": 0.2669,
+          "views": 16,
+          "positive": 15,
+          "strong": 3,
+          "witnesses": [
+            {
+              "total": 0.7957,
+              "pixels": 10296,
+              "votes": 8,
+              "confirmed": 8,
+              "strong": 6
+            },
+            {
+              "total": 0.6244,
+              "pixels": 3499,
+              "votes": 7,
+              "confirmed": 6,
+              "strong": 5
+            },
+            {
+              "total": 0.6264,
+              "pixels": 3560,
+              "votes": 8,
+              "confirmed": 7,
+              "strong": 5
+            },
+            {
+              "total": 0.3764,
+              "pixels": 46720,
+              "votes": 16,
+              "confirmed": 10,
+              "strong": 1
+            }
+          ],
+          "seconds": 0.0767
+        },
+        "hold": {
+          "passed": false,
+          "check": {
+            "pairs": 3460,
+            "inliers": 3402,
+            "ratio": 0.9832,
+            "sectors": 12,
+            "views": 6,
+            "residual": 0.2751,
+            "spread": 151.7599,
+            "shift": [
+              0.0012,
+              0.0004,
+              0.0009,
+              0.0,
+              -0.0004
+            ],
+            "accepted": true
+          },
+          "all": {
+            "total": 3460,
+            "agree": 3400,
+            "ratio": 0.9827,
+            "spread": 12,
+            "median": 0.2848
+          },
+          "near": {
+            "total": 3187,
+            "agree": 3147,
+            "ratio": 0.9874,
+            "spread": 12,
+            "median": 0.2789
+          },
+          "above": {
+            "total": 231,
+            "agree": 225,
+            "ratio": 0.974,
+            "spread": 5,
+            "median": 0.3192
+          },
+          "far": {
+            "total": 224,
+            "agree": 220,
+            "ratio": 0.9821,
+            "spread": 5,
+            "median": 0.319
+          },
+          "views": [
+            1,
+            4,
+            9,
+            12,
+            17,
+            21
+          ]
+        },
+        "objects": {
+          "check": {
+            "pairs": 5754,
+            "inliers": 5638,
+            "ratio": 0.9798,
+            "sectors": 12,
+            "views": 10,
+            "residual": 0.3148,
+            "spread": 253.1206,
+            "shift": [
+              0.0006,
+              0.0003,
+              0.0004,
+              -0.0002,
+              0.0
+            ],
+            "accepted": true
+          },
+          "frames": 10,
+          "instances": 5,
+          "models": 5,
+          "rare": 5,
+          "ratio": 0.973,
+          "farRatio": 0.9588,
+          "count": 385,
+          "far": 280,
+          "capped": 71,
+          "spread": 5,
+          "views": 7,
+          "median": 0.3104
+        },
+        "translations": {
+          "count": 38,
+          "rank": 1,
+          "score": [
+            0.3821170926094055,
+            0.399695485830307,
+            0.31709179282188416,
+            0.3927190601825714,
+            0.44761914014816284,
+            0.41705816984176636,
+            0.37046656012535095,
+            0.4851115942001343
+          ],
+          "difference": [
+            0.23177209496498108,
+            0.14369234442710876,
+            0.2123972773551941,
+            0.3174157738685608,
+            0.14441397786140442,
+            0.21060232818126678,
+            0.2111976444721222,
+            -0.08837467432022095
+          ]
+        },
+        "distinct": "multiple objects on withheld bearings"
+      }
+    },
+    {
+      "id": "trial-c-21",
+      "result": {
+        "test": {
+          "eye": [
+            -2785.6744,
+            2023.3429,
+            10.1949
+          ],
+          "heading": 0.5412956623249578,
+          "pitch": -0.29241531433504736,
+          "checks": [
+            {
+              "pairs": 1233,
+              "inliers": 1041,
+              "ratio": 0.8443,
+              "sectors": 12,
+              "views": 6,
+              "residual": 0.5817,
+              "spread": 59.6107,
+              "shift": [
+                0.0049,
+                0.0023,
+                0.0001,
+                0.0007,
+                0.0004
+              ],
+              "accepted": true
+            },
+            {
+              "pairs": 3088,
+              "inliers": 2890,
+              "ratio": 0.9359,
+              "sectors": 12,
+              "views": 6,
+              "residual": 0.3885,
+              "spread": 165.896,
+              "shift": [
+                0.0012,
+                0.0019,
+                -0.0003,
+                -0.0002,
+                0.0005
+              ],
+              "accepted": true
+            },
+            {
+              "pairs": 3286,
+              "inliers": 3191,
+              "ratio": 0.9711,
+              "sectors": 12,
+              "views": 6,
+              "residual": 0.3877,
+              "spread": 179.76,
+              "shift": [
+                -0.0017,
+                -0.0022,
+                0.0007,
+                -0.0001,
+                -0.0006
+              ],
+              "accepted": true
+            },
+            {
+              "pairs": 3378,
+              "inliers": 3301,
+              "ratio": 0.9772,
+              "sectors": 12,
+              "views": 6,
+              "residual": 0.2596,
+              "spread": 177.729,
+              "shift": [
+                0.0016,
+                0.0017,
+                -0.0005,
+                0.0001,
+                0.0005
+              ],
+              "accepted": true
+            }
+          ],
+          "accepted": true,
+          "elapsed": 0.2633
+        },
+        "accept": true,
+        "initial": {
+          "eye": [
+            -2785.6804,
+            2023.3392,
+            10.1949
+          ],
+          "heading": 0.5407956623249578,
+          "score": 0.0
+        },
+        "kind": "resident",
+        "context": {
+          "total": 0.4859,
+          "range": [
+            0.4552,
+            0.5185,
+            0.5413
+          ],
+          "sectors": [
+            0.546,
+            0.6263,
+            0.686,
+            0.6967,
+            0.4295,
+            0.2761,
+            0.3282,
+            0.3587,
+            0.2804,
+            0.4223,
+            0.4521,
+            0.3953,
+            0.3463,
+            0.3603,
+            0.4136,
+            0.5203
+          ],
+          "counts": [
+            5098,
+            5139,
+            5300,
+            5053,
+            3631,
+            3083,
+            3037,
+            2953,
+            2883,
+            2682,
+            2887,
+            2910,
+            2759,
+            3011,
+            3638,
+            4126
+          ],
+          "pixels": 58190,
+          "p10": 0.3043,
+          "views": 16,
+          "positive": 16,
+          "strong": 3,
+          "witnesses": [
+            {
+              "total": 0.7891,
+              "pixels": 10329,
+              "votes": 7,
+              "confirmed": 6,
+              "strong": 6
+            },
+            {
+              "total": 0.6756,
+              "pixels": 3471,
+              "votes": 7,
+              "confirmed": 5,
+              "strong": 5
+            },
+            {
+              "total": 0.6761,
+              "pixels": 3496,
+              "votes": 7,
+              "confirmed": 5,
+              "strong": 5
+            },
+            {
+              "total": 0.3954,
+              "pixels": 46770,
+              "votes": 16,
+              "confirmed": 12,
+              "strong": 0
+            }
+          ],
+          "seconds": 0.0856
+        },
+        "hold": {
+          "passed": true,
+          "check": {
+            "pairs": 3393,
+            "inliers": 3332,
+            "ratio": 0.982,
+            "sectors": 12,
+            "views": 6,
+            "residual": 0.2904,
+            "spread": 145.8941,
+            "shift": [
+              0.0019,
+              0.0013,
+              0.0001,
+              -0.0001,
+              -0.0003
+            ],
+            "accepted": true
+          },
+          "all": {
+            "total": 3393,
+            "agree": 3327,
+            "ratio": 0.9805,
+            "spread": 12,
+            "median": 0.2943
+          },
+          "near": {
+            "total": 3084,
+            "agree": 3035,
+            "ratio": 0.9841,
+            "spread": 12,
+            "median": 0.2991
+          },
+          "above": {
+            "total": 245,
+            "agree": 242,
+            "ratio": 0.9878,
+            "spread": 5,
+            "median": 0.2287
+          },
+          "far": {
+            "total": 238,
+            "agree": 235,
+            "ratio": 0.9874,
+            "spread": 5,
+            "median": 0.2261
+          },
+          "views": [
+            1,
+            5,
+            10,
+            12,
+            18,
+            21
+          ]
+        }
+      }
+    },
+    {
+      "id": "trial-d-21",
+      "result": {
+        "test": {
+          "eye": [
+            -2785.6726,
+            2023.3444000000002,
+            10.195100000000002
+          ],
+          "heading": 0.5416956623249578,
+          "pitch": -0.2925153143350474,
+          "checks": [
+            {
+              "pairs": 1293,
+              "inliers": 1107,
+              "ratio": 0.8561,
+              "sectors": 12,
+              "views": 6,
+              "residual": 0.5303,
+              "spread": 61.8959,
+              "shift": [
+                0.0042,
+                0.0033,
+                -0.0003,
+                0.0007,
+                0.0006
+              ],
+              "accepted": true
+            },
+            {
+              "pairs": 3125,
+              "inliers": 2958,
+              "ratio": 0.9466,
+              "sectors": 12,
+              "views": 6,
+              "residual": 0.3393,
+              "spread": 166.8913,
+              "shift": [
+                0.0027,
+                0.0011,
+                0.0013,
+                0.0003,
+                -0.0001
+              ],
+              "accepted": true
+            },
+            {
+              "pairs": 3296,
+              "inliers": 3174,
+              "ratio": 0.963,
+              "sectors": 12,
+              "views": 6,
+              "residual": 0.3149,
+              "spread": 177.5207,
+              "shift": [
+                -0.0024,
+                -0.002,
+                0.0,
+                -0.0001,
+                -0.0003
+              ],
+              "accepted": true
+            },
+            {
+              "pairs": 3408,
+              "inliers": 3353,
+              "ratio": 0.9839,
+              "sectors": 12,
+              "views": 6,
+              "residual": 0.2335,
+              "spread": 172.6612,
+              "shift": [
+                0.0021,
+                0.0017,
+                -0.0008,
+                0.0,
+                0.0005
+              ],
+              "accepted": true
+            },
+            {
+              "pairs": 5773,
+              "inliers": 5686,
+              "ratio": 0.9849,
+              "sectors": 12,
+              "views": 10,
+              "residual": 0.2838,
+              "spread": 254.9433,
+              "shift": [
+                -0.0002,
+                -0.0001,
+                -0.0001,
+                0.0001,
+                0.0003
+              ],
+              "accepted": true
+            }
+          ],
+          "accepted": true,
+          "elapsed": 0.2506
+        },
+        "accept": true,
+        "initial": {
+          "eye": [
+            -2785.6792,
+            2023.3403,
+            10.1949
+          ],
+          "heading": 0.5407956623249578,
+          "score": 0.0
+        },
+        "kind": "resident",
+        "context": {
+          "total": 0.4912,
+          "range": [
+            0.456,
+            0.5268,
+            0.5539
+          ],
+          "sectors": [
+            0.5461,
+            0.6439,
+            0.7223,
+            0.7035,
+            0.46,
+            0.2886,
+            0.3037,
+            0.3575,
+            0.2785,
+            0.4226,
+            0.4451,
+            0.3943,
+            0.3797,
+            0.3439,
+            0.4112,
+            0.4928
+          ],
+          "counts": [
+            5026,
+            5121,
+            5315,
+            5023,
+            3607,
+            3074,
+            3037,
+            2972,
+            2866,
+            2700,
+            2960,
+            2903,
+            2787,
+            2978,
+            3628,
+            4084
+          ],
+          "pixels": 58081,
+          "p10": 0.2961,
+          "views": 16,
+          "positive": 16,
+          "strong": 3,
+          "witnesses": [
+            {
+              "total": 0.7976,
+              "pixels": 10266,
+              "votes": 7,
+              "confirmed": 7,
+              "strong": 6
+            },
+            {
+              "total": 0.7052,
+              "pixels": 3384,
+              "votes": 7,
+              "confirmed": 6,
+              "strong": 5
+            },
+            {
+              "total": 0.6977,
+              "pixels": 3441,
+              "votes": 8,
+              "confirmed": 6,
+              "strong": 5
+            },
+            {
+              "total": 0.401,
+              "pixels": 46765,
+              "votes": 16,
+              "confirmed": 12,
+              "strong": 1
+            }
+          ],
+          "seconds": 0.073
+        },
+        "hold": {
+          "passed": false,
+          "check": {
+            "pairs": 3471,
+            "inliers": 3424,
+            "ratio": 0.9865,
+            "sectors": 12,
+            "views": 6,
+            "residual": 0.3239,
+            "spread": 152.9886,
+            "shift": [
+              0.0005,
+              -0.0006,
+              -0.0,
+              0.0003,
+              0.0
+            ],
+            "accepted": true
+          },
+          "all": {
+            "total": 3471,
+            "agree": 3417,
+            "ratio": 0.9844,
+            "spread": 12,
+            "median": 0.3204
+          },
+          "near": {
+            "total": 3189,
+            "agree": 3148,
+            "ratio": 0.9871,
+            "spread": 12,
+            "median": 0.3258
+          },
+          "above": {
+            "total": 230,
+            "agree": 227,
+            "ratio": 0.987,
+            "spread": 5,
+            "median": 0.2703
+          },
+          "far": {
+            "total": 226,
+            "agree": 223,
+            "ratio": 0.9867,
+            "spread": 5,
+            "median": 0.27
+          },
+          "views": [
+            1,
+            4,
+            9,
+            12,
+            17,
+            21
+          ]
+        },
+        "objects": {
+          "check": {
+            "pairs": 5773,
+            "inliers": 5686,
+            "ratio": 0.9849,
+            "sectors": 12,
+            "views": 10,
+            "residual": 0.2838,
+            "spread": 254.9433,
+            "shift": [
+              -0.0002,
+              -0.0001,
+              -0.0001,
+              0.0001,
+              0.0003
+            ],
+            "accepted": true
+          },
+          "frames": 10,
+          "instances": 6,
+          "models": 6,
+          "rare": 6,
+          "ratio": 0.9901,
+          "farRatio": 0.9848,
+          "count": 420,
+          "far": 325,
+          "capped": 80,
+          "spread": 5,
+          "views": 7,
+          "median": 0.1951
+        },
+        "translations": {
+          "count": 38,
+          "rank": 1,
+          "score": [
+            0.40982115268707275,
+            0.39110833406448364,
+            0.3119308054447174,
+            0.38637199997901917,
+            0.4481559991836548,
+            0.4508499801158905,
+            0.8334962129592896,
+            0.485998272895813
+          ],
+          "difference": [
+            0.22836647927761078,
+            0.129064679145813,
+            0.21412256360054016,
+            0.3003537952899933,
+            0.15887364745140076,
+            0.2300456017255783,
+            0.1834387183189392,
+            -0.08989566564559937
+          ]
+        },
+        "distinct": "multiple objects on withheld bearings"
+      }
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "schema": "sa-offset-a",
+  "plan": [
+    {
+      "id": "offset-00",
+      "fixture": "yard",
+      "light": [
+        6,
+        4
+      ],
+      "metres": 0.7773,
+      "yaw": 1.6289,
+      "optics": 1
+    },
+    {
+      "id": "offset-01",
+      "fixture": "town",
+      "light": [
+        12,
+        1
+      ],
+      "metres": 0.8679,
+      "yaw": 2.5873,
+      "optics": 1
+    },
+    {
+      "id": "offset-02",
+      "fixture": "central",
+      "light": [
+        8,
+        9
+      ],
+      "metres": 0.6211,
+      "yaw": -3.0564,
+      "optics": 1
+    },
+    {
+      "id": "offset-03",
+      "fixture": "outskirts",
+      "light": [
+        22,
+        8
+      ],
+      "metres": 0.6815,
+      "yaw": -1.1351,
+      "optics": 1
+    },
+    {
+      "id": "offset-04",
+      "fixture": "north",
+      "light": [
+        17,
+        4
+      ],
+      "metres": 0.9096,
+      "yaw": 0.1373,
+      "optics": 1
+    },
+    {
+      "id": "offset-05",
+      "fixture": "rural",
+      "light": [
+        13,
+        9
+      ],
+      "metres": 0.7969,
+      "yaw": -2.5574,
+      "optics": 1
+    },
+    {
+      "id": "offset-06",
+      "fixture": "center4",
+      "light": [
+        1,
+        8
+      ],
+      "metres": 0.6629,
+      "yaw": -1.9074,
+      "optics": 1
+    },
+    {
+      "id": "offset-07",
+      "fixture": "yard",
+      "light": [
+        22,
+        8
+      ],
+      "metres": 1.1996,
+      "yaw": -2.9574,
+      "optics": 1
+    },
+    {
+      "id": "offset-08",
+      "fixture": "town",
+      "light": [
+        17,
+        4
+      ],
+      "metres": 1.4992,
+      "yaw": -3.1155,
+      "optics": 1
+    },
+    {
+      "id": "offset-09",
+      "fixture": "central",
+      "light": [
+        13,
+        9
+      ],
+      "metres": 1.2522,
+      "yaw": -0.0695,
+      "optics": 1
+    },
+    {
+      "id": "offset-10",
+      "fixture": "outskirts",
+      "light": [
+        1,
+        8
+      ],
+      "metres": 1.4152,
+      "yaw": -0.247,
+      "optics": 1
+    },
+    {
+      "id": "offset-11",
+      "fixture": "north",
+      "light": [
+        6,
+        4
+      ],
+      "metres": 1.2735,
+      "yaw": 1.0136,
+      "optics": 1
+    },
+    {
+      "id": "offset-12",
+      "fixture": "rural",
+      "light": [
+        12,
+        1
+      ],
+      "metres": 1.3997,
+      "yaw": -1.3736,
+      "optics": 1
+    },
+    {
+      "id": "offset-13",
+      "fixture": "center4",
+      "light": [
+        8,
+        9
+      ],
+      "metres": 1.4562,
+      "yaw": -2.6092,
+      "optics": 1
+    }
+  ],
+  "thresholds": {
+    "degrees": 5,
+    "metres": 2,
+    "seconds": 10
+  },
+  "limitations": "Two altered poses near each of seven laboratory starts. The map and districts have been seen. The matcher cannot see location, pose, scenario, weather or engine telemetry. No Android coverage claim."
+}

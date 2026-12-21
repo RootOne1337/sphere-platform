@@ -1,0 +1,545 @@
+{
+  "results": [
+    {
+      "id": "bundle-02-10",
+      "source": "c7f35dfa596763139d5f77ee48b99b07f917e767498c77d3a0e6c5b8b7e1ffbc",
+      "principalOffset640": [
+        0.0,
+        0.0
+      ],
+      "axisAtFrameCentreDeg": -8.7465,
+      "pairs": 24,
+      "matches": 3655,
+      "focal640": 203.62,
+      "horizontalDeg": 115.0618,
+      "pitchDeg": -8.7465,
+      "residualHeldOutPx": {
+        "min": 0.0288,
+        "p50": 0.8328,
+        "p90": 1.7737,
+        "p95": 2.0275,
+        "p99": 2.5738,
+        "max": 3.6876
+      },
+      "testMatches": 1827,
+      "startsFocal": [
+        203.62,
+        203.62,
+        203.62
+      ],
+      "adjusted": {
+        "principalOffset640": [
+          0.1158,
+          -8.2388
+        ],
+        "axisAtFrameCentreDeg": -10.073,
+        "pairs": 24,
+        "matches": 3655,
+        "focal640": 203.784,
+        "horizontalDeg": 115.02,
+        "pitchDeg": -7.7579,
+        "residualHeldOutPx": {
+          "min": 0.0121,
+          "p50": 0.4569,
+          "p90": 1.1111,
+          "p95": 1.3815,
+          "p99": 1.8381,
+          "max": 2.5922
+        },
+        "testMatches": 1827,
+        "startsFocal": [
+          203.784,
+          203.784,
+          203.784
+        ]
+      }
+    },
+    {
+      "id": "bundle-02-22",
+      "source": "c7f35dfa596763139d5f77ee48b99b07f917e767498c77d3a0e6c5b8b7e1ffbc",
+      "principalOffset640": [
+        0.0,
+        0.0
+      ],
+      "axisAtFrameCentreDeg": -8.663,
+      "pairs": 24,
+      "matches": 3241,
+      "focal640": 203.3426,
+      "horizontalDeg": 115.1325,
+      "pitchDeg": -8.663,
+      "residualHeldOutPx": {
+        "min": 0.0222,
+        "p50": 0.9531,
+        "p90": 1.8329,
+        "p95": 2.096,
+        "p99": 2.5936,
+        "max": 3.3465
+      },
+      "testMatches": 1620,
+      "startsFocal": [
+        203.3426,
+        203.3426,
+        203.3426
+      ],
+      "adjusted": {
+        "principalOffset640": [
+          0.0972,
+          -8.1916
+        ],
+        "axisAtFrameCentreDeg": -10.0497,
+        "pairs": 24,
+        "matches": 3241,
+        "focal640": 203.7426,
+        "horizontalDeg": 115.0305,
+        "pitchDeg": -7.7473,
+        "residualHeldOutPx": {
+          "min": 0.0077,
+          "p50": 0.4622,
+          "p90": 1.0713,
+          "p95": 1.3456,
+          "p99": 1.9668,
+          "max": 2.5305
+        },
+        "testMatches": 1620,
+        "startsFocal": [
+          203.7426,
+          203.7426,
+          203.7426
+        ]
+      }
+    },
+    {
+      "id": "bundle-03-10",
+      "source": "ec867525517a7573c47b341ce895249eccf75a5cb77188bf01890716a0c40b8b",
+      "principalOffset640": [
+        0.0,
+        0.0
+      ],
+      "axisAtFrameCentreDeg": -15.3715,
+      "pairs": 23,
+      "matches": 1430,
+      "focal640": 204.6268,
+      "horizontalDeg": 114.8055,
+      "pitchDeg": -15.3715,
+      "residualHeldOutPx": {
+        "min": 0.0247,
+        "p50": 1.0867,
+        "p90": 2.1558,
+        "p95": 2.5557,
+        "p99": 3.5907,
+        "max": 4.2581
+      },
+      "testMatches": 715,
+      "startsFocal": [
+        204.6268,
+        204.6268,
+        204.6268
+      ],
+      "adjusted": {
+        "principalOffset640": [
+          0.0367,
+          -9.4393
+        ],
+        "axisAtFrameCentreDeg": -16.7791,
+        "pairs": 23,
+        "matches": 1430,
+        "focal640": 205.2185,
+        "horizontalDeg": 114.6552,
+        "pitchDeg": -14.1456,
+        "residualHeldOutPx": {
+          "min": 0.038,
+          "p50": 0.6348,
+          "p90": 1.4965,
+          "p95": 1.9298,
+          "p99": 2.601,
+          "max": 3.2503
+        },
+        "testMatches": 715,
+        "startsFocal": [
+          205.2185,
+          205.2185,
+          205.2185
+        ]
+      }
+    },
+    {
+      "id": "bundle-03-22",
+      "source": "ec867525517a7573c47b341ce895249eccf75a5cb77188bf01890716a0c40b8b",
+      "principalOffset640": [
+        0.0,
+        0.0
+      ],
+      "axisAtFrameCentreDeg": -15.031,
+      "pairs": 22,
+      "matches": 2218,
+      "focal640": 204.5106,
+      "horizontalDeg": 114.8351,
+      "pitchDeg": -15.031,
+      "residualHeldOutPx": {
+        "min": 0.0304,
+        "p50": 1.0404,
+        "p90": 2.0137,
+        "p95": 2.3389,
+        "p99": 3.0121,
+        "max": 6.3195
+      },
+      "testMatches": 1109,
+      "startsFocal": [
+        204.5106,
+        204.5106,
+        204.5106
+      ],
+      "adjusted": {
+        "principalOffset640": [
+          0.0845,
+          -9.6843
+        ],
+        "axisAtFrameCentreDeg": -16.7954,
+        "pairs": 22,
+        "matches": 2218,
+        "focal640": 205.4041,
+        "horizontalDeg": 114.6082,
+        "pitchDeg": -14.096,
+        "residualHeldOutPx": {
+          "min": 0.0179,
+          "p50": 0.4866,
+          "p90": 1.2816,
+          "p95": 1.6407,
+          "p99": 2.3971,
+          "max": 5.6226
+        },
+        "testMatches": 1109,
+        "startsFocal": [
+          205.4041,
+          205.4041,
+          205.4041
+        ]
+      }
+    },
+    {
+      "id": "bundle-07-22",
+      "source": "a0b1d8b46ce600d7b143e022970811255dda72130ea0bfb3ad821e8c957897ec",
+      "principalOffset640": [
+        0.0,
+        0.0
+      ],
+      "axisAtFrameCentreDeg": -15.0369,
+      "pairs": 24,
+      "matches": 2132,
+      "focal640": 204.4717,
+      "horizontalDeg": 114.845,
+      "pitchDeg": -15.0369,
+      "residualHeldOutPx": {
+        "min": 0.0522,
+        "p50": 1.1009,
+        "p90": 2.1197,
+        "p95": 2.4315,
+        "p99": 2.97,
+        "max": 3.8368
+      },
+      "testMatches": 1066,
+      "startsFocal": [
+        204.4717,
+        204.4717,
+        204.4717
+      ],
+      "adjusted": {
+        "principalOffset640": [
+          0.1922,
+          -9.7644
+        ],
+        "axisAtFrameCentreDeg": -16.8326,
+        "pairs": 24,
+        "matches": 2132,
+        "focal640": 205.4535,
+        "horizontalDeg": 114.5957,
+        "pitchDeg": -14.1117,
+        "residualHeldOutPx": {
+          "min": 0.0035,
+          "p50": 0.4793,
+          "p90": 1.2469,
+          "p95": 1.62,
+          "p99": 2.4124,
+          "max": 3.102
+        },
+        "testMatches": 1066,
+        "startsFocal": [
+          205.4535,
+          205.4535,
+          205.4535
+        ]
+      }
+    },
+    {
+      "id": "yard",
+      "source": "9347f55c112325ad190f2b207f6cf85d3d953a9124e20e94bbbdab6182949769",
+      "principalOffset640": [
+        0.0,
+        0.0
+      ],
+      "axisAtFrameCentreDeg": -1.1622,
+      "pairs": 43,
+      "matches": 15745,
+      "focal640": 457.1999,
+      "horizontalDeg": 69.9773,
+      "pitchDeg": -1.1622,
+      "residualHeldOutPx": {
+        "min": 0.0025,
+        "p50": 0.26,
+        "p90": 0.6771,
+        "p95": 0.8721,
+        "p99": 1.5207,
+        "max": 2.6747
+      },
+      "testMatches": 7872,
+      "startsFocal": [
+        457.1999,
+        457.1999,
+        457.1999
+      ],
+      "adjusted": {
+        "principalOffset640": [
+          0.6365,
+          0.6466
+        ],
+        "axisAtFrameCentreDeg": -1.1223,
+        "pairs": 43,
+        "matches": 15745,
+        "focal640": 457.0355,
+        "horizontalDeg": 69.9967,
+        "pitchDeg": -1.2033,
+        "residualHeldOutPx": {
+          "min": 0.0017,
+          "p50": 0.243,
+          "p90": 0.6585,
+          "p95": 0.8629,
+          "p99": 1.4989,
+          "max": 2.5794
+        },
+        "testMatches": 7872,
+        "startsFocal": [
+          457.0355,
+          457.0355,
+          457.0355
+        ]
+      }
+    },
+    {
+      "id": "town",
+      "source": "c01a6d825a39a6b7da846238ac1b9e76570506c47f8cb2471ce39b9a8c7beffd",
+      "principalOffset640": [
+        0.0,
+        0.0
+      ],
+      "axisAtFrameCentreDeg": -1.1274,
+      "pairs": 39,
+      "matches": 12792,
+      "focal640": 457.3482,
+      "horizontalDeg": 69.9599,
+      "pitchDeg": -1.1274,
+      "residualHeldOutPx": {
+        "min": 0.0032,
+        "p50": 0.2189,
+        "p90": 0.6456,
+        "p95": 0.8853,
+        "p99": 1.5869,
+        "max": 2.9865
+      },
+      "testMatches": 6396,
+      "startsFocal": [
+        457.3482,
+        457.3482,
+        457.3482
+      ],
+      "adjusted": {
+        "principalOffset640": [
+          0.5297,
+          0.0201
+        ],
+        "axisAtFrameCentreDeg": -1.1282,
+        "pairs": 39,
+        "matches": 12792,
+        "focal640": 457.3063,
+        "horizontalDeg": 69.9648,
+        "pitchDeg": -1.1307,
+        "residualHeldOutPx": {
+          "min": 0.0009,
+          "p50": 0.2128,
+          "p90": 0.6334,
+          "p95": 0.8635,
+          "p99": 1.5932,
+          "max": 2.9656
+        },
+        "testMatches": 6396,
+        "startsFocal": [
+          457.3063,
+          457.3063,
+          457.3063
+        ]
+      }
+    },
+    {
+      "id": "central",
+      "source": "ca544136464753d9661dfdf3ea0e2f717a1b547bffe3d0f83be72aa658d55709",
+      "principalOffset640": [
+        0.0,
+        0.0
+      ],
+      "axisAtFrameCentreDeg": -1.1518,
+      "pairs": 43,
+      "matches": 11672,
+      "focal640": 457.2856,
+      "horizontalDeg": 69.9672,
+      "pitchDeg": -1.1518,
+      "residualHeldOutPx": {
+        "min": 0.002,
+        "p50": 0.286,
+        "p90": 0.8052,
+        "p95": 1.1072,
+        "p99": 1.8192,
+        "max": 2.7867
+      },
+      "testMatches": 5836,
+      "startsFocal": [
+        457.2856,
+        457.2856,
+        457.2856
+      ],
+      "adjusted": {
+        "principalOffset640": [
+          0.4563,
+          0.5102
+        ],
+        "axisAtFrameCentreDeg": -1.1261,
+        "pairs": 43,
+        "matches": 11672,
+        "focal640": 457.4153,
+        "horizontalDeg": 69.952,
+        "pitchDeg": -1.19,
+        "residualHeldOutPx": {
+          "min": 0.0034,
+          "p50": 0.2804,
+          "p90": 0.7939,
+          "p95": 1.098,
+          "p99": 1.8053,
+          "max": 2.7004
+        },
+        "testMatches": 5836,
+        "startsFocal": [
+          457.4153,
+          457.4153,
+          457.4153
+        ]
+      }
+    },
+    {
+      "id": "north",
+      "source": "6801100aa79b021e56bbd977b35139f5febaf9f71028826dacca5735b8ca7751",
+      "principalOffset640": [
+        0.0,
+        0.0
+      ],
+      "axisAtFrameCentreDeg": -1.1197,
+      "pairs": 43,
+      "matches": 13188,
+      "focal640": 456.8127,
+      "horizontalDeg": 70.0229,
+      "pitchDeg": -1.1197,
+      "residualHeldOutPx": {
+        "min": 0.0048,
+        "p50": 0.2684,
+        "p90": 0.6723,
+        "p95": 0.8774,
+        "p99": 1.5585,
+        "max": 2.4079
+      },
+      "testMatches": 6594,
+      "startsFocal": [
+        456.8127,
+        456.8127,
+        456.8127
+      ],
+      "adjusted": {
+        "principalOffset640": [
+          0.1428,
+          0.2974
+        ],
+        "axisAtFrameCentreDeg": -1.1048,
+        "pairs": 43,
+        "matches": 13188,
+        "focal640": 456.8037,
+        "horizontalDeg": 70.024,
+        "pitchDeg": -1.1421,
+        "residualHeldOutPx": {
+          "min": 0.0062,
+          "p50": 0.2679,
+          "p90": 0.67,
+          "p95": 0.8782,
+          "p99": 1.5639,
+          "max": 2.3824
+        },
+        "testMatches": 6594,
+        "startsFocal": [
+          456.8037,
+          456.8037,
+          456.8037
+        ]
+      }
+    },
+    {
+      "id": "rural",
+      "source": "659e16c547849c346e3a976a4b890c0bf0d9b689773b2f6c49b046a4ca3c35a1",
+      "principalOffset640": [
+        0.0,
+        0.0
+      ],
+      "axisAtFrameCentreDeg": -1.083,
+      "pairs": 43,
+      "matches": 16360,
+      "focal640": 457.1394,
+      "horizontalDeg": 69.9844,
+      "pitchDeg": -1.083,
+      "residualHeldOutPx": {
+        "min": 0.0031,
+        "p50": 0.2117,
+        "p90": 0.5749,
+        "p95": 0.7578,
+        "p99": 1.3755,
+        "max": 2.5299
+      },
+      "testMatches": 8180,
+      "startsFocal": [
+        457.1394,
+        457.1394,
+        457.1394
+      ],
+      "adjusted": {
+        "principalOffset640": [
+          0.4828,
+          -0.5921
+        ],
+        "axisAtFrameCentreDeg": -1.1037,
+        "pairs": 43,
+        "matches": 16360,
+        "focal640": 456.988,
+        "horizontalDeg": 70.0023,
+        "pitchDeg": -1.0295,
+        "residualHeldOutPx": {
+          "min": 0.004,
+          "p50": 0.2022,
+          "p90": 0.5627,
+          "p95": 0.7609,
+          "p99": 1.3792,
+          "max": 2.5927
+        },
+        "testMatches": 8180,
+        "startsFocal": [
+          456.988,
+          456.988,
+          456.988
+        ]
+      }
+    }
+  ],
+  "scope": "FOV fitted independently from rotational correspondences. Three source clips in five overlapping windows, no server coordinates or APK setting inferred. Angular bounds apply to these clips only."
+}

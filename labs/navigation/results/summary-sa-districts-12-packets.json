@@ -1,0 +1,151 @@
+{
+  "plan": "b94338860236128a572d3dc0776cbbdda031a7d2bca2540322b04cb294d4b7fc",
+  "packets": [
+    {
+      "id": "climate-b-00",
+      "sha256": "d386b65d05da24da0971cf1df77ba254cab5582ae8066c867b245b7d377826e1",
+      "seconds": 3.7049,
+      "bytes": 1949651
+    },
+    {
+      "id": "climate-b-01",
+      "sha256": "9d59cd98440ed40ddd0a52a8928ed757f23f898d69b8149c78ef9acb546d861e",
+      "seconds": 3.711,
+      "bytes": 2761423
+    },
+    {
+      "id": "climate-b-02",
+      "sha256": "f7105808e0f71e63f75663b40a76af87f41de639062c36168ea79262c56105d9",
+      "seconds": 3.6967,
+      "bytes": 2391479
+    },
+    {
+      "id": "climate-b-03",
+      "sha256": "53cbc41e7f5a8f8f02d3ad03b63c6e6aed51f0c4c33ecbee28a236d93ed74fd1",
+      "seconds": 3.6919,
+      "bytes": 2592721
+    },
+    {
+      "id": "climate-b-04",
+      "sha256": "046716668b2150813695a0b2ec44fe94ea6a4ce270f9ca9db4a4eb0e00638650",
+      "seconds": 3.6999,
+      "bytes": 3512140
+    },
+    {
+      "id": "climate-b-05",
+      "sha256": "6aec748d06d02bf2f232af9d51395302520b3f0558c5d4f84c2df40027be8088",
+      "seconds": 3.6978,
+      "bytes": 2442996
+    },
+    {
+      "id": "climate-b-06",
+      "sha256": "a0982802e345ae26349af72427e15882c63c00449321f0ac3490ed8258b0f308",
+      "seconds": 3.7174,
+      "bytes": 1951201
+    },
+    {
+      "id": "climate-b-07",
+      "sha256": "5165996e77a6a99ad27843b16136274e807f722d8b71102e875b7a9562ed646f",
+      "seconds": 3.7153,
+      "bytes": 2755162
+    },
+    {
+      "id": "climate-b-08",
+      "sha256": "a8d93466e2ecb4dc5b9e3510c08492907acfaae92359411a6fe72b1d2285c6b1",
+      "seconds": 3.7049,
+      "bytes": 2870511
+    },
+    {
+      "id": "climate-b-09",
+      "sha256": "6d13f46f3abe72506aa3f458616e71f2f62683928f28c6be7f3d4c6d990d9759",
+      "seconds": 3.7268,
+      "bytes": 2526193
+    },
+    {
+      "id": "climate-b-10",
+      "sha256": "08cc54e39ef48c8d16105655e2ed8b843c2f45c812948403d9d0fc92110df485",
+      "seconds": 3.6993,
+      "bytes": 1393342
+    },
+    {
+      "id": "climate-b-11",
+      "sha256": "78908fdb94f86c5b088027f29cf343280a5ca2b5cb2118b808a2ee1cef4e4652",
+      "seconds": 3.6917,
+      "bytes": 2601317
+    },
+    {
+      "id": "climate-b-12",
+      "sha256": "838ffbf20c43ee3d80583a01918b73c7672aefabb3c3fa5779726d95565e8fe9",
+      "seconds": 3.7201,
+      "bytes": 1375980
+    },
+    {
+      "id": "climate-b-13",
+      "sha256": "9588f22e6e5bb569571e94257ac4f0b61b49db63810929bafb9910e573117c9b",
+      "seconds": 3.692,
+      "bytes": 3222574
+    },
+    {
+      "id": "climate-b-14",
+      "sha256": "0ab08ae2fbd9e71f6a97316b5033efee3213e419d86e76bde7b2e40d3dd2104f",
+      "seconds": 3.7082,
+      "bytes": 1427085
+    },
+    {
+      "id": "climate-b-15",
+      "sha256": "30d71a05174b0f0c14b28da02f82f9f0a1f2ce77d5f4a6422b5fe53fd4a0439d",
+      "seconds": 3.7252,
+      "bytes": 3446947
+    },
+    {
+      "id": "climate-b-16",
+      "sha256": "620e5df3b7178570d2105b2086d0d4d1c5278091276783e4ad9437c4222888f5",
+      "seconds": 3.6927,
+      "bytes": 2982406
+    },
+    {
+      "id": "climate-b-17",
+      "sha256": "add14e4a1e1830595f284bc07762d1e726106bd0ff1d94f31df5f11ad31c02f7",
+      "seconds": 3.7172,
+      "bytes": 1854422
+    },
+    {
+      "id": "climate-b-18",
+      "sha256": "d27fe874f15f4264426cb3fa6149b32b0fb902ace33e183b2b3b660116db0c0f",
+      "seconds": 3.7109,
+      "bytes": 3091577
+    },
+    {
+      "id": "climate-b-19",
+      "sha256": "09e4ccd8319f151f35fe6f2cd7acc2533b7958d49a64e60a5af725644f389052",
+      "seconds": 3.6936,
+      "bytes": 2968643
+    },
+    {
+      "id": "climate-b-20",
+      "sha256": "8e2503a60e9436fba16ef55ca7ce4e6378b6eeb8f94e56b65a59987d5bf3ae1b",
+      "seconds": 3.7321,
+      "bytes": 2612543
+    },
+    {
+      "id": "climate-b-21",
+      "sha256": "337a3516d05d98fc936aec22a5c8379c397110bd692fc9df180b3718127e2dc5",
+      "seconds": 3.7456,
+      "bytes": 2004133
+    },
+    {
+      "id": "climate-b-22",
+      "sha256": "aa9182d6bae44a675c2e4e625e4f9479d4b1c0bb73162aecd55a0f165a312add",
+      "seconds": 3.7046,
+      "bytes": 1812280
+    },
+    {
+      "id": "climate-b-23",
+      "sha256": "2ff17838e2ff1838228153730a6bd03e0518d06739aeb379a8c1caec3865cd56",
+      "seconds": 3.7146,
+      "bytes": 2171948
+    }
+  ],
+  "captureIssues": [],
+  "bytes": 58718674
+}

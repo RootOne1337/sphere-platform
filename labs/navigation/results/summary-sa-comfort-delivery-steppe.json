@@ -1,0 +1,232 @@
+{
+  "name": "delivery-steppe",
+  "trace": "be9c9702f5e2983fa68b649f04e333bce8d22fd6fbefa9f6938ade8873bfbfd1",
+  "grade": "43ac154c0818a570ff35f181f61ef1e6fc721077f121b50f71bcea4281bf7cd3",
+  "arrived": true,
+  "input": {
+    "steeringPresses": 689,
+    "reversedIn530ms": 223,
+    "compensated": 8996,
+    "model": "2edf6457de20fd75aa3d46966a751dadaf8436cbfcfc9f7290a9210e67cd2870"
+  },
+  "ride": {
+    "seconds": 713.579,
+    "distance": 4326.8416,
+    "speed": {
+      "min": 0.0,
+      "p50": 6.49,
+      "p90": 7.415,
+      "p95": 7.6362,
+      "p99": 8.0495,
+      "max": 8.9947
+    },
+    "cameraRate": {
+      "min": 0.0,
+      "p50": 0.0885,
+      "p90": 14.3068,
+      "p95": 19.9403,
+      "p99": 43.9959,
+      "max": 88.9593
+    },
+    "peakFrame": 4.89,
+    "bodyDeg": 3533.8566,
+    "cameraDeg": 3308.6884,
+    "cameraDegPer100m": 76.4689,
+    "directionChanges": 99,
+    "quickReversals": 14,
+    "quickPerKm": 3.2356,
+    "frameStepMs": {
+      "min": 33.0,
+      "p50": 41.0,
+      "p90": 47.0,
+      "p95": 47.0,
+      "p99": 47.0,
+      "max": 211.0
+    }
+  },
+  "turns": [
+    {
+      "centre": 1204.8545,
+      "nominal": 87.8671,
+      "legacy": 89.5126,
+      "begin": 196.5458,
+      "end": 201.8469,
+      "length": 19.9487,
+      "trajectory": 87.5644,
+      "orientation": 89.5126,
+      "turning": 98.9813,
+      "camera": 88.2422,
+      "cameraTravel": 92.6218,
+      "consistent": true,
+      "continuous": true,
+      "excess": 4.3796
+    },
+    {
+      "centre": 1236.2356,
+      "nominal": -85.334,
+      "legacy": -73.9872,
+      "begin": 204.8399,
+      "end": 207.506,
+      "length": 10.3758,
+      "trajectory": -68.0331,
+      "orientation": -73.9872,
+      "turning": 73.9872,
+      "camera": -73.4113,
+      "cameraTravel": 73.4113,
+      "consistent": true,
+      "continuous": true,
+      "excess": 0.0
+    },
+    {
+      "centre": 1297.3744,
+      "nominal": 84.347,
+      "legacy": 75.3749,
+      "begin": 215.6687,
+      "end": 220.6556,
+      "length": 19.4911,
+      "trajectory": 74.5162,
+      "orientation": 75.3749,
+      "turning": 109.443,
+      "camera": 76.4059,
+      "cameraTravel": 97.6859,
+      "consistent": true,
+      "continuous": true,
+      "excess": 21.28
+    },
+    {
+      "centre": 1315.0645,
+      "nominal": 76.3402,
+      "legacy": 73.0914,
+      "begin": 220.6837,
+      "end": 226.9011,
+      "length": 19.5113,
+      "trajectory": 71.8515,
+      "orientation": 73.1493,
+      "turning": 91.6329,
+      "camera": 74.2477,
+      "cameraTravel": 85.8618,
+      "consistent": true,
+      "continuous": true,
+      "excess": 11.6141
+    },
+    {
+      "centre": 1646.9657,
+      "nominal": 88.2523,
+      "legacy": 90.0884,
+      "begin": 282.8749,
+      "end": 288.3427,
+      "length": 20.0374,
+      "trajectory": 86.2367,
+      "orientation": 90.0884,
+      "turning": 97.8543,
+      "camera": 89.6508,
+      "cameraTravel": 94.5584,
+      "consistent": true,
+      "continuous": true,
+      "excess": 4.9076
+    },
+    {
+      "centre": 4253.5711,
+      "nominal": 92.7034,
+      "legacy": 91.4509,
+      "begin": 705.5851,
+      "end": 711.3023,
+      "length": 20.0256,
+      "trajectory": 90.4091,
+      "orientation": 91.4509,
+      "turning": 95.001,
+      "camera": 92.598,
+      "cameraTravel": 93.0715,
+      "consistent": true,
+      "continuous": true,
+      "excess": 0.4735
+    },
+    {
+      "centre": 4331.7522,
+      "nominal": -89.3331,
+      "legacy": -75.6029,
+      "begin": 720.6046,
+      "end": 723.0488,
+      "length": 9.449,
+      "trajectory": -61.1024,
+      "orientation": -75.6029,
+      "turning": 84.8929,
+      "camera": -74.3233,
+      "cameraTravel": 80.5534,
+      "consistent": true,
+      "continuous": true,
+      "excess": 6.2301
+    }
+  ],
+  "approach": {
+    "seconds": 10.32,
+    "distance": 12.2712,
+    "speed": {
+      "min": 0.0,
+      "p50": 1.4631,
+      "p90": 1.7556,
+      "p95": 1.7937,
+      "p99": 1.8305,
+      "max": 1.8985
+    },
+    "cameraRate": {
+      "min": 0.0,
+      "p50": 0.0,
+      "p90": 29.0,
+      "p95": 55.1735,
+      "p99": 105.5118,
+      "max": 114.565
+    },
+    "peakFrame": 5.5502,
+    "bodyDeg": 420.2341,
+    "cameraDeg": 105.2235,
+    "cameraDegPer100m": 857.4847,
+    "directionChanges": 1,
+    "quickReversals": 0,
+    "quickPerKm": 0.0,
+    "frameStepMs": {
+      "min": 33.0,
+      "p50": 40.0,
+      "p90": 47.0,
+      "p95": 47.0,
+      "p99": 47.0,
+      "max": 47.0
+    }
+  },
+  "limits": "Observer after movement. Time windows do not overlap. Trajectory uses the first and last 1.45 m chords. A marked change needs at least 5 degrees of prominence. Quick means less than 550 ms. No Android motion reference.",
+  "exit": {
+    "seconds": 8.227,
+    "distance": 8.4043,
+    "speed": {
+      "min": 0.0,
+      "p50": 1.4019,
+      "p90": 1.7502,
+      "p95": 1.7986,
+      "p99": 1.8818,
+      "max": 1.8949
+    },
+    "cameraRate": {
+      "min": 0.0,
+      "p50": 0.0955,
+      "p90": 71.9799,
+      "p95": 100.3181,
+      "p99": 113.4653,
+      "max": 115.8578
+    },
+    "peakFrame": 5.5507,
+    "bodyDeg": 509.6016,
+    "cameraDeg": 160.3726,
+    "cameraDegPer100m": 1908.2129,
+    "directionChanges": 2,
+    "quickReversals": 0,
+    "quickPerKm": 0.0,
+    "frameStepMs": {
+      "min": 33.0,
+      "p50": 33.5,
+      "p90": 47.0,
+      "p95": 47.0,
+      "p99": 47.0,
+      "max": 47.0
+    }
+  }
+}

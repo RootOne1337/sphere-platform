@@ -1,0 +1,241 @@
+{
+  "cases": [
+    {
+      "id": "journey-e",
+      "source": "9f6acefa962e4c22f6f61f6a0c08fa57de3ca2d95acc58e1280819dcc33cb8d6",
+      "offset": 1.4,
+      "comparison": [
+        {
+          "width": 224,
+          "original": {
+            "pairs": 29,
+            "inliers": 12,
+            "ratio": 0.4138,
+            "sectors": 2,
+            "views": 1,
+            "residual": 0.8661,
+            "spread": 0.0053,
+            "shift": [
+              -0.0048,
+              -0.0494,
+              0.0074,
+              0.0013,
+              0.0079
+            ],
+            "accepted": false
+          },
+          "lifted": {
+            "pairs": 84,
+            "inliers": 66,
+            "ratio": 0.7857,
+            "sectors": 3,
+            "views": 1,
+            "residual": 0.4281,
+            "spread": 0.1161,
+            "shift": [
+              -0.0541,
+              -0.1192,
+              0.008,
+              0.0023,
+              0.0057
+            ],
+            "accepted": false
+          }
+        },
+        {
+          "width": 288,
+          "original": {
+            "pairs": 44,
+            "inliers": 34,
+            "ratio": 0.7727,
+            "sectors": 3,
+            "views": 1,
+            "residual": 0.5175,
+            "spread": 0.0428,
+            "shift": [
+              -0.0572,
+              -0.0966,
+              0.0115,
+              0.0046,
+              0.0052
+            ],
+            "accepted": false
+          },
+          "lifted": {
+            "pairs": 177,
+            "inliers": 160,
+            "ratio": 0.904,
+            "sectors": 3,
+            "views": 1,
+            "residual": 0.3577,
+            "spread": 0.2765,
+            "shift": [
+              -0.0672,
+              -0.1211,
+              0.0224,
+              0.0047,
+              0.0022
+            ],
+            "accepted": false
+          }
+        },
+        {
+          "width": 320,
+          "original": {
+            "pairs": 57,
+            "inliers": 47,
+            "ratio": 0.8246,
+            "sectors": 3,
+            "views": 1,
+            "residual": 0.5749,
+            "spread": 0.0754,
+            "shift": [
+              -0.1037,
+              -0.1086,
+              0.0161,
+              0.0114,
+              0.0027
+            ],
+            "accepted": false
+          },
+          "lifted": {
+            "pairs": 251,
+            "inliers": 218,
+            "ratio": 0.8685,
+            "sectors": 3,
+            "views": 1,
+            "residual": 0.3109,
+            "spread": 0.4045,
+            "shift": [
+              -0.0835,
+              -0.1255,
+              0.0289,
+              0.0076,
+              0.0011
+            ],
+            "accepted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "bridge-a",
+      "source": "37d903f4701735b05d8605ca0007e0bddcbb235bc29a03d350b69817b9dc3cee",
+      "offset": 3.0,
+      "comparison": [
+        {
+          "width": 224,
+          "original": {
+            "pairs": 55,
+            "inliers": 40,
+            "ratio": 0.7273,
+            "sectors": 3,
+            "views": 1,
+            "residual": 0.5252,
+            "spread": 0.077,
+            "shift": [
+              0.0098,
+              -0.0248,
+              -0.0048,
+              0.0,
+              -0.0031
+            ],
+            "accepted": false
+          },
+          "lifted": {
+            "pairs": 99,
+            "inliers": 83,
+            "ratio": 0.8384,
+            "sectors": 3,
+            "views": 1,
+            "residual": 0.4353,
+            "spread": 0.1683,
+            "shift": [
+              0.0066,
+              -0.0242,
+              -0.0113,
+              0.0003,
+              -0.0014
+            ],
+            "accepted": false
+          }
+        },
+        {
+          "width": 288,
+          "original": {
+            "pairs": 95,
+            "inliers": 63,
+            "ratio": 0.6632,
+            "sectors": 3,
+            "views": 1,
+            "residual": 0.4688,
+            "spread": 0.1425,
+            "shift": [
+              -0.0044,
+              -0.0439,
+              -0.0058,
+              0.0013,
+              -0.0033
+            ],
+            "accepted": false
+          },
+          "lifted": {
+            "pairs": 209,
+            "inliers": 176,
+            "ratio": 0.8421,
+            "sectors": 3,
+            "views": 1,
+            "residual": 0.3298,
+            "spread": 0.4221,
+            "shift": [
+              0.0048,
+              -0.0388,
+              -0.0152,
+              0.0001,
+              -0.001
+            ],
+            "accepted": false
+          }
+        },
+        {
+          "width": 320,
+          "original": {
+            "pairs": 96,
+            "inliers": 72,
+            "ratio": 0.75,
+            "sectors": 3,
+            "views": 1,
+            "residual": 0.4122,
+            "spread": 0.1462,
+            "shift": [
+              0.0084,
+              -0.0242,
+              -0.0095,
+              0.0004,
+              -0.0013
+            ],
+            "accepted": false
+          },
+          "lifted": {
+            "pairs": 215,
+            "inliers": 172,
+            "ratio": 0.8,
+            "sectors": 3,
+            "views": 1,
+            "residual": 0.2572,
+            "spread": 0.3485,
+            "shift": [
+              0.0023,
+              -0.0319,
+              -0.0198,
+              0.0005,
+              0.0001
+            ],
+            "accepted": false
+          }
+        }
+      ]
+    }
+  ],
+  "scope": "Two known offsets near the stopped camera. Paired feature count test, not a relocalization trial."
+}

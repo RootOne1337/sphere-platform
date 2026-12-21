@@ -6,6 +6,15 @@ the [documentation catalogue](docs/README.md) for changes not listed here.
 The layout draws on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/);
 version headings alone do not establish that an artifact was released or deployed.
 
+## 2026-12-21 · Sphere Navigation 0.22.0
+
+- Preserved the [offline laboratory](labs/navigation/README.md), recorded measurements and
+  [experiment register](labs/navigation/records/INDEX.md). The platform and Android versions are unchanged.
+- Added [offline evidence checks](scripts/check_navigation_evidence.py) for paired visual searches,
+  replay of Android recordings, completed journeys and the night tracking failure.
+- Documented [publication, verification and retention](docs/operations/NAVIGATION-LAB.md).
+  Autonomous travel in the live Android client remains unverified.
+
 ---
 
 ## [Unreleased] — updated 2026-09-28 (PR #19)

@@ -1,0 +1,450 @@
+{
+  "tag": "sa-districts-11",
+  "revision": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "seed": 2026122102,
+  "plan": [
+    {
+      "id": "climate-a-00",
+      "start": [
+        1607.1577936170431,
+        864.9018590981184,
+        23.411346435546875
+      ],
+      "light": [
+        7,
+        9
+      ],
+      "density": "sparse",
+      "nearby": 0,
+      "yaw": 2.722,
+      "optics": 1,
+      "previous": 274.5191,
+      "site": 0
+    },
+    {
+      "id": "climate-a-01",
+      "start": [
+        -2587.5700783160637,
+        -917.6429662248207,
+        28.597671508789062
+      ],
+      "light": [
+        18,
+        4
+      ],
+      "density": "dense",
+      "nearby": 62,
+      "yaw": -2.9553,
+      "optics": 1,
+      "previous": 112.5312,
+      "site": 1
+    },
+    {
+      "id": "climate-a-02",
+      "start": [
+        2375.731137702744,
+        -2063.2983776189735,
+        21.0
+      ],
+      "light": [
+        23,
+        8
+      ],
+      "density": "dense",
+      "nearby": 57,
+      "yaw": 2.4961,
+      "optics": 1,
+      "previous": 124.6546,
+      "site": 2
+    },
+    {
+      "id": "climate-a-03",
+      "start": [
+        1539.2790453621926,
+        1182.1040117925438,
+        14.504709243774414
+      ],
+      "light": [
+        18,
+        4
+      ],
+      "density": "sparse",
+      "nearby": 0,
+      "yaw": 0.0056,
+      "optics": 1,
+      "previous": 127.5655,
+      "site": 3
+    },
+    {
+      "id": "climate-a-04",
+      "start": [
+        1560.0817691203504,
+        -487.27559369467593,
+        23.26315689086914
+      ],
+      "light": [
+        13,
+        1
+      ],
+      "density": "dense",
+      "nearby": 64,
+      "yaw": -0.0712,
+      "optics": 1,
+      "previous": 122.5042,
+      "site": 4
+    },
+    {
+      "id": "climate-a-05",
+      "start": [
+        -2959.7350490805256,
+        1238.3703663005106,
+        4.625
+      ],
+      "light": [
+        18,
+        4
+      ],
+      "density": "sparse",
+      "nearby": 1,
+      "yaw": -0.1281,
+      "optics": 1,
+      "previous": 167.6755,
+      "site": 5
+    },
+    {
+      "id": "climate-a-06",
+      "start": [
+        -1961.5555558186466,
+        2785.2545216380167,
+        56.875
+      ],
+      "light": [
+        13,
+        1
+      ],
+      "density": "medium",
+      "nearby": 30,
+      "yaw": 1.208,
+      "optics": 1,
+      "previous": 121.1858,
+      "site": 6
+    },
+    {
+      "id": "climate-a-07",
+      "start": [
+        -1477.0960199733981,
+        -2257.424944432577,
+        27.59716796875
+      ],
+      "light": [
+        7,
+        9
+      ],
+      "density": "medium",
+      "nearby": 13,
+      "yaw": 3.1264,
+      "optics": 1,
+      "previous": 169.3835,
+      "site": 7
+    },
+    {
+      "id": "climate-a-08",
+      "start": [
+        -27.835483660971434,
+        -1033.5875040698063,
+        39.375
+      ],
+      "light": [
+        18,
+        4
+      ],
+      "density": "dense",
+      "nearby": 70,
+      "yaw": 2.7712,
+      "optics": 1,
+      "previous": 101.7071,
+      "site": 8
+    },
+    {
+      "id": "climate-a-09",
+      "start": [
+        -2786.573647279306,
+        1704.152918041128,
+        10.254197120666504
+      ],
+      "light": [
+        13,
+        1
+      ],
+      "density": "sparse",
+      "nearby": 9,
+      "yaw": 0.7339,
+      "optics": 1,
+      "previous": 110.171,
+      "site": 9
+    },
+    {
+      "id": "climate-a-10",
+      "start": [
+        -1621.6673518321352,
+        2663.3652747747983,
+        56.94638442993164
+      ],
+      "light": [
+        23,
+        8
+      ],
+      "density": "dense",
+      "nearby": 68,
+      "yaw": -0.8508,
+      "optics": 1,
+      "previous": 102.9058,
+      "site": 10
+    },
+    {
+      "id": "climate-a-11",
+      "start": [
+        -1451.447571857301,
+        -286.44427489026094,
+        235.57638549804688
+      ],
+      "light": [
+        13,
+        1
+      ],
+      "density": "medium",
+      "nearby": 24,
+      "yaw": 0.4365,
+      "optics": 1,
+      "previous": 142.5108,
+      "site": 11
+    },
+    {
+      "id": "climate-a-12",
+      "start": [
+        89.8955127685736,
+        263.7423728376938,
+        1.9150052070617676
+      ],
+      "light": [
+        23,
+        8
+      ],
+      "density": "sparse",
+      "nearby": 0,
+      "yaw": -1.3176,
+      "optics": 1,
+      "previous": 126.8307,
+      "site": 12
+    },
+    {
+      "id": "climate-a-13",
+      "start": [
+        -2641.308919255668,
+        -1357.3249868780447,
+        7.75
+      ],
+      "light": [
+        7,
+        9
+      ],
+      "density": "medium",
+      "nearby": 29,
+      "yaw": 0.7367,
+      "optics": 1,
+      "previous": 215.7899,
+      "site": 13
+    },
+    {
+      "id": "climate-a-14",
+      "start": [
+        1849.4668286876677,
+        1499.5832166565988,
+        9.5
+      ],
+      "light": [
+        23,
+        8
+      ],
+      "density": "sparse",
+      "nearby": 12,
+      "yaw": 2.5284,
+      "optics": 1,
+      "previous": 236.2767,
+      "site": 14
+    },
+    {
+      "id": "climate-a-15",
+      "start": [
+        -2114.6277019569193,
+        -270.71032139044706,
+        28.269397735595703
+      ],
+      "light": [
+        7,
+        9
+      ],
+      "density": "dense",
+      "nearby": 65,
+      "yaw": 0.2986,
+      "optics": 1,
+      "previous": 109.5813,
+      "site": 15
+    },
+    {
+      "id": "climate-a-16",
+      "start": [
+        2475.599364710733,
+        -2348.5687645810644,
+        21.0
+      ],
+      "light": [
+        18,
+        4
+      ],
+      "density": "medium",
+      "nearby": 19,
+      "yaw": -0.2335,
+      "optics": 1,
+      "previous": 117.8132,
+      "site": 16
+    },
+    {
+      "id": "climate-a-17",
+      "start": [
+        -148.5928220118357,
+        -2460.426388729301,
+        37.767948150634766
+      ],
+      "light": [
+        23,
+        8
+      ],
+      "density": "medium",
+      "nearby": 23,
+      "yaw": -0.0808,
+      "optics": 1,
+      "previous": 217.7156,
+      "site": 17
+    },
+    {
+      "id": "climate-a-18",
+      "start": [
+        644.7975299433268,
+        -821.3984066941293,
+        40.125
+      ],
+      "light": [
+        7,
+        9
+      ],
+      "density": "dense",
+      "nearby": 59,
+      "yaw": -0.8058,
+      "optics": 1,
+      "previous": 116.0091,
+      "site": 18
+    },
+    {
+      "id": "climate-a-19",
+      "start": [
+        -1651.2873370461257,
+        -1271.5245457026044,
+        57.125
+      ],
+      "light": [
+        13,
+        1
+      ],
+      "density": "dense",
+      "nearby": 68,
+      "yaw": -1.1193,
+      "optics": 1,
+      "previous": 118.8236,
+      "site": 19
+    },
+    {
+      "id": "climate-a-20",
+      "start": [
+        1930.213773176243,
+        1250.8060245545612,
+        25.719257354736328
+      ],
+      "light": [
+        18,
+        4
+      ],
+      "density": "medium",
+      "nearby": 16,
+      "yaw": 1.6012,
+      "optics": 1,
+      "previous": 129.5144,
+      "site": 20
+    },
+    {
+      "id": "climate-a-21",
+      "start": [
+        927.8184341400233,
+        1214.7001296282167,
+        11.165387153625488
+      ],
+      "light": [
+        7,
+        9
+      ],
+      "density": "sparse",
+      "nearby": 8,
+      "yaw": 0.5768,
+      "optics": 1,
+      "previous": 119.0356,
+      "site": 21
+    },
+    {
+      "id": "climate-a-22",
+      "start": [
+        1705.6157799444934,
+        2189.6785483962713,
+        15.25
+      ],
+      "light": [
+        23,
+        8
+      ],
+      "density": "medium",
+      "nearby": 21,
+      "yaw": 1.2286,
+      "optics": 1,
+      "previous": 120.1244,
+      "site": 22
+    },
+    {
+      "id": "climate-a-23",
+      "start": [
+        879.3109013758938,
+        749.314892912077,
+        13.302276611328125
+      ],
+      "light": [
+        13,
+        1
+      ],
+      "density": "sparse",
+      "nearby": 11,
+      "yaw": -0.4572,
+      "optics": 1,
+      "previous": 103.4259,
+      "site": 23
+    }
+  ],
+  "densityDefinition": "Large object centres within 85 m. Sparse up to 12, dense from 57. Sites separated by at least 220 m.",
+  "thresholds": {
+    "seconds": 10.0,
+    "xy": 2.0,
+    "heading": 5.0
+  },
+  "engine": "Local desktop test runtime with mobile tables. No Android world or traffic.",
+  "method": "No catalogue or current pose. Camera at first accepted sweep timestamp. Warm map. Sum of actual look-around and subsequent processing.",
+  "paired": true,
+  "group": 0,
+  "staticBoxes": "f985f4b206192969313e44966c8fe8a58460e6901a043c30664d2cb565f26986"
+}

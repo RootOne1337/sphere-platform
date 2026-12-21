@@ -1,0 +1,504 @@
+{
+  "id": "NAV-20261219-002",
+  "date": "2026-12-19",
+  "version": "0.4.0",
+  "stage": "experimental",
+  "methods": {
+    "cold": [
+      {
+        "n": 40,
+        "correct": 2,
+        "false": 0,
+        "refused": 38,
+        "within10": 2,
+        "withCapture": 2,
+        "median": 3.091,
+        "p95": 3.5683,
+        "worst": 0.0391
+      }
+    ],
+    "global": [
+      {
+        "n": 40,
+        "correct": 0,
+        "false": 2,
+        "refused": 38,
+        "within10": 0,
+        "withCapture": 0,
+        "median": null,
+        "p95": null,
+        "worst": null
+      }
+    ],
+    "sectors": [
+      {
+        "n": 40,
+        "correct": 13,
+        "false": 0,
+        "refused": 27,
+        "within10": 13,
+        "withCapture": 9,
+        "median": 4.897,
+        "p95": 5.8221,
+        "worst": 0.0707
+      },
+      {
+        "n": 40,
+        "correct": 13,
+        "false": 0,
+        "refused": 27,
+        "within10": 13,
+        "withCapture": 9,
+        "median": 4.968,
+        "p95": 5.8812,
+        "worst": 0.3193
+      }
+    ],
+    "consensus": [
+      {
+        "n": 40,
+        "correct": 21,
+        "false": 1,
+        "refused": 18,
+        "within10": 21,
+        "withCapture": 15,
+        "median": 4.388,
+        "p95": 6.1881,
+        "worst": 0.0212
+      },
+      {
+        "n": 40,
+        "correct": 16,
+        "false": 0,
+        "refused": 24,
+        "within10": 16,
+        "withCapture": 11,
+        "median": 4.51,
+        "p95": 9.8401,
+        "worst": 0.0069
+      }
+    ]
+  },
+  "planner": {
+    "intercity": {
+      "n": 4,
+      "valid": 3
+    },
+    "long": {
+      "n": 9,
+      "valid": 8
+    },
+    "original": {
+      "n": 10,
+      "valid": 0
+    },
+    "random": {
+      "n": 18,
+      "valid": 6
+    }
+  },
+  "cycles": [
+    {
+      "area": "k01",
+      "weather": "day",
+      "result": "arrived",
+      "total": 181,
+      "positions": 175,
+      "planned": 48.97,
+      "distance": 46.98,
+      "firstExactSec": 4.4570999999996275,
+      "firstMovementSec": 11.748099999999628,
+      "goalErrorM": 0.48,
+      "worst": 0.2309,
+      "stops": [
+        [
+          550.5,
+          685.5,
+          11.246999740600586
+        ],
+        [
+          560.25,
+          688.25,
+          11.080986022949219
+        ],
+        [
+          567.5,
+          679.5,
+          11.234259605407715
+        ],
+        [
+          584.5,
+          676.5,
+          11.25
+        ],
+        [
+          591.5,
+          670.5,
+          11.25
+        ]
+      ],
+      "counts": {
+        "position_unknown": 6,
+        "confirming_position": 4,
+        "planning_walk": 12,
+        "walk_aligning": 21,
+        "walking": 128,
+        "stopping": 9,
+        "arrived": 1
+      },
+      "largestGap": 0.863,
+      "passed": [
+        4.457,
+        20.443,
+        37.325,
+        58.757,
+        72.058
+      ],
+      "finished": true
+    },
+    {
+      "area": "k01",
+      "weather": "fog",
+      "result": "arrived",
+      "total": 567,
+      "positions": 548,
+      "planned": 92.73,
+      "distance": 90.28,
+      "firstExactSec": 8.235199999999255,
+      "firstMovementSec": 17.656,
+      "goalErrorM": 0.84,
+      "worst": 0.1025,
+      "stops": [
+        [
+          550.5,
+          685.5,
+          11.246999740600586
+        ],
+        [
+          560.25,
+          688.25,
+          11.080986022949219
+        ],
+        [
+          567.5,
+          679.5,
+          11.234259605407715
+        ],
+        [
+          584.5,
+          676.5,
+          11.25
+        ],
+        [
+          591.5,
+          670.5,
+          11.25
+        ],
+        [
+          550.5,
+          685.5,
+          11.246999740600586
+        ]
+      ],
+      "counts": {
+        "position_unknown": 19,
+        "confirming_position": 5,
+        "planning_walk": 14,
+        "walk_aligning": 164,
+        "walking": 352,
+        "stopping": 12,
+        "arrived": 1
+      },
+      "largestGap": 0.707,
+      "passed": [
+        8.235,
+        40.371,
+        84.834,
+        123.735,
+        140.124,
+        225.699
+      ],
+      "finished": true
+    },
+    {
+      "area": "k01",
+      "weather": "fog",
+      "result": "timeout",
+      "total": 466,
+      "positions": 448,
+      "planned": 92.73,
+      "distance": 81.52,
+      "firstExactSec": 7.8262999999988825,
+      "firstMovementSec": 15.186699999999256,
+      "goalErrorM": 9.21,
+      "worst": 0.1184,
+      "stops": [
+        [
+          550.5,
+          685.5,
+          11.246999740600586
+        ],
+        [
+          560.25,
+          688.25,
+          11.080986022949219
+        ],
+        [
+          567.5,
+          679.5,
+          11.234259605407715
+        ],
+        [
+          584.5,
+          676.5,
+          11.25
+        ],
+        [
+          591.5,
+          670.5,
+          11.25
+        ],
+        [
+          550.5,
+          685.5,
+          11.246999740600586
+        ]
+      ],
+      "counts": {
+        "position_unknown": 18,
+        "confirming_position": 5,
+        "planning_walk": 14,
+        "walk_aligning": 116,
+        "walking": 304,
+        "stopping": 9
+      },
+      "largestGap": 0.908,
+      "passed": [
+        7.826,
+        31.76,
+        59.983,
+        82.838,
+        104.225
+      ],
+      "finished": false
+    },
+    {
+      "area": "k03",
+      "weather": "night",
+      "result": "timeout",
+      "total": 841,
+      "positions": 453,
+      "planned": 122.94,
+      "distance": 94.31,
+      "firstExactSec": 2.6985999999996273,
+      "firstMovementSec": 9.1235,
+      "goalErrorM": 22.85,
+      "worst": 0.9549,
+      "stops": [
+        [
+          -2169.5,
+          -278.5,
+          25.612499237060547
+        ],
+        [
+          -2169.5,
+          -294.5,
+          26.640625
+        ],
+        [
+          -2166.5,
+          -262.5,
+          25.5
+        ],
+        [
+          -2162.5,
+          -249.5,
+          25.491378784179688
+        ],
+        [
+          -2160.5,
+          -235.5,
+          25.63793182373047
+        ],
+        [
+          -2169.5,
+          -278.5,
+          25.612499237060547
+        ]
+      ],
+      "counts": {
+        "position_unknown": 388,
+        "confirming_position": 10,
+        "planning_walk": 19,
+        "walk_aligning": 154,
+        "walking": 262,
+        "stopping": 8
+      },
+      "largestGap": 34.111,
+      "passed": [
+        2.699,
+        114.623,
+        170.193,
+        192.886,
+        211.95
+      ],
+      "finished": false
+    },
+    {
+      "area": "k03",
+      "weather": "night",
+      "result": "timeout",
+      "total": 446,
+      "positions": 357,
+      "planned": 122.94,
+      "distance": 89.21,
+      "firstExactSec": 2.5355,
+      "firstMovementSec": 9.6215,
+      "goalErrorM": 28,
+      "worst": 0.4185,
+      "stops": [
+        [
+          -2169.5,
+          -278.5,
+          25.612499237060547
+        ],
+        [
+          -2169.5,
+          -294.5,
+          26.640625
+        ],
+        [
+          -2166.5,
+          -262.5,
+          25.5
+        ],
+        [
+          -2162.5,
+          -249.5,
+          25.491378784179688
+        ],
+        [
+          -2160.5,
+          -235.5,
+          25.63793182373047
+        ],
+        [
+          -2169.5,
+          -278.5,
+          25.612499237060547
+        ]
+      ],
+      "counts": {
+        "position_unknown": 89,
+        "confirming_position": 9,
+        "planning_walk": 17,
+        "walk_aligning": 84,
+        "walking": 235,
+        "stopping": 12
+      },
+      "largestGap": 7.849,
+      "passed": [
+        2.535,
+        62.739,
+        102.871,
+        117.796,
+        133.865
+      ],
+      "finished": false
+    },
+    {
+      "area": "r01",
+      "weather": "fog",
+      "result": "timeout",
+      "total": 771,
+      "positions": 0,
+      "planned": 121.12,
+      "distance": 0,
+      "firstExactSec": null,
+      "firstMovementSec": null,
+      "goalErrorM": 0,
+      "worst": null,
+      "stops": [
+        [
+          -2901.5,
+          2521.5,
+          8.625
+        ],
+        [
+          -2901.5,
+          2537.5,
+          8.625
+        ],
+        [
+          -2922.5,
+          2537.5,
+          8.54638671875
+        ],
+        [
+          -2927.5,
+          2522.5,
+          8.611051559448242
+        ],
+        [
+          -2929.5,
+          2521.5,
+          8.625
+        ],
+        [
+          -2901.5,
+          2521.5,
+          8.625
+        ]
+      ],
+      "counts": {
+        "position_unknown": 771
+      },
+      "largestGap": null,
+      "passed": [],
+      "finished": false
+    }
+  ],
+  "replay": {
+    "video": {
+      "sources": 5,
+      "frames": 80,
+      "windows": 10,
+      "tested": 10,
+      "consensus": 1
+    },
+    "archive": {
+      "sources": 8,
+      "frames": 61,
+      "windows": 22,
+      "tested": 6,
+      "consensus": 0
+    }
+  },
+  "replay-sectors": {
+    "video": {
+      "sources": 5,
+      "frames": 80,
+      "windows": 10,
+      "tested": 10,
+      "consensus": 0
+    },
+    "archive": {
+      "sources": 8,
+      "frames": 61,
+      "windows": 22,
+      "tested": 6,
+      "consensus": 0
+    }
+  },
+  "prospective": {
+    "n": 10,
+    "correct": 1,
+    "false": 0,
+    "refused": 9,
+    "within10": 1,
+    "withCapture": 0,
+    "median": 6.66,
+    "p95": 6.6603,
+    "worst": 0.0005
+  }
+}

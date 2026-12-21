@@ -1,0 +1,366 @@
+{
+  "counts": {
+    "stops": 6,
+    "frames": 6,
+    "confirmed": 4,
+    "wrong": 0,
+    "refused": 2
+  },
+  "sources": {
+    "horizon": {
+      "source": "fae7615878ecd3c64e440e307f9fc6162ec78b8678afe5d9dcd301c12e0a8d8f",
+      "offset": 0.0287,
+      "expected": 1,
+      "frames": 1,
+      "answers": [
+        {
+          "name": "delivery-horizon",
+          "at": 55.9887,
+          "candidate": [
+            -1764.624520169361,
+            -1176.192333910785,
+            54.19924994416079
+          ],
+          "estimated": [
+            -1764.620449464121,
+            -1176.1904563031367,
+            54.205721001289696
+          ],
+          "heading": 2.1833,
+          "controller": "unconfirmed streetscape",
+          "state": "anchored",
+          "tests": 37,
+          "alternatives": [
+            {
+              "high": 0.5669,
+              "low": 0.6823,
+              "support": [
+                5671,
+                6311
+              ],
+              "inliers": 363,
+              "ratio": 0.919,
+              "residual": 0.1664,
+              "total": 1.2492,
+              "shift": -0.0008,
+              "coast": 2.6599,
+              "forward": 2.6574,
+              "angle": 0.0542
+            }
+          ],
+          "seconds": 1.1375,
+          "referenceLag": 0.1301,
+          "before": 0.0042,
+          "error": 0.0003,
+          "degrees": 0.0256,
+          "ok": true
+        }
+      ]
+    },
+    "fargo": {
+      "source": "afa89f431f7c5ce637175552be41c2f263a8133278e7806b88f7d85f5c91a50b",
+      "offset": 0.0638,
+      "expected": 5,
+      "frames": 5,
+      "answers": [
+        {
+          "name": "delivery-fargo",
+          "at": 16.0578,
+          "candidate": [
+            -1555.8339345091895,
+            -1333.0757493670214,
+            60.36893152680627
+          ],
+          "estimated": [
+            -1559.9878754394063,
+            -1331.0263200904817,
+            60.32229659028283
+          ],
+          "heading": 2.697,
+          "controller": "recovered",
+          "state": "corrected",
+          "tests": 34,
+          "alternatives": [
+            {
+              "high": 0.4629,
+              "low": 0.5719,
+              "support": [
+                1555,
+                6043
+              ],
+              "inliers": 311,
+              "ratio": 0.8911,
+              "residual": 0.1783,
+              "total": 1.0348,
+              "shift": -0.0021,
+              "coast": 1.603,
+              "forward": 1.5937,
+              "angle": 0.0148
+            },
+            {
+              "high": 0.7534,
+              "low": 0.6534,
+              "support": [
+                1706,
+                6020
+              ],
+              "inliers": 370,
+              "ratio": 0.9415,
+              "residual": 0.1572,
+              "total": 1.4068,
+              "shift": 4.6311,
+              "coast": 6.2296,
+              "forward": 6.2279,
+              "angle": 0.0103
+            },
+            {
+              "high": 0.5221,
+              "low": 0.591,
+              "support": [
+                1786,
+                5986
+              ],
+              "inliers": 311,
+              "ratio": 0.8687,
+              "residual": 0.1595,
+              "total": 1.1131,
+              "shift": 9.2594,
+              "coast": 10.8581,
+              "forward": 10.8576,
+              "angle": 0.0047
+            }
+          ],
+          "seconds": 0.8715,
+          "referenceLag": 0.1224,
+          "before": 4.6345,
+          "error": 0.0055,
+          "degrees": 0.0089,
+          "ok": true
+        },
+        {
+          "name": "delivery-fargo",
+          "at": 26.7448,
+          "candidate": [
+            -1611.0419319376535,
+            -1304.5122792725624,
+            59.58654999606504
+          ],
+          "estimated": [
+            -1615.0332588979443,
+            -1302.1500348510415,
+            59.51464919040098
+          ],
+          "heading": 2.6157,
+          "controller": "recovered",
+          "state": "corrected",
+          "tests": 33,
+          "alternatives": [
+            {
+              "high": 0.6197,
+              "low": 0.5603,
+              "support": [
+                1668,
+                6347
+              ],
+              "inliers": 283,
+              "ratio": 0.8927,
+              "residual": 0.162,
+              "total": 1.18,
+              "shift": 0.0035,
+              "coast": 0.9839,
+              "forward": 0.9785,
+              "angle": 0.0004
+            },
+            {
+              "high": 0.7882,
+              "low": 0.6527,
+              "support": [
+                1766,
+                6401
+              ],
+              "inliers": 305,
+              "ratio": 0.9077,
+              "residual": 0.1449,
+              "total": 1.4409,
+              "shift": 4.6373,
+              "coast": 5.6123,
+              "forward": 5.6123,
+              "angle": 0.0086
+            },
+            {
+              "high": 0.5452,
+              "low": 0.5495,
+              "support": [
+                2191,
+                6526
+              ],
+              "inliers": 273,
+              "ratio": 0.8835,
+              "residual": 0.1532,
+              "total": 1.0946,
+              "shift": 9.2837,
+              "coast": 10.2595,
+              "forward": 10.2587,
+              "angle": 0.0144
+            }
+          ],
+          "seconds": 1.0054,
+          "referenceLag": 0.1408,
+          "before": 4.6391,
+          "error": 0.0135,
+          "degrees": 0.0387,
+          "ok": true
+        },
+        {
+          "name": "delivery-fargo",
+          "at": 44.7648,
+          "candidate": [
+            -1699.034888537012,
+            -1240.3737030726866,
+            57.28727782592773
+          ],
+          "estimated": [
+            -1702.5520382988025,
+            -1237.3510816820806,
+            57.14917538452148
+          ],
+          "heading": 2.3849,
+          "controller": "recovered",
+          "state": "corrected",
+          "tests": 36,
+          "alternatives": [
+            {
+              "high": 0.7079,
+              "low": 0.5735,
+              "support": [
+                1929,
+                5955
+              ],
+              "inliers": 292,
+              "ratio": 0.9068,
+              "residual": 0.2075,
+              "total": 1.2814,
+              "shift": -0.0085,
+              "coast": 2.1604,
+              "forward": 2.1568,
+              "angle": 0.0052
+            },
+            {
+              "high": 0.7554,
+              "low": 0.6813,
+              "support": [
+                1894,
+                5849
+              ],
+              "inliers": 305,
+              "ratio": 0.9443,
+              "residual": 0.1626,
+              "total": 1.4367,
+              "shift": 4.634,
+              "coast": 6.8052,
+              "forward": 6.7982,
+              "angle": 0.001
+            }
+          ],
+          "seconds": 0.9142,
+          "referenceLag": 0.1598,
+          "before": 4.6385,
+          "error": 0.0296,
+          "degrees": 0.0382,
+          "ok": true
+        },
+        {
+          "name": "delivery-fargo",
+          "at": 144.8198,
+          "candidate": [
+            -2008.250303771283,
+            -735.7514748949487,
+            42.003502441619304
+          ],
+          "estimated": null,
+          "heading": null,
+          "controller": "recovered",
+          "state": "outside",
+          "tests": 31,
+          "alternatives": [
+            {
+              "high": 0.1411,
+              "low": 0.4321,
+              "support": [
+                1412,
+                7867
+              ],
+              "inliers": 186,
+              "ratio": 0.7561,
+              "residual": 0.3515,
+              "total": 0.5731,
+              "shift": -0.0049,
+              "coast": 0.3395,
+              "forward": -0.1876,
+              "angle": 0.0851
+            },
+            {
+              "high": 0.1692,
+              "low": 0.5101,
+              "support": [
+                2112,
+                7932
+              ],
+              "inliers": 206,
+              "ratio": 0.7923,
+              "residual": 0.2229,
+              "total": 0.6794,
+              "shift": 4.6348,
+              "coast": 4.4395,
+              "forward": 4.439,
+              "angle": 0.0856
+            },
+            {
+              "high": 0.7729,
+              "low": 0.5267,
+              "support": [
+                2318,
+                7947
+              ],
+              "inliers": 288,
+              "ratio": 0.8944,
+              "residual": 0.179,
+              "total": 1.2996,
+              "shift": 9.2754,
+              "coast": 9.0763,
+              "forward": 9.0668,
+              "angle": 0.0882
+            }
+          ],
+          "seconds": 1.0873,
+          "referenceLag": 0.1567,
+          "before": 9.2789
+        },
+        {
+          "name": "delivery-fargo",
+          "at": 170.2618,
+          "candidate": [
+            -2058.4582,
+            -621.875,
+            41.8049
+          ],
+          "estimated": null,
+          "heading": null,
+          "controller": "unmatched",
+          "state": "insufficient",
+          "tests": 30,
+          "alternatives": [],
+          "seconds": 0.7106,
+          "referenceLag": 0.096,
+          "before": 12.5913
+        }
+      ]
+    }
+  },
+  "code": {
+    "sa_road_joint.py": "6047cd8cede328482ee5a2c7a4f4f6fc9aa0c41a1db869fa904a755a2914aa0e",
+    "sa_road_witness.py": "dabc02276ef99d84120bd66ca5850d0ba0a61830337351d30074243e65af3150",
+    "sa_stop_bench.py": "ea6ef2ab29d918f2905b0f3b91a7300a4954c1c41cfa6c7d90dbb47114a192a9"
+  },
+  "limits": "Compressed offline videos at stationary inspections. Input is the original visual hypothesis and its preceding estimate. No new actuation. Tolerance 0.5 m and 3 degrees."
+}

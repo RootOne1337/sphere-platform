@@ -1,0 +1,179 @@
+{
+  "roi": [
+    1454,
+    494,
+    1579,
+    580
+  ],
+  "profile": {
+    "sha256": "3547ecdeab7a0260d7534095394244c09d74de9b43156377fd92170205d0aede",
+    "result": "174ce76754b96e8be881b3171d1d6c0f8ec945b5f9fd7a19198140446cb7c7c9",
+    "changed": {
+      "b001499": {
+        "id": 16797,
+        "rangeMetres": 80,
+        "before": 1,
+        "after": 5,
+        "pack": "brd01001c"
+      },
+      "b015681": {
+        "id": 4699,
+        "rangeMetres": 80,
+        "before": 1,
+        "after": 5,
+        "pack": "brd01001c"
+      }
+    }
+  },
+  "pairs": [
+    {
+      "mode": "original",
+      "hour": 12,
+      "weather": 1,
+      "pose": [
+        2647.253,
+        -2419.847,
+        22.607,
+        0.6663,
+        -0.7454,
+        -0.0206,
+        47,
+        70.0
+      ],
+      "before": {
+        "cyan": 4865,
+        "p90BlueMinusRed": 154.0,
+        "meanBGR": [
+          105.6109,
+          105.9927,
+          66.5746
+        ]
+      },
+      "after": {
+        "cyan": 417,
+        "p90BlueMinusRed": -3.0,
+        "meanBGR": [
+          53.2247,
+          80.814,
+          72.3532
+        ]
+      },
+      "sha": [
+        "9894bf2964d81773f3aa6756a543f556a6c7d3746511f8783363ad894f57f2a7",
+        "7010c5571ca0297e8ecbbf0d3b4c3840aa9373ff23fee041f406b58e7c2979fd"
+      ]
+    },
+    {
+      "mode": "base",
+      "hour": 12,
+      "weather": 1,
+      "pose": [
+        2647.253,
+        -2419.847,
+        22.607,
+        0.6663,
+        -0.7454,
+        -0.0206,
+        47,
+        70.0
+      ],
+      "before": {
+        "cyan": 31,
+        "p90BlueMinusRed": 25.0,
+        "meanBGR": [
+          64.3215,
+          72.014,
+          65.0749
+        ]
+      },
+      "after": {
+        "cyan": 151,
+        "p90BlueMinusRed": -4.0,
+        "meanBGR": [
+          27.4136,
+          41.8971,
+          40.5138
+        ]
+      },
+      "sha": [
+        "b51f53cfb13c6a3a69a2b6e4dd0fa525bb54b5c08a2c962d4cb83042db35e05f",
+        "835edcd2e65ab18f3fc9067ddbe8c3e7088a342b7e5d1ed3b16d4ee54e031bbd"
+      ]
+    },
+    {
+      "mode": "base",
+      "hour": 8,
+      "weather": 9,
+      "pose": [
+        2647.253,
+        -2419.847,
+        22.607,
+        0.6663,
+        -0.7454,
+        -0.0206,
+        47,
+        70.0
+      ],
+      "before": {
+        "cyan": 0,
+        "p90BlueMinusRed": 12.0,
+        "meanBGR": [
+          73.7293,
+          77.9064,
+          68.0517
+        ]
+      },
+      "after": {
+        "cyan": 0,
+        "p90BlueMinusRed": 7.0,
+        "meanBGR": [
+          61.4436,
+          67.3911,
+          58.9245
+        ]
+      },
+      "sha": [
+        "dd7bb9df356de2d13bbb2091742c24e046e8d5003f61483dc587aea1e5d441a1",
+        "a66f8793eade06b7c79fa8cceae96e9c8eed97f76b2573b25ef3a64e9f4df655"
+      ]
+    },
+    {
+      "mode": "base",
+      "hour": 22,
+      "weather": 8,
+      "pose": [
+        2647.253,
+        -2419.847,
+        22.607,
+        0.6663,
+        -0.7454,
+        -0.0206,
+        47,
+        70.0
+      ],
+      "before": {
+        "cyan": 0,
+        "p90BlueMinusRed": 2.0,
+        "meanBGR": [
+          36.5528,
+          40.0781,
+          37.3699
+        ]
+      },
+      "after": {
+        "cyan": 0,
+        "p90BlueMinusRed": 3.0,
+        "meanBGR": [
+          35.4432,
+          38.934,
+          35.6885
+        ]
+      },
+      "sha": [
+        "e6851837e41b19380af9085f5eb4b53702dbbcd58a94c0aa0e57ff3df41d1fc5",
+        "032b90cbb7940018ad376fe40ade9801644d0d6f97454fe35bb92c43fc2a39b1"
+      ]
+    }
+  ],
+  "scope": "Only the original light tests the reported cyan. Other pairs record appearance and do not test client parity."
+}

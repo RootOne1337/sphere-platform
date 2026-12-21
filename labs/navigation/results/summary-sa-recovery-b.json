@@ -1,0 +1,80 @@
+{
+  "rows": [
+    {
+      "name": "delivery-g",
+      "images": "3adabb8f586c556acb43f2c1ad52fee9dc89ae9095984a5af281a76edf699a92",
+      "trace": "64f1e96db5f239d93e64d49b320ae0a3f51c127b988bd6cc2a487dd56f28647a",
+      "located": true,
+      "match": {
+        "inliers": 426,
+        "ratio": 0.9488,
+        "residual": 0.1946,
+        "tried": 1,
+        "periphery": false,
+        "shift": 2.1301,
+        "search": 0.2159
+      },
+      "xy": 0.0019,
+      "heading": 0.3226
+    },
+    {
+      "name": "delivery-f",
+      "images": "8ec8e4a82381703de8f7b8cae09d45e25f848916729472a5f9e88ff28fdea56e",
+      "trace": "05a8a2364e7e7b4ae602bae979b023d6547db7e91f2c8c116b0f90cacba1aa16",
+      "located": true,
+      "match": {
+        "inliers": 375,
+        "ratio": 0.9715,
+        "residual": 0.1552,
+        "tried": 1,
+        "periphery": false,
+        "shift": 4.1311,
+        "search": 0.1398
+      },
+      "xy": 0.091,
+      "heading": 0.0464
+    },
+    {
+      "name": "delivery-d",
+      "images": "4a2e17438b3f0f7b7213a6ac92375d2e8d1c595832d5fefaeb6cef3892a7b34c",
+      "trace": "cdda2f67f68c5a8d98830c30497895443da88ae840c590278bff1d7c3df248bd",
+      "located": true,
+      "match": {
+        "inliers": 448,
+        "ratio": 0.9676,
+        "residual": 0.2298,
+        "tried": 1,
+        "periphery": false,
+        "shift": 0.746,
+        "search": 0.2181
+      },
+      "xy": 0.0758,
+      "heading": 0.0281
+    },
+    {
+      "name": "mix-j",
+      "images": "cfbd2a63f40b30b9d7351b5e260a875ec37c2864e2ea77f0d38f7b3be0e880fd",
+      "trace": "0702121f4d31b59cbbc9b2783c3283471d26fe82659ad32e38101c8f5bc1b6d5",
+      "located": true,
+      "match": {
+        "inliers": 326,
+        "ratio": 0.8907,
+        "residual": 0.1947,
+        "tried": 5,
+        "periphery": false,
+        "shift": 1.6101,
+        "search": 0.2613
+      },
+      "xy": 0.1411,
+      "heading": 0.004
+    },
+    {
+      "name": "mix-k",
+      "images": "dc8bd0df0873ed777efca9a03f56d4e64a212f45a678eefe4b72b59b698d594a",
+      "trace": "f591d271ee900851004637c389494f11dfa9d88752e85248e512b385e373e32c",
+      "located": false
+    }
+  ],
+  "source": "6cb101d6883fb68b4940b99df5f4572071ea4974b7379cb241195c9126975b31",
+  "limitation": "Last image only. Travel prior 0.72 x last visual speed x elapsed. Independent scoring against nearest engine sample. Does not verify a restart."
+}

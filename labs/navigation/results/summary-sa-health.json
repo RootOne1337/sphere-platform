@@ -1,0 +1,44 @@
+{
+  "controls": [
+    {
+      "name": "rural-cause",
+      "duration": 26.644122400000924,
+      "trace": "9e2df4abb787bbd204bc5c1c850c4ff7bf129f9681342f8119fbef7441ae5c37",
+      "healthAtCommonTime": 67.1,
+      "start": 100.1,
+      "end": 53.9,
+      "travel": 22.3666,
+      "healthChanges": 7,
+      "examples": [
+        [
+          21.25181,
+          23521,
+          93.544,
+          4,
+          "Some(PedDamage { weapon: WeaponType(52), source: None })"
+        ],
+        [
+          22.16989,
+          24434,
+          86.944,
+          4,
+          "Some(PedDamage { weapon: WeaponType(52), source: None })"
+        ]
+      ],
+      "startToEnd": 22.2827
+    },
+    {
+      "name": "rural-cause-course",
+      "duration": 64.637873700005,
+      "trace": "ca93a239dded4777dcdba74c8562a1dcb9470d18a05e0f6616b0577e5ec0f254",
+      "healthAtCommonTime": 100.1,
+      "start": 100.1,
+      "end": 100.1,
+      "travel": 81.2827,
+      "healthChanges": 0,
+      "examples": [],
+      "startToEnd": 81.2334
+    }
+  ],
+  "notes": "Same initial course and key sequence through 25.8 seconds. Deliberately longer follow-up in the second arm. Local mission excludes wanted levels. No changes to player HP or collision response."
+}

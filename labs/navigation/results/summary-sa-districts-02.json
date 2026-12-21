@@ -1,0 +1,423 @@
+{
+  "tag": "sa-districts-02",
+  "revision": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "seed": 91460723,
+  "plan": [
+    {
+      "id": "hold-00",
+      "start": [
+        2171.347190193705,
+        -2293.6754678020425,
+        21.0
+      ],
+      "light": [
+        23,
+        8
+      ],
+      "density": "medium",
+      "nearby": 21,
+      "yaw": 0.0437,
+      "optics": 1,
+      "previous": 127.311
+    },
+    {
+      "id": "hold-01",
+      "start": [
+        -2864.63871921599,
+        2267.4679287423737,
+        13.48585033416748
+      ],
+      "light": [
+        23,
+        8
+      ],
+      "density": "sparse",
+      "nearby": 10,
+      "yaw": -1.3192,
+      "optics": 1,
+      "previous": 115.0162
+    },
+    {
+      "id": "hold-02",
+      "start": [
+        2173.4715657610313,
+        497.316360384058,
+        12.855026245117188
+      ],
+      "light": [
+        23,
+        8
+      ],
+      "density": "dense",
+      "nearby": 59,
+      "yaw": -2.4012,
+      "optics": 1,
+      "previous": 171.7834
+    },
+    {
+      "id": "hold-03",
+      "start": [
+        2270.3407440717383,
+        -1647.123077172864,
+        21.625
+      ],
+      "light": [
+        7,
+        9
+      ],
+      "density": "dense",
+      "nearby": 63,
+      "yaw": 0.5278,
+      "optics": 1,
+      "previous": 111.3745
+    },
+    {
+      "id": "hold-04",
+      "start": [
+        670.8364842789305,
+        1387.909832502791,
+        11.25
+      ],
+      "light": [
+        18,
+        4
+      ],
+      "density": "sparse",
+      "nearby": 0,
+      "yaw": -2.4254,
+      "optics": 1,
+      "previous": 109.2454
+    },
+    {
+      "id": "hold-05",
+      "start": [
+        -1800.1009825033773,
+        581.9196674598962,
+        66.51116180419922
+      ],
+      "light": [
+        7,
+        9
+      ],
+      "density": "sparse",
+      "nearby": 0,
+      "yaw": 1.577,
+      "optics": 1,
+      "previous": 218.2149
+    },
+    {
+      "id": "hold-06",
+      "start": [
+        -2021.260279308938,
+        2890.712279483124,
+        20.61773681640625
+      ],
+      "light": [
+        13,
+        1
+      ],
+      "density": "sparse",
+      "nearby": 0,
+      "yaw": -2.0257,
+      "optics": 1,
+      "previous": 239.429
+    },
+    {
+      "id": "hold-07",
+      "start": [
+        -1597.762342182058,
+        2861.109887304855,
+        10.961669921875
+      ],
+      "light": [
+        18,
+        4
+      ],
+      "density": "medium",
+      "nearby": 33,
+      "yaw": 2.9442,
+      "optics": 1,
+      "previous": 178.0161
+    },
+    {
+      "id": "hold-08",
+      "start": [
+        2491.4485673297604,
+        -2630.8043205013582,
+        21.0
+      ],
+      "light": [
+        7,
+        9
+      ],
+      "density": "medium",
+      "nearby": 21,
+      "yaw": 1.8759,
+      "optics": 1,
+      "previous": 147.7686
+    },
+    {
+      "id": "hold-09",
+      "start": [
+        -2224.286640313952,
+        267.7547485000444,
+        19.5
+      ],
+      "light": [
+        13,
+        1
+      ],
+      "density": "dense",
+      "nearby": 104,
+      "yaw": -2.6848,
+      "optics": 1,
+      "previous": 115.4914
+    },
+    {
+      "id": "hold-10",
+      "start": [
+        -684.7700788873418,
+        -1521.1474799424632,
+        40.69829177856445
+      ],
+      "light": [
+        18,
+        4
+      ],
+      "density": "sparse",
+      "nearby": 12,
+      "yaw": -1.2664,
+      "optics": 1,
+      "previous": 120.2058
+    },
+    {
+      "id": "hold-11",
+      "start": [
+        -2218.552715131304,
+        2278.851821628557,
+        32.427696228027344
+      ],
+      "light": [
+        18,
+        4
+      ],
+      "density": "medium",
+      "nearby": 18,
+      "yaw": -3.0289,
+      "optics": 1,
+      "previous": 124.5641
+    },
+    {
+      "id": "hold-12",
+      "start": [
+        -2602.8470358046948,
+        1471.3471021674413,
+        8.875
+      ],
+      "light": [
+        13,
+        1
+      ],
+      "density": "medium",
+      "nearby": 30,
+      "yaw": -1.937,
+      "optics": 1,
+      "previous": 110.4083
+    },
+    {
+      "id": "hold-13",
+      "start": [
+        1154.5613625558387,
+        -1774.0906869010087,
+        30.5
+      ],
+      "light": [
+        7,
+        9
+      ],
+      "density": "dense",
+      "nearby": 64,
+      "yaw": 2.3261,
+      "optics": 1,
+      "previous": 134.1145
+    },
+    {
+      "id": "hold-14",
+      "start": [
+        -1192.0858660500062,
+        308.7235062361185,
+        29.00246810913086
+      ],
+      "light": [
+        23,
+        8
+      ],
+      "density": "sparse",
+      "nearby": 10,
+      "yaw": 1.7214,
+      "optics": 1,
+      "previous": 149.566
+    },
+    {
+      "id": "hold-15",
+      "start": [
+        596.4522691207753,
+        1033.651165881762,
+        11.625
+      ],
+      "light": [
+        13,
+        1
+      ],
+      "density": "sparse",
+      "nearby": 10,
+      "yaw": -0.5752,
+      "optics": 1,
+      "previous": 168.7217
+    },
+    {
+      "id": "hold-16",
+      "start": [
+        1342.5670421847497,
+        -1345.5830791333547,
+        21.0
+      ],
+      "light": [
+        23,
+        8
+      ],
+      "density": "dense",
+      "nearby": 60,
+      "yaw": 1.6987,
+      "optics": 1,
+      "previous": 213.9444
+    },
+    {
+      "id": "hold-17",
+      "start": [
+        -2730.528863848493,
+        -524.3616585616272,
+        7.625
+      ],
+      "light": [
+        18,
+        4
+      ],
+      "density": "dense",
+      "nearby": 59,
+      "yaw": -3.0206,
+      "optics": 1,
+      "previous": 158.0155
+    },
+    {
+      "id": "hold-18",
+      "start": [
+        1907.2307712386726,
+        1874.394856636283,
+        12.350874900817871
+      ],
+      "light": [
+        13,
+        1
+      ],
+      "density": "medium",
+      "nearby": 14,
+      "yaw": -1.6669,
+      "optics": 1,
+      "previous": 151.6304
+    },
+    {
+      "id": "hold-19",
+      "start": [
+        -2003.317089962854,
+        2332.662869678155,
+        57.2454719543457
+      ],
+      "light": [
+        23,
+        8
+      ],
+      "density": "medium",
+      "nearby": 44,
+      "yaw": -1.2426,
+      "optics": 1,
+      "previous": 221.6056
+    },
+    {
+      "id": "hold-20",
+      "start": [
+        927.4642925279353,
+        -1617.4785769428922,
+        45.25
+      ],
+      "light": [
+        7,
+        9
+      ],
+      "density": "medium",
+      "nearby": 18,
+      "yaw": -0.0108,
+      "optics": 1,
+      "previous": 289.1247
+    },
+    {
+      "id": "hold-21",
+      "start": [
+        -1547.3298535567756,
+        2592.206726902304,
+        56.875
+      ],
+      "light": [
+        13,
+        1
+      ],
+      "density": "dense",
+      "nearby": 64,
+      "yaw": -1.6555,
+      "optics": 1,
+      "previous": 109.4222
+    },
+    {
+      "id": "hold-22",
+      "start": [
+        -2719.1491232934313,
+        1791.2826411421936,
+        8.947900772094727
+      ],
+      "light": [
+        7,
+        9
+      ],
+      "density": "sparse",
+      "nearby": 11,
+      "yaw": -1.3921,
+      "optics": 1,
+      "previous": 149.2315
+    },
+    {
+      "id": "hold-23",
+      "start": [
+        1101.299803654366,
+        -676.6842075406358,
+        40.375
+      ],
+      "light": [
+        18,
+        4
+      ],
+      "density": "dense",
+      "nearby": 83,
+      "yaw": -2.0798,
+      "optics": 1,
+      "previous": 144.412
+    }
+  ],
+  "densityDefinition": "Large object centres within 85 m. Sparse up to 12, dense from 57. Sites separated by at least 220 m.",
+  "thresholds": {
+    "seconds": 10.0,
+    "xy": 2.0,
+    "heading": 5.0
+  },
+  "engine": "Local desktop test runtime with mobile tables. No Android world or traffic.",
+  "method": "No catalogue or current pose. Camera at first accepted sweep timestamp. Warm map. Sum of actual look-around and subsequent processing."
+}

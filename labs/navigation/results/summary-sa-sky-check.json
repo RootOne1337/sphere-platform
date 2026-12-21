@@ -1,0 +1,253 @@
+{
+  "positions": 13125,
+  "cases": 34,
+  "rank1": 23,
+  "quantization": {
+    "maximum": 1,
+    "changed": 6,
+    "count": 10080000,
+    "maxNorm": 9.98377799987793e-06
+  },
+  "rotations": 20,
+  "tests": [
+    {
+      "id": "trial-a-00",
+      "rank": 1,
+      "cpu": 1,
+      "topVoteError": 0.000918,
+      "yawVoteError": 0.000918
+    },
+    {
+      "id": "trial-a-01",
+      "rank": 2,
+      "cpu": 2,
+      "topVoteError": 0.000176,
+      "yawVoteError": 0.000176
+    },
+    {
+      "id": "trial-a-05",
+      "rank": 1,
+      "cpu": 1,
+      "topVoteError": 0.000158,
+      "yawVoteError": 0.000158
+    },
+    {
+      "id": "trial-a-06",
+      "rank": 631,
+      "cpu": 626,
+      "topVoteError": 0.000195,
+      "yawVoteError": 0.000195
+    },
+    {
+      "id": "trial-a-12",
+      "rank": 8,
+      "cpu": 8,
+      "topVoteError": 0.00028,
+      "yawVoteError": 0.00028
+    },
+    {
+      "id": "trial-a-20",
+      "rank": 1,
+      "cpu": 1,
+      "topVoteError": 0.000551,
+      "yawVoteError": 0.000551
+    },
+    {
+      "id": "trial-a-21",
+      "rank": 399,
+      "cpu": 397,
+      "topVoteError": 0.000363,
+      "yawVoteError": 0.000363
+    },
+    {
+      "id": "trial-a-22",
+      "rank": 1,
+      "cpu": 1,
+      "topVoteError": 0.000217,
+      "yawVoteError": 0.000217
+    },
+    {
+      "id": "trial-b-05",
+      "rank": 921,
+      "cpu": 923,
+      "topVoteError": 0.000185,
+      "yawVoteError": 0.000185
+    },
+    {
+      "id": "trial-b-11",
+      "rank": 1,
+      "cpu": 1,
+      "topVoteError": 0.000149,
+      "yawVoteError": 0.000149
+    },
+    {
+      "id": "trial-b-12",
+      "rank": 1,
+      "cpu": 1,
+      "topVoteError": 0.000243,
+      "yawVoteError": 0.000243
+    },
+    {
+      "id": "trial-b-15",
+      "rank": 1,
+      "cpu": 1,
+      "topVoteError": 0.000222,
+      "yawVoteError": 0.000222
+    },
+    {
+      "id": "trial-b-20",
+      "rank": 1,
+      "cpu": 1,
+      "topVoteError": 0.000166,
+      "yawVoteError": 0.000166
+    },
+    {
+      "id": "trial-b-21",
+      "rank": 9,
+      "cpu": 9,
+      "topVoteError": 0.00021,
+      "yawVoteError": 0.00021
+    },
+    {
+      "id": "trial-b-22",
+      "rank": 1,
+      "cpu": 1,
+      "topVoteError": 0.000178,
+      "yawVoteError": 0.000178
+    },
+    {
+      "id": "trial-c-00",
+      "rank": 1,
+      "cpu": 1,
+      "topVoteError": 0.000264,
+      "yawVoteError": 0.000264
+    },
+    {
+      "id": "trial-c-05",
+      "rank": 1,
+      "cpu": 1,
+      "topVoteError": 0.000163,
+      "yawVoteError": 0.000163
+    },
+    {
+      "id": "trial-c-06",
+      "rank": 1,
+      "cpu": 1,
+      "topVoteError": 0.000273,
+      "yawVoteError": 0.000273
+    },
+    {
+      "id": "trial-c-09",
+      "rank": 1,
+      "cpu": 1,
+      "topVoteError": 0.000208,
+      "yawVoteError": 0.000208
+    },
+    {
+      "id": "trial-c-11",
+      "rank": 1,
+      "cpu": 1,
+      "topVoteError": 0.000152,
+      "yawVoteError": 0.000152
+    },
+    {
+      "id": "trial-c-12",
+      "rank": 1,
+      "cpu": 1,
+      "topVoteError": 0.000353,
+      "yawVoteError": 0.000353
+    },
+    {
+      "id": "trial-c-15",
+      "rank": 1,
+      "cpu": 1,
+      "topVoteError": 0.000161,
+      "yawVoteError": 0.000161
+    },
+    {
+      "id": "trial-c-17",
+      "rank": 1,
+      "cpu": 1,
+      "topVoteError": 0.000227,
+      "yawVoteError": 0.000227
+    },
+    {
+      "id": "trial-c-19",
+      "rank": 661,
+      "cpu": 660,
+      "topVoteError": 0.000166,
+      "yawVoteError": 0.000166
+    },
+    {
+      "id": "trial-c-20",
+      "rank": 11372,
+      "cpu": 11376,
+      "topVoteError": 0.000131,
+      "yawVoteError": 0.000131
+    },
+    {
+      "id": "trial-c-21",
+      "rank": 1,
+      "cpu": 1,
+      "topVoteError": 0.000186,
+      "yawVoteError": 0.000186
+    },
+    {
+      "id": "trial-c-22",
+      "rank": 1,
+      "cpu": 1,
+      "topVoteError": 0.000183,
+      "yawVoteError": 0.000183
+    },
+    {
+      "id": "trial-d-00",
+      "rank": null,
+      "cpu": null,
+      "topVoteError": 0.000151,
+      "yawVoteError": 0.000151
+    },
+    {
+      "id": "trial-d-05",
+      "rank": 1,
+      "cpu": 1,
+      "topVoteError": 0.000433,
+      "yawVoteError": 0.000433
+    },
+    {
+      "id": "trial-d-06",
+      "rank": 451,
+      "cpu": 447,
+      "topVoteError": 0.000191,
+      "yawVoteError": 0.000191
+    },
+    {
+      "id": "trial-d-12",
+      "rank": 1,
+      "cpu": 1,
+      "topVoteError": 0.000498,
+      "yawVoteError": 0.000498
+    },
+    {
+      "id": "trial-d-17",
+      "rank": 2174,
+      "cpu": 2184,
+      "topVoteError": 0.000131,
+      "yawVoteError": 0.000131
+    },
+    {
+      "id": "trial-d-21",
+      "rank": 1,
+      "cpu": 1,
+      "topVoteError": 0.000307,
+      "yawVoteError": 0.000307
+    },
+    {
+      "id": "trial-d-22",
+      "rank": 1,
+      "cpu": 1,
+      "topVoteError": 0.000283,
+      "yawVoteError": 0.000283
+    }
+  ],
+  "scope": "Development subset and previously disclosed refusals. Ranks alone do not count as successful fixes."
+}

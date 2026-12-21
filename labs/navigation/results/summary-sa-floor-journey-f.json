@@ -1,0 +1,106 @@
+{
+  "metres": 1311.0421,
+  "samples": 21037,
+  "spacing": 0.34,
+  "halfWidth": 0.21,
+  "rays": 63111,
+  "missing": 0,
+  "gapLength": 0.0,
+  "highSteps": 0,
+  "heightJump": {
+    "min": 0.0,
+    "p50": 0.0,
+    "p90": 0.0,
+    "p95": 0.0001,
+    "p99": 0.0015,
+    "max": 0.1536
+  },
+  "centre": {
+    "metres": {
+      "footpath": 997.9828,
+      "other": 3.3991,
+      "paving": 309.6602,
+      "road": 0.0,
+      "unsupported": 0.0,
+      "overlap": 0.0,
+      "confirmed": 1307.643
+    },
+    "segments": {
+      "footpath": 2936,
+      "other": 10,
+      "paving": 911
+    },
+    "blocked": 0,
+    "roadSamples": [],
+    "uncertainSamples": [
+      578.87,
+      579.21,
+      579.55,
+      579.89,
+      580.23,
+      580.57,
+      1073.1,
+      1073.44
+    ]
+  },
+  "left": {
+    "metres": {
+      "footpath": 997.3029,
+      "other": 4.0789,
+      "paving": 309.6602,
+      "road": 0.0,
+      "unsupported": 0.0,
+      "overlap": 0.0,
+      "confirmed": 1306.9631
+    },
+    "segments": {
+      "footpath": 2934,
+      "other": 12,
+      "paving": 911
+    },
+    "blocked": 0,
+    "roadSamples": [],
+    "uncertainSamples": [
+      499.67,
+      500.01,
+      578.87,
+      579.21,
+      579.55,
+      579.89,
+      580.23,
+      580.57
+    ]
+  },
+  "right": {
+    "metres": {
+      "footpath": 994.2437,
+      "other": 3.739,
+      "paving": 309.6602,
+      "unsupported": 3.3991,
+      "road": 0.0,
+      "overlap": 0.0,
+      "confirmed": 1303.9039
+    },
+    "segments": {
+      "footpath": 2925,
+      "other": 11,
+      "unsupported": 10,
+      "paving": 911
+    },
+    "blocked": 2,
+    "roadSamples": [],
+    "uncertainSamples": [
+      578.53,
+      578.87,
+      579.21,
+      579.55,
+      579.89,
+      580.23,
+      580.57,
+      869.16
+    ]
+  },
+  "trace": "03bc71aedd06e9bd4068397e82720ba37145b3c2ee09a1b97c394f82214cfa75",
+  "id": "journey-f",
+  "scope": "Centreline and 21 cm margins. Static floor and materials, no assertion about Android. Intervals are classified conservatively by the weakest sample."
+}

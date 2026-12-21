@@ -1,0 +1,68 @@
+{
+  "input": {
+    "base": "29c078f14bf70cf5163ca63f20e676bea7c176d11c4ccb6cc51aa092753bdde6",
+    "map": {
+      "rev": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+      "size": 778457088,
+      "mtime": 1795199364730977600
+    },
+    "repair": "b8386448cc23b59a0d3d37fa8764359a9a6e8e0f8eb7075b3fb2f9804f0d8ab4",
+    "pack": {
+      "size": 2402820096,
+      "mtime": 1795375752000000000
+    },
+    "material": "a18b8b44f3a799562a5b39f9a4a14c51c8038c860619a6b8d86f1520bdb68e4b",
+    "generation": "479f48651d3cf0f5836ed328bed5c9d684d92cc9263110ce02a48f9acac96ec5"
+  },
+  "sha256": "7a66444c3d2c2055d6a57b92ebcd29f53c348de99af8a7889665fea25174f39e",
+  "bytes": 65864156,
+  "stations": 3678365,
+  "candidate": 145857,
+  "changed": 41898,
+  "unchanged": 3636467,
+  "rays": 448072704,
+  "repairs": {
+    "models": [
+      {
+        "model": 528,
+        "name": "b007224",
+        "faces": 2981,
+        "before": 1,
+        "after": 15
+      },
+      {
+        "model": 3950,
+        "name": "b020070",
+        "faces": 2925,
+        "before": 1,
+        "after": 20
+      },
+      {
+        "model": 3951,
+        "name": "b020071",
+        "faces": 2431,
+        "before": 1,
+        "after": 30
+      },
+      {
+        "model": 5225,
+        "name": "b030585",
+        "faces": 7438,
+        "before": 1,
+        "after": 4
+      },
+      {
+        "model": 5272,
+        "name": "b030632",
+        "faces": 6483,
+        "before": 1,
+        "after": 3
+      }
+    ],
+    "extra": 14,
+    "report": "b8386448cc23b59a0d3d37fa8764359a9a6e8e0f8eb7075b3fb2f9804f0d8ab4",
+    "faces": 22258
+  },
+  "seconds": 86.1728,
+  "verified": 41898
+}

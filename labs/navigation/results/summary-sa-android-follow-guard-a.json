@@ -1,0 +1,427 @@
+{
+  "seconds": 54.0,
+  "guard": "0f6132d47bc9a1946e60f182018679d9bcd95d85213f93569aa2eb91968f5eb9",
+  "lens": "3bce983c6e074811602045ca8c86d7c7ec779970dd648b2308dc2a70cb58403e",
+  "compass": "8a7b5a135c75e5cbd993ca20de7ff8615ca1e3844c271053bc0763e43ea79ab6",
+  "clips": [
+    {
+      "index": 1,
+      "seed": {
+        "eye": [
+          1807.325,
+          2444.8042,
+          16.4978
+        ],
+        "az": -2.730727598558306,
+        "pitch": 0.09229499302524279,
+        "focal": 203.0,
+        "anchor": 128,
+        "time": 4.544,
+        "observed": 4.544,
+        "ready": 7.9018,
+        "source": "953558f92f7765caaa7d21489d0aaa342bb40e5e6f9c18c9425d5081502cdc16",
+        "opening": "cda1c43ed1fa699e3d2cb92039e7f7546cc3dba3b92c197aed71245dd958c001"
+      },
+      "lens": {
+        "original": 203.0,
+        "chosen": 201.94452142979753,
+        "reason": "calibrated",
+        "halves": [
+          [
+            202.09167007201506,
+            0.9072168214053011
+          ],
+          [
+            201.79737278757997,
+            0.9200309326446693
+          ]
+        ],
+        "prior": 0.2887,
+        "residual": 0.2268,
+        "seconds": 0.2442
+      },
+      "trace": "4dd9dca464f799ead98755bfa59be145d77fe841d67f0a87fb3a31e1605b287c",
+      "stats": {
+        "total": 263,
+        "verified": 11,
+        "blocked": 200,
+        "switches": 1,
+        "recovered": 1,
+        "rate": 0.0418,
+        "optical": 262,
+        "seconds": {
+          "min": 0.0145,
+          "p50": 0.0177,
+          "p90": 0.2371,
+          "p95": 0.3371,
+          "p99": 0.3772,
+          "max": 0.3842
+        },
+        "largestGap": 45.205,
+        "last": 16.573,
+        "peakTranslation": 0.7608
+      }
+    },
+    {
+      "index": 18,
+      "seed": {
+        "eye": [
+          -2889.2619,
+          2393.7662,
+          10.2317
+        ],
+        "az": -0.7858925226162718,
+        "pitch": -0.2585239212205285,
+        "focal": 203.7963,
+        "anchor": 134,
+        "time": 4.396,
+        "observed": 5.247,
+        "ready": 7.0893,
+        "source": "22b91517bd84e5c096f4d6fdecbadb5f1310eba61fbfdb994c0ec14c46adb6a4",
+        "opening": "cda1c43ed1fa699e3d2cb92039e7f7546cc3dba3b92c197aed71245dd958c001"
+      },
+      "lens": {
+        "original": 203.7963,
+        "chosen": 205.18195350064425,
+        "reason": "calibrated",
+        "halves": [
+          [
+            205.36313923085177,
+            0.9114640551321372
+          ],
+          [
+            205.00076777043674,
+            0.8930748739386275
+          ]
+        ],
+        "prior": 0.3291,
+        "residual": 0.3058,
+        "seconds": 0.2162
+      },
+      "trace": "924e6ed5663e741ba1c6c3f48007b1be8f5483db6991ff532e825b2dff6a2297",
+      "stats": {
+        "total": 248,
+        "verified": 243,
+        "blocked": 0,
+        "switches": 0,
+        "recovered": 1,
+        "rate": 0.9798,
+        "optical": 247,
+        "seconds": {
+          "min": 0.0888,
+          "p50": 0.1089,
+          "p90": 0.1202,
+          "p95": 0.1272,
+          "p99": 0.282,
+          "max": 0.3204
+        },
+        "largestGap": 1.117,
+        "last": 60.987,
+        "peakTranslation": 0.0507
+      }
+    },
+    {
+      "index": 5,
+      "seed": {
+        "eye": [
+          1806.291,
+          2447.3646,
+          16.6119
+        ],
+        "az": -2.673092996339432,
+        "pitch": 0.04249390581779254,
+        "focal": 203.1292,
+        "anchor": 152,
+        "time": 5.151,
+        "observed": 6.015,
+        "ready": 9.2481,
+        "source": "f424158d7fb47638f8e1c60cc6a23843c462a8849f5e1e42488ef54bf235c4a1",
+        "opening": "cda1c43ed1fa699e3d2cb92039e7f7546cc3dba3b92c197aed71245dd958c001"
+      },
+      "lens": {
+        "original": 203.1292,
+        "chosen": 202.07632043520147,
+        "reason": "calibrated",
+        "halves": [
+          [
+            202.0850646972561,
+            0.7960518646349927
+          ],
+          [
+            202.06757617314685,
+            0.8239758736570015
+          ]
+        ],
+        "prior": 0.1828,
+        "residual": 0.1093,
+        "seconds": 0.2393
+      },
+      "trace": "21f41fb80e55433dd09466254dee7000211836b8a6347edc18b4b3441d94f078",
+      "stats": {
+        "total": 261,
+        "verified": 261,
+        "blocked": 0,
+        "switches": 0,
+        "recovered": 1,
+        "rate": 1.0,
+        "optical": 260,
+        "seconds": {
+          "min": 0.1023,
+          "p50": 0.1141,
+          "p90": 0.1293,
+          "p95": 0.1339,
+          "p99": 0.1473,
+          "max": 0.1766
+        },
+        "largestGap": 0.864,
+        "last": 63.182,
+        "peakTranslation": 2.8
+      }
+    },
+    {
+      "index": 3,
+      "seed": {
+        "eye": [
+          -2929.7089,
+          2375.2374,
+          10.2282
+        ],
+        "az": 1.8424666171092416,
+        "pitch": -0.24953203472562746,
+        "focal": 204.4215,
+        "anchor": 165,
+        "time": 6.609,
+        "observed": 6.609,
+        "ready": 8.323,
+        "source": "ec867525517a7573c47b341ce895249eccf75a5cb77188bf01890716a0c40b8b",
+        "opening": "cda1c43ed1fa699e3d2cb92039e7f7546cc3dba3b92c197aed71245dd958c001"
+      },
+      "lens": {
+        "original": 204.4215,
+        "chosen": 204.4215,
+        "reason": "no agreement",
+        "seconds": 0.1024
+      },
+      "trace": "80669f754df62bde327c1df3e25bb73ed2f4380dfe75cbeffdd5acf16b3502c9",
+      "stats": {
+        "total": 253,
+        "verified": 253,
+        "blocked": 0,
+        "switches": 0,
+        "recovered": 2,
+        "rate": 1.0,
+        "optical": 251,
+        "seconds": {
+          "min": 0.0842,
+          "p50": 0.0951,
+          "p90": 0.1078,
+          "p95": 0.1118,
+          "p99": 0.1362,
+          "max": 0.1462
+        },
+        "largestGap": 0.527,
+        "last": 62.141,
+        "peakTranslation": 0.0509
+      }
+    },
+    {
+      "index": 6,
+      "seed": {
+        "eye": [
+          1807.3258,
+          2444.8037,
+          16.4983
+        ],
+        "az": 2.5473090949033628,
+        "pitch": 0.04333154050588487,
+        "focal": 203.0433,
+        "anchor": 183,
+        "time": 6.048,
+        "observed": 6.048,
+        "ready": 9.3296,
+        "source": "b0c1ebc2041def469fbc47311d803cfc08c574acd377a8aaca877d83da445a81",
+        "opening": "cda1c43ed1fa699e3d2cb92039e7f7546cc3dba3b92c197aed71245dd958c001"
+      },
+      "lens": {
+        "original": 203.0433,
+        "chosen": 203.0433,
+        "reason": "no agreement",
+        "seconds": 0.1234
+      },
+      "trace": "5a83ed9818d4f4a41b7deeb53ddbdbdef2106483436d0afa0d0906b817c817db",
+      "stats": {
+        "total": 264,
+        "verified": 253,
+        "blocked": 0,
+        "switches": 0,
+        "recovered": 0,
+        "rate": 0.9583,
+        "optical": 264,
+        "seconds": {
+          "min": 0.1017,
+          "p50": 0.1117,
+          "p90": 0.1293,
+          "p95": 0.1363,
+          "p99": 0.2512,
+          "max": 0.2665
+        },
+        "largestGap": 1.686,
+        "last": 63.202,
+        "peakTranslation": 0.0315
+      }
+    },
+    {
+      "index": 7,
+      "seed": {
+        "eye": [
+          -2929.6782,
+          2375.2455,
+          10.2325
+        ],
+        "az": 0.338514988431567,
+        "pitch": -0.2551769524403288,
+        "focal": 203.6918,
+        "anchor": 129,
+        "time": 4.347,
+        "observed": 5.196,
+        "ready": 6.9412,
+        "source": "a0b1d8b46ce600d7b143e022970811255dda72130ea0bfb3ad821e8c957897ec",
+        "opening": "cda1c43ed1fa699e3d2cb92039e7f7546cc3dba3b92c197aed71245dd958c001"
+      },
+      "lens": {
+        "original": 203.6918,
+        "chosen": 205.62669643900995,
+        "reason": "calibrated",
+        "halves": [
+          [
+            205.5327980693091,
+            0.8037207602562784
+          ],
+          [
+            205.72059480871079,
+            0.8193432383802985
+          ]
+        ],
+        "prior": 0.7308,
+        "residual": 0.5896,
+        "seconds": 0.1903
+      },
+      "trace": "d0087702e0fcd20958a8bf05e34aacec4fae6e3e10fb02dac0f85b08486cb04c",
+      "stats": {
+        "total": 239,
+        "verified": 239,
+        "blocked": 0,
+        "switches": 0,
+        "recovered": 2,
+        "rate": 1.0,
+        "optical": 237,
+        "seconds": {
+          "min": 0.0838,
+          "p50": 0.0954,
+          "p90": 0.1038,
+          "p95": 0.1059,
+          "p99": 0.1127,
+          "max": 0.1376
+        },
+        "largestGap": 1.259,
+        "last": 60.306,
+        "peakTranslation": 0.0456
+      }
+    },
+    {
+      "index": 16,
+      "seed": {
+        "eye": [
+          -2889.2768,
+          2393.763,
+          10.2313
+        ],
+        "az": -1.070362282809167,
+        "pitch": -0.2589311998546285,
+        "focal": 204.7867,
+        "anchor": 130,
+        "time": 4.091,
+        "observed": 4.091,
+        "ready": 6.0032,
+        "source": "6041237e864145bcc4938ccdfd31d679f2e9aee3149d2bd4abb788454fce384a",
+        "opening": "cda1c43ed1fa699e3d2cb92039e7f7546cc3dba3b92c197aed71245dd958c001"
+      },
+      "lens": {
+        "original": 204.7867,
+        "chosen": 204.7867,
+        "reason": "no agreement",
+        "seconds": 0.1077
+      },
+      "trace": "089b5bd948f714935ada74c58b8d4baf05cd8288fe2ce9d15eea741686981f35",
+      "stats": {
+        "total": 244,
+        "verified": 232,
+        "blocked": 0,
+        "switches": 0,
+        "recovered": 4,
+        "rate": 0.9508,
+        "optical": 244,
+        "seconds": {
+          "min": 0.0904,
+          "p50": 0.1079,
+          "p90": 0.1201,
+          "p95": 0.149,
+          "p99": 0.208,
+          "max": 0.2449
+        },
+        "largestGap": 1.467,
+        "last": 59.951,
+        "peakTranslation": 0.0411
+      }
+    },
+    {
+      "index": 19,
+      "seed": {
+        "eye": [
+          -2889.2878,
+          2393.7609,
+          10.2317
+        ],
+        "az": -1.7046139179475985,
+        "pitch": -0.2600958128262579,
+        "focal": 206.0584,
+        "anchor": 185,
+        "time": 6.056,
+        "observed": 6.056,
+        "ready": 7.8543,
+        "source": "dd090f15769711016ff4306d70a75e960e2b143589db06a41e6cf27f36282912",
+        "opening": "cda1c43ed1fa699e3d2cb92039e7f7546cc3dba3b92c197aed71245dd958c001"
+      },
+      "lens": {
+        "original": 206.0584,
+        "chosen": 206.0584,
+        "reason": "no agreement",
+        "seconds": 0.1072
+      },
+      "trace": "e0aff6e8e32fccf5607af4e7771281d1dae40ee2af04ecda0db61514c7ceb96a",
+      "stats": {
+        "total": 243,
+        "verified": 238,
+        "blocked": 0,
+        "switches": 0,
+        "recovered": 0,
+        "rate": 0.9794,
+        "optical": 242,
+        "seconds": {
+          "min": 0.0985,
+          "p50": 0.1077,
+          "p90": 0.1231,
+          "p95": 0.1305,
+          "p99": 0.1956,
+          "max": 0.2205
+        },
+        "largestGap": 1.557,
+        "last": 61.768,
+        "peakTranslation": 0.0216
+      }
+    }
+  ],
+  "code": "3e323ddc500ff91a5d6584ef6c123decaa9bd007fa7968285ad944084467f4cb",
+  "permitMotion": false,
+  "limits": "Offline replay. Reacquire from the same seed only. Unconfirmed positions omitted. Times are per update, excluding video decoding. No movement truth, position or steering derived from the game server."
+}

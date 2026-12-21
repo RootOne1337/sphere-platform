@@ -1,0 +1,61 @@
+{
+  "tag": "phase-night",
+  "source": "delivery-midnight",
+  "start": 0,
+  "planned": 107.9759,
+  "reason": "arrived",
+  "seated": true,
+  "metres": 106.4477,
+  "end": 0.6258,
+  "furthest": 107.3836,
+  "crossTrack": {
+    "min": 0.0001,
+    "p50": 0.1499,
+    "p90": 0.5691,
+    "p95": 0.6563,
+    "p99": 0.902,
+    "max": 1.0035
+  },
+  "hour": 23,
+  "weather": 8,
+  "visual": {
+    "valid": 294,
+    "samples": 320,
+    "error": {
+      "min": 0.0009,
+      "p50": 0.0401,
+      "p90": 0.2023,
+      "p95": 0.2813,
+      "p99": 0.5121,
+      "max": 0.5892
+    },
+    "heading": {
+      "min": 0.0002,
+      "p50": 0.079,
+      "p90": 0.6546,
+      "p95": 1.1929,
+      "p99": 3.2339,
+      "max": 4.0577
+    },
+    "longestMiss": 5,
+    "gaps": {
+      "min": 0.0169,
+      "p50": 0.083,
+      "p90": 0.1021,
+      "p95": 0.1343,
+      "p99": 0.3561,
+      "max": 5.328
+    },
+    "processing": {
+      "min": 0.02,
+      "p50": 0.0387,
+      "p90": 0.0737,
+      "p95": 0.0878,
+      "p99": 0.1043,
+      "max": 0.1296
+    }
+  },
+  "strips": 81,
+  "recoveries": 2,
+  "scope": "Known parking site, timed keys and camera only. No global localization, mounting or dismounting credit."
+}

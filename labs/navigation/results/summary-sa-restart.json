@@ -1,0 +1,88 @@
+{
+  "replay": {
+    "delivery-k": [
+      {
+        "t": 15.3575,
+        "lateral": [
+          -0.0003,
+          -0.0349,
+          -0.0503,
+          -0.0158
+        ],
+        "maxDistance": 0.0503,
+        "safe": true
+      },
+      {
+        "t": 31.7732,
+        "lateral": [
+          -0.6857,
+          -0.822,
+          -0.9581,
+          -1.0563
+        ],
+        "maxDistance": 1.0563,
+        "safe": true
+      }
+    ],
+    "delivery-l": [
+      {
+        "t": 16.5555,
+        "lateral": [
+          0.0092,
+          -0.0039,
+          -0.0232,
+          -0.0427
+        ],
+        "maxDistance": 0.0427,
+        "safe": true
+      },
+      {
+        "t": 21.471,
+        "lateral": [
+          -0.4264,
+          -0.6096,
+          -0.7926,
+          -0.9249
+        ],
+        "maxDistance": 0.9249,
+        "safe": true
+      },
+      {
+        "t": 162.899,
+        "lateral": [
+          -0.1295,
+          -0.0919,
+          -0.0544,
+          -0.0273
+        ],
+        "maxDistance": 0.1295,
+        "safe": true
+      }
+    ],
+    "delivery-v": [
+      {
+        "t": 115.6384,
+        "lateral": [
+          0.0903,
+          0.1113,
+          0.1368,
+          0.1567
+        ],
+        "maxDistance": 0.1567,
+        "safe": true
+      },
+      {
+        "t": 197.7364,
+        "lateral": [
+          -1.3682,
+          -1.8242,
+          -2.2818,
+          -2.6124
+        ],
+        "maxDistance": 2.6124,
+        "safe": false
+      }
+    ]
+  },
+  "scope": "Prior visual poses, no game input. Excursion check only, no lane certificate."
+}

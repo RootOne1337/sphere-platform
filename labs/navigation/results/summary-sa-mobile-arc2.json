@@ -1,0 +1,1046 @@
+{
+  "groups": [
+    {
+      "opening": false,
+      "count": 21,
+      "duration": 5.8,
+      "warmStart": 18.9468,
+      "inputs": "ede463fbb316ed85fd81f44b9d9512dfc7552be64428cabcf666ccb16501a77d",
+      "evidence": "d1c616c02500253026be8a75eb75047b82bd21523f0d1dc64a2e70d4d7f2aff4",
+      "considered": 11,
+      "accepted": 8,
+      "timely": 8,
+      "rows": [
+        {
+          "index": 0,
+          "accepted": false,
+          "reason": "Short arc"
+        },
+        {
+          "index": 1,
+          "accepted": false,
+          "fix": null,
+          "start": 5.384,
+          "elapsed": 10.5685,
+          "span": 5.717,
+          "rank": 2.9623,
+          "calibration": 0.1606,
+          "checks": 1.7275,
+          "proposals": 10,
+          "input": {
+            "sha256": "953558f92f7765caaa7d21489d0aaa342bb40e5e6f9c18c9425d5081502cdc16",
+            "times": [
+              5.384,
+              5.659,
+              6.231,
+              7.334,
+              7.615,
+              8.221,
+              9.098,
+              9.673,
+              10.523,
+              11.101
+            ],
+            "frames": [
+              155,
+              165,
+              182,
+              215,
+              224,
+              242,
+              270,
+              288,
+              313,
+              331
+            ],
+            "span": 5.717
+          },
+          "angle": 199.9357,
+          "domain": 0.7261,
+          "reason": "unconfirmed"
+        },
+        {
+          "index": 2,
+          "accepted": true,
+          "fix": {
+            "cameraXYZ": [
+              822.161,
+              767.3302,
+              13.8892
+            ],
+            "frames": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              6,
+              8,
+              9
+            ],
+            "spanDeg": 179.817,
+            "diameter": 0.0145
+          },
+          "start": 32.958,
+          "elapsed": 7.7817,
+          "span": 5.607,
+          "rank": 1.3669,
+          "calibration": 0.1565,
+          "checks": 0.6512,
+          "proposals": 1,
+          "input": {
+            "sha256": "c7f35dfa596763139d5f77ee48b99b07f917e767498c77d3a0e6c5b8b7e1ffbc",
+            "times": [
+              32.958,
+              33.83,
+              34.106,
+              34.386,
+              35.287,
+              36.187,
+              36.488,
+              36.788,
+              38.266,
+              38.565
+            ],
+            "frames": [
+              902,
+              930,
+              939,
+              948,
+              975,
+              1002,
+              1011,
+              1020,
+              1065,
+              1074
+            ],
+            "span": 5.607
+          },
+          "angle": 181.6791,
+          "domain": 0.7869,
+          "reason": "multiple raw bearings"
+        },
+        {
+          "index": 3,
+          "accepted": true,
+          "fix": {
+            "cameraXYZ": [
+              -2929.6862,
+              2375.2193,
+              10.2337
+            ],
+            "frames": [
+              0,
+              1,
+              8,
+              9
+            ],
+            "spanDeg": 168.1136,
+            "diameter": 0.0423
+          },
+          "start": 7.491,
+          "elapsed": 7.5802,
+          "span": 5.795,
+          "rank": 1.1719,
+          "calibration": 0.1511,
+          "checks": 0.4622,
+          "proposals": 1,
+          "input": {
+            "sha256": "ec867525517a7573c47b341ce895249eccf75a5cb77188bf01890716a0c40b8b",
+            "times": [
+              7.491,
+              7.801,
+              8.976,
+              9.277,
+              10.139,
+              11.007,
+              11.557,
+              12.145,
+              12.715,
+              13.286
+            ],
+            "frames": [
+              191,
+              198,
+              232,
+              241,
+              268,
+              296,
+              313,
+              331,
+              348,
+              365
+            ],
+            "span": 5.795
+          },
+          "angle": 192.2359,
+          "domain": 0.8464,
+          "reason": "multiple raw bearings"
+        },
+        {
+          "index": 4,
+          "accepted": true,
+          "fix": {
+            "cameraXYZ": [
+              1807.3392,
+              2444.818,
+              16.5008
+            ],
+            "frames": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "spanDeg": 99.7253,
+            "diameter": 0.0483
+          },
+          "start": 44.989,
+          "elapsed": 6.1132,
+          "span": 2.97,
+          "rank": 2.6089,
+          "calibration": 0.0858,
+          "checks": 0.4485,
+          "proposals": 4,
+          "input": {
+            "sha256": "94f89bba3a04922c774d387b42f12e52e90c009d4d241df359a52b0257ef2e4d",
+            "times": [
+              44.989,
+              45.294,
+              45.59,
+              46.188,
+              47.658,
+              47.959
+            ],
+            "frames": [
+              1358,
+              1367,
+              1376,
+              1394,
+              1438,
+              1447
+            ],
+            "span": 2.97
+          },
+          "angle": 99.7654,
+          "domain": 0.5097,
+          "reason": "multiple raw bearings"
+        },
+        {
+          "index": 5,
+          "accepted": true,
+          "fix": {
+            "cameraXYZ": [
+              1807.332,
+              2444.8171,
+              16.5015
+            ],
+            "frames": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "spanDeg": 99.3935,
+            "diameter": 0.0268
+          },
+          "start": 22.026,
+          "elapsed": 7.986,
+          "span": 5.023,
+          "rank": 2.3934,
+          "calibration": 0.0847,
+          "checks": 0.4849,
+          "proposals": 4,
+          "input": {
+            "sha256": "f424158d7fb47638f8e1c60cc6a23843c462a8849f5e1e42488ef54bf235c4a1",
+            "times": [
+              22.026,
+              24.725,
+              24.995,
+              25.899,
+              26.774,
+              27.049
+            ],
+            "frames": [
+              662,
+              744,
+              752,
+              779,
+              805,
+              813
+            ],
+            "span": 5.023
+          },
+          "angle": 99.7602,
+          "domain": 0.5099,
+          "reason": "multiple raw bearings"
+        },
+        {
+          "index": 6,
+          "accepted": true,
+          "fix": {
+            "cameraXYZ": [
+              1807.3358,
+              2444.8093,
+              16.5024
+            ],
+            "frames": [
+              0,
+              2,
+              5,
+              6
+            ],
+            "spanDeg": 128.4333,
+            "diameter": 0.0382
+          },
+          "start": 6.618,
+          "elapsed": 8.7469,
+          "span": 5.266,
+          "rank": 2.6805,
+          "calibration": 0.1385,
+          "checks": 0.6618,
+          "proposals": 4,
+          "input": {
+            "sha256": "b0c1ebc2041def469fbc47311d803cfc08c574acd377a8aaca877d83da445a81",
+            "times": [
+              6.618,
+              7.182,
+              8.043,
+              8.348,
+              8.937,
+              9.532,
+              10.108,
+              10.703,
+              11.588,
+              11.884
+            ],
+            "frames": [
+              200,
+              217,
+              239,
+              246,
+              264,
+              282,
+              299,
+              317,
+              344,
+              353
+            ],
+            "span": 5.266
+          },
+          "angle": 194.7648,
+          "domain": 0.7403,
+          "reason": "multiple raw bearings"
+        },
+        {
+          "index": 7,
+          "accepted": true,
+          "fix": {
+            "cameraXYZ": [
+              -2929.6876,
+              2375.2191,
+              10.2339
+            ],
+            "frames": [
+              0,
+              1,
+              8,
+              9
+            ],
+            "spanDeg": 168.951,
+            "diameter": 0.044
+          },
+          "start": 2.546,
+          "elapsed": 7.4844,
+          "span": 5.757,
+          "rank": 1.1087,
+          "calibration": 0.1546,
+          "checks": 0.4642,
+          "proposals": 1,
+          "input": {
+            "sha256": "a0b1d8b46ce600d7b143e022970811255dda72130ea0bfb3ad821e8c957897ec",
+            "times": [
+              2.546,
+              3.111,
+              3.744,
+              4.041,
+              4.347,
+              5.481,
+              6.341,
+              6.62,
+              7.462,
+              8.303
+            ],
+            "frames": [
+              82,
+              99,
+              116,
+              122,
+              129,
+              158,
+              186,
+              194,
+              222,
+              249
+            ],
+            "span": 5.757
+          },
+          "angle": 169.2318,
+          "domain": 0.7828,
+          "reason": "multiple raw bearings"
+        },
+        {
+          "index": 8,
+          "accepted": false,
+          "reason": "Short arc"
+        },
+        {
+          "index": 9,
+          "accepted": false,
+          "reason": "Short arc"
+        },
+        {
+          "index": 10,
+          "accepted": false,
+          "reason": "Short arc"
+        },
+        {
+          "index": 11,
+          "accepted": false,
+          "reason": "Short arc"
+        },
+        {
+          "index": 12,
+          "accepted": false,
+          "reason": "Short arc"
+        },
+        {
+          "index": 13,
+          "accepted": false,
+          "reason": "Short arc"
+        },
+        {
+          "index": 14,
+          "accepted": false,
+          "fix": null,
+          "start": 8.223,
+          "elapsed": 8.7137,
+          "span": 5.582,
+          "rank": 2.4935,
+          "calibration": 0.1147,
+          "checks": 0.5234,
+          "proposals": 23,
+          "input": {
+            "sha256": "d40ad79991813a380b604311100ba520db3e01b84613e8a341fdcc3797a1de26",
+            "times": [
+              8.223,
+              8.497,
+              9.401,
+              9.982,
+              10.26,
+              10.84,
+              12.949,
+              13.805
+            ],
+            "frames": [
+              233,
+              242,
+              268,
+              286,
+              296,
+              312,
+              365,
+              388
+            ],
+            "span": 5.582
+          },
+          "angle": 125.9752,
+          "domain": 0.6313,
+          "reason": "unconfirmed"
+        },
+        {
+          "index": 15,
+          "accepted": false,
+          "reason": "Short arc"
+        },
+        {
+          "index": 16,
+          "accepted": true,
+          "fix": {
+            "cameraXYZ": [
+              -2889.2704,
+              2393.7647,
+              10.2307
+            ],
+            "frames": [
+              0,
+              1,
+              3
+            ],
+            "spanDeg": 66.6816,
+            "diameter": 0.0316
+          },
+          "start": 4.679,
+          "elapsed": 7.6434,
+          "span": 5.791,
+          "rank": 1.295,
+          "calibration": 0.1658,
+          "checks": 0.3916,
+          "proposals": 2,
+          "input": {
+            "sha256": "6041237e864145bcc4938ccdfd31d679f2e9aee3149d2bd4abb788454fce384a",
+            "times": [
+              4.679,
+              5.825,
+              6.105,
+              6.975,
+              7.546,
+              7.843,
+              8.716,
+              9.302,
+              10.165,
+              10.47
+            ],
+            "frames": [
+              146,
+              178,
+              185,
+              213,
+              230,
+              238,
+              265,
+              283,
+              309,
+              318
+            ],
+            "span": 5.791
+          },
+          "angle": 190.8353,
+          "domain": 0.8433,
+          "reason": "multiple raw bearings"
+        },
+        {
+          "index": 17,
+          "accepted": false,
+          "reason": "Short arc"
+        },
+        {
+          "index": 18,
+          "accepted": false,
+          "fix": null,
+          "start": 6.119,
+          "elapsed": 8.5235,
+          "span": 3.494,
+          "rank": 2.6182,
+          "calibration": 0.1054,
+          "checks": 2.3058,
+          "proposals": 22,
+          "input": {
+            "sha256": "22b91517bd84e5c096f4d6fdecbadb5f1310eba61fbfdb994c0ec14c46adb6a4",
+            "times": [
+              6.119,
+              6.698,
+              7.262,
+              7.542,
+              7.833,
+              8.15,
+              9.025,
+              9.613
+            ],
+            "frames": [
+              187,
+              205,
+              220,
+              228,
+              237,
+              246,
+              271,
+              288
+            ],
+            "span": 3.494
+          },
+          "angle": 104.0602,
+          "domain": 0.6017,
+          "reason": "unconfirmed"
+        },
+        {
+          "index": 19,
+          "accepted": true,
+          "fix": {
+            "cameraXYZ": [
+              -2889.2779,
+              2393.7499,
+              10.2316
+            ],
+            "frames": [
+              0,
+              1,
+              2,
+              3,
+              5
+            ],
+            "spanDeg": 101.2826,
+            "diameter": 0.0478
+          },
+          "start": 6.622,
+          "elapsed": 7.5716,
+          "span": 5.713,
+          "rank": 1.2062,
+          "calibration": 0.1457,
+          "checks": 0.5067,
+          "proposals": 1,
+          "input": {
+            "sha256": "dd090f15769711016ff4306d70a75e960e2b143589db06a41e6cf27f36282912",
+            "times": [
+              6.622,
+              6.903,
+              7.77,
+              8.648,
+              8.919,
+              9.752,
+              10.046,
+              10.62,
+              11.208,
+              12.335
+            ],
+            "frames": [
+              202,
+              211,
+              236,
+              264,
+              272,
+              299,
+              309,
+              329,
+              350,
+              363
+            ],
+            "span": 5.713
+          },
+          "angle": 189.1971,
+          "domain": 0.8382,
+          "reason": "multiple raw bearings"
+        },
+        {
+          "index": 20,
+          "accepted": false,
+          "reason": "Short arc"
+        }
+      ]
+    },
+    {
+      "opening": true,
+      "count": 21,
+      "duration": 5.8,
+      "warmStart": 18.9468,
+      "inputs": "ea1eae807c0aa5cc1c0272cb682ac21618269d601dc4fa4be8cab00162bff2bd",
+      "evidence": "2349c13f038d51760bfad59ee2c224d1b8aa59e0aeab84f917954714392634f6",
+      "considered": 7,
+      "accepted": 3,
+      "timely": 3,
+      "rows": [
+        {
+          "index": 0,
+          "accepted": false,
+          "reason": "Short arc"
+        },
+        {
+          "index": 1,
+          "accepted": false,
+          "fix": null,
+          "start": 2.249,
+          "elapsed": 9.3252,
+          "span": 2.852,
+          "rank": 2.3818,
+          "calibration": 0.1086,
+          "checks": 1.7337,
+          "proposals": 19,
+          "input": {
+            "sha256": "953558f92f7765caaa7d21489d0aaa342bb40e5e6f9c18c9425d5081502cdc16",
+            "times": [
+              2.249,
+              2.525,
+              2.825,
+              3.384,
+              3.678,
+              4.252,
+              4.544,
+              5.101
+            ],
+            "frames": [
+              63,
+              69,
+              75,
+              91,
+              102,
+              119,
+              128,
+              146
+            ],
+            "span": 2.852
+          },
+          "angle": 100.6217,
+          "domain": 0.494,
+          "reason": "unconfirmed"
+        },
+        {
+          "index": 2,
+          "accepted": false,
+          "reason": "Short arc"
+        },
+        {
+          "index": 3,
+          "accepted": false,
+          "reason": "Short arc"
+        },
+        {
+          "index": 4,
+          "accepted": false,
+          "reason": "Short arc"
+        },
+        {
+          "index": 5,
+          "accepted": true,
+          "fix": {
+            "cameraXYZ": [
+              1806.3042,
+              2447.3764,
+              16.6145
+            ],
+            "frames": [
+              0,
+              3,
+              4
+            ],
+            "spanDeg": 73.7742,
+            "diameter": 0.04
+          },
+          "start": 2.258,
+          "elapsed": 8.2073,
+          "span": 2.893,
+          "rank": 2.4641,
+          "calibration": 0.0829,
+          "checks": 0.5093,
+          "proposals": 4,
+          "input": {
+            "sha256": "f424158d7fb47638f8e1c60cc6a23843c462a8849f5e1e42488ef54bf235c4a1",
+            "times": [
+              2.258,
+              3.133,
+              3.442,
+              4.315,
+              4.587,
+              5.151
+            ],
+            "frames": [
+              67,
+              93,
+              101,
+              127,
+              135,
+              152
+            ],
+            "span": 2.893
+          },
+          "angle": 75.0111,
+          "domain": 0.4487,
+          "reason": "multiple raw bearings"
+        },
+        {
+          "index": 6,
+          "accepted": false,
+          "fix": null,
+          "start": 2.577,
+          "elapsed": 10.2025,
+          "span": 3.18,
+          "rank": 2.5172,
+          "calibration": 0.06,
+          "checks": 1.8683,
+          "proposals": 13,
+          "input": {
+            "sha256": "b0c1ebc2041def469fbc47311d803cfc08c574acd377a8aaca877d83da445a81",
+            "times": [
+              2.577,
+              2.869,
+              3.744,
+              4.035,
+              5.757
+            ],
+            "frames": [
+              76,
+              84,
+              113,
+              121,
+              176
+            ],
+            "span": 3.18
+          },
+          "angle": 68.8819,
+          "domain": 0.4333,
+          "reason": "unconfirmed"
+        },
+        {
+          "index": 7,
+          "accepted": false,
+          "fix": null,
+          "start": 2.546,
+          "elapsed": 10.6906,
+          "span": 3.222,
+          "rank": 2.4938,
+          "calibration": 0.1081,
+          "checks": 2.3207,
+          "proposals": 13,
+          "input": {
+            "sha256": "a0b1d8b46ce600d7b143e022970811255dda72130ea0bfb3ad821e8c957897ec",
+            "times": [
+              2.546,
+              3.111,
+              3.423,
+              3.744,
+              4.041,
+              4.347,
+              5.768
+            ],
+            "frames": [
+              82,
+              99,
+              108,
+              116,
+              122,
+              129,
+              168
+            ],
+            "span": 3.222
+          },
+          "angle": 101.5096,
+          "domain": 0.5948,
+          "reason": "unconfirmed"
+        },
+        {
+          "index": 8,
+          "accepted": false,
+          "reason": "Short arc"
+        },
+        {
+          "index": 9,
+          "accepted": false,
+          "reason": "Short arc"
+        },
+        {
+          "index": 10,
+          "accepted": false,
+          "reason": "Short arc"
+        },
+        {
+          "index": 11,
+          "accepted": false,
+          "reason": "Short arc"
+        },
+        {
+          "index": 12,
+          "accepted": false,
+          "reason": "Short arc"
+        },
+        {
+          "index": 13,
+          "accepted": false,
+          "reason": "Short arc"
+        },
+        {
+          "index": 14,
+          "accepted": false,
+          "reason": "Short arc"
+        },
+        {
+          "index": 15,
+          "accepted": false,
+          "reason": "Short arc"
+        },
+        {
+          "index": 16,
+          "accepted": true,
+          "fix": {
+            "cameraXYZ": [
+              -2889.2703,
+              2393.7498,
+              10.2323
+            ],
+            "frames": [
+              1,
+              3,
+              5
+            ],
+            "spanDeg": 66.6762,
+            "diameter": 0.0279
+          },
+          "start": 2.045,
+          "elapsed": 6.3767,
+          "span": 2.634,
+          "rank": 1.1733,
+          "calibration": 0.0881,
+          "checks": 0.4363,
+          "proposals": 1,
+          "input": {
+            "sha256": "6041237e864145bcc4938ccdfd31d679f2e9aee3149d2bd4abb788454fce384a",
+            "times": [
+              2.045,
+              2.344,
+              2.939,
+              3.21,
+              3.499,
+              4.091,
+              4.679
+            ],
+            "frames": [
+              67,
+              77,
+              96,
+              104,
+              113,
+              130,
+              146
+            ],
+            "span": 2.634
+          },
+          "angle": 100.7773,
+          "domain": 0.5928,
+          "reason": "multiple raw bearings"
+        },
+        {
+          "index": 17,
+          "accepted": false,
+          "reason": "Short arc"
+        },
+        {
+          "index": 18,
+          "accepted": false,
+          "fix": null,
+          "start": 2.11,
+          "elapsed": 9.3365,
+          "span": 2.286,
+          "rank": 2.5097,
+          "calibration": 0.0662,
+          "checks": 2.3645,
+          "proposals": 23,
+          "input": {
+            "sha256": "22b91517bd84e5c096f4d6fdecbadb5f1310eba61fbfdb994c0ec14c46adb6a4",
+            "times": [
+              2.11,
+              2.707,
+              3.272,
+              3.573,
+              4.396
+            ],
+            "frames": [
+              69,
+              89,
+              106,
+              113,
+              134
+            ],
+            "span": 2.286
+          },
+          "angle": 67.8755,
+          "domain": 0.5023,
+          "reason": "unconfirmed"
+        },
+        {
+          "index": 19,
+          "accepted": true,
+          "fix": {
+            "cameraXYZ": [
+              -2889.2696,
+              2393.7614,
+              10.2314
+            ],
+            "frames": [
+              0,
+              2,
+              3
+            ],
+            "spanDeg": 62.7928,
+            "diameter": 0.0287
+          },
+          "start": 3.47,
+          "elapsed": 7.0902,
+          "span": 1.979,
+          "rank": 1.2341,
+          "calibration": 0.0675,
+          "checks": 0.3395,
+          "proposals": 1,
+          "input": {
+            "sha256": "dd090f15769711016ff4306d70a75e960e2b143589db06a41e6cf27f36282912",
+            "times": [
+              3.47,
+              3.741,
+              4.301,
+              4.574,
+              5.449
+            ],
+            "frames": [
+              108,
+              117,
+              135,
+              143,
+              166
+            ],
+            "span": 1.979
+          },
+          "angle": 67.5677,
+          "domain": 0.4988,
+          "reason": "multiple raw bearings"
+        },
+        {
+          "index": 20,
+          "accepted": false,
+          "reason": "Short arc"
+        }
+      ]
+    }
+  ],
+  "version": "arc2",
+  "near": [
+    {
+      "opening": false,
+      "first": 5,
+      "second": 4,
+      "metres": 0.0073
+    },
+    {
+      "opening": false,
+      "first": 6,
+      "second": 4,
+      "metres": 0.0093
+    },
+    {
+      "opening": false,
+      "first": 6,
+      "second": 5,
+      "metres": 0.0087
+    },
+    {
+      "opening": false,
+      "first": 7,
+      "second": 3,
+      "metres": 0.0014
+    },
+    {
+      "opening": false,
+      "first": 19,
+      "second": 16,
+      "metres": 0.0166
+    },
+    {
+      "opening": true,
+      "first": 19,
+      "second": 16,
+      "metres": 0.0116
+    }
+  ],
+  "permitMotion": false,
+  "scope": "Global 3,678,365-station map, no supplied location, independent recordings can show the same place. Opening includes the time to the last selected frame from the recording start. Retro selects the widest arc anywhere in the clip. Times exclude file reading and precomputed ORB window selection. Partial observation evidence has no server truth."
+}

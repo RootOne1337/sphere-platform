@@ -1,0 +1,71 @@
+{
+  "map": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "drive": true,
+  "flow": true,
+  "requests": [
+    {
+      "name": "delivery-northexit",
+      "mode": "auto",
+      "site": 14,
+      "registered": true,
+      "video": true,
+      "hour": 12,
+      "weather": 1
+    }
+  ],
+  "engine": "eb618314cda38f2bcff302bebff049d17303da508e0b0e40b071c0128567e250",
+  "rows": [
+    {
+      "name": "delivery-northexit",
+      "mode": "scooter",
+      "site": 14,
+      "hour": 12,
+      "weather": 1,
+      "arrived": true,
+      "planned": true,
+      "automatic": true,
+      "choice": {
+        "chosen": "scooter",
+        "alternatives": {
+          "scooter": {
+            "estimated": 624.8975,
+            "ride": 3685.2638,
+            "foot": 19.5383
+          },
+          "walk": {
+            "skipped": "Slower direct estimate",
+            "optimistic": 2176.0553
+          }
+        },
+        "speed": [
+          1.4,
+          6.1
+        ],
+        "transition": 6.8
+      },
+      "reason": "arrived",
+      "visits": 10,
+      "fix": 5.6959,
+      "ready": 6.9581,
+      "first": 6.99,
+      "error": 0.011,
+      "report": "416cc5f7b8040a3b2815b040253025d2dd403cdada382ccc6551eeac2b28a8cc",
+      "wall": 658.4161
+    }
+  ],
+  "exterior": "e17467ecee181d8d25fcae547ecef8b3fcd15031112df5f36ad03939bc3fd41c",
+  "paced": "d9c26698fd35af0124ec5624acc9a2b38c8e90f457cc7386854801a9febbbbae",
+  "limits": "One warm visual map, independent engine launches. Fixtures create the scene only. Command latency excludes engine launch and index setup. Rejections stay in the denominator.",
+  "setup": 20.3524,
+  "index": {
+    "gpuBytes": 7143389438,
+    "cpuGrowthMiB": 3557,
+    "mapLoad": 14.8364,
+    "metreLoad": 9.551,
+    "stations": 3678365,
+    "patched": 41898,
+    "ready": 16.2855
+  },
+  "complete": true,
+  "seconds": 679.113
+}

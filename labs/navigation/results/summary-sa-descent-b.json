@@ -1,0 +1,61 @@
+{
+  "tag": "descent-b",
+  "source": "delivery-ag",
+  "start": 1484.0,
+  "planned": 355.9287,
+  "reason": "lost camera",
+  "seated": true,
+  "metres": 116.763,
+  "end": 230.5132,
+  "furthest": 118.0352,
+  "crossTrack": {
+    "min": 0.0001,
+    "p50": 0.1139,
+    "p90": 0.5243,
+    "p95": 0.7261,
+    "p99": 0.9567,
+    "max": 1.0422
+  },
+  "hour": 19,
+  "weather": 4,
+  "visual": {
+    "valid": 292,
+    "samples": 299,
+    "error": {
+      "min": 0.0005,
+      "p50": 0.035,
+      "p90": 0.1205,
+      "p95": 0.192,
+      "p99": 0.272,
+      "max": 0.3365
+    },
+    "heading": {
+      "min": 0.0037,
+      "p50": 0.0723,
+      "p90": 0.497,
+      "p95": 0.8193,
+      "p99": 1.5407,
+      "max": 3.8503
+    },
+    "longestMiss": 5,
+    "gaps": {
+      "min": 0.0166,
+      "p50": 0.0829,
+      "p90": 0.1006,
+      "p95": 0.1164,
+      "p99": 0.1319,
+      "max": 0.2667
+    },
+    "processing": {
+      "min": 0.0147,
+      "p50": 0.0274,
+      "p90": 0.036,
+      "p95": 0.0445,
+      "p99": 0.0811,
+      "max": 0.0916
+    }
+  },
+  "strips": 185,
+  "recoveries": 0,
+  "scope": "Known parking site, timed keys and camera only. No global localization, mounting or dismounting credit."
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "name": "delivery-nightpath",
+    "mode": "auto",
+    "site": 14,
+    "registered": true,
+    "video": true,
+    "hour": 23,
+    "weather": 8
+  }
+]

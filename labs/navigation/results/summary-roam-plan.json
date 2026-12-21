@@ -1,0 +1,14 @@
+{
+  "seed": 151004945669892,
+  "revision": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "count": 80,
+  "plan": "d106041e0437b2a376e5e0348f5bad521ccf1cd48cd0af5f81464486be7a9bf6",
+  "nearest": 120.6072,
+  "previous": 105.0038,
+  "exposures": {
+    "day": 20,
+    "fog": 20,
+    "night": 20,
+    "mobile-slot": 20
+  }
+}

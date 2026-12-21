@@ -1,0 +1,1241 @@
+{
+  "method": "c6280a9fc4b3e3360c1c4dbf921efe64cfe83e35cf5889b9ac9b9e9d20e9bb31",
+  "origin": "7eaf5d82c94f04352435c27e72d8bf0dc31194fabaee889626defd552e87ae13",
+  "calibration": true,
+  "trials": [
+    {
+      "name": "pair-a-02",
+      "attempt": 0,
+      "passed": true,
+      "xy": 0.0094,
+      "angle": 0.1024,
+      "seconds": 0.5537,
+      "proof": {
+        "all": {
+          "n": 1174,
+          "agree": 66,
+          "fraction": 0.0562,
+          "sectors": 7,
+          "limit": 42,
+          "views": 9,
+          "cells": 26,
+          "margin": 0.1238,
+          "similarity": 0.2226
+        },
+        "near": {
+          "n": 290,
+          "agree": 34,
+          "fraction": 0.1172,
+          "sectors": 5,
+          "limit": 28,
+          "views": 6,
+          "cells": 14,
+          "margin": 0.3409,
+          "similarity": 0.464
+        },
+        "far": {
+          "n": 884,
+          "agree": 32,
+          "fraction": 0.0362,
+          "sectors": 5,
+          "limit": 30,
+          "views": 9,
+          "cells": 14,
+          "margin": 0.0412,
+          "similarity": 0.1434
+        },
+        "high": {
+          "n": 947,
+          "agree": 58,
+          "fraction": 0.0612,
+          "sectors": 5,
+          "limit": 35,
+          "views": 9,
+          "cells": 23,
+          "margin": 0.1187,
+          "similarity": 0.2104
+        }
+      },
+      "control": {
+        "count": 110,
+        "rank": 1,
+        "score": [
+          0.25137606263160706,
+          0.348300963640213,
+          0.22358480095863342,
+          0.25802841782569885,
+          0.3547462224960327,
+          0.13916561007499695,
+          0.4048440456390381,
+          0.3796713650226593
+        ],
+        "difference": [
+          0.1030116081237793,
+          0.10020437836647034,
+          0.11302836984395981,
+          0.1358427107334137,
+          0.041892051696777344,
+          0.052817605435848236,
+          0.09892088174819946,
+          -0.051832228899002075
+        ]
+      },
+      "previouslyCorrect": false
+    },
+    {
+      "name": "pair-a-15",
+      "attempt": 0,
+      "passed": true,
+      "xy": 0.0025,
+      "angle": 0.0235,
+      "seconds": 0.6806,
+      "proof": {
+        "all": {
+          "n": 2130,
+          "agree": 272,
+          "fraction": 0.1277,
+          "sectors": 18,
+          "limit": 136,
+          "views": 10,
+          "cells": 121,
+          "margin": 0.2917,
+          "similarity": 0.351
+        },
+        "near": {
+          "n": 613,
+          "agree": 175,
+          "fraction": 0.2855,
+          "sectors": 17,
+          "limit": 120,
+          "views": 10,
+          "cells": 50,
+          "margin": 0.4824,
+          "similarity": 0.5889
+        },
+        "far": {
+          "n": 1517,
+          "agree": 97,
+          "fraction": 0.0639,
+          "sectors": 10,
+          "limit": 64,
+          "views": 9,
+          "cells": 75,
+          "margin": 0.201,
+          "similarity": 0.2548
+        },
+        "high": {
+          "n": 1811,
+          "agree": 217,
+          "fraction": 0.1198,
+          "sectors": 17,
+          "limit": 124,
+          "views": 10,
+          "cells": 95,
+          "margin": 0.2768,
+          "similarity": 0.3269
+        }
+      },
+      "control": {
+        "count": 38,
+        "rank": 1,
+        "score": [
+          0.38251903653144836,
+          0.5322797298431396,
+          0.39793550968170166,
+          0.40005773305892944,
+          0.34063372015953064,
+          0.2710816264152527,
+          0.4658075273036957,
+          0.5327832698822021
+        ],
+        "difference": [
+          0.28793802857398987,
+          0.3061041831970215,
+          0.3160208463668823,
+          0.3302847743034363,
+          0.13073374330997467,
+          0.21788102388381958,
+          0.3651333451271057,
+          -0.01655292510986328
+        ]
+      },
+      "previouslyCorrect": true
+    },
+    {
+      "name": "pair-a-17",
+      "attempt": 0,
+      "passed": true,
+      "xy": 0.0084,
+      "angle": 0.1016,
+      "seconds": 0.5316,
+      "proof": {
+        "all": {
+          "n": 1540,
+          "agree": 297,
+          "fraction": 0.1929,
+          "sectors": 19,
+          "limit": 145,
+          "views": 10,
+          "cells": 103,
+          "margin": 0.1531,
+          "similarity": 0.3798
+        },
+        "near": {
+          "n": 704,
+          "agree": 146,
+          "fraction": 0.2074,
+          "sectors": 10,
+          "limit": 77,
+          "views": 8,
+          "cells": 26,
+          "margin": 0.0891,
+          "similarity": 0.2526
+        },
+        "far": {
+          "n": 836,
+          "agree": 151,
+          "fraction": 0.1806,
+          "sectors": 12,
+          "limit": 85,
+          "views": 8,
+          "cells": 79,
+          "margin": 0.1092,
+          "similarity": 0.4868
+        },
+        "high": {
+          "n": 1119,
+          "agree": 253,
+          "fraction": 0.2261,
+          "sectors": 19,
+          "limit": 129,
+          "views": 10,
+          "cells": 72,
+          "margin": 0.0638,
+          "similarity": 0.2173
+        }
+      },
+      "control": {
+        "count": 117,
+        "rank": 1,
+        "score": [
+          0.3548642694950104,
+          0.7326580882072449,
+          0.361208975315094,
+          0.3622967302799225,
+          0.4644840955734253,
+          -0.04977911710739136,
+          0.8956570029258728,
+          0.478159099817276
+        ],
+        "difference": [
+          0.12139707803726196,
+          0.10593795776367188,
+          0.1742374449968338,
+          0.21747545897960663,
+          0.081072598695755,
+          -0.1385604441165924,
+          0.08384937047958374,
+          -0.1150229275226593
+        ]
+      },
+      "previouslyCorrect": false
+    },
+    {
+      "name": "pair-b-17",
+      "attempt": 0,
+      "passed": true,
+      "xy": 0.001,
+      "angle": 0.0163,
+      "seconds": 0.4613,
+      "proof": {
+        "all": {
+          "n": 1553,
+          "agree": 293,
+          "fraction": 0.1887,
+          "sectors": 17,
+          "limit": 134,
+          "views": 10,
+          "cells": 96,
+          "margin": 0.1687,
+          "similarity": 0.4071
+        },
+        "near": {
+          "n": 752,
+          "agree": 160,
+          "fraction": 0.2128,
+          "sectors": 10,
+          "limit": 79,
+          "views": 9,
+          "cells": 27,
+          "margin": 0.1424,
+          "similarity": 0.2916
+        },
+        "far": {
+          "n": 801,
+          "agree": 133,
+          "fraction": 0.166,
+          "sectors": 10,
+          "limit": 75,
+          "views": 8,
+          "cells": 71,
+          "margin": 0.0948,
+          "similarity": 0.5155
+        },
+        "high": {
+          "n": 1137,
+          "agree": 257,
+          "fraction": 0.226,
+          "sectors": 16,
+          "limit": 125,
+          "views": 10,
+          "cells": 73,
+          "margin": 0.0974,
+          "similarity": 0.2504
+        }
+      },
+      "control": {
+        "count": 117,
+        "rank": 1,
+        "score": [
+          0.36323586106300354,
+          0.7872387170791626,
+          0.3501156270503998,
+          0.36243271827697754,
+          0.44592103362083435,
+          -0.029939737170934677,
+          0.9317226409912109,
+          0.4769841134548187
+        ],
+        "difference": [
+          0.11958886682987213,
+          0.0587468147277832,
+          0.11275118589401245,
+          0.1915690302848816,
+          0.06833440065383911,
+          -0.10458362102508545,
+          0.11832296848297119,
+          -0.11584576964378357
+        ]
+      },
+      "previouslyCorrect": false
+    },
+    {
+      "name": "pair-c-02",
+      "attempt": 0,
+      "passed": true,
+      "xy": 0.0084,
+      "angle": 0.0479,
+      "seconds": 0.7148,
+      "proof": {
+        "all": {
+          "n": 1131,
+          "agree": 339,
+          "fraction": 0.2997,
+          "sectors": 18,
+          "limit": 133,
+          "views": 10,
+          "cells": 155,
+          "margin": 0.3967,
+          "similarity": 0.6458
+        },
+        "near": {
+          "n": 310,
+          "agree": 75,
+          "fraction": 0.2419,
+          "sectors": 8,
+          "limit": 52,
+          "views": 8,
+          "cells": 17,
+          "margin": 0.4316,
+          "similarity": 0.5842
+        },
+        "far": {
+          "n": 821,
+          "agree": 264,
+          "fraction": 0.3216,
+          "sectors": 16,
+          "limit": 111,
+          "views": 10,
+          "cells": 141,
+          "margin": 0.3835,
+          "similarity": 0.669
+        },
+        "high": {
+          "n": 912,
+          "agree": 323,
+          "fraction": 0.3542,
+          "sectors": 16,
+          "limit": 124,
+          "views": 10,
+          "cells": 146,
+          "margin": 0.4378,
+          "similarity": 0.6823
+        }
+      },
+      "control": {
+        "count": 109,
+        "rank": 1,
+        "score": [
+          0.2896045446395874,
+          0.3996523320674896,
+          0.2440575808286667,
+          0.2342827320098877,
+          0.34688666462898254,
+          0.1572112888097763,
+          0.8942528367042542,
+          0.37919333577156067
+        ],
+        "difference": [
+          0.13632047176361084,
+          0.27576592564582825,
+          0.13068148493766785,
+          0.1450492888689041,
+          0.04885554313659668,
+          0.034153737127780914,
+          0.0953444242477417,
+          -0.0518718957901001
+        ]
+      },
+      "previouslyCorrect": false
+    },
+    {
+      "name": "pair-c-04",
+      "attempt": 0,
+      "passed": true,
+      "xy": 0.006,
+      "angle": 0.0889,
+      "seconds": 0.6055,
+      "proof": {
+        "all": {
+          "n": 596,
+          "agree": 78,
+          "fraction": 0.1309,
+          "sectors": 5,
+          "limit": 36,
+          "views": 9,
+          "cells": 45,
+          "margin": 0.1836,
+          "similarity": 0.6999
+        },
+        "near": {
+          "n": 66,
+          "agree": 20,
+          "fraction": 0.303,
+          "sectors": 2,
+          "limit": 17,
+          "views": 5,
+          "cells": 9,
+          "margin": 0.3698,
+          "similarity": 0.6053
+        },
+        "far": {
+          "n": 530,
+          "agree": 58,
+          "fraction": 0.1094,
+          "sectors": 3,
+          "limit": 26,
+          "views": 9,
+          "cells": 37,
+          "margin": 0.152,
+          "similarity": 0.7117
+        },
+        "high": {
+          "n": 228,
+          "agree": 40,
+          "fraction": 0.1754,
+          "sectors": 4,
+          "limit": 29,
+          "views": 9,
+          "cells": 27,
+          "margin": 0.2153,
+          "similarity": 0.7006
+        }
+      },
+      "control": {
+        "count": 109,
+        "rank": 1,
+        "score": [
+          0.3908999264240265,
+          0.5551224946975708,
+          0.34479987621307373,
+          0.3633951246738434,
+          0.4067576229572296,
+          0.2472786158323288,
+          0.9365615248680115,
+          0.2767944037914276
+        ],
+        "difference": [
+          0.15243962407112122,
+          0.13236114382743835,
+          0.2153102606534958,
+          0.21195586025714874,
+          0.020938724279403687,
+          -0.02985362708568573,
+          0.048655807971954346,
+          -0.08201014995574951
+        ]
+      },
+      "previouslyCorrect": false
+    },
+    {
+      "name": "pair-c-08",
+      "attempt": 0,
+      "passed": true,
+      "xy": 0.0034,
+      "angle": 0.0647,
+      "seconds": 0.1675,
+      "proof": {
+        "all": {
+          "n": 929,
+          "agree": 128,
+          "fraction": 0.1378,
+          "sectors": 12,
+          "limit": 78,
+          "views": 10,
+          "cells": 80,
+          "margin": 0.2989,
+          "similarity": 0.5865
+        },
+        "near": {
+          "n": 86,
+          "agree": 7,
+          "fraction": 0.0814,
+          "sectors": 1,
+          "limit": 7,
+          "views": 3,
+          "cells": 5,
+          "margin": 0.1244,
+          "similarity": 0.7132
+        },
+        "far": {
+          "n": 843,
+          "agree": 121,
+          "fraction": 0.1435,
+          "sectors": 11,
+          "limit": 75,
+          "views": 10,
+          "cells": 75,
+          "margin": 0.3105,
+          "similarity": 0.5735
+        },
+        "high": {
+          "n": 564,
+          "agree": 105,
+          "fraction": 0.1862,
+          "sectors": 8,
+          "limit": 65,
+          "views": 10,
+          "cells": 63,
+          "margin": 0.3683,
+          "similarity": 0.5626
+        }
+      },
+      "control": {
+        "count": 114,
+        "rank": 1,
+        "score": [
+          0.3127523362636566,
+          0.3742269277572632,
+          0.26687633991241455,
+          0.25085195899009705,
+          0.38322073221206665,
+          0.20632168650627136,
+          0.9136449098587036,
+          0.315110981464386
+        ],
+        "difference": [
+          0.08171088993549347,
+          0.1433868110179901,
+          0.0743979960680008,
+          0.10487517714500427,
+          0.004467785358428955,
+          0.029063954949378967,
+          0.05774056911468506,
+          -0.04849207401275635
+        ]
+      },
+      "previouslyCorrect": false
+    },
+    {
+      "name": "pair-c-17",
+      "attempt": 0,
+      "passed": true,
+      "xy": 0.0098,
+      "angle": 0.1032,
+      "seconds": 0.4601,
+      "proof": {
+        "all": {
+          "n": 1464,
+          "agree": 130,
+          "fraction": 0.0888,
+          "sectors": 14,
+          "limit": 93,
+          "views": 10,
+          "cells": 45,
+          "margin": 0.1154,
+          "similarity": 0.2441
+        },
+        "near": {
+          "n": 665,
+          "agree": 89,
+          "fraction": 0.1338,
+          "sectors": 8,
+          "limit": 61,
+          "views": 9,
+          "cells": 16,
+          "margin": 0.1103,
+          "similarity": 0.152
+        },
+        "far": {
+          "n": 799,
+          "agree": 41,
+          "fraction": 0.0513,
+          "sectors": 6,
+          "limit": 33,
+          "views": 7,
+          "cells": 29,
+          "margin": 0.0713,
+          "similarity": 0.3207
+        },
+        "high": {
+          "n": 1061,
+          "agree": 122,
+          "fraction": 0.115,
+          "sectors": 11,
+          "limit": 86,
+          "views": 10,
+          "cells": 38,
+          "margin": 0.0791,
+          "similarity": 0.1275
+        }
+      },
+      "control": {
+        "count": 115,
+        "rank": 1,
+        "score": [
+          0.3538915514945984,
+          0.7361897230148315,
+          0.3122805655002594,
+          0.3626388609409332,
+          0.38299259543418884,
+          0.06409958004951477,
+          0.8340403437614441,
+          0.47677332162857056
+        ],
+        "difference": [
+          0.12699195742607117,
+          0.04582774639129639,
+          0.14305661618709564,
+          0.21943925321102142,
+          0.05085530877113342,
+          -0.03830365091562271,
+          0.12209278345108032,
+          -0.11723339557647705
+        ]
+      },
+      "previouslyCorrect": false
+    },
+    {
+      "name": "pair-d-04",
+      "attempt": 0,
+      "passed": true,
+      "xy": 0.0091,
+      "angle": 0.0742,
+      "seconds": 0.1999,
+      "proof": {
+        "all": {
+          "n": 577,
+          "agree": 101,
+          "fraction": 0.175,
+          "sectors": 6,
+          "limit": 41,
+          "views": 9,
+          "cells": 60,
+          "margin": 0.2023,
+          "similarity": 0.7501
+        },
+        "near": {
+          "n": 74,
+          "agree": 21,
+          "fraction": 0.2838,
+          "sectors": 2,
+          "limit": 20,
+          "views": 7,
+          "cells": 11,
+          "margin": 0.3827,
+          "similarity": 0.6498
+        },
+        "far": {
+          "n": 503,
+          "agree": 80,
+          "fraction": 0.159,
+          "sectors": 4,
+          "limit": 36,
+          "views": 9,
+          "cells": 51,
+          "margin": 0.1757,
+          "similarity": 0.7649
+        },
+        "high": {
+          "n": 195,
+          "agree": 60,
+          "fraction": 0.3077,
+          "sectors": 4,
+          "limit": 31,
+          "views": 9,
+          "cells": 39,
+          "margin": 0.2607,
+          "similarity": 0.7782
+        }
+      },
+      "control": {
+        "count": 109,
+        "rank": 1,
+        "score": [
+          0.38575124740600586,
+          0.5272841453552246,
+          0.34823885560035706,
+          0.3843648433685303,
+          0.42470332980155945,
+          0.22023606300354004,
+          0.9188382625579834,
+          0.27738654613494873
+        ],
+        "difference": [
+          0.13791914284229279,
+          0.11065405607223511,
+          0.21537531912326813,
+          0.22716638445854187,
+          0.01560315489768982,
+          -0.04629078507423401,
+          0.050459086894989014,
+          -0.08051276206970215
+        ]
+      },
+      "previouslyCorrect": false
+    },
+    {
+      "name": "pair-d-07",
+      "attempt": 0,
+      "passed": true,
+      "xy": 0.0105,
+      "angle": 0.067,
+      "seconds": 0.2013,
+      "proof": {
+        "all": {
+          "n": 1457,
+          "agree": 493,
+          "fraction": 0.3384,
+          "sectors": 23,
+          "limit": 184,
+          "views": 10,
+          "cells": 252,
+          "margin": 0.3144,
+          "similarity": 0.5442
+        },
+        "near": {
+          "n": 215,
+          "agree": 40,
+          "fraction": 0.186,
+          "sectors": 3,
+          "limit": 24,
+          "views": 6,
+          "cells": 17,
+          "margin": 0.1383,
+          "similarity": 0.317
+        },
+        "far": {
+          "n": 1242,
+          "agree": 453,
+          "fraction": 0.3647,
+          "sectors": 23,
+          "limit": 174,
+          "views": 10,
+          "cells": 238,
+          "margin": 0.3423,
+          "similarity": 0.5836
+        },
+        "high": {
+          "n": 1027,
+          "agree": 433,
+          "fraction": 0.4216,
+          "sectors": 22,
+          "limit": 176,
+          "views": 10,
+          "cells": 212,
+          "margin": 0.3492,
+          "similarity": 0.6185
+        }
+      },
+      "control": {
+        "count": 113,
+        "rank": 1,
+        "score": [
+          0.19946922361850739,
+          0.16302691400051117,
+          0.1576925367116928,
+          0.14994584023952484,
+          0.2912898361682892,
+          0.10950539261102676,
+          0.8823768496513367,
+          0.43343254923820496
+        ],
+        "difference": [
+          0.0697631984949112,
+          0.11514104902744293,
+          0.05751599371433258,
+          0.0642092376947403,
+          0.010332316160202026,
+          0.038357414305210114,
+          0.059835731983184814,
+          -0.04211246967315674
+        ]
+      },
+      "previouslyCorrect": false
+    },
+    {
+      "name": "pair-d-17",
+      "attempt": 0,
+      "passed": false,
+      "xy": 0.011,
+      "angle": 0.1767,
+      "seconds": 0.4438,
+      "proof": {
+        "all": {
+          "n": 1529,
+          "agree": 158,
+          "fraction": 0.1033,
+          "sectors": 12,
+          "limit": 84,
+          "views": 10,
+          "cells": 35,
+          "margin": 0.0468,
+          "similarity": 0.194
+        },
+        "near": {
+          "n": 724,
+          "agree": 131,
+          "fraction": 0.1809,
+          "sectors": 10,
+          "limit": 69,
+          "views": 9,
+          "cells": 24,
+          "margin": 0.1255,
+          "similarity": 0.2389
+        },
+        "far": {
+          "n": 805,
+          "agree": 27,
+          "fraction": 0.0335,
+          "sectors": 2,
+          "limit": 17,
+          "views": 6,
+          "cells": 12,
+          "margin": -0.0766,
+          "similarity": 0.1536
+        },
+        "high": {
+          "n": 1151,
+          "agree": 150,
+          "fraction": 0.1303,
+          "sectors": 10,
+          "limit": 79,
+          "views": 10,
+          "cells": 32,
+          "margin": -0.0121,
+          "similarity": 0.0514
+        }
+      },
+      "control": {
+        "count": 117,
+        "rank": 1,
+        "score": [
+          0.27279332280158997,
+          0.5941596627235413,
+          0.2872527539730072,
+          0.3164568841457367,
+          0.44184285402297974,
+          -0.04021342098712921,
+          0.23269730806350708,
+          0.475982129573822
+        ],
+        "difference": [
+          0.07123678922653198,
+          -0.03807586431503296,
+          0.11696159839630127,
+          0.1811201125383377,
+          0.061420738697052,
+          -0.11269130557775497,
+          0.05272337794303894,
+          -0.11779391765594482
+        ]
+      },
+      "previouslyCorrect": false
+    }
+  ],
+  "shifted": [
+    {
+      "name": "pair-a-02",
+      "radius": 0.85,
+      "stable": false,
+      "margin": -0.0272
+    },
+    {
+      "name": "pair-a-02",
+      "radius": 0.85,
+      "stable": false,
+      "margin": 0.015
+    },
+    {
+      "name": "pair-a-02",
+      "radius": 2.4,
+      "stable": false,
+      "margin": -0.0379
+    },
+    {
+      "name": "pair-a-02",
+      "radius": 2.4,
+      "stable": false,
+      "margin": 0.003
+    },
+    {
+      "name": "pair-a-02",
+      "radius": 7.07,
+      "stable": false,
+      "margin": -0.0006
+    },
+    {
+      "name": "pair-a-02",
+      "radius": 7.07,
+      "stable": false,
+      "margin": -0.0558
+    },
+    {
+      "name": "pair-a-15",
+      "radius": 0.85,
+      "stable": false,
+      "margin": 0.0773
+    },
+    {
+      "name": "pair-a-15",
+      "radius": 0.85,
+      "stable": false,
+      "margin": 0.0083
+    },
+    {
+      "name": "pair-a-15",
+      "radius": 2.4,
+      "stable": false,
+      "margin": 0.0195
+    },
+    {
+      "name": "pair-a-15",
+      "radius": 2.4,
+      "stable": false,
+      "margin": 0.0048
+    },
+    {
+      "name": "pair-a-15",
+      "radius": 7.07,
+      "stable": false,
+      "margin": -0.0478
+    },
+    {
+      "name": "pair-a-15",
+      "radius": 7.07,
+      "stable": false,
+      "margin": -0.0258
+    },
+    {
+      "name": "pair-a-17",
+      "radius": 0.85,
+      "stable": false,
+      "margin": 0.0556
+    },
+    {
+      "name": "pair-a-17",
+      "radius": 0.85,
+      "stable": false,
+      "margin": 0.0437
+    },
+    {
+      "name": "pair-a-17",
+      "radius": 2.4,
+      "stable": false,
+      "margin": 0.04
+    },
+    {
+      "name": "pair-a-17",
+      "radius": 2.4,
+      "stable": false,
+      "margin": -0.0452
+    },
+    {
+      "name": "pair-a-17",
+      "radius": 7.07,
+      "stable": false,
+      "margin": 0.0123
+    },
+    {
+      "name": "pair-a-17",
+      "radius": 7.07,
+      "stable": false,
+      "margin": 0.0151
+    },
+    {
+      "name": "pair-b-17",
+      "radius": 0.85,
+      "stable": false,
+      "margin": 0.0176
+    },
+    {
+      "name": "pair-b-17",
+      "radius": 0.85,
+      "stable": false,
+      "margin": -0.0081
+    },
+    {
+      "name": "pair-b-17",
+      "radius": 2.4,
+      "stable": false,
+      "margin": 0.0372
+    },
+    {
+      "name": "pair-b-17",
+      "radius": 2.4,
+      "stable": false,
+      "margin": -0.0288
+    },
+    {
+      "name": "pair-b-17",
+      "radius": 7.07,
+      "stable": false,
+      "margin": 0.0085
+    },
+    {
+      "name": "pair-b-17",
+      "radius": 7.07,
+      "stable": false,
+      "margin": 0.0161
+    },
+    {
+      "name": "pair-c-02",
+      "radius": 0.85,
+      "stable": false,
+      "margin": 0.1883
+    },
+    {
+      "name": "pair-c-02",
+      "radius": 0.85,
+      "stable": false,
+      "margin": 0.1845
+    },
+    {
+      "name": "pair-c-02",
+      "radius": 2.4,
+      "stable": false,
+      "margin": 0.0305
+    },
+    {
+      "name": "pair-c-02",
+      "radius": 2.4,
+      "stable": false,
+      "margin": 0.0194
+    },
+    {
+      "name": "pair-c-02",
+      "radius": 7.07,
+      "stable": false,
+      "margin": -0.0675
+    },
+    {
+      "name": "pair-c-02",
+      "radius": 7.07,
+      "stable": false,
+      "margin": -0.0951
+    },
+    {
+      "name": "pair-c-04",
+      "radius": 0.85,
+      "stable": false,
+      "margin": 0.0959
+    },
+    {
+      "name": "pair-c-04",
+      "radius": 0.85,
+      "stable": false,
+      "margin": -0.0246
+    },
+    {
+      "name": "pair-c-04",
+      "radius": 2.4,
+      "stable": false,
+      "margin": -0.0281
+    },
+    {
+      "name": "pair-c-04",
+      "radius": 2.4,
+      "stable": false,
+      "margin": 0.0274
+    },
+    {
+      "name": "pair-c-04",
+      "radius": 7.07,
+      "stable": false,
+      "margin": -0.0528
+    },
+    {
+      "name": "pair-c-04",
+      "radius": 7.07,
+      "stable": false,
+      "margin": -0.028
+    },
+    {
+      "name": "pair-c-08",
+      "radius": 0.85,
+      "stable": false,
+      "margin": 0.1337
+    },
+    {
+      "name": "pair-c-08",
+      "radius": 0.85,
+      "stable": false,
+      "margin": 0.1145
+    },
+    {
+      "name": "pair-c-08",
+      "radius": 2.4,
+      "stable": false,
+      "margin": -0.0083
+    },
+    {
+      "name": "pair-c-08",
+      "radius": 2.4,
+      "stable": false,
+      "margin": 0.0034
+    },
+    {
+      "name": "pair-c-08",
+      "radius": 7.07,
+      "stable": false,
+      "margin": -0.0085
+    },
+    {
+      "name": "pair-c-08",
+      "radius": 7.07,
+      "stable": false,
+      "margin": -0.0414
+    },
+    {
+      "name": "pair-c-17",
+      "radius": 0.85,
+      "stable": false,
+      "margin": 0.0134
+    },
+    {
+      "name": "pair-c-17",
+      "radius": 0.85,
+      "stable": false,
+      "margin": 0.0104
+    },
+    {
+      "name": "pair-c-17",
+      "radius": 2.4,
+      "stable": false,
+      "margin": 0.0481
+    },
+    {
+      "name": "pair-c-17",
+      "radius": 2.4,
+      "stable": false,
+      "margin": -0.0307
+    },
+    {
+      "name": "pair-c-17",
+      "radius": 7.07,
+      "stable": false,
+      "margin": -0.0216
+    },
+    {
+      "name": "pair-c-17",
+      "radius": 7.07,
+      "stable": false,
+      "margin": 0.0004
+    },
+    {
+      "name": "pair-d-04",
+      "radius": 0.85,
+      "stable": false,
+      "margin": 0.0644
+    },
+    {
+      "name": "pair-d-04",
+      "radius": 0.85,
+      "stable": false,
+      "margin": 0.0181
+    },
+    {
+      "name": "pair-d-04",
+      "radius": 2.4,
+      "stable": false,
+      "margin": -0.0206
+    },
+    {
+      "name": "pair-d-04",
+      "radius": 2.4,
+      "stable": false,
+      "margin": 0.0499
+    },
+    {
+      "name": "pair-d-04",
+      "radius": 7.07,
+      "stable": false,
+      "margin": -0.0662
+    },
+    {
+      "name": "pair-d-04",
+      "radius": 7.07,
+      "stable": false,
+      "margin": -0.0105
+    },
+    {
+      "name": "pair-d-07",
+      "radius": 0.85,
+      "stable": false,
+      "margin": 0.2066
+    },
+    {
+      "name": "pair-d-07",
+      "radius": 0.85,
+      "stable": false,
+      "margin": 0.2037
+    },
+    {
+      "name": "pair-d-07",
+      "radius": 2.4,
+      "stable": false,
+      "margin": 0.0494
+    },
+    {
+      "name": "pair-d-07",
+      "radius": 2.4,
+      "stable": false,
+      "margin": 0.031
+    },
+    {
+      "name": "pair-d-07",
+      "radius": 7.07,
+      "stable": false,
+      "margin": -0.0505
+    },
+    {
+      "name": "pair-d-07",
+      "radius": 7.07,
+      "stable": false,
+      "margin": -0.0669
+    }
+  ],
+  "passed": 10,
+  "limits": "Replay of candidates available in prior responses. Adds no retrieval or runtime claims.",
+  "new": 9
+}

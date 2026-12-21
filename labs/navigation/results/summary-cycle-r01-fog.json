@@ -1,0 +1,54 @@
+{
+  "result": "timeout",
+  "distance": 0,
+  "firstExactSec": null,
+  "firstMovementSec": null,
+  "goalErrorM": 0,
+  "turns": 67,
+  "blocked": 0,
+  "area": "r01",
+  "weather": "fog",
+  "total": 771,
+  "positions": 0,
+  "worst": null,
+  "planned": 121.12,
+  "stops": [
+    [
+      -2901.5,
+      2521.5,
+      8.625
+    ],
+    [
+      -2901.5,
+      2537.5,
+      8.625
+    ],
+    [
+      -2922.5,
+      2537.5,
+      8.54638671875
+    ],
+    [
+      -2927.5,
+      2522.5,
+      8.611051559448242
+    ],
+    [
+      -2929.5,
+      2521.5,
+      8.625
+    ],
+    [
+      -2901.5,
+      2521.5,
+      8.625
+    ]
+  ],
+  "counts": {
+    "position_unknown": 771
+  },
+  "sources": {
+    "-": 771
+  },
+  "trace": []
+}

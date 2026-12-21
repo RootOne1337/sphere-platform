@@ -1,0 +1,89 @@
+{
+  "expected": 1.4,
+  "shot": "9f6acefa962e4c22f6f61f6a0c08fa57de3ca2d95acc58e1280819dcc33cb8d6",
+  "results": [
+    {
+      "input": 0.0,
+      "ok": false,
+      "estimated": [
+        -127.80093592649969,
+        31.17472626635819,
+        12.6171
+      ],
+      "update": null,
+      "error": null
+    },
+    {
+      "input": 0.6,
+      "ok": false,
+      "estimated": [
+        -127.80093592649969,
+        31.17472626635819,
+        12.6171
+      ],
+      "update": null,
+      "error": null
+    },
+    {
+      "input": 1.4,
+      "ok": true,
+      "estimated": [
+        -128.0153760684497,
+        29.653361673356223,
+        12.661000000000001
+      ],
+      "update": {
+        "accepted": true,
+        "points": 299,
+        "ratio": 0.9061,
+        "duration": 0.1663,
+        "wide": true,
+        "stepCheck": 1.4,
+        "recovery": "motion",
+        "levels": 2
+      },
+      "error": 0.0113
+    },
+    {
+      "input": 1.65,
+      "ok": true,
+      "estimated": [
+        -128.00796169523505,
+        29.65118341902073,
+        12.6637
+      ],
+      "update": {
+        "accepted": true,
+        "points": 337,
+        "ratio": 0.9284,
+        "duration": 0.1553,
+        "wide": true,
+        "stepCheck": 1.65,
+        "recovery": "motion",
+        "levels": 3
+      },
+      "error": 0.0166
+    },
+    {
+      "input": 1.26,
+      "ok": true,
+      "estimated": [
+        -128.0100006188782,
+        29.6517548923157,
+        12.6635
+      ],
+      "update": {
+        "accepted": true,
+        "points": 328,
+        "ratio": 0.8986,
+        "duration": 0.2914,
+        "wide": true,
+        "stepCheck": 1.46,
+        "recovery": "motion",
+        "levels": 3
+      },
+      "error": 0.015
+    }
+  ],
+  "limit": "Local re-acquisition only. One frame and a previous measured position."
+}

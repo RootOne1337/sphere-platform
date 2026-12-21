@@ -1,0 +1,589 @@
+{
+  "count": 21,
+  "able": 8,
+  "confirmed": 7,
+  "timely": 7,
+  "warmUp": 19.6054,
+  "step": 0.27,
+  "latest": 6.9,
+  "target": 86.0,
+  "observations": [
+    {
+      "index": 0,
+      "source": "8f3ff5a657e445bc712fef5d57a73b701e6ac6b2f73416fc0915f8398a4b52c5",
+      "scanned": 24,
+      "last": 6.643,
+      "ready": 6.9,
+      "busy": 0.51,
+      "segments": 1,
+      "peak": 0.0762,
+      "frames": [],
+      "times": [],
+      "reason": "short turn",
+      "confirmed": false,
+      "timely": false
+    },
+    {
+      "index": 1,
+      "source": "953558f92f7765caaa7d21489d0aaa342bb40e5e6f9c18c9425d5081502cdc16",
+      "scanned": 17,
+      "last": 4.544,
+      "ready": 4.5661,
+      "busy": 0.3445,
+      "segments": 1,
+      "peak": 101.1283,
+      "frames": [
+        56,
+        69,
+        75,
+        102,
+        119,
+        128
+      ],
+      "times": [
+        1.974,
+        2.525,
+        2.825,
+        3.678,
+        4.252,
+        4.544
+      ],
+      "confirmed": true,
+      "timely": true,
+      "coverage": 100.3925,
+      "calibration": 0.0895,
+      "map": 3.2688,
+      "fix": {
+        "cameraXYZ": [
+          1807.325,
+          2444.8042,
+          16.4978
+        ],
+        "frames": [
+          2,
+          4,
+          5
+        ],
+        "spanDeg": 67.4961,
+        "diameter": 0.0245,
+        "verification": "objects and bearings",
+        "instances": 5,
+        "families": 4,
+        "points": 109
+      },
+      "elapsed": 7.9244
+    },
+    {
+      "index": 2,
+      "source": "c7f35dfa596763139d5f77ee48b99b07f917e767498c77d3a0e6c5b8b7e1ffbc",
+      "scanned": 25,
+      "last": 6.844,
+      "ready": 6.9,
+      "busy": 0.5214,
+      "segments": 1,
+      "peak": 34.1567,
+      "frames": [],
+      "times": [],
+      "reason": "short turn",
+      "confirmed": false,
+      "timely": false
+    },
+    {
+      "index": 3,
+      "source": "ec867525517a7573c47b341ce895249eccf75a5cb77188bf01890716a0c40b8b",
+      "scanned": 20,
+      "last": 6.609,
+      "ready": 6.6301,
+      "busy": 0.4213,
+      "segments": 2,
+      "peak": 64.0303,
+      "frames": [
+        93,
+        113,
+        122,
+        129,
+        156,
+        165
+      ],
+      "times": [
+        4.316,
+        4.917,
+        5.21,
+        5.486,
+        6.325,
+        6.609
+      ],
+      "confirmed": true,
+      "timely": true,
+      "coverage": 66.6918,
+      "calibration": 0.0859,
+      "map": 1.5485,
+      "fix": {
+        "cameraXYZ": [
+          -2929.7089,
+          2375.2374,
+          10.2282
+        ],
+        "frames": [
+          0,
+          2,
+          4
+        ],
+        "spanDeg": 65.5689,
+        "diameter": 0.0327
+      },
+      "elapsed": 8.2645
+    },
+    {
+      "index": 4,
+      "source": "94f89bba3a04922c774d387b42f12e52e90c009d4d241df359a52b0257ef2e4d",
+      "scanned": 25,
+      "last": 6.882,
+      "ready": 6.9031,
+      "busy": 0.5334,
+      "segments": 1,
+      "peak": 33.5349,
+      "frames": [],
+      "times": [],
+      "reason": "short turn",
+      "confirmed": false,
+      "timely": false
+    },
+    {
+      "index": 5,
+      "source": "f424158d7fb47638f8e1c60cc6a23843c462a8849f5e1e42488ef54bf235c4a1",
+      "scanned": 22,
+      "last": 6.015,
+      "ready": 6.0349,
+      "busy": 0.4344,
+      "segments": 1,
+      "peak": 75.5748,
+      "frames": [
+        0,
+        93,
+        101,
+        110,
+        127,
+        135,
+        152
+      ],
+      "times": [
+        0.0,
+        3.133,
+        3.442,
+        3.734,
+        4.315,
+        4.587,
+        5.151
+      ],
+      "confirmed": true,
+      "timely": true,
+      "coverage": 74.9601,
+      "calibration": 0.104,
+      "map": 3.1183,
+      "fix": {
+        "cameraXYZ": [
+          1806.291,
+          2447.3646,
+          16.6119
+        ],
+        "frames": [
+          1,
+          3,
+          5
+        ],
+        "spanDeg": 65.5751,
+        "diameter": 0.0222
+      },
+      "elapsed": 9.2572
+    },
+    {
+      "index": 6,
+      "source": "b0c1ebc2041def469fbc47311d803cfc08c574acd377a8aaca877d83da445a81",
+      "scanned": 22,
+      "last": 6.048,
+      "ready": 6.0667,
+      "busy": 0.4242,
+      "segments": 1,
+      "peak": 95.3956,
+      "frames": [
+        7,
+        37,
+        84,
+        113,
+        121,
+        176,
+        183
+      ],
+      "times": [
+        0.271,
+        1.168,
+        2.869,
+        3.744,
+        4.035,
+        5.757,
+        6.048
+      ],
+      "confirmed": true,
+      "timely": true,
+      "coverage": 94.6802,
+      "calibration": 0.0986,
+      "map": 3.1042,
+      "fix": {
+        "cameraXYZ": [
+          1807.3258,
+          2444.8037,
+          16.4983
+        ],
+        "frames": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "spanDeg": 94.9667,
+        "diameter": 0.0146
+      },
+      "elapsed": 9.2695
+    },
+    {
+      "index": 7,
+      "source": "a0b1d8b46ce600d7b143e022970811255dda72130ea0bfb3ad821e8c957897ec",
+      "scanned": 19,
+      "last": 5.196,
+      "ready": 5.2185,
+      "busy": 0.3816,
+      "segments": 1,
+      "peak": 64.9764,
+      "frames": [
+        57,
+        82,
+        99,
+        116,
+        122,
+        129
+      ],
+      "times": [
+        1.69,
+        2.546,
+        3.111,
+        3.744,
+        4.041,
+        4.347
+      ],
+      "confirmed": true,
+      "timely": true,
+      "coverage": 68.0732,
+      "calibration": 0.0811,
+      "map": 1.601,
+      "fix": {
+        "cameraXYZ": [
+          -2929.6782,
+          2375.2455,
+          10.2325
+        ],
+        "frames": [
+          0,
+          2,
+          5
+        ],
+        "spanDeg": 67.5976,
+        "diameter": 0.0392,
+        "verification": "objects and bearings",
+        "instances": 5,
+        "families": 5,
+        "points": 180
+      },
+      "elapsed": 6.9006
+    },
+    {
+      "index": 8,
+      "source": "ab410da13ae71f6ae9d44b64b84ee5769e2de176735c01ff6d6add06550df455",
+      "scanned": 25,
+      "last": 6.823,
+      "ready": 6.9,
+      "busy": 0.5244,
+      "segments": 3,
+      "peak": 2.3519,
+      "frames": [],
+      "times": [],
+      "reason": "short turn",
+      "confirmed": false,
+      "timely": false
+    },
+    {
+      "index": 9,
+      "source": "1ab97e8261575b31b1494ff7dd908998c300b673ed408f6e1e291aca5aa2d335",
+      "scanned": 22,
+      "last": 6.779,
+      "ready": 6.9,
+      "busy": 0.4555,
+      "segments": 1,
+      "peak": 0.6251,
+      "frames": [],
+      "times": [],
+      "reason": "short turn",
+      "confirmed": false,
+      "timely": false
+    },
+    {
+      "index": 10,
+      "source": "297d7ec14039e7c6dc5a3fa1c9295f66a602f8bc1b9e73be85957857b23d5ecd",
+      "scanned": 24,
+      "last": 6.717,
+      "ready": 6.9,
+      "busy": 0.4737,
+      "segments": 2,
+      "peak": 3.0151,
+      "frames": [],
+      "times": [],
+      "reason": "short turn",
+      "confirmed": false,
+      "timely": false
+    },
+    {
+      "index": 11,
+      "source": "1ad76c4b3a14a09ea03f939b4e3bf517320e3121dcb9198df94fcd43cb27b88f",
+      "scanned": 24,
+      "last": 6.767,
+      "ready": 6.9,
+      "busy": 0.4931,
+      "segments": 4,
+      "peak": 0.1374,
+      "frames": [],
+      "times": [],
+      "reason": "short turn",
+      "confirmed": false,
+      "timely": false
+    },
+    {
+      "index": 12,
+      "source": "f5d374665bda2150fb69f512c3377f3f478c6abc19471b96935fedc19c7ad945",
+      "scanned": 24,
+      "last": 6.652,
+      "ready": 6.9,
+      "busy": 0.4922,
+      "segments": 4,
+      "peak": 0.6966,
+      "frames": [],
+      "times": [],
+      "reason": "short turn",
+      "confirmed": false,
+      "timely": false
+    },
+    {
+      "index": 13,
+      "source": "96afbd03ac7bfbe49d4c22970c7cbb2d2d061550162e67aa9d6fa020a94cbc68",
+      "scanned": 24,
+      "last": 6.677,
+      "ready": 6.9,
+      "busy": 0.4973,
+      "segments": 2,
+      "peak": 1.2791,
+      "frames": [],
+      "times": [],
+      "reason": "short turn",
+      "confirmed": false,
+      "timely": false
+    },
+    {
+      "index": 14,
+      "source": "d40ad79991813a380b604311100ba520db3e01b84613e8a341fdcc3797a1de26",
+      "scanned": 24,
+      "last": 6.83,
+      "ready": 6.9,
+      "busy": 0.4098,
+      "segments": 2,
+      "peak": 37.479,
+      "frames": [],
+      "times": [],
+      "reason": "short turn",
+      "confirmed": false,
+      "timely": false
+    },
+    {
+      "index": 15,
+      "source": "aee0a95718ce30e209fda4b45b2ba263c1474eb32d82f0b8e8201beaf4f2e5e9",
+      "scanned": 25,
+      "last": 6.891,
+      "ready": 6.9099,
+      "busy": 0.54,
+      "segments": 7,
+      "peak": 1.8983,
+      "frames": [],
+      "times": [],
+      "reason": "short turn",
+      "confirmed": false,
+      "timely": false
+    },
+    {
+      "index": 16,
+      "source": "6041237e864145bcc4938ccdfd31d679f2e9aee3149d2bd4abb788454fce384a",
+      "scanned": 15,
+      "last": 4.091,
+      "ready": 4.1114,
+      "busy": 0.2964,
+      "segments": 1,
+      "peak": 96.949,
+      "frames": [
+        57,
+        67,
+        77,
+        96,
+        104,
+        113,
+        130
+      ],
+      "times": [
+        1.766,
+        2.045,
+        2.344,
+        2.939,
+        3.21,
+        3.499,
+        4.091
+      ],
+      "confirmed": true,
+      "timely": true,
+      "coverage": 100.9022,
+      "calibration": 0.0997,
+      "map": 1.7804,
+      "fix": {
+        "cameraXYZ": [
+          -2889.2768,
+          2393.763,
+          10.2313
+        ],
+        "frames": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "spanDeg": 99.9511,
+        "diameter": 0.0332,
+        "verification": "objects and bearings",
+        "instances": 3,
+        "families": 3,
+        "points": 46
+      },
+      "elapsed": 5.9915
+    },
+    {
+      "index": 17,
+      "source": "0670eff71df0565c5b57f08d40d433c5ba272d8bbbf2582bcf141c420c4f8e8d",
+      "scanned": 25,
+      "last": 6.877,
+      "ready": 6.9,
+      "busy": 0.4932,
+      "segments": 1,
+      "peak": 0.0137,
+      "frames": [],
+      "times": [],
+      "reason": "short turn",
+      "confirmed": false,
+      "timely": false
+    },
+    {
+      "index": 18,
+      "source": "22b91517bd84e5c096f4d6fdecbadb5f1310eba61fbfdb994c0ec14c46adb6a4",
+      "scanned": 19,
+      "last": 5.247,
+      "ready": 5.2653,
+      "busy": 0.3666,
+      "segments": 2,
+      "peak": 64.9981,
+      "frames": [
+        69,
+        89,
+        98,
+        106,
+        113,
+        134
+      ],
+      "times": [
+        2.11,
+        2.707,
+        2.99,
+        3.272,
+        3.573,
+        4.396
+      ],
+      "confirmed": false,
+      "timely": false,
+      "coverage": 67.8721,
+      "calibration": 0.0837,
+      "map": 4.7557,
+      "fix": null,
+      "elapsed": 10.1047,
+      "reason": "unconfirmed"
+    },
+    {
+      "index": 19,
+      "source": "dd090f15769711016ff4306d70a75e960e2b143589db06a41e6cf27f36282912",
+      "scanned": 22,
+      "last": 6.056,
+      "ready": 6.0745,
+      "busy": 0.4273,
+      "segments": 2,
+      "peak": 100.9684,
+      "frames": [
+        81,
+        108,
+        117,
+        126,
+        143,
+        166,
+        185
+      ],
+      "times": [
+        2.599,
+        3.47,
+        3.741,
+        4.02,
+        4.574,
+        5.449,
+        6.056
+      ],
+      "confirmed": true,
+      "timely": true,
+      "coverage": 103.9698,
+      "calibration": 0.0887,
+      "map": 1.7417,
+      "fix": {
+        "cameraXYZ": [
+          -2889.2878,
+          2393.7609,
+          10.2317
+        ],
+        "frames": [
+          0,
+          3,
+          4,
+          6
+        ],
+        "spanDeg": 103.2536,
+        "diameter": 0.0197
+      },
+      "elapsed": 7.9049
+    },
+    {
+      "index": 20,
+      "source": "d09ca58b00e0b3e72b1145d04fcdb58e0ee2f6303b2473d700d421dfe88d6d9b",
+      "scanned": 24,
+      "last": 6.866,
+      "ready": 6.9,
+      "busy": 0.4699,
+      "segments": 9,
+      "peak": 0.17,
+      "frames": [],
+      "times": [],
+      "reason": "short turn",
+      "confirmed": false,
+      "timely": false
+    }
+  ],
+  "evidence": "d490779d961a496b9f05b49dace1aab1debc78d0886adaa17cc2623b021b8abb",
+  "permitMotion": false,
+  "scope": "Original Android recordings, ordered replay. Media time plus serial decode, optical motion, calibration, full-map search and independent verification. Preload excluded. No ground truth from the server. No coordinate list or archive poses passed to localization."
+}

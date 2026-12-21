@@ -1,0 +1,80 @@
+{
+  "id": "delivery-u",
+  "trace": "8fb77a466aebf64c30a617e3f968269dd7f9462660afa4ad8b588a1ee3558ecc",
+  "metres": 1048.8409,
+  "graph": {
+    "frames": 4126,
+    "observedTurns": [
+      {
+        "m": 36.0583,
+        "deg": 89.6306,
+        "net": 95.3304,
+        "headingOK": true,
+        "speed": 3.7488,
+        "time": 11.3018,
+        "clearance": 2.0694,
+        "steerCorrect": 0.5484
+      },
+      {
+        "m": 262.6871,
+        "deg": -89.4723,
+        "net": -101.6227,
+        "headingOK": true,
+        "speed": 3.941,
+        "time": 49.5113,
+        "clearance": 1.8232,
+        "steerCorrect": 0.6889
+      },
+      {
+        "m": 331.0011,
+        "deg": 83.8444,
+        "net": 82.8337,
+        "headingOK": true,
+        "speed": 3.8134,
+        "time": 60.4702,
+        "clearance": 1.0765,
+        "steerCorrect": 0.537
+      }
+    ],
+    "probePoints": 28882,
+    "axis": {
+      "min": 1.6057,
+      "p50": 7.5546,
+      "p90": 7.7918,
+      "p95": 7.8538,
+      "p99": 7.9045,
+      "max": 7.9532
+    },
+    "body": {
+      "min": 0.9752,
+      "p50": 7.0627,
+      "p90": 7.3012,
+      "p95": 7.3711,
+      "p99": 7.4297,
+      "max": 7.4425
+    },
+    "negative": 0.0,
+    "bodyOverlap": 0.0,
+    "outsideJunction": 0.0,
+    "span": 47.7681,
+    "unexpectedDirection": []
+  },
+  "centrePaint": {
+    "fullySeen": 687.129,
+    "partlySeen": 10.1493,
+    "none": 351.5626,
+    "overlap": 0.0,
+    "minimum": {
+      "metres": 1.2765,
+      "t": 63.8462,
+      "chainage": 298.6052,
+      "lane": 331.0011,
+      "allMarkersVisible": true
+    }
+  },
+  "envelope": [
+    0.9394,
+    1.9356
+  ],
+  "limitations": "Engine observer only. Driver centre, approximate rectangular scooter footprint without lean. Graph axis and measured centre paint peaks are distinct. Line width, slip, dynamic traffic and lane legality are not verified."
+}

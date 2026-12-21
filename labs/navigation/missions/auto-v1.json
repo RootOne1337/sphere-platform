@@ -1,0 +1,20 @@
+[
+  {
+    "name": "delivery-near",
+    "mode": "auto",
+    "site": 38,
+    "go": [
+      [
+        -2396.2311105353983,
+        267.6318972635505,
+        22.5
+      ]
+    ]
+  },
+  {
+    "name": "delivery-far",
+    "mode": "auto",
+    "site": 9,
+    "registered": true
+  }
+]

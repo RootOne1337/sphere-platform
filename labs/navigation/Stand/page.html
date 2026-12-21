@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sphere · Проверка навигации</title>
+<style>
+*{box-sizing:border-box}body{max-width:1160px;margin:0 auto;padding:24px clamp(14px,4vw,48px) 60px;background:#0d171c;color:#eaf1f3;font:16px/1.53 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+a,.ok,b{color:#8fe0cc}a{text-underline-offset:4px}small,p{color:#b4c6cc}p{margin:8px 0 16px;max-width:82ch}
+header,nav,.legend{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+header{border-bottom:1px solid #26404a;padding-bottom:15px}header b{font-size:13px;letter-spacing:.13em}
+h1{font-size:clamp(29px,4vw,45px);line-height:1.15;letter-spacing:-.03em;margin:28px 0 10px}
+h2{font-size:25px;margin:26px 0 10px}.warn{color:#ffc792}nav{justify-content:flex-start;gap:7px;margin:0 0 14px}
+button{color:#eaf1f3;background:#162932;border:1px solid #39515c;padding:7px 16px;border-radius:20px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{color:#102421;background:#a4ebd7;border-color:#a4ebd7}
+figure{margin:0;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:12px;--x:41%}
+figure img,figure input{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0}#after{clip-path:inset(0 0 0 var(--x))}
+figure input{opacity:0;cursor:ew-resize;z-index:3;touch-action:pan-y}figure:focus-within{outline:2px solid #91e2c6;outline-offset:3px}
+#split{position:absolute;background:white;width:2px;inset:0 auto 0 var(--x);box-shadow:0 0 5px #0007}
+#split:after{content:"↔";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:24px;background:white;color:#101f23;padding:4px 11px;font-size:22px}
+.tag{position:absolute;top:14px;left:14px;background:#071317d9;padding:5px 12px;border-radius:5px;font-weight:600;font-size:14px}#right{left:auto;right:14px}
+.table{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:right;border-bottom:1px solid #2c414a;padding:10px}
+th{font-size:14px;font-weight:500;color:#a8bdc6}td:first-child,th:first-child{text-align:left}
+details{margin-top:16px}summary{cursor:pointer;color:#a4ebd7}
+svg{display:block;background:#142832;border:1px solid #2c414a;border-radius:12px;width:100%}#time{width:100%;accent-color:#96ebcd}
+.legend{font-size:14px;color:#c7d7de;gap:6px;margin:8px 0}#tele{color:#cee5eb}footer{margin-top:28px}
+</style>
+<header><b>SPHERE　/　0.3.1　/　19.12.2026</b><a href="http://127.0.0.1:8937/?detail=320">Открыть стенд ↗</a></header>
+<h1>Откуда взялись «горы»</h1>
+<p>Парк и площадь · Одинаковая камера, освещение и дистанция загрузки. Три точки сетки горизонта попали на крыши двух домов. Слева исходный слой, справа локальная поправка высот.</p>
+<nav><button data-id="fog">Дымка</button><button data-id="day">День</button><button data-id="night">Ночь</button><button data-id="mobile-slot">Срез клиента</button></nav>
+<figure><img id="before" alt="Исходный рельеф"><img id="after" alt="Исправленный рельеф"><div id="split"></div>
+<span id="left" class="tag">До</span><span id="right" class="tag">После</span>
+<input id="shade" type="range" min="0" max="100" value="41" aria-label="Доля исходного кадра"></figure>
+<div class="legend"><span>Перетащите границу через левую часть кадра.</span><a id="zoom" href="Stand/Tracking/fog-fixed.jpg">Открыть исправленный кадр</a></div>
+<h2>К метке на другой стороне парка</h2>
+<p>85,01 м по прямой. Маршрут идёт вдоль ограды и поворачивает у площади. На схеме последняя попытка, длительность {{RANGE}} с.</p>
+<svg viewBox="0 0 825 397" aria-label="Траектория персонажа и оценки навигатора">
+<defs><pattern id="grid" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M46 0 H0 V46" stroke="#264149" fill="none"/></pattern></defs>
+<rect width="100%" height="100%" fill="url(#grid)"/><polyline id="route" fill="none" stroke="#95e4cf" stroke-width="4"/><g id="dots" fill="#ffb766"></g>
+<circle cx="52.1" cy="58.7" r="9" stroke="#ffe0a2" stroke-width="3" fill="none"/>
+<g fill="#eaf1f3" font-size="16"><text x="35" y="33">Цель</text><text x="741" y="390">Старт</text>
+<text x="35" y="370">5 м</text><path d="M33 344 h46" stroke="#eaf1f3" stroke-width="3"/></g>
+<circle id="point" r="8" fill="#fff" stroke="#183735" stroke-width="3"/></svg>
+<input type="range" id="time" min="0" aria-label="Номер кадра по маршруту">
+<div class="legend"><span><b>━ Траектория</b>　<span class="warn">● Оценки по кадрам</span></span><span id="tele"></span></div>
+{{LONG}}
+<p>В последней попытке ошибка превысила метр на {{MISSES}} кадрах с оценкой. Время, контраст и состояние кэша различались. Нельзя приписать всю разницу одному изменению.</p>
+<h2>Четыре прохода к метке в 5,38 м</h2>
+<p>Итоговая сборка выбирает порядок двух методов по яркости. В раскрывающихся таблицах можно сверить результаты предыдущих версий.</p>
+{{FINAL}}
+<details><summary>Предыдущая серия с локальным контрастом</summary>{{RECENT}}</details>
+<details><summary>Предыдущая серия без локального выравнивания контраста</summary>{{CONTROL}}</details>
+<p>Прибытие требует остатка маршрута до 1,35 м и расстояния до метки до 0,9 м. Ошибка p95 рассчитана по кадрам с координатами. Отдельная колонка показывает, сколько таких кадров было из переданных на анализ.</p>
+<footer><a href="README.md">Методика</a>　<a href="control.json">Сводка</a>　<a href="Stand/Tracking/vertical.json">Высоты</a>　<a href="Stand/Tracking/ring-cross.json">Круговой тест</a></footer>
+<script>
+const q=s=>document.querySelector(s), slider=q('#shade'), frames={{TRACK}}, points={{POINTS}};
+function move(){const x=+slider.value;q('figure').style.setProperty('--x',x+'%');q('#left').hidden=x<16;q('#right').hidden=x>84}
+function choose(button){const p='Stand/Tracking/'+button.dataset.id;document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+ q('#before').src=p+'-raw.jpg';q('#after').src=p+'-fixed.jpg';q('#zoom').setAttribute('href',p+'-fixed.jpg');move()}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>choose(b));slider.oninput=move;choose(q('button'));
+const x=p=>(p[0]+248.9)*9.2+52.1,y=p=>(666.6-p[1])*9.2+58.7;
+q('#route').setAttribute('points',frames.map(f=>x(f[1])+','+y(f[1])).join(' '));
+for(let p of points){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r','2.1');c.setAttribute('cx',x(p));c.setAttribute('cy',y(p));q('#dots').append(c)}
+let bar=q('#time');bar.max=frames.length-1;bar.value=bar.max;
+bar.oninput=()=>{const f=frames[bar.value];q('#point').setAttribute('cx',x(f[1]));q('#point').setAttribute('cy',y(f[1]));q('#tele').textContent=f[0].toFixed(2).replace('.',',')+' с　'+(f[2]?'ошибка '+f[2][0].toFixed(2).replace('.',',')+' м':'нет позиции')};bar.oninput();
+</script></html>

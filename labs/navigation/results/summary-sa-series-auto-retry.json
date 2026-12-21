@@ -1,0 +1,69 @@
+{
+  "map": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "drive": true,
+  "flow": true,
+  "requests": [
+    {
+      "name": "delivery-horizon",
+      "mode": "auto",
+      "site": 9,
+      "registered": true,
+      "video": true
+    }
+  ],
+  "engine": "273adf83b3b1b8d3551c58b377b40ed3cf5c74908ad51a980da73834dc3183b2",
+  "rows": [
+    {
+      "name": "delivery-horizon",
+      "mode": "scooter",
+      "site": 9,
+      "hour": 12,
+      "weather": 1,
+      "arrived": false,
+      "planned": true,
+      "automatic": true,
+      "choice": {
+        "chosen": "scooter",
+        "alternatives": {
+          "scooter": {
+            "estimated": 732.0072,
+            "ride": 4333.47,
+            "foot": 20.7232
+          },
+          "walk": {
+            "skipped": "Slower direct estimate",
+            "optimistic": 2829.9562
+          }
+        },
+        "speed": [
+          1.4,
+          6.1
+        ],
+        "transition": 6.8
+      },
+      "reason": "lost camera",
+      "visits": 0,
+      "fix": 7.2314,
+      "ready": 9.0938,
+      "first": 9.1416,
+      "error": 0.0095,
+      "report": "7dcee05ab502e1404a7d0707077f1f91a1df9399bddbe436a571cf50c6777b6d",
+      "wall": 88.4254
+    }
+  ],
+  "exterior": "e17467ecee181d8d25fcae547ecef8b3fcd15031112df5f36ad03939bc3fd41c",
+  "paced": "d9c26698fd35af0124ec5624acc9a2b38c8e90f457cc7386854801a9febbbbae",
+  "limits": "One warm visual map, independent engine launches. Fixtures create the scene only. Command latency excludes engine launch and index setup. Rejections stay in the denominator.",
+  "setup": 19.0208,
+  "index": {
+    "gpuBytes": 7143389438,
+    "cpuGrowthMiB": 3556,
+    "mapLoad": 13.4695,
+    "metreLoad": 7.2924,
+    "stations": 3678365,
+    "patched": 41898,
+    "ready": 14.9375
+  },
+  "complete": true,
+  "seconds": 107.801
+}

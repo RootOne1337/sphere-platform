@@ -1,0 +1,71 @@
+{
+  "map": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "drive": true,
+  "flow": true,
+  "requests": [
+    {
+      "name": "delivery-midnight",
+      "mode": "auto",
+      "site": 14,
+      "registered": true,
+      "video": true,
+      "hour": 23,
+      "weather": 8
+    }
+  ],
+  "engine": "eb618314cda38f2bcff302bebff049d17303da508e0b0e40b071c0128567e250",
+  "rows": [
+    {
+      "name": "delivery-midnight",
+      "mode": "scooter",
+      "site": 14,
+      "hour": 23,
+      "weather": 8,
+      "arrived": false,
+      "planned": true,
+      "automatic": true,
+      "choice": {
+        "chosen": "scooter",
+        "alternatives": {
+          "scooter": {
+            "estimated": 624.642,
+            "ride": 3685.2638,
+            "foot": 19.1805
+          },
+          "walk": {
+            "skipped": "Slower direct estimate",
+            "optimistic": 2175.9184
+          }
+        },
+        "speed": [
+          1.4,
+          6.1
+        ],
+        "transition": 6.8
+      },
+      "reason": "repeated loss",
+      "visits": 0,
+      "fix": 5.8595,
+      "ready": 7.1808,
+      "first": 7.2212,
+      "error": 0.0102,
+      "report": "b02d804c05f6cde9260e20cfc4929aee0390324da8dae2ebfe95e50c78eca87c",
+      "wall": 90.2088
+    }
+  ],
+  "exterior": "e17467ecee181d8d25fcae547ecef8b3fcd15031112df5f36ad03939bc3fd41c",
+  "paced": "d9c26698fd35af0124ec5624acc9a2b38c8e90f457cc7386854801a9febbbbae",
+  "limits": "One warm visual map, independent engine launches. Fixtures create the scene only. Command latency excludes engine launch and index setup. Rejections stay in the denominator.",
+  "setup": 23.1723,
+  "index": {
+    "gpuBytes": 7143389438,
+    "cpuGrowthMiB": 3556,
+    "mapLoad": 17.5886,
+    "metreLoad": 17.1365,
+    "stations": 3678365,
+    "patched": 41898,
+    "ready": 19.0089
+  },
+  "complete": true,
+  "seconds": 113.74
+}

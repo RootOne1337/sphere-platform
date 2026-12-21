@@ -1,0 +1,414 @@
+{
+  "index": "c66b04387bbb52330105f79c5f02f0ec1fbd1204fa8e28d98431443f28398118",
+  "samples": [
+    {
+      "id": "hold-00",
+      "packet": "a20e4b9b494df5ef5bbc65bcd8deb7d83d8f033cb7a86cbcf955f5e00e2446f7",
+      "methods": {
+        "mt1": {
+          "contrast0": {
+            "seconds": 1.7738,
+            "rank": 794
+          },
+          "contrast1": {
+            "seconds": 1.7262,
+            "rank": 41
+          },
+          "contrast2": {
+            "seconds": 1.7213,
+            "rank": 175
+          },
+          "relief0": {
+            "seconds": 1.7215,
+            "rank": null
+          },
+          "long2": {
+            "seconds": 1.4326,
+            "rank": null
+          }
+        },
+        "mt2": {
+          "contrast0": {
+            "seconds": 0.2163,
+            "rank": 391
+          },
+          "contrast1": {
+            "seconds": 0.2122,
+            "rank": 10
+          },
+          "contrast2": {
+            "seconds": 0.2125,
+            "rank": 73
+          },
+          "relief0": {
+            "seconds": 0.2104,
+            "rank": null
+          }
+        }
+      }
+    },
+    {
+      "id": "hold-01",
+      "packet": "fb7f309e8e975dce48ccc91bd120422db08552d49a091f733bb92d85bb1a2d4a",
+      "methods": {
+        "mt1": {
+          "contrast0": {
+            "seconds": 1.6456,
+            "rank": 1
+          },
+          "contrast1": {
+            "seconds": 1.7266,
+            "rank": 1
+          },
+          "contrast2": {
+            "seconds": 1.7264,
+            "rank": 1
+          },
+          "relief0": {
+            "seconds": 1.7165,
+            "rank": 1
+          },
+          "long2": {
+            "seconds": 1.4835,
+            "rank": 1
+          }
+        },
+        "mt2": {
+          "contrast0": {
+            "seconds": 0.2142,
+            "rank": 3
+          },
+          "contrast1": {
+            "seconds": 0.2123,
+            "rank": 2
+          },
+          "contrast2": {
+            "seconds": 0.2156,
+            "rank": 1
+          },
+          "relief0": {
+            "seconds": 0.2136,
+            "rank": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "hold-02",
+      "packet": "07831d1af3911d7248df95f512347f5e31bc2dbf410f65fc3ebf34122c9878d5",
+      "methods": {
+        "mt1": {
+          "contrast0": {
+            "seconds": 1.7229,
+            "rank": null
+          },
+          "contrast1": {
+            "seconds": 1.7185,
+            "rank": null
+          },
+          "contrast2": {
+            "seconds": 1.721,
+            "rank": null
+          },
+          "relief0": {
+            "seconds": 1.7226,
+            "rank": 10
+          },
+          "long2": {
+            "seconds": 1.4824,
+            "rank": null
+          }
+        },
+        "mt2": {
+          "contrast0": {
+            "seconds": 0.2071,
+            "rank": null
+          },
+          "contrast1": {
+            "seconds": 0.2037,
+            "rank": null
+          },
+          "contrast2": {
+            "seconds": 0.2045,
+            "rank": null
+          },
+          "relief0": {
+            "seconds": 0.2034,
+            "rank": 17
+          }
+        }
+      }
+    },
+    {
+      "id": "hold-05",
+      "packet": "f25f7fc88f2200e6340433ec71afb90bee4e14562cc5550ed1750142237c4f89",
+      "methods": {
+        "mt1": {
+          "contrast0": {
+            "seconds": 1.7214,
+            "rank": null
+          },
+          "contrast1": {
+            "seconds": 1.6408,
+            "rank": 2167
+          },
+          "contrast2": {
+            "seconds": 1.7026,
+            "rank": 544
+          },
+          "relief0": {
+            "seconds": 1.7223,
+            "rank": null
+          },
+          "long2": {
+            "seconds": 1.4866,
+            "rank": 40
+          }
+        },
+        "mt2": {
+          "contrast0": {
+            "seconds": 0.2224,
+            "rank": null
+          },
+          "contrast1": {
+            "seconds": 0.2045,
+            "rank": 1785
+          },
+          "contrast2": {
+            "seconds": 0.208,
+            "rank": 575
+          },
+          "relief0": {
+            "seconds": 0.2064,
+            "rank": null
+          }
+        }
+      }
+    },
+    {
+      "id": "hold-13",
+      "packet": "679572bff8ff65dff46be47de507ad53a672bd289d5cdeaec3a127c76c033724",
+      "methods": {
+        "mt1": {
+          "contrast0": {
+            "seconds": 1.7422,
+            "rank": null
+          },
+          "contrast1": {
+            "seconds": 1.7213,
+            "rank": null
+          },
+          "contrast2": {
+            "seconds": 1.6613,
+            "rank": null
+          },
+          "relief0": {
+            "seconds": 1.6213,
+            "rank": null
+          },
+          "long2": {
+            "seconds": 1.3955,
+            "rank": null
+          }
+        },
+        "mt2": {
+          "contrast0": {
+            "seconds": 0.2077,
+            "rank": null
+          },
+          "contrast1": {
+            "seconds": 0.2119,
+            "rank": null
+          },
+          "contrast2": {
+            "seconds": 0.2051,
+            "rank": null
+          },
+          "relief0": {
+            "seconds": 0.2089,
+            "rank": null
+          }
+        }
+      }
+    },
+    {
+      "id": "hold-16",
+      "packet": "50e11c33e72674fb75e661fe0cace8cc02a92f1d2b5b43305ce338409489616f",
+      "methods": {
+        "mt1": {
+          "contrast0": {
+            "seconds": 1.6276,
+            "rank": 309
+          },
+          "contrast1": {
+            "seconds": 1.7122,
+            "rank": 1119
+          },
+          "contrast2": {
+            "seconds": 1.7266,
+            "rank": null
+          },
+          "relief0": {
+            "seconds": 1.7322,
+            "rank": null
+          },
+          "long2": {
+            "seconds": 1.4868,
+            "rank": null
+          }
+        },
+        "mt2": {
+          "contrast0": {
+            "seconds": 0.2261,
+            "rank": 147
+          },
+          "contrast1": {
+            "seconds": 0.208,
+            "rank": 1282
+          },
+          "contrast2": {
+            "seconds": 0.2063,
+            "rank": 3424
+          },
+          "relief0": {
+            "seconds": 0.2086,
+            "rank": null
+          }
+        }
+      }
+    },
+    {
+      "id": "hold-19",
+      "packet": "ec58f08d2c3dc6c082d21ea00d0901f8ca5bf07e739bb53a64dc105ef38fec4f",
+      "methods": {
+        "mt1": {
+          "contrast0": {
+            "seconds": 1.7416,
+            "rank": 1530
+          },
+          "contrast1": {
+            "seconds": 1.6425,
+            "rank": 674
+          },
+          "contrast2": {
+            "seconds": 1.7169,
+            "rank": null
+          },
+          "relief0": {
+            "seconds": 1.7192,
+            "rank": 32
+          },
+          "long2": {
+            "seconds": 1.4834,
+            "rank": null
+          }
+        },
+        "mt2": {
+          "contrast0": {
+            "seconds": 0.2105,
+            "rank": 1104
+          },
+          "contrast1": {
+            "seconds": 0.2108,
+            "rank": 331
+          },
+          "contrast2": {
+            "seconds": 0.2081,
+            "rank": null
+          },
+          "relief0": {
+            "seconds": 0.2108,
+            "rank": 57
+          }
+        }
+      }
+    },
+    {
+      "id": "hold-20",
+      "packet": "95b12980119e21d30177ce6e49b83fed3efbffacea120bc0e2e2a06dbb7f61d6",
+      "methods": {
+        "mt1": {
+          "contrast0": {
+            "seconds": 1.726,
+            "rank": 278
+          },
+          "contrast1": {
+            "seconds": 1.7301,
+            "rank": 262
+          },
+          "contrast2": {
+            "seconds": 1.6411,
+            "rank": 326
+          },
+          "relief0": {
+            "seconds": 1.7076,
+            "rank": 739
+          },
+          "long2": {
+            "seconds": 1.4877,
+            "rank": 332
+          }
+        },
+        "mt2": {
+          "contrast0": {
+            "seconds": 0.2143,
+            "rank": 177
+          },
+          "contrast1": {
+            "seconds": 0.2103,
+            "rank": 230
+          },
+          "contrast2": {
+            "seconds": 0.2131,
+            "rank": 225
+          },
+          "relief0": {
+            "seconds": 0.2144,
+            "rank": 1128
+          }
+        }
+      }
+    }
+  ],
+  "full": {
+    "within600": 7,
+    "seconds": {
+      "min": 1.3955,
+      "p50": 1.7177,
+      "p90": 1.7303,
+      "p95": 1.7416,
+      "p99": 1.7615,
+      "max": 1.7738
+    },
+    "contrast": {
+      "min": 1.6276,
+      "p50": 1.7245,
+      "p90": 1.7517,
+      "p95": 1.7627,
+      "p99": 1.7716,
+      "max": 1.7738
+    }
+  },
+  "folded": {
+    "within600": 7,
+    "seconds": {
+      "min": 0.2034,
+      "p50": 0.2104,
+      "p90": 0.2155,
+      "p95": 0.219,
+      "p99": 0.225,
+      "max": 0.2261
+    },
+    "contrast": {
+      "min": 0.2071,
+      "p50": 0.2142,
+      "p90": 0.2235,
+      "p95": 0.2248,
+      "p99": 0.2258,
+      "max": 0.2261
+    }
+  },
+  "bytes": 5697790457,
+  "startup": 6.5093,
+  "limits": "Eight hard development failures. Rank among metre stations in any separately tested projection. Require 3D error below 3.6 m and heading within 0.115 rad. Measures candidate recall, not verified positions or end-to-end timing."
+}

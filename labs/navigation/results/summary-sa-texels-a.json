@@ -1,0 +1,30 @@
+{
+  "rows": [
+    {
+      "input": "delivery-f",
+      "rays": 197120,
+      "mismatch": 0,
+      "maxDelta": 0,
+      "reference": 0.0613,
+      "fused": 0.0326
+    },
+    {
+      "input": "mix-j",
+      "rays": 197120,
+      "mismatch": 0,
+      "maxDelta": 0,
+      "reference": 0.0704,
+      "fused": 0.0279
+    },
+    {
+      "input": "journey-f",
+      "rays": 197120,
+      "mismatch": 0,
+      "maxDelta": 0,
+      "reference": 0.0813,
+      "fused": 0.0377
+    }
+  ],
+  "code": "189d2af4aa177c4e5c22c0e549d330eb8342563bc354f7520a861eb3a3a1a6f4",
+  "scope": "Day map reference. Single warm run per case. RGB and depth equality on three test bearings."
+}

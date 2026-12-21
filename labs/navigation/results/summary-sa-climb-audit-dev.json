@@ -1,0 +1,235 @@
+{
+  "cases": [
+    {
+      "tag": "af",
+      "digest": "c40cde96ca244643a5b47b578cf7ef05f73072e773d0d5acb548e111c9743076",
+      "windows": 147,
+      "climbs": 0,
+      "road": 711,
+      "flagged": [
+        {
+          "t": 272.2818,
+          "s": 1623.7146,
+          "offset": -0.31656,
+          "support": 0.5376,
+          "nearest": 0.0285
+        }
+      ]
+    },
+    {
+      "tag": "ag",
+      "digest": "6902dd696452fa0122afe7bce74d72e4e7d21a9b9241f52027b6798f315ee0f2",
+      "windows": 480,
+      "climbs": 416,
+      "measured": {
+        "min": 0.2419,
+        "p50": 0.5389,
+        "p90": 0.9865,
+        "p95": 1.1037,
+        "p99": 1.3403,
+        "max": 6.4823
+      },
+      "baseline": {
+        "min": 1.7677,
+        "p50": 7.7111,
+        "p90": 7.9289,
+        "p95": 7.9575,
+        "p99": 7.9915,
+        "max": 8.0081
+      },
+      "revised": {
+        "min": 0.0001,
+        "p50": 0.0711,
+        "p90": 0.1488,
+        "p95": 0.2312,
+        "p99": 0.3971,
+        "max": 5.8001
+      },
+      "road": 1601,
+      "flagged": [
+        {
+          "t": 24.0207,
+          "s": 72.5448,
+          "offset": 0.353,
+          "support": 0.4694,
+          "nearest": 0.0581
+        }
+      ]
+    },
+    {
+      "tag": "ah",
+      "digest": "ca9176b576ed49623b6b95f49cf755a82ee54d3ea4c1dae3ccbaa7f79bf60f71",
+      "windows": 267,
+      "climbs": 236,
+      "measured": {
+        "min": 0.2559,
+        "p50": 0.612,
+        "p90": 0.9159,
+        "p95": 1.1279,
+        "p99": 1.5194,
+        "max": 5.6936
+      },
+      "baseline": {
+        "min": 2.5564,
+        "p50": 7.638,
+        "p90": 7.9046,
+        "p95": 7.9261,
+        "p99": 7.972,
+        "max": 7.9941
+      },
+      "revised": {
+        "min": 0.0006,
+        "p50": 0.0793,
+        "p90": 0.2203,
+        "p95": 0.2871,
+        "p99": 0.6097,
+        "max": 4.7039
+      },
+      "road": 1129,
+      "flagged": [
+        {
+          "t": 36.8909,
+          "s": 141.0458,
+          "offset": -0.594,
+          "support": 0.4453,
+          "nearest": 0.7421
+        },
+        {
+          "t": 115.7881,
+          "s": 637.5364,
+          "offset": 0.647,
+          "support": 0.4354,
+          "nearest": 0.5797
+        },
+        {
+          "t": 136.0037,
+          "s": 739.1242,
+          "offset": 0.67744,
+          "support": 0.4225,
+          "nearest": 0.7301
+        },
+        {
+          "t": 152.1384,
+          "s": 816.4227,
+          "offset": 0.594,
+          "support": 0.4184,
+          "nearest": 0.9358
+        }
+      ]
+    },
+    {
+      "tag": "aa",
+      "digest": "75ea5c117c3807ba35f6fdf9064e183b7436e241b34049d3839e0726c1620216",
+      "windows": 52,
+      "climbs": 0,
+      "road": 0,
+      "flagged": []
+    },
+    {
+      "tag": "ad",
+      "digest": "f2efa5cd018e950f7474d2c05ec2f6aa50b5fc88e43810f8938fe2272a9c3818",
+      "windows": 64,
+      "climbs": 13,
+      "measured": {
+        "min": 1.0831,
+        "p50": 1.2789,
+        "p90": 1.9835,
+        "p95": 2.0352,
+        "p99": 2.061,
+        "max": 2.0675
+      },
+      "baseline": {
+        "min": 6.1825,
+        "p50": 6.9711,
+        "p90": 7.1453,
+        "p95": 7.1586,
+        "p99": 7.1652,
+        "max": 7.1669
+      },
+      "revised": {
+        "min": 0.0213,
+        "p50": 0.1192,
+        "p90": 0.424,
+        "p95": 0.4472,
+        "p99": 0.4603,
+        "max": 0.4636
+      },
+      "road": 0,
+      "flagged": []
+    },
+    {
+      "tag": "ac",
+      "digest": "3bb49c7723fe9fb6b1cb3172c85493d809d45b70dbc82489e53f036687cf1768",
+      "windows": 150,
+      "climbs": 0,
+      "road": 0,
+      "flagged": []
+    },
+    {
+      "tag": "ab",
+      "digest": "0c784a204d2959daeedb27933bd6779b8914ab878ced62dbc1574b2898bd7298",
+      "windows": 83,
+      "climbs": 0,
+      "road": 0,
+      "flagged": []
+    },
+    {
+      "tag": "o",
+      "digest": "2f8d16009bb6cc437541d01389134b7dc562e5c863b585f439dabf8d776b1a38",
+      "windows": 62,
+      "climbs": 0,
+      "road": 0,
+      "flagged": []
+    },
+    {
+      "tag": "p",
+      "digest": "167d617864677ce5a56d406e1e0bfa83e327f4baa777c6cc5fabd96254ee843b",
+      "windows": 0,
+      "climbs": 0,
+      "road": 0,
+      "flagged": []
+    },
+    {
+      "tag": "x",
+      "digest": "d0cca85913cd641689bb03014c5969ab578abce948e4a822f577994680cbd224",
+      "windows": 29,
+      "climbs": 18,
+      "measured": {
+        "min": 0.5562,
+        "p50": 0.8897,
+        "p90": 1.9147,
+        "p95": 1.9688,
+        "p99": 2.0285,
+        "max": 2.0434
+      },
+      "baseline": {
+        "min": 6.2066,
+        "p50": 7.3603,
+        "p90": 7.6548,
+        "p95": 7.6818,
+        "p99": 7.6914,
+        "max": 7.6938
+      },
+      "revised": {
+        "min": 0.0147,
+        "p50": 0.1,
+        "p90": 0.3858,
+        "p95": 0.4923,
+        "p99": 0.6878,
+        "max": 0.7367
+      },
+      "road": 0,
+      "flagged": []
+    },
+    {
+      "tag": "z",
+      "digest": "08a26a61d92e2aeae9574244f6d01233d668c645c023021ef3c126acf5cb1ced",
+      "windows": 51,
+      "climbs": 0,
+      "road": 0,
+      "flagged": []
+    }
+  ],
+  "units": "m/s² for accelerations, m for road displacement",
+  "scope": "Overlapping samples from previous trials. The observer is only used in this audit. Flagged corrections require another visual test."
+}

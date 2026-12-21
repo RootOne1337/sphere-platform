@@ -1,0 +1,568 @@
+{
+  "version": "alpha",
+  "source": "57fa4ccbf94dc169d82f4c8989a1232d6fbb790f266f815394cc5c5cdac2d732",
+  "cases": [
+    {
+      "index": 0,
+      "plan": {
+        "pickup": 0,
+        "goal": 62,
+        "distance": 1249.0084
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 1,
+      "plan": {
+        "pickup": 1,
+        "goal": 128,
+        "distance": 1252.4728
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 2,
+      "plan": {
+        "pickup": 2,
+        "goal": 115,
+        "distance": 1171.4672
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 3,
+      "plan": {
+        "pickup": 3,
+        "goal": 33,
+        "distance": 1296.6048
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 4,
+      "plan": {
+        "pickup": 4,
+        "goal": 71,
+        "distance": 1756.0498
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 5,
+      "plan": {
+        "pickup": 5,
+        "goal": 25,
+        "distance": 1216.3556
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['Not enough distance to change lanes']"
+    },
+    {
+      "index": 6,
+      "plan": {
+        "pickup": 6,
+        "goal": 134,
+        "distance": 1454.2104
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 7,
+      "plan": {
+        "pickup": 7,
+        "goal": 138,
+        "distance": 1135.2471
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 8,
+      "plan": {
+        "pickup": 8,
+        "goal": 84,
+        "distance": 1509.606
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 9,
+      "plan": {
+        "pickup": 9,
+        "goal": 116,
+        "distance": 1104.5712
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 10,
+      "plan": {
+        "pickup": 10,
+        "goal": 34,
+        "distance": 1049.5248
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 11,
+      "plan": {
+        "pickup": 11,
+        "goal": 106,
+        "distance": 1671.7667
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 12,
+      "plan": {
+        "pickup": 12,
+        "goal": 165,
+        "distance": 1215.9365
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 13,
+      "plan": {
+        "pickup": 13,
+        "goal": 134,
+        "distance": 1653.7023
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 14,
+      "plan": {
+        "pickup": 14,
+        "goal": 141,
+        "distance": 1395.8935
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 15,
+      "plan": {
+        "pickup": 15,
+        "goal": 70,
+        "distance": 1713.1131
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 16,
+      "plan": {
+        "pickup": 16,
+        "goal": 74,
+        "distance": 1101.5099
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['Right-hand junction needs a lane connector']"
+    },
+    {
+      "index": 17,
+      "plan": {
+        "pickup": 17,
+        "goal": 117,
+        "distance": 1661.0996
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 18,
+      "plan": {
+        "pickup": 18,
+        "goal": 57,
+        "distance": 1079.954
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['Right-hand junction needs a lane connector']"
+    },
+    {
+      "index": 19,
+      "plan": {
+        "pickup": 19,
+        "goal": 2,
+        "distance": 1098.681
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 20,
+      "plan": {
+        "pickup": 20,
+        "goal": 40,
+        "distance": 1400.5285
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['Right-hand junction needs a lane connector']"
+    },
+    {
+      "index": 21,
+      "plan": {
+        "pickup": 21,
+        "goal": 136,
+        "distance": 1505.1914
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 22,
+      "plan": {
+        "pickup": 22,
+        "goal": 26,
+        "distance": 1131.4293
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 23,
+      "plan": {
+        "pickup": 23,
+        "goal": 25,
+        "distance": 1519.3784
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['Not enough distance to change lanes']"
+    },
+    {
+      "index": 24,
+      "plan": {
+        "pickup": 24,
+        "goal": 116,
+        "distance": 1734.6769
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 25,
+      "plan": {
+        "pickup": 25,
+        "goal": 104,
+        "distance": 1038.5302
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['Right-hand junction needs a lane connector']"
+    },
+    {
+      "index": 26,
+      "plan": {
+        "pickup": 26,
+        "goal": 28,
+        "distance": 1389.0441
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 27,
+      "plan": {
+        "pickup": 27,
+        "goal": 18,
+        "distance": 1534.1161
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 28,
+      "plan": {
+        "pickup": 28,
+        "goal": 145,
+        "distance": 1402.7617
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 29,
+      "plan": {
+        "pickup": 29,
+        "goal": 20,
+        "distance": 1182.8509
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['Right-hand junction needs a lane connector']"
+    },
+    {
+      "index": 30,
+      "plan": {
+        "pickup": 30,
+        "goal": 8,
+        "distance": 1201.8534
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 31,
+      "plan": {
+        "pickup": 31,
+        "goal": 117,
+        "distance": 1711.4538
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 32,
+      "plan": {
+        "pickup": 32,
+        "goal": 38,
+        "distance": 1765.0065
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 33,
+      "plan": {
+        "pickup": 33,
+        "goal": 47,
+        "distance": 1441.1848
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 34,
+      "plan": {
+        "pickup": 34,
+        "goal": 114,
+        "distance": 1151.7597
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 35,
+      "plan": {
+        "pickup": 35,
+        "goal": 70,
+        "distance": 1771.796
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 36,
+      "plan": {
+        "pickup": 36,
+        "goal": 99,
+        "distance": 1568.0611
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 37,
+      "plan": {
+        "pickup": 37,
+        "goal": 106,
+        "distance": 1229.9131
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 38,
+      "plan": {
+        "pickup": 38,
+        "goal": 26,
+        "distance": 1370.9454
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 39,
+      "plan": {
+        "pickup": 39,
+        "goal": 58,
+        "distance": 1423.445
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 40,
+      "plan": {
+        "pickup": 40,
+        "goal": 93,
+        "distance": 1766.6507
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 41,
+      "plan": {
+        "pickup": 41,
+        "goal": 60,
+        "distance": 1463.5792
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 42,
+      "plan": {
+        "pickup": 42,
+        "goal": 150,
+        "distance": 1733.8716
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 43,
+      "plan": {
+        "pickup": 43,
+        "goal": 127,
+        "distance": 1572.3714
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 44,
+      "plan": {
+        "pickup": 44,
+        "goal": 78,
+        "distance": 1450.5259
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 45,
+      "plan": {
+        "pickup": 45,
+        "goal": 116,
+        "distance": 1409.0521
+      },
+      "connected": true,
+      "checked": true,
+      "planning": 0.7408,
+      "metres": 1724.0751,
+      "road": {
+        "graphOverlap": 0.0,
+        "axisOverlap": 0.0,
+        "unknown": 0.0,
+        "unsupported": 0.0,
+        "outerCross": 0.0,
+        "wobble": 13.565,
+        "minimum": 1.1047,
+        "turns": {
+          "left": 1,
+          "right": 3,
+          "absoluteDeg": 515,
+          "maxDeg": 49
+        },
+        "missingOuter": 0.0
+      },
+      "nodes": 122,
+      "approach": 11.8759,
+      "tail": 7.6771
+    },
+    {
+      "index": 46,
+      "plan": {
+        "pickup": 46,
+        "goal": 7,
+        "distance": 1294.6099
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    },
+    {
+      "index": 47,
+      "plan": {
+        "pickup": 47,
+        "goal": 51,
+        "distance": 1102.003
+      },
+      "connected": false,
+      "checked": false,
+      "reason": "No connected road ['No legal turn sequence found']"
+    }
+  ],
+  "links": 25283,
+  "total": 48,
+  "geometry": 1,
+  "checked": 1,
+  "sumMetres": 1724.0751,
+  "planning": {
+    "min": 0.7408,
+    "p50": 0.7408,
+    "p90": 0.7408,
+    "p95": 0.7408,
+    "p99": 0.7408,
+    "max": 0.7408
+  },
+  "limits": "Planning only. Observer tests a rectangular vehicle footprint, static drive support and signed paint. Unmarked road sections remain approximate. No city drive or medium transfer guarantee."
+}

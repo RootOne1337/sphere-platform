@@ -1,0 +1,1164 @@
+{
+  "purpose": "Ablation of alternative evidence only. Selected hard cases, not an accuracy estimate.",
+  "samples": [
+    {
+      "tag": "unseen",
+      "version": "g6",
+      "id": "U027",
+      "distance": 0.002,
+      "degrees": 0.1605,
+      "allowed": true,
+      "context": {
+        "total": 0.5863,
+        "range": [
+          0.7841,
+          0.4208,
+          0.1008
+        ],
+        "sectors": [
+          -0.1116,
+          0.0356,
+          0.1542,
+          0.3248,
+          0.5207,
+          0.7133,
+          0.7697,
+          0.6979,
+          0.6675,
+          0.5932,
+          0.5479,
+          0.5709,
+          0.6093,
+          0.606,
+          null,
+          null
+        ],
+        "counts": [
+          334,
+          1424,
+          2497,
+          3769,
+          4749,
+          5212,
+          5455,
+          5634,
+          5198,
+          4259,
+          2968,
+          1719,
+          1008,
+          279,
+          0,
+          0
+        ],
+        "pixels": 44505,
+        "p10": 0.0712,
+        "views": 14,
+        "positive": 11,
+        "strong": 8,
+        "witnesses": [
+          {
+            "total": 0.52,
+            "pixels": 16799,
+            "votes": 8,
+            "confirmed": 5,
+            "strong": 3
+          },
+          {
+            "total": 0.1553,
+            "pixels": 1724,
+            "votes": 3,
+            "confirmed": 0,
+            "strong": 0
+          },
+          {
+            "total": 0.296,
+            "pixels": 6596,
+            "votes": 8,
+            "confirmed": 3,
+            "strong": 0
+          },
+          {
+            "total": 0.6065,
+            "pixels": 24997,
+            "votes": 14,
+            "confirmed": 11,
+            "strong": 10
+          }
+        ],
+        "seconds": 0.1094,
+        "contour": {
+          "samples": 650,
+          "sectors": 13,
+          "wins": 12,
+          "quadrants": 4,
+          "peak": 3.7899,
+          "p99null": 1.1707,
+          "margin": 3.2372,
+          "vertical": 4.4516,
+          "relief": 152.0,
+          "seconds": 0.1715
+        },
+        "basis": "silhouette"
+      }
+    },
+    {
+      "tag": "unseen",
+      "version": "g6",
+      "id": "U036",
+      "distance": 0.0008,
+      "degrees": 0.0285,
+      "allowed": true,
+      "context": {
+        "total": 0.6664,
+        "range": [
+          0.7049,
+          0.6111,
+          0.6649
+        ],
+        "sectors": [
+          0.6524,
+          0.599,
+          0.7631,
+          0.8301,
+          0.6727,
+          0.1231,
+          -0.1679,
+          0.3237,
+          0.5503,
+          0.6366,
+          0.7123,
+          0.5748,
+          0.6522,
+          0.599,
+          0.7313,
+          0.7017
+        ],
+        "counts": [
+          4743,
+          3918,
+          3743,
+          1261,
+          933,
+          1085,
+          531,
+          853,
+          421,
+          772,
+          2806,
+          3624,
+          3707,
+          3127,
+          4510,
+          5146
+        ],
+        "pixels": 41180,
+        "p10": 0.2234,
+        "views": 16,
+        "positive": 14,
+        "strong": 13,
+        "witnesses": [
+          {
+            "total": 0.6716,
+            "pixels": 12642,
+            "votes": 14,
+            "confirmed": 11,
+            "strong": 9
+          },
+          {
+            "total": 0.6625,
+            "pixels": 5823,
+            "votes": 12,
+            "confirmed": 10,
+            "strong": 10
+          },
+          {
+            "total": 0.6738,
+            "pixels": 12496,
+            "votes": 14,
+            "confirmed": 10,
+            "strong": 9
+          },
+          {
+            "total": 0.6686,
+            "pixels": 27611,
+            "votes": 15,
+            "confirmed": 12,
+            "strong": 12
+          }
+        ],
+        "seconds": 0.1448,
+        "contour": {
+          "samples": 767,
+          "sectors": 15,
+          "wins": 15,
+          "quadrants": 4,
+          "peak": 6.7298,
+          "p99null": 2.3087,
+          "margin": 2.9149,
+          "vertical": 4.8956,
+          "relief": 75.7,
+          "seconds": 0.172
+        },
+        "basis": "silhouette"
+      }
+    },
+    {
+      "tag": "unseen",
+      "version": "g6",
+      "id": "U037",
+      "distance": 0.0022,
+      "degrees": 0.0543,
+      "allowed": true,
+      "context": {
+        "total": 0.6615,
+        "range": [
+          0.7784,
+          0.4389,
+          0.295
+        ],
+        "sectors": [
+          0.8611,
+          0.5702,
+          0.482,
+          0.6503,
+          0.6804,
+          0.0787,
+          null,
+          0.1494,
+          0.7175,
+          0.7839,
+          0.5749,
+          0.5554,
+          0.609,
+          0.6378,
+          0.7084,
+          0.8054
+        ],
+        "counts": [
+          3376,
+          3015,
+          2557,
+          1886,
+          468,
+          100,
+          18,
+          296,
+          909,
+          1785,
+          2822,
+          3511,
+          3688,
+          3718,
+          3661,
+          3509
+        ],
+        "pixels": 35319,
+        "p10": 0.2825,
+        "views": 15,
+        "positive": 13,
+        "strong": 12,
+        "witnesses": [
+          {
+            "total": 0.4388,
+            "pixels": 4840,
+            "votes": 7,
+            "confirmed": 2,
+            "strong": 2
+          },
+          {
+            "total": 0.0437,
+            "pixels": 82,
+            "votes": 0,
+            "confirmed": 0,
+            "strong": 0
+          },
+          {
+            "total": 0.3173,
+            "pixels": 2225,
+            "votes": 6,
+            "confirmed": 1,
+            "strong": 1
+          },
+          {
+            "total": 0.6988,
+            "pixels": 28765,
+            "votes": 15,
+            "confirmed": 13,
+            "strong": 12
+          }
+        ],
+        "seconds": 0.1259,
+        "contour": {
+          "samples": 720,
+          "sectors": 13,
+          "wins": 12,
+          "quadrants": 4,
+          "peak": 3.2903,
+          "p99null": 1.3831,
+          "margin": 2.379,
+          "vertical": 3.5069,
+          "relief": 107.0,
+          "seconds": 0.1772
+        },
+        "basis": "silhouette"
+      }
+    },
+    {
+      "tag": "departures",
+      "version": "g2",
+      "id": "D002",
+      "distance": 149.6462,
+      "degrees": 0.1929,
+      "allowed": false,
+      "context": {
+        "total": 0.6904,
+        "range": [
+          0.7147,
+          0.7179,
+          0.3383
+        ],
+        "sectors": [
+          0.3124,
+          0.3435,
+          0.5553,
+          0.7432,
+          0.6183,
+          0.3329,
+          0.406,
+          0.2952,
+          0.4224,
+          0.7301,
+          0.7808,
+          0.8859,
+          0.9153,
+          0.8784,
+          0.7101,
+          0.5849
+        ],
+        "counts": [
+          2850,
+          2835,
+          2834,
+          2811,
+          2807,
+          2716,
+          2863,
+          2892,
+          4782,
+          5899,
+          6147,
+          6070,
+          6229,
+          6110,
+          5885,
+          4764
+        ],
+        "pixels": 68494,
+        "p10": 0.3227,
+        "views": 16,
+        "positive": 16,
+        "strong": 10,
+        "witnesses": [
+          {
+            "total": 0.8054,
+            "pixels": 25266,
+            "votes": 8,
+            "confirmed": 8,
+            "strong": 7
+          },
+          {
+            "total": 0.1934,
+            "pixels": 1485,
+            "votes": 2,
+            "confirmed": 1,
+            "strong": 0
+          },
+          {
+            "total": 0.5962,
+            "pixels": 5430,
+            "votes": 4,
+            "confirmed": 4,
+            "strong": 3
+          },
+          {
+            "total": 0.5744,
+            "pixels": 42155,
+            "votes": 16,
+            "confirmed": 13,
+            "strong": 9
+          }
+        ],
+        "seconds": 0.0988
+      }
+    },
+    {
+      "tag": "departures",
+      "version": "g6",
+      "id": "D002",
+      "distance": 0.0015,
+      "degrees": 0.0353,
+      "allowed": false,
+      "context": {
+        "total": 0.8693,
+        "range": [
+          0.8806,
+          0.8751,
+          0.7435
+        ],
+        "sectors": [
+          0.7063,
+          0.7486,
+          0.8187,
+          0.8694,
+          0.8556,
+          0.7431,
+          0.7514,
+          0.6988,
+          0.7756,
+          0.9204,
+          0.9372,
+          0.9178,
+          0.9325,
+          0.9405,
+          0.9212,
+          0.7922
+        ],
+        "counts": [
+          2865,
+          2802,
+          2790,
+          2822,
+          2847,
+          2784,
+          2877,
+          2894,
+          4658,
+          5881,
+          6108,
+          6120,
+          6226,
+          5972,
+          5850,
+          4840
+        ],
+        "pixels": 68336,
+        "p10": 0.7247,
+        "views": 16,
+        "positive": 16,
+        "strong": 16,
+        "witnesses": [
+          {
+            "total": 0.925,
+            "pixels": 25094,
+            "votes": 8,
+            "confirmed": 8,
+            "strong": 8
+          },
+          {
+            "total": 0.6638,
+            "pixels": 1489,
+            "votes": 2,
+            "confirmed": 2,
+            "strong": 2
+          },
+          {
+            "total": 0.8274,
+            "pixels": 5326,
+            "votes": 4,
+            "confirmed": 4,
+            "strong": 4
+          },
+          {
+            "total": 0.8169,
+            "pixels": 42155,
+            "votes": 16,
+            "confirmed": 16,
+            "strong": 16
+          }
+        ],
+        "seconds": 0.113,
+        "contour": {
+          "samples": 317,
+          "sectors": 8,
+          "wins": 1,
+          "quadrants": 1,
+          "peak": 4.072,
+          "p99null": 3.3686,
+          "margin": 1.2088,
+          "vertical": 1.9364,
+          "relief": 60.2,
+          "seconds": 0.1281
+        }
+      }
+    },
+    {
+      "tag": "classic",
+      "version": "g2",
+      "id": "W31",
+      "distance": 1880.87,
+      "degrees": 78.9467,
+      "allowed": false,
+      "context": {
+        "total": 0.2773,
+        "range": [
+          0.3896,
+          0.1748,
+          -0.0896
+        ],
+        "sectors": [
+          0.0688,
+          -0.1738,
+          0.1301,
+          0.0663,
+          0.121,
+          0.5244,
+          0.6551,
+          0.3522,
+          0.1529,
+          0.1821,
+          0.2214,
+          0.3274,
+          0.6027,
+          0.6282,
+          0.1244,
+          0.1351
+        ],
+        "counts": [
+          3041,
+          3201,
+          3208,
+          3213,
+          2947,
+          2847,
+          2738,
+          2430,
+          3076,
+          2425,
+          2124,
+          1967,
+          2471,
+          2911,
+          2870,
+          2971
+        ],
+        "pixels": 44440,
+        "p10": 0.0675,
+        "views": 16,
+        "positive": 6,
+        "strong": 3,
+        "witnesses": [
+          {
+            "total": 0.2893,
+            "pixels": 3677,
+            "votes": 11,
+            "confirmed": 6,
+            "strong": 6
+          },
+          {
+            "total": -0.2486,
+            "pixels": 1297,
+            "votes": 6,
+            "confirmed": 0,
+            "strong": 0
+          },
+          {
+            "total": -0.2271,
+            "pixels": 2525,
+            "votes": 8,
+            "confirmed": 0,
+            "strong": 0
+          },
+          {
+            "total": 0.2798,
+            "pixels": 37453,
+            "votes": 16,
+            "confirmed": 4,
+            "strong": 3
+          }
+        ],
+        "seconds": 0.0879
+      }
+    },
+    {
+      "tag": "classic",
+      "version": "g2",
+      "id": "W32",
+      "distance": 2.5322,
+      "degrees": 0.0743,
+      "allowed": false,
+      "context": {
+        "total": 0.4541,
+        "range": [
+          0.5606,
+          0.3045,
+          0.186
+        ],
+        "sectors": [
+          0.5842,
+          0.7134,
+          0.6049,
+          0.2253,
+          0.3466,
+          0.3316,
+          0.312,
+          0.3614,
+          0.2156,
+          0.5172,
+          0.7421,
+          0.5661,
+          0.3647,
+          0.289,
+          0.4042,
+          0.464
+        ],
+        "counts": [
+          2929,
+          3121,
+          3140,
+          3056,
+          2836,
+          2759,
+          2727,
+          2787,
+          2865,
+          3027,
+          3144,
+          3343,
+          3145,
+          3066,
+          2743,
+          2880
+        ],
+        "pixels": 47568,
+        "p10": 0.2571,
+        "views": 16,
+        "positive": 14,
+        "strong": 5,
+        "witnesses": [
+          {
+            "total": 0.3348,
+            "pixels": 2339,
+            "votes": 7,
+            "confirmed": 5,
+            "strong": 1
+          },
+          {
+            "total": 0.1528,
+            "pixels": 1594,
+            "votes": 6,
+            "confirmed": 1,
+            "strong": 0
+          },
+          {
+            "total": 0.1243,
+            "pixels": 1777,
+            "votes": 6,
+            "confirmed": 1,
+            "strong": 0
+          },
+          {
+            "total": 0.472,
+            "pixels": 44545,
+            "votes": 16,
+            "confirmed": 11,
+            "strong": 5
+          }
+        ],
+        "seconds": 0.0912,
+        "contour": {
+          "samples": 386,
+          "sectors": 10,
+          "wins": 9,
+          "quadrants": 4,
+          "peak": 6.8354,
+          "p99null": 4.4195,
+          "margin": 1.5466,
+          "vertical": 3.4193,
+          "relief": 38.0,
+          "seconds": 0.1116
+        }
+      }
+    },
+    {
+      "tag": "classic",
+      "version": "g6",
+      "id": "W32",
+      "distance": 0.0008,
+      "degrees": 0.0094,
+      "allowed": false,
+      "context": {
+        "total": 0.6819,
+        "range": [
+          0.7601,
+          0.4858,
+          0.5945
+        ],
+        "sectors": [
+          0.6791,
+          0.7511,
+          0.7563,
+          0.5083,
+          0.6084,
+          0.6141,
+          0.6603,
+          0.5697,
+          0.5712,
+          0.6959,
+          0.8085,
+          0.7503,
+          0.8345,
+          0.7117,
+          0.6303,
+          0.6539
+        ],
+        "counts": [
+          2899,
+          3203,
+          3131,
+          3012,
+          2799,
+          2729,
+          2695,
+          2834,
+          2853,
+          3022,
+          3112,
+          3319,
+          3168,
+          3034,
+          3035,
+          2787
+        ],
+        "pixels": 47632,
+        "p10": 0.5705,
+        "views": 16,
+        "positive": 16,
+        "strong": 15,
+        "witnesses": [
+          {
+            "total": 0.535,
+            "pixels": 2218,
+            "votes": 7,
+            "confirmed": 5,
+            "strong": 3
+          },
+          {
+            "total": 0.5377,
+            "pixels": 1555,
+            "votes": 6,
+            "confirmed": 5,
+            "strong": 2
+          },
+          {
+            "total": 0.5068,
+            "pixels": 1684,
+            "votes": 6,
+            "confirmed": 5,
+            "strong": 2
+          },
+          {
+            "total": 0.6988,
+            "pixels": 44745,
+            "votes": 16,
+            "confirmed": 16,
+            "strong": 15
+          }
+        ],
+        "seconds": 0.1198,
+        "contour": {
+          "samples": 388,
+          "sectors": 10,
+          "wins": 9,
+          "quadrants": 3,
+          "peak": 7.8712,
+          "p99null": 4.4691,
+          "margin": 1.7612,
+          "vertical": 4.5453,
+          "relief": 35.0,
+          "seconds": 0.1315
+        }
+      }
+    },
+    {
+      "tag": "classic",
+      "version": "g6",
+      "id": "W33",
+      "distance": 0.0012,
+      "degrees": 0.0192,
+      "allowed": true,
+      "context": {
+        "total": 0.5284,
+        "range": [
+          0.4414,
+          0.6016,
+          0.7038
+        ],
+        "sectors": [
+          0.5268,
+          0.5566,
+          0.533,
+          0.5266,
+          0.5444,
+          0.4373,
+          0.531,
+          0.3283,
+          0.6515,
+          0.5934,
+          0.5136,
+          0.509,
+          0.4672,
+          0.5968,
+          0.5054,
+          0.5045
+        ],
+        "counts": [
+          4362,
+          4315,
+          4522,
+          4991,
+          4914,
+          4466,
+          4331,
+          3338,
+          5072,
+          4843,
+          4698,
+          4602,
+          4548,
+          4470,
+          4032,
+          5153
+        ],
+        "pixels": 72657,
+        "p10": 0.4523,
+        "views": 16,
+        "positive": 16,
+        "strong": 4,
+        "witnesses": [
+          {
+            "total": 0.8016,
+            "pixels": 24299,
+            "votes": 16,
+            "confirmed": 16,
+            "strong": 15
+          },
+          {
+            "total": 0.8287,
+            "pixels": 3004,
+            "votes": 6,
+            "confirmed": 6,
+            "strong": 6
+          },
+          {
+            "total": 0.7867,
+            "pixels": 12991,
+            "votes": 15,
+            "confirmed": 15,
+            "strong": 15
+          },
+          {
+            "total": 0.3631,
+            "pixels": 48002,
+            "votes": 16,
+            "confirmed": 13,
+            "strong": 0
+          }
+        ],
+        "seconds": 0.1388,
+        "basis": "elevated_background"
+      }
+    },
+    {
+      "tag": "classic",
+      "version": "g6",
+      "id": "W36",
+      "distance": 0.0008,
+      "degrees": 0.0324,
+      "allowed": true,
+      "context": {
+        "total": 0.5176,
+        "range": [
+          0.389,
+          0.6592,
+          0.7373
+        ],
+        "sectors": [
+          0.5804,
+          0.5922,
+          0.7212,
+          0.6455,
+          0.5984,
+          0.3099,
+          0.3284,
+          0.601,
+          0.3693,
+          0.3607,
+          0.5472,
+          0.4578,
+          0.5126,
+          0.4523,
+          0.598,
+          0.4068
+        ],
+        "counts": [
+          2598,
+          2094,
+          2047,
+          2328,
+          2120,
+          2374,
+          1530,
+          2721,
+          3128,
+          2668,
+          3164,
+          3253,
+          3039,
+          2749,
+          2726,
+          2089
+        ],
+        "pixels": 40628,
+        "p10": 0.3445,
+        "views": 16,
+        "positive": 16,
+        "strong": 7,
+        "witnesses": [
+          {
+            "total": 0.6218,
+            "pixels": 11271,
+            "votes": 16,
+            "confirmed": 16,
+            "strong": 12
+          },
+          {
+            "total": 0.7114,
+            "pixels": 332,
+            "votes": 2,
+            "confirmed": 2,
+            "strong": 2
+          },
+          {
+            "total": 0.6656,
+            "pixels": 3182,
+            "votes": 10,
+            "confirmed": 9,
+            "strong": 6
+          },
+          {
+            "total": 0.4503,
+            "pixels": 26950,
+            "votes": 16,
+            "confirmed": 9,
+            "strong": 5
+          }
+        ],
+        "seconds": 0.1656,
+        "basis": "elevated_background"
+      }
+    },
+    {
+      "tag": "blind-v2",
+      "version": "g6",
+      "id": "W21",
+      "distance": 0.0089,
+      "degrees": 0.014,
+      "allowed": true,
+      "context": {
+        "total": 0.4595,
+        "range": [
+          0.081,
+          0.5404,
+          0.7351
+        ],
+        "sectors": [
+          0.3455,
+          0.3211,
+          0.4058,
+          0.4193,
+          0.7206,
+          0.7141,
+          0.5311,
+          0.6413,
+          0.4575,
+          0.3776,
+          0.4386,
+          0.1353,
+          0.157,
+          0.0763,
+          0.3833,
+          0.4538
+        ],
+        "counts": [
+          3876,
+          2524,
+          1705,
+          1927,
+          3290,
+          2714,
+          2298,
+          1546,
+          1742,
+          3121,
+          3844,
+          2435,
+          2277,
+          2243,
+          2602,
+          3487
+        ],
+        "pixels": 41631,
+        "p10": 0.1462,
+        "views": 16,
+        "positive": 13,
+        "strong": 3,
+        "witnesses": [
+          {
+            "total": 0.6244,
+            "pixels": 15961,
+            "votes": 16,
+            "confirmed": 13,
+            "strong": 10
+          },
+          {
+            "total": 0.7012,
+            "pixels": 8225,
+            "votes": 15,
+            "confirmed": 15,
+            "strong": 11
+          },
+          {
+            "total": 0.6809,
+            "pixels": 13667,
+            "votes": 16,
+            "confirmed": 14,
+            "strong": 12
+          },
+          {
+            "total": 0.2566,
+            "pixels": 23318,
+            "votes": 16,
+            "confirmed": 6,
+            "strong": 2
+          }
+        ],
+        "seconds": 0.1441,
+        "contour": {
+          "samples": 466,
+          "sectors": 13,
+          "wins": 13,
+          "quadrants": 4,
+          "peak": 7.7425,
+          "p99null": 1.9082,
+          "margin": 4.0574,
+          "vertical": 6.53,
+          "relief": 59.0,
+          "seconds": 0.1719
+        },
+        "basis": "silhouette"
+      }
+    },
+    {
+      "tag": "holdout-v3",
+      "version": "g6",
+      "id": "W23",
+      "distance": 0.0234,
+      "degrees": 0.0386,
+      "allowed": true,
+      "context": {
+        "total": 0.4932,
+        "range": [
+          0.2351,
+          0.6398,
+          0.6792
+        ],
+        "sectors": [
+          0.4076,
+          0.4326,
+          0.4739,
+          0.631,
+          0.3848,
+          0.4635,
+          0.6989,
+          0.5286,
+          0.5285,
+          0.2722,
+          0.5141,
+          0.4974,
+          0.4734,
+          0.4993,
+          0.4176,
+          0.4906
+        ],
+        "counts": [
+          1844,
+          2045,
+          1970,
+          2255,
+          2686,
+          2915,
+          2388,
+          2512,
+          2451,
+          2080,
+          2177,
+          2435,
+          1749,
+          1320,
+          1117,
+          1261
+        ],
+        "pixels": 33205,
+        "p10": 0.3962,
+        "views": 16,
+        "positive": 16,
+        "strong": 2,
+        "witnesses": [
+          {
+            "total": 0.4963,
+            "pixels": 2258,
+            "votes": 7,
+            "confirmed": 5,
+            "strong": 2
+          },
+          {
+            "total": 0.5928,
+            "pixels": 1588,
+            "votes": 9,
+            "confirmed": 8,
+            "strong": 5
+          },
+          {
+            "total": 0.5494,
+            "pixels": 2995,
+            "votes": 10,
+            "confirmed": 8,
+            "strong": 5
+          },
+          {
+            "total": 0.4892,
+            "pixels": 30210,
+            "votes": 16,
+            "confirmed": 15,
+            "strong": 3
+          }
+        ],
+        "seconds": 0.1207,
+        "contour": {
+          "samples": 497,
+          "sectors": 13,
+          "wins": 12,
+          "quadrants": 4,
+          "peak": 7.9502,
+          "p99null": 2.9559,
+          "margin": 2.6896,
+          "vertical": 3.9941,
+          "relief": 51.2,
+          "seconds": 0.1147
+        },
+        "basis": "silhouette"
+      }
+    }
+  ]
+}

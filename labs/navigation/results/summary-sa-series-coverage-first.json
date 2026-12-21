@@ -1,0 +1,2120 @@
+{
+  "map": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "drive": false,
+  "requests": [
+    {
+      "name": "delivery-checka",
+      "site": 38,
+      "registered": true,
+      "hour": 12,
+      "weather": 1
+    },
+    {
+      "name": "delivery-checkb",
+      "site": 20,
+      "registered": true,
+      "hour": 19,
+      "weather": 4
+    },
+    {
+      "name": "delivery-checkc",
+      "site": 45,
+      "registered": true,
+      "hour": 23,
+      "weather": 8
+    },
+    {
+      "name": "delivery-checkd",
+      "site": 46,
+      "registered": true,
+      "hour": 7,
+      "weather": 9
+    },
+    {
+      "name": "delivery-checke",
+      "site": 9,
+      "registered": true,
+      "hour": 12,
+      "weather": 1
+    },
+    {
+      "name": "delivery-checkf",
+      "site": 17,
+      "registered": true,
+      "hour": 19,
+      "weather": 4
+    },
+    {
+      "name": "delivery-checkg",
+      "site": 14,
+      "registered": true,
+      "hour": 23,
+      "weather": 8
+    },
+    {
+      "name": "delivery-checkh",
+      "site": 18,
+      "registered": true,
+      "hour": 7,
+      "weather": 9
+    },
+    {
+      "name": "delivery-checki",
+      "site": 0,
+      "registered": true,
+      "hour": 12,
+      "weather": 1
+    },
+    {
+      "name": "delivery-checkj",
+      "site": 12,
+      "registered": true,
+      "hour": 19,
+      "weather": 4
+    },
+    {
+      "name": "delivery-checkk",
+      "site": 22,
+      "registered": true,
+      "hour": 23,
+      "weather": 8
+    },
+    {
+      "name": "delivery-checkl",
+      "site": 29,
+      "registered": true,
+      "hour": 7,
+      "weather": 9
+    },
+    {
+      "name": "delivery-checkm",
+      "site": 30,
+      "registered": true,
+      "hour": 12,
+      "weather": 1
+    },
+    {
+      "name": "delivery-checkn",
+      "site": 26,
+      "registered": true,
+      "hour": 19,
+      "weather": 4
+    },
+    {
+      "name": "delivery-checko",
+      "site": 27,
+      "registered": true,
+      "hour": 23,
+      "weather": 8
+    },
+    {
+      "name": "delivery-checkp",
+      "site": 31,
+      "registered": true,
+      "hour": 7,
+      "weather": 9
+    }
+  ],
+  "engine": "1d534354e032a1ae3763ff81ede28e4c93a5c61dee5edb8eabc7e222f7cd6de0",
+  "rows": [
+    {
+      "name": "delivery-checka",
+      "site": 38,
+      "hour": 12,
+      "weather": 1,
+      "arrived": false,
+      "planned": true,
+      "fix": 6.3162,
+      "ready": 7.5335,
+      "error": 0.0147,
+      "plan": {
+        "name": "delivery-checka",
+        "seed": {
+          "pose": [
+            -2406.9027999999994,
+            265.99270000000007,
+            23.872446820068358,
+            0.15209969754219055,
+            -0.2923153143350474
+          ],
+          "load": 14.8517,
+          "fromFirstFrame": 6.3162,
+          "inliers": 3044,
+          "landmarks": 3678365,
+          "mode": "world",
+          "places": 0,
+          "scan": 3.7058,
+          "calibration": {
+            "method": "cylinders",
+            "count": 22,
+            "edges": 45,
+            "bridged": 0,
+            "lowerBand": false,
+            "coverageGap": 24.7248,
+            "residualDeg": {
+              "min": 0.0003,
+              "p50": 0.0062,
+              "p90": 0.0192,
+              "p95": 0.0223,
+              "p99": 0.0326,
+              "max": 0.0388
+            },
+            "firstSource": 0,
+            "measuredDegrees": [
+              0.0,
+              0.05,
+              -6.92,
+              -23.98,
+              -48.71,
+              -72.2,
+              -81.03,
+              -103.53,
+              -121.13,
+              -138.65,
+              -156.21,
+              -172.24,
+              -195.04,
+              -214.19,
+              -231.63,
+              -249.13,
+              -266.57,
+              -284.08,
+              -306.91,
+              -328.15,
+              -345.69,
+              -358.55
+            ],
+            "seconds": 0.1193,
+            "prepared": 0.1407,
+            "lens": 1
+          },
+          "ratio": 0.9816,
+          "residual": 0.3289,
+          "candidates": 8,
+          "optics": 1,
+          "prepared": 7.4907
+        },
+        "wall": 7.5335,
+        "planned": 2508.8899,
+        "stops": 8,
+        "error": 0.0147,
+        "requested": [
+          [
+            -2482.93,
+            323.44,
+            6.41
+          ],
+          [
+            -2371.62,
+            335.28,
+            19.67
+          ],
+          [
+            -2476.15,
+            271.59,
+            20.35
+          ],
+          [
+            -2664.02,
+            323.13,
+            19.84
+          ],
+          [
+            -2658.52,
+            593.48,
+            19.75
+          ],
+          [
+            -2658.42,
+            860.89,
+            12.98
+          ],
+          [
+            -2605.41,
+            1127.58,
+            8.62
+          ],
+          [
+            -2583.56,
+            1397.11,
+            8.62
+          ],
+          [
+            -2511.723085699365,
+            1635.8968433196787,
+            8.875
+          ]
+        ],
+        "approach": 11.8353,
+        "departure": 7.677,
+        "safety": {
+          "graphOverlap": 0.0,
+          "axisOverlap": 0.0,
+          "unknown": 131.6569,
+          "unsupported": 0.0,
+          "outerCross": 0.0,
+          "wobble": 24.0542,
+          "minimum": 1.2936,
+          "turns": {
+            "left": 3,
+            "right": 8,
+            "absoluteDeg": 1290,
+            "maxDeg": 60
+          },
+          "missingOuter": 0.0
+        }
+      },
+      "wall": 27.3674
+    },
+    {
+      "name": "delivery-checkb",
+      "site": 20,
+      "hour": 19,
+      "weather": 4,
+      "arrived": false,
+      "planned": true,
+      "fix": 7.367,
+      "ready": 7.805,
+      "error": 0.0171,
+      "plan": {
+        "name": "delivery-checkb",
+        "seed": {
+          "pose": [
+            -2897.4199999999996,
+            2603.4967,
+            10.179100190734864,
+            1.5274465366363525,
+            -0.2922153143350474
+          ],
+          "load": 14.8517,
+          "fromFirstFrame": 7.367,
+          "inliers": 3478,
+          "landmarks": 3678365,
+          "mode": "world",
+          "places": 0,
+          "scan": 3.704,
+          "calibration": {
+            "method": "cylinders",
+            "count": 22,
+            "edges": 44,
+            "bridged": 0,
+            "lowerBand": false,
+            "coverageGap": 27.1466,
+            "residualDeg": {
+              "min": 0.0004,
+              "p50": 0.0066,
+              "p90": 0.0239,
+              "p95": 0.0279,
+              "p99": 0.036,
+              "max": 0.0395
+            },
+            "firstSource": 0,
+            "measuredDegrees": [
+              0.0,
+              0.09,
+              -15.15,
+              -23.9,
+              -41.78,
+              -68.93,
+              -86.67,
+              -99.17,
+              -125.63,
+              -139.55,
+              -160.72,
+              -178.29,
+              -195.87,
+              -218.62,
+              -236.12,
+              -253.61,
+              -271.12,
+              -292.23,
+              -306.19,
+              -327.38,
+              -341.31,
+              -358.28
+            ],
+            "seconds": 0.1241,
+            "prepared": 0.1518,
+            "lens": 1
+          },
+          "ratio": 0.9906,
+          "residual": 0.3764,
+          "candidates": 8,
+          "optics": 1,
+          "prepared": 7.7368
+        },
+        "wall": 7.805,
+        "planned": 1547.5147,
+        "stops": 6,
+        "error": 0.0171,
+        "requested": [
+          [
+            -2759.73,
+            2793.58,
+            8.38
+          ],
+          [
+            -2555.54,
+            2863.42,
+            8.38
+          ],
+          [
+            -2352.0,
+            2865.92,
+            8.22
+          ],
+          [
+            -2152.73,
+            2867.54,
+            17.5
+          ],
+          [
+            -1938.45,
+            2887.41,
+            24.71
+          ],
+          [
+            -1730.31,
+            2905.05,
+            19.75
+          ],
+          [
+            -1519.0874883925514,
+            2852.987801765242,
+            8.703470230102539
+          ]
+        ],
+        "approach": 11.8697,
+        "departure": 7.6455,
+        "safety": {
+          "graphOverlap": 0.0,
+          "axisOverlap": 0.0,
+          "unknown": 26.2194,
+          "unsupported": 0.0,
+          "outerCross": 0.0,
+          "wobble": 12.5472,
+          "minimum": 2.3021,
+          "turns": {
+            "left": 0,
+            "right": 2,
+            "absoluteDeg": 427,
+            "maxDeg": 38
+          },
+          "missingOuter": 0.0
+        }
+      },
+      "wall": 21.5355
+    },
+    {
+      "name": "delivery-checkc",
+      "site": 45,
+      "hour": 23,
+      "weather": 8,
+      "arrived": false,
+      "planned": true,
+      "fix": 6.6986,
+      "ready": 7.5945,
+      "error": 0.0139,
+      "plan": {
+        "name": "delivery-checkc",
+        "seed": {
+          "pose": [
+            -1395.2257000000002,
+            -2441.8775,
+            28.441999237060543,
+            1.2992969158172607,
+            -0.2916153143350474
+          ],
+          "load": 14.8517,
+          "fromFirstFrame": 6.6986,
+          "inliers": 5284,
+          "landmarks": 3678365,
+          "mode": "world",
+          "places": 0,
+          "scan": 3.7034,
+          "calibration": {
+            "method": "cylinders",
+            "count": 22,
+            "edges": 46,
+            "bridged": 0,
+            "lowerBand": false,
+            "coverageGap": 26.3794,
+            "residualDeg": {
+              "min": 0.0002,
+              "p50": 0.0045,
+              "p90": 0.0128,
+              "p95": 0.0174,
+              "p99": 0.0217,
+              "max": 0.0225
+            },
+            "firstSource": 0,
+            "measuredDegrees": [
+              0.0,
+              0.03,
+              -15.25,
+              -32.81,
+              -46.8,
+              -68.09,
+              -82.09,
+              -104.68,
+              -125.81,
+              -139.72,
+              -160.91,
+              -173.43,
+              -196.18,
+              -217.29,
+              -234.77,
+              -252.22,
+              -269.72,
+              -287.31,
+              -304.95,
+              -331.33,
+              -340.1,
+              -359.5
+            ],
+            "seconds": 0.1157,
+            "prepared": 0.1362,
+            "lens": 1
+          },
+          "ratio": 0.974,
+          "residual": 0.2846,
+          "candidates": 6,
+          "optics": 1,
+          "prepared": 7.4958
+        },
+        "wall": 7.5945,
+        "planned": 1723.0246,
+        "stops": 10,
+        "error": 0.0139,
+        "requested": [
+          [
+            -1230.11,
+            -2446.92,
+            28.49
+          ],
+          [
+            -1078.36,
+            -2433.31,
+            28.54
+          ],
+          [
+            -961.63,
+            -2355.01,
+            30.13
+          ],
+          [
+            -826.43,
+            -2287.24,
+            36.06
+          ],
+          [
+            -727.87,
+            -2228.19,
+            36.85
+          ],
+          [
+            -708.97,
+            -2065.52,
+            40.12
+          ],
+          [
+            -642.64,
+            -1943.51,
+            40.24
+          ],
+          [
+            -565.28,
+            -1814.99,
+            39.88
+          ],
+          [
+            -494.12,
+            -1683.15,
+            39.88
+          ],
+          [
+            -428.38,
+            -1555.59,
+            35.76
+          ],
+          [
+            -449.48547331677685,
+            -1385.6660466956405,
+            31.125
+          ]
+        ],
+        "approach": 11.8822,
+        "departure": 7.6771,
+        "safety": {
+          "graphOverlap": 0.0,
+          "axisOverlap": 0.0,
+          "unknown": 0.0,
+          "unsupported": 0.0,
+          "outerCross": 0.0,
+          "wobble": 12.7021,
+          "minimum": 1.5455,
+          "turns": {
+            "left": 2,
+            "right": 3,
+            "absoluteDeg": 526,
+            "maxDeg": 41
+          },
+          "missingOuter": 0.0
+        }
+      },
+      "wall": 22.91
+    },
+    {
+      "name": "delivery-checkd",
+      "site": 46,
+      "hour": 7,
+      "weather": 9,
+      "arrived": false,
+      "planned": true,
+      "fix": 5.6777,
+      "ready": 6.4846,
+      "error": 0.012,
+      "plan": {
+        "name": "delivery-checkd",
+        "seed": {
+          "pose": [
+            822.153484375,
+            1091.1120156250001,
+            12.876275447082518,
+            -0.22258416963686165,
+            -0.29261531433504745
+          ],
+          "load": 14.8517,
+          "fromFirstFrame": 5.6777,
+          "inliers": 3167,
+          "landmarks": 3678365,
+          "mode": "world",
+          "places": 0,
+          "scan": 3.7074,
+          "calibration": {
+            "method": "cylinders",
+            "count": 22,
+            "edges": 42,
+            "bridged": 0,
+            "lowerBand": false,
+            "coverageGap": 26.2656,
+            "residualDeg": {
+              "min": 0.0002,
+              "p50": 0.006,
+              "p90": 0.0229,
+              "p95": 0.0257,
+              "p99": 0.0313,
+              "max": 0.0337
+            },
+            "firstSource": 0,
+            "measuredDegrees": [
+              0.0,
+              -0.34,
+              -10.26,
+              -27.81,
+              -45.41,
+              -63.32,
+              -84.57,
+              -102.16,
+              -119.71,
+              -137.25,
+              -154.81,
+              -172.37,
+              -189.95,
+              -216.22,
+              -233.69,
+              -251.2,
+              -265.1,
+              -286.29,
+              -303.9,
+              -326.61,
+              -339.02,
+              -359.29
+            ],
+            "seconds": 0.1164,
+            "prepared": 0.1379,
+            "lens": 1
+          },
+          "ratio": 0.9703,
+          "residual": 0.2571,
+          "candidates": 2,
+          "optics": 1,
+          "prepared": 6.4245
+        },
+        "wall": 6.4846,
+        "planned": 1965.4179,
+        "stops": 8,
+        "error": 0.012,
+        "requested": [
+          [
+            784.55,
+            871.69,
+            11.0
+          ],
+          [
+            711.02,
+            679.92,
+            10.88
+          ],
+          [
+            633.93,
+            478.82,
+            10.99
+          ],
+          [
+            511.71,
+            395.47,
+            11.0
+          ],
+          [
+            314.89,
+            472.56,
+            11.0
+          ],
+          [
+            115.22,
+            550.52,
+            11.0
+          ],
+          [
+            -84.82,
+            582.8,
+            11.0
+          ],
+          [
+            -246.47,
+            659.6,
+            11.0
+          ],
+          [
+            -389.87,
+            671.3125,
+            11.25
+          ]
+        ],
+        "approach": 14.3658,
+        "departure": 8.0622,
+        "safety": {
+          "graphOverlap": 0.0,
+          "axisOverlap": 0.0,
+          "unknown": 471.8371,
+          "unsupported": 0.0,
+          "outerCross": 0.0,
+          "wobble": 12.8084,
+          "minimum": 1.1544,
+          "turns": {
+            "left": 1,
+            "right": 3,
+            "absoluteDeg": 656,
+            "maxDeg": 45
+          },
+          "missingOuter": 0.0
+        }
+      },
+      "wall": 20.3794
+    },
+    {
+      "name": "delivery-checke",
+      "site": 9,
+      "hour": 12,
+      "weather": 1,
+      "arrived": false,
+      "planned": true,
+      "fix": 7.4435,
+      "ready": 9.819,
+      "error": 0.0138,
+      "plan": {
+        "name": "delivery-checke",
+        "seed": {
+          "pose": [
+            -1541.4044,
+            -1335.3209,
+            60.573299237060546,
+            2.689343784713745,
+            -0.2919153143350474
+          ],
+          "load": 14.8517,
+          "fromFirstFrame": 7.4435,
+          "inliers": 3091,
+          "landmarks": 3678365,
+          "mode": "world",
+          "places": 0,
+          "scan": 3.7158,
+          "calibration": {
+            "method": "wide cylinder overlap",
+            "count": 22,
+            "edges": 73,
+            "bridged": 0,
+            "lowerBand": false,
+            "coverageGap": 26.2457,
+            "residualDeg": {
+              "min": 0.0,
+              "p50": 0.0149,
+              "p90": 0.0533,
+              "p95": 0.0606,
+              "p99": 0.075,
+              "max": 0.0902
+            },
+            "firstSource": 0,
+            "measuredDegrees": [
+              0.0,
+              -0.23,
+              -15.18,
+              -27.55,
+              -41.56,
+              -66.06,
+              -87.39,
+              -104.96,
+              -122.49,
+              -140.02,
+              -157.59,
+              -175.17,
+              -192.81,
+              -219.06,
+              -227.77,
+              -250.34,
+              -271.42,
+              -289.06,
+              -306.72,
+              -324.31,
+              -341.86,
+              -359.01
+            ],
+            "seconds": 0.1619,
+            "initialFailure": "Unstable angular overlaps 105.0 0.0004",
+            "prepared": 0.2892,
+            "lens": 1
+          },
+          "ratio": 0.9782,
+          "residual": 0.3101,
+          "candidates": 8,
+          "optics": 1,
+          "prepared": 9.7662
+        },
+        "wall": 9.819,
+        "planned": 4333.47,
+        "stops": 10,
+        "error": 0.0138,
+        "requested": [
+          [
+            -1849.66,
+            -1042.72,
+            48.21
+          ],
+          [
+            -2025.12,
+            -697.66,
+            40.25
+          ],
+          [
+            -2152.75,
+            -341.99,
+            27.91
+          ],
+          [
+            -2390.48,
+            -302.0,
+            28.25
+          ],
+          [
+            -2132.69,
+            -457.01,
+            34.48
+          ],
+          [
+            -1988.17,
+            -801.33,
+            42.92
+          ],
+          [
+            -1824.34,
+            -1158.49,
+            54.42
+          ],
+          [
+            -1519.96,
+            -1380.7,
+            59.49
+          ],
+          [
+            -1145.03,
+            -1482.39,
+            56.12
+          ],
+          [
+            -757.62,
+            -1534.97,
+            41.72
+          ],
+          [
+            -449.48547331677685,
+            -1385.6660466956405,
+            31.125
+          ]
+        ],
+        "approach": 13.0455,
+        "departure": 7.6771,
+        "safety": {
+          "graphOverlap": 0.0,
+          "axisOverlap": 0.0,
+          "unknown": 1910.5342,
+          "unsupported": 0.0,
+          "outerCross": 0.0,
+          "wobble": 24.1125,
+          "minimum": 1.273,
+          "turns": {
+            "left": 8,
+            "right": 7,
+            "absoluteDeg": 1794,
+            "maxDeg": 63
+          },
+          "missingOuter": 0.0
+        }
+      },
+      "wall": 24.1577
+    },
+    {
+      "name": "delivery-checkf",
+      "site": 17,
+      "hour": 19,
+      "weather": 4,
+      "arrived": false,
+      "planned": true,
+      "fix": 6.6314,
+      "ready": 7.5304,
+      "error": 0.0163,
+      "plan": {
+        "name": "delivery-checkf",
+        "seed": {
+          "pose": [
+            -2205.405484375,
+            -580.5837,
+            40.041957598876955,
+            0.009908739123493432,
+            -0.2927153143350474
+          ],
+          "load": 14.8517,
+          "fromFirstFrame": 6.6314,
+          "inliers": 5545,
+          "landmarks": 3678365,
+          "mode": "world",
+          "places": 0,
+          "scan": 3.7002,
+          "calibration": {
+            "method": "cylinders",
+            "count": 22,
+            "edges": 42,
+            "bridged": 0,
+            "lowerBand": false,
+            "coverageGap": 26.3783,
+            "residualDeg": {
+              "min": 0.0,
+              "p50": 0.0035,
+              "p90": 0.0079,
+              "p95": 0.0135,
+              "p99": 0.02,
+              "max": 0.0239
+            },
+            "firstSource": 0,
+            "measuredDegrees": [
+              0.0,
+              -0.69,
+              -15.37,
+              -32.86,
+              -50.36,
+              -64.37,
+              -85.66,
+              -103.27,
+              -120.87,
+              -143.59,
+              -155.99,
+              -182.37,
+              -196.35,
+              -217.59,
+              -231.34,
+              -248.82,
+              -270.23,
+              -287.72,
+              -311.99,
+              -324.42,
+              -341.98,
+              -356.97
+            ],
+            "seconds": 0.1166,
+            "prepared": 0.1458,
+            "lens": 1
+          },
+          "ratio": 0.9888,
+          "residual": 0.3236,
+          "candidates": 3,
+          "optics": 1,
+          "prepared": 7.4509
+        },
+        "wall": 7.5304,
+        "planned": 2291.9023,
+        "stops": 10,
+        "error": 0.0163,
+        "requested": [
+          [
+            -2129.09,
+            -432.62,
+            32.44
+          ],
+          [
+            -2107.82,
+            -230.23,
+            27.66
+          ],
+          [
+            -2075.16,
+            -25.6,
+            24.15
+          ],
+          [
+            -2153.94,
+            152.24,
+            18.71
+          ],
+          [
+            -2295.27,
+            290.34,
+            22.23
+          ],
+          [
+            -2489.78,
+            267.87,
+            20.12
+          ],
+          [
+            -2665.93,
+            262.0,
+            19.88
+          ],
+          [
+            -2658.52,
+            466.06,
+            19.75
+          ],
+          [
+            -2658.52,
+            667.95,
+            19.75
+          ],
+          [
+            -2658.42,
+            861.12,
+            12.96
+          ],
+          [
+            -2775.5410971944466,
+            977.9185170275455,
+            8.798954963684082
+          ]
+        ],
+        "approach": 11.8852,
+        "departure": 7.6729,
+        "safety": {
+          "graphOverlap": 0.0,
+          "axisOverlap": 0.0,
+          "unknown": 126.5363,
+          "unsupported": 0.0,
+          "outerCross": 0.0,
+          "wobble": 22.8552,
+          "minimum": 1.2945,
+          "turns": {
+            "left": 2,
+            "right": 1,
+            "absoluteDeg": 699,
+            "maxDeg": 55
+          },
+          "missingOuter": 0.0
+        }
+      },
+      "wall": 23.267
+    },
+    {
+      "name": "delivery-checkg",
+      "site": 14,
+      "hour": 23,
+      "weather": 8,
+      "arrived": false,
+      "planned": true,
+      "fix": 5.8697,
+      "ready": 7.4486,
+      "error": 0.0155,
+      "plan": {
+        "name": "delivery-checkg",
+        "seed": {
+          "pose": [
+            -2871.5601999999994,
+            2740.0185999999994,
+            10.179200190734864,
+            -2.528743942128317,
+            -0.2921153143350474
+          ],
+          "load": 14.8517,
+          "fromFirstFrame": 5.8697,
+          "inliers": 2235,
+          "landmarks": 3678365,
+          "mode": "world",
+          "places": 0,
+          "scan": 3.6916,
+          "calibration": {
+            "method": "cylinders",
+            "count": 22,
+            "edges": 42,
+            "bridged": 0,
+            "lowerBand": false,
+            "coverageGap": 26.2703,
+            "residualDeg": {
+              "min": 0.0001,
+              "p50": 0.0046,
+              "p90": 0.0138,
+              "p95": 0.0202,
+              "p99": 0.0267,
+              "max": 0.0276
+            },
+            "firstSource": 0,
+            "measuredDegrees": [
+              0.0,
+              -0.27,
+              -10.14,
+              -27.63,
+              -50.34,
+              -68.01,
+              -80.43,
+              -98.07,
+              -120.86,
+              -142.03,
+              -159.58,
+              -177.49,
+              -195.09,
+              -211.56,
+              -229.09,
+              -255.35,
+              -264.11,
+              -290.38,
+              -307.96,
+              -325.52,
+              -348.24,
+              -357.54
+            ],
+            "seconds": 0.1124,
+            "prepared": 0.1342,
+            "lens": 1
+          },
+          "ratio": 0.8866,
+          "residual": 0.3189,
+          "candidates": 7,
+          "optics": 1,
+          "prepared": 7.3858
+        },
+        "wall": 7.4486,
+        "planned": 3685.2638,
+        "stops": 10,
+        "error": 0.0155,
+        "requested": [
+          [
+            -2870.22,
+            2716.77,
+            8.38
+          ],
+          [
+            -2578.69,
+            2859.59,
+            8.38
+          ],
+          [
+            -2255.52,
+            2860.71,
+            15.75
+          ],
+          [
+            -1913.85,
+            2844.05,
+            49.37
+          ],
+          [
+            -2048.95,
+            2666.44,
+            56.75
+          ],
+          [
+            -2366.4,
+            2580.61,
+            56.75
+          ],
+          [
+            -2456.63,
+            2349.32,
+            47.12
+          ],
+          [
+            -2508.29,
+            2034.37,
+            19.75
+          ],
+          [
+            -2595.85,
+            1718.9,
+            13.18
+          ],
+          [
+            -2877.74,
+            1666.91,
+            8.62
+          ],
+          [
+            -2931.075,
+            1336.25,
+            8.875
+          ]
+        ],
+        "approach": 11.8651,
+        "departure": 7.677,
+        "safety": {
+          "graphOverlap": 0.0,
+          "axisOverlap": 0.0,
+          "unknown": 336.8374,
+          "unsupported": 0.0,
+          "outerCross": 0.0,
+          "wobble": 21.2422,
+          "minimum": 0.9369,
+          "turns": {
+            "left": 4,
+            "right": 9,
+            "absoluteDeg": 1419,
+            "maxDeg": 59
+          },
+          "missingOuter": 0.0
+        }
+      },
+      "wall": 20.6016
+    },
+    {
+      "name": "delivery-checkh",
+      "site": 18,
+      "hour": 7,
+      "weather": 9,
+      "arrived": false,
+      "planned": true,
+      "fix": 6.9463,
+      "ready": 7.3779,
+      "error": 0.0125,
+      "plan": {
+        "name": "delivery-checkh",
+        "seed": {
+          "pose": [
+            -2837.68198046875,
+            796.1212536132812,
+            10.388307485961914,
+            -0.5998486876117152,
+            -0.29281531433504737
+          ],
+          "load": 14.8517,
+          "fromFirstFrame": 6.9463,
+          "inliers": 3354,
+          "landmarks": 3678365,
+          "mode": "world",
+          "places": 0,
+          "scan": 3.7072,
+          "calibration": {
+            "method": "cylinders",
+            "count": 22,
+            "edges": 42,
+            "bridged": 0,
+            "lowerBand": false,
+            "coverageGap": 31.4098,
+            "residualDeg": {
+              "min": 0.0,
+              "p50": 0.0053,
+              "p90": 0.0111,
+              "p95": 0.0164,
+              "p99": 0.0379,
+              "max": 0.038
+            },
+            "firstSource": 0,
+            "measuredDegrees": [
+              0.0,
+              -0.19,
+              -10.05,
+              -27.55,
+              -45.21,
+              -62.87,
+              -85.73,
+              -103.34,
+              -115.73,
+              -138.39,
+              -159.55,
+              -177.12,
+              -194.68,
+              -212.19,
+              -229.7,
+              -261.11,
+              -264.72,
+              -291.08,
+              -308.67,
+              -326.25,
+              -343.79,
+              -357.85
+            ],
+            "seconds": 0.1206,
+            "prepared": 0.1412,
+            "lens": 1
+          },
+          "ratio": 0.9816,
+          "residual": 0.2406,
+          "candidates": 21,
+          "optics": 1,
+          "prepared": 7.3226
+        },
+        "wall": 7.3779,
+        "planned": 1374.4771,
+        "stops": 7,
+        "error": 0.0125,
+        "requested": [
+          [
+            -2707.15,
+            935.13,
+            8.75
+          ],
+          [
+            -2618.91,
+            1038.69,
+            8.62
+          ],
+          [
+            -2595.43,
+            1189.96,
+            8.62
+          ],
+          [
+            -2583.7,
+            1351.27,
+            8.62
+          ],
+          [
+            -2583.6,
+            1514.36,
+            8.62
+          ],
+          [
+            -2583.87,
+            1678.44,
+            8.63
+          ],
+          [
+            -2507.13,
+            1788.68,
+            12.97
+          ],
+          [
+            -2317.99511286738,
+            1744.0295594805275,
+            8.875
+          ]
+        ],
+        "approach": 11.8853,
+        "departure": 7.6492,
+        "safety": {
+          "graphOverlap": 0.0,
+          "axisOverlap": 0.0,
+          "unknown": 382.369,
+          "unsupported": 0.0,
+          "outerCross": 0.0,
+          "wobble": 28.6862,
+          "minimum": 1.0313,
+          "turns": {
+            "left": 4,
+            "right": 1,
+            "absoluteDeg": 621,
+            "maxDeg": 56
+          },
+          "missingOuter": 0.0
+        }
+      },
+      "wall": 26.1167
+    },
+    {
+      "name": "delivery-checki",
+      "site": 0,
+      "hour": 12,
+      "weather": 1,
+      "arrived": false,
+      "planned": true,
+      "fix": 5.6171,
+      "ready": 6.602,
+      "error": 0.0171,
+      "plan": {
+        "name": "delivery-checki",
+        "seed": {
+          "pose": [
+            -2143.4006,
+            -164.79309963378907,
+            28.081900735473635,
+            1.3813554306030273,
+            -0.2923153143350473
+          ],
+          "load": 14.8517,
+          "fromFirstFrame": 5.6171,
+          "inliers": 3073,
+          "landmarks": 3678365,
+          "mode": "world",
+          "places": 0,
+          "scan": 3.7021,
+          "calibration": {
+            "method": "cylinders",
+            "count": 22,
+            "edges": 46,
+            "bridged": 0,
+            "lowerBand": false,
+            "coverageGap": 26.2534,
+            "residualDeg": {
+              "min": 0.0002,
+              "p50": 0.0054,
+              "p90": 0.0176,
+              "p95": 0.0218,
+              "p99": 0.0261,
+              "max": 0.0291
+            },
+            "firstSource": 0,
+            "measuredDegrees": [
+              0.0,
+              -0.24,
+              -10.1,
+              -32.71,
+              -51.91,
+              -65.94,
+              -83.59,
+              -104.88,
+              -122.44,
+              -139.95,
+              -162.68,
+              -175.08,
+              -192.7,
+              -218.95,
+              -236.44,
+              -253.92,
+              -271.42,
+              -285.36,
+              -306.61,
+              -324.19,
+              -341.74,
+              -359.72
+            ],
+            "seconds": 0.1241,
+            "prepared": 0.1477,
+            "lens": 1
+          },
+          "ratio": 0.9948,
+          "residual": 0.3426,
+          "candidates": 1,
+          "optics": 1,
+          "prepared": 6.5275
+        },
+        "wall": 6.602,
+        "planned": 2121.7393,
+        "stops": 9,
+        "error": 0.0171,
+        "requested": [
+          [
+            -2105.86,
+            44.12,
+            20.87
+          ],
+          [
+            -2195.54,
+            230.85,
+            18.65
+          ],
+          [
+            -2378.68,
+            288.83,
+            22.66
+          ],
+          [
+            -2578.78,
+            243.25,
+            19.88
+          ],
+          [
+            -2663.9,
+            364.12,
+            19.75
+          ],
+          [
+            -2658.52,
+            568.98,
+            19.75
+          ],
+          [
+            -2658.52,
+            766.59,
+            19.75
+          ],
+          [
+            -2619.36,
+            983.69,
+            8.62
+          ],
+          [
+            -2502.95,
+            1087.8,
+            8.62
+          ],
+          [
+            -2646.2488722464113,
+            989.5962071604088,
+            8.875
+          ]
+        ],
+        "approach": 11.8844,
+        "departure": 7.7954,
+        "safety": {
+          "graphOverlap": 0.0,
+          "axisOverlap": 0.0,
+          "unknown": 192.6263,
+          "unsupported": 0.0,
+          "outerCross": 0.0,
+          "wobble": 22.4542,
+          "minimum": 1.0381,
+          "turns": {
+            "left": 5,
+            "right": 3,
+            "absoluteDeg": 986,
+            "maxDeg": 51
+          },
+          "missingOuter": 0.0
+        }
+      },
+      "wall": 24.3312
+    },
+    {
+      "name": "delivery-checkj",
+      "site": 12,
+      "hour": 19,
+      "weather": 4,
+      "arrived": false,
+      "planned": true,
+      "fix": 5.5114,
+      "ready": 6.0216,
+      "error": 0.0146,
+      "plan": {
+        "name": "delivery-checkj",
+        "seed": {
+          "pose": [
+            -2139.855984375,
+            2803.6881999999996,
+            58.51607239990234,
+            -3.0967593435870566,
+            -0.2926153143350474
+          ],
+          "load": 14.8517,
+          "fromFirstFrame": 5.5114,
+          "inliers": 3390,
+          "landmarks": 3678365,
+          "mode": "world",
+          "places": 0,
+          "scan": 3.6918,
+          "calibration": {
+            "method": "cylinders",
+            "count": 22,
+            "edges": 44,
+            "bridged": 0,
+            "lowerBand": false,
+            "coverageGap": 26.4551,
+            "residualDeg": {
+              "min": 0.0002,
+              "p50": 0.009,
+              "p90": 0.0202,
+              "p95": 0.0229,
+              "p99": 0.0337,
+              "max": 0.0356
+            },
+            "firstSource": 0,
+            "measuredDegrees": [
+              0.0,
+              -0.25,
+              -10.12,
+              -27.61,
+              -45.17,
+              -62.82,
+              -80.44,
+              -106.9,
+              -120.86,
+              -141.99,
+              -161.29,
+              -171.62,
+              -194.68,
+              -213.88,
+              -231.42,
+              -248.96,
+              -266.5,
+              -284.04,
+              -301.6,
+              -327.94,
+              -341.87,
+              -358.52
+            ],
+            "seconds": 0.1166,
+            "prepared": 0.1373,
+            "lens": 1
+          },
+          "ratio": 0.9764,
+          "residual": 0.2035,
+          "candidates": 1,
+          "optics": 1,
+          "prepared": 5.9604
+        },
+        "wall": 6.0216,
+        "planned": 1621.5883,
+        "stops": 6,
+        "error": 0.0146,
+        "requested": [
+          [
+            -2231.16,
+            2616.85,
+            56.75
+          ],
+          [
+            -2434.02,
+            2562.48,
+            56.75
+          ],
+          [
+            -2457.17,
+            2371.1,
+            49.41
+          ],
+          [
+            -2464.99,
+            2158.66,
+            27.09
+          ],
+          [
+            -2537.69,
+            1948.87,
+            19.75
+          ],
+          [
+            -2594.38,
+            1733.23,
+            15.08
+          ],
+          [
+            -2667.825,
+            1700.59375,
+            8.923861503601074
+          ]
+        ],
+        "approach": 11.8861,
+        "departure": 7.6804,
+        "safety": {
+          "graphOverlap": 0.0,
+          "axisOverlap": 0.0,
+          "unknown": 259.9101,
+          "unsupported": 0.0,
+          "outerCross": 0.0,
+          "wobble": 20.9191,
+          "minimum": 1.0419,
+          "turns": {
+            "left": 1,
+            "right": 3,
+            "absoluteDeg": 787,
+            "maxDeg": 52
+          },
+          "missingOuter": 0.0
+        }
+      },
+      "wall": 21.1492
+    },
+    {
+      "name": "delivery-checkk",
+      "site": 22,
+      "hour": 23,
+      "weather": 8,
+      "arrived": false,
+      "planned": false,
+      "reason": "Unconfirmed starting location",
+      "rejected": "d04f5fd73408958059ee96024517a1fca1567b462aed8bcdf67c14eaeb36dd8f",
+      "wall": 26.1164
+    },
+    {
+      "name": "delivery-checkl",
+      "site": 29,
+      "hour": 7,
+      "weather": 9,
+      "arrived": false,
+      "planned": false,
+      "reason": "Unconfirmed starting location",
+      "rejected": "437068620ba4289968a09adcf872289b9dd0667acf45aaa33d2b96c53c17b5ee",
+      "wall": 26.6934
+    },
+    {
+      "name": "delivery-checkm",
+      "site": 30,
+      "hour": 12,
+      "weather": 1,
+      "arrived": false,
+      "planned": true,
+      "fix": 5.863,
+      "ready": 6.7724,
+      "error": 0.0171,
+      "plan": {
+        "name": "delivery-checkm",
+        "seed": {
+          "pose": [
+            -2269.669,
+            2574.5578,
+            58.51558657226563,
+            2.0765513984680175,
+            -0.2925153143350474
+          ],
+          "load": 14.8517,
+          "fromFirstFrame": 5.863,
+          "inliers": 3283,
+          "landmarks": 3678365,
+          "mode": "world",
+          "places": 0,
+          "scan": 3.716,
+          "calibration": {
+            "method": "cylinders",
+            "count": 22,
+            "edges": 42,
+            "bridged": 0,
+            "lowerBand": false,
+            "coverageGap": 29.0258,
+            "residualDeg": {
+              "min": 0.0,
+              "p50": 0.0039,
+              "p90": 0.01,
+              "p95": 0.0111,
+              "p99": 0.0188,
+              "max": 0.0218
+            },
+            "firstSource": 0,
+            "measuredDegrees": [
+              0.0,
+              -0.24,
+              -10.1,
+              -27.59,
+              -45.08,
+              -64.3,
+              -80.07,
+              -90.64,
+              -119.66,
+              -135.14,
+              -155.56,
+              -177.63,
+              -195.2,
+              -212.79,
+              -230.35,
+              -247.88,
+              -265.41,
+              -282.93,
+              -309.26,
+              -326.82,
+              -344.38,
+              -358.09
+            ],
+            "seconds": 0.1129,
+            "prepared": 0.1352,
+            "lens": 1
+          },
+          "ratio": 0.9549,
+          "residual": 0.2542,
+          "candidates": 1,
+          "optics": 1,
+          "prepared": 6.7141
+        },
+        "wall": 6.7724,
+        "planned": 1804.7332,
+        "stops": 8,
+        "error": 0.0171,
+        "requested": [
+          [
+            -2478.18,
+            2545.01,
+            56.75
+          ],
+          [
+            -2456.63,
+            2349.11,
+            47.1
+          ],
+          [
+            -2462.56,
+            2165.96,
+            27.82
+          ],
+          [
+            -2525.51,
+            1984.22,
+            19.75
+          ],
+          [
+            -2550.87,
+            1798.1,
+            16.96
+          ],
+          [
+            -2376.91,
+            1783.92,
+            8.62
+          ],
+          [
+            -2234.15,
+            1665.24,
+            8.62
+          ],
+          [
+            -2227.87,
+            1491.11,
+            8.62
+          ],
+          [
+            -2232.6781653603457,
+            1381.6702081000617,
+            8.875
+          ]
+        ],
+        "approach": 11.9042,
+        "departure": 7.6771,
+        "safety": {
+          "graphOverlap": 0.0,
+          "axisOverlap": 0.0,
+          "unknown": 295.1853,
+          "unsupported": 0.0,
+          "outerCross": 0.0,
+          "wobble": 20.8738,
+          "minimum": 1.0505,
+          "turns": {
+            "left": 3,
+            "right": 2,
+            "absoluteDeg": 1167,
+            "maxDeg": 47
+          },
+          "missingOuter": 0.0
+        }
+      },
+      "wall": 23.2773
+    },
+    {
+      "name": "delivery-checkn",
+      "site": 26,
+      "hour": 19,
+      "weather": 4,
+      "arrived": false,
+      "planned": true,
+      "fix": 5.7561,
+      "ready": 6.6261,
+      "error": 0.016,
+      "plan": {
+        "name": "delivery-checkn",
+        "seed": {
+          "pose": [
+            -2522.519,
+            1636.2338156249998,
+            10.516080448913575,
+            -0.032006254445211234,
+            -0.29261531433504734
+          ],
+          "load": 14.8517,
+          "fromFirstFrame": 5.7561,
+          "inliers": 3574,
+          "landmarks": 3678365,
+          "mode": "world",
+          "places": 0,
+          "scan": 3.7192,
+          "calibration": {
+            "method": "cylinders",
+            "count": 22,
+            "edges": 45,
+            "bridged": 0,
+            "lowerBand": false,
+            "coverageGap": 26.367,
+            "residualDeg": {
+              "min": 0.0003,
+              "p50": 0.0046,
+              "p90": 0.011,
+              "p95": 0.0124,
+              "p99": 0.0176,
+              "max": 0.0195
+            },
+            "firstSource": 0,
+            "measuredDegrees": [
+              0.0,
+              0.02,
+              -15.29,
+              -24.05,
+              -49.98,
+              -67.58,
+              -81.58,
+              -102.82,
+              -120.44,
+              -138.02,
+              -164.36,
+              -181.95,
+              -199.55,
+              -213.53,
+              -233.81,
+              -251.3,
+              -268.82,
+              -286.32,
+              -303.87,
+              -330.24,
+              -347.8,
+              -359.25
+            ],
+            "seconds": 0.1135,
+            "prepared": 0.1407,
+            "lens": 1
+          },
+          "ratio": 0.9922,
+          "residual": 0.251,
+          "candidates": 1,
+          "optics": 1,
+          "prepared": 6.5476
+        },
+        "wall": 6.6261,
+        "planned": 2083.2707,
+        "stops": 10,
+        "error": 0.016,
+        "requested": [
+          [
+            -2540.77,
+            1631.86,
+            8.62
+          ],
+          [
+            -2573.85,
+            1775.86,
+            17.0
+          ],
+          [
+            -2520.79,
+            1950.73,
+            19.75
+          ],
+          [
+            -2461.99,
+            2121.11,
+            24.01
+          ],
+          [
+            -2440.26,
+            2297.72,
+            41.59
+          ],
+          [
+            -2467.63,
+            2484.01,
+            56.75
+          ],
+          [
+            -2358.16,
+            2566.87,
+            56.75
+          ],
+          [
+            -2181.18,
+            2614.39,
+            56.75
+          ],
+          [
+            -2004.44,
+            2662.76,
+            56.75
+          ],
+          [
+            -1834.23,
+            2752.26,
+            56.88
+          ],
+          [
+            -1760.0874793470937,
+            2806.243845519691,
+            56.875
+          ]
+        ],
+        "approach": 11.887,
+        "departure": 10.6382,
+        "safety": {
+          "graphOverlap": 0.0,
+          "axisOverlap": 0.0,
+          "unknown": 632.1059,
+          "unsupported": 0.0,
+          "outerCross": 0.0,
+          "wobble": 19.2892,
+          "minimum": 1.1708,
+          "turns": {
+            "left": 5,
+            "right": 5,
+            "absoluteDeg": 1242,
+            "maxDeg": 56
+          },
+          "missingOuter": 0.0
+        }
+      },
+      "wall": 22.5284
+    },
+    {
+      "name": "delivery-checko",
+      "site": 27,
+      "hour": 23,
+      "weather": 8,
+      "arrived": false,
+      "planned": false,
+      "reason": "Unconfirmed starting location",
+      "rejected": "0110b2c1788eeddb21aebe6c1706fd5bdd089e7e330b3895b70df7414fe56140",
+      "wall": 26.0885
+    },
+    {
+      "name": "delivery-checkp",
+      "site": 31,
+      "hour": 7,
+      "weather": 9,
+      "arrived": false,
+      "planned": true,
+      "fix": 5.8448,
+      "ready": 6.5429,
+      "error": 0.0124,
+      "plan": {
+        "name": "delivery-checkp",
+        "seed": {
+          "pose": [
+            -1769.6779000000001,
+            2371.5682,
+            58.42160172119141,
+            3.0387095653533933,
+            -0.2927153143350474
+          ],
+          "load": 14.8517,
+          "fromFirstFrame": 5.8448,
+          "inliers": 2999,
+          "landmarks": 3678365,
+          "mode": "world",
+          "places": 0,
+          "scan": 3.7418,
+          "calibration": {
+            "method": "cylinders",
+            "count": 22,
+            "edges": 45,
+            "bridged": 0,
+            "lowerBand": false,
+            "coverageGap": 26.4212,
+            "residualDeg": {
+              "min": 0.0002,
+              "p50": 0.0058,
+              "p90": 0.0153,
+              "p95": 0.0216,
+              "p99": 0.037,
+              "max": 0.045
+            },
+            "firstSource": 0,
+            "measuredDegrees": [
+              0.0,
+              0.05,
+              -6.92,
+              -23.97,
+              -41.56,
+              -67.98,
+              -85.61,
+              -103.19,
+              -117.13,
+              -138.29,
+              -155.85,
+              -173.43,
+              -191.03,
+              -208.56,
+              -234.89,
+              -248.81,
+              -269.96,
+              -287.53,
+              -305.1,
+              -322.66,
+              -340.2,
+              -355.97
+            ],
+            "seconds": 0.1137,
+            "prepared": 0.1344,
+            "lens": 1
+          },
+          "ratio": 0.9594,
+          "residual": 0.2464,
+          "candidates": 2,
+          "optics": 1,
+          "prepared": 6.4646
+        },
+        "wall": 6.5429,
+        "planned": 2298.8548,
+        "stops": 5,
+        "error": 0.0124,
+        "requested": [
+          [
+            -2177.66,
+            2435.97,
+            56.75
+          ],
+          [
+            -2456.64,
+            2347.6,
+            46.94
+          ],
+          [
+            -2524.37,
+            1987.63,
+            19.75
+          ],
+          [
+            -2599.82,
+            1626.94,
+            8.62
+          ],
+          [
+            -2602.61,
+            1243.53,
+            8.62
+          ],
+          [
+            -2775.5410971944466,
+            977.9185170275455,
+            8.798954963684082
+          ]
+        ],
+        "approach": 11.8843,
+        "departure": 7.6729,
+        "safety": {
+          "graphOverlap": 0.0,
+          "axisOverlap": 0.0,
+          "unknown": 261.5702,
+          "unsupported": 0.0,
+          "outerCross": 0.0,
+          "wobble": 18.1909,
+          "minimum": 1.0479,
+          "turns": {
+            "left": 1,
+            "right": 2,
+            "absoluteDeg": 507,
+            "maxDeg": 34
+          },
+          "missingOuter": 0.0
+        }
+      },
+      "wall": 23.61
+    }
+  ],
+  "limits": "One warm visual map, independent engine launches. Fixtures create the scene only. Command latency excludes engine launch and index setup. Rejections stay in the denominator.",
+  "setup": 18.9011,
+  "index": {
+    "gpuBytes": 7143389438,
+    "cpuGrowthMiB": 3555,
+    "mapLoad": 13.4123,
+    "metreLoad": 7.1766,
+    "stations": 3678365,
+    "patched": 41898,
+    "ready": 14.8517
+  },
+  "complete": true,
+  "seconds": 399.4315
+}

@@ -1,0 +1,135 @@
+{
+  "name": "delivery-am",
+  "trace": "7d95fe7dbf3cf33b915eb7ebd2e4b16f01e94a0bf847a198bcde113bf34d0bf8",
+  "overall": {
+    "valid": 5178,
+    "samples": 5219,
+    "error": {
+      "min": 0.0,
+      "p50": 0.0395,
+      "p90": 0.1589,
+      "p95": 0.2502,
+      "p99": 0.35,
+      "max": 0.7801
+    },
+    "heading": {
+      "min": 0.0,
+      "p50": 0.0491,
+      "p90": 0.1956,
+      "p95": 0.3549,
+      "p99": 1.0503,
+      "max": 4.81
+    },
+    "longestMiss": 4,
+    "gaps": {
+      "min": 0.0113,
+      "p50": 0.0829,
+      "p90": 0.1001,
+      "p95": 0.1106,
+      "p99": 0.1334,
+      "max": 0.45
+    },
+    "processing": {
+      "min": 0.015,
+      "p50": 0.0274,
+      "p90": 0.0432,
+      "p95": 0.047,
+      "p99": 0.0654,
+      "max": 0.0922
+    }
+  },
+  "tracks": {
+    "strip": {
+      "valid": 1852,
+      "samples": 1852,
+      "error": {
+        "min": 0.0007,
+        "p50": 0.0439,
+        "p90": 0.184,
+        "p95": 0.284,
+        "p99": 0.349,
+        "max": 0.7801
+      },
+      "heading": {
+        "min": 0.0001,
+        "p50": 0.0589,
+        "p90": 0.1924,
+        "p95": 0.3031,
+        "p99": 0.8874,
+        "max": 2.3188
+      },
+      "longestMiss": 0,
+      "gaps": {
+        "min": 0.0149,
+        "p50": 0.0829,
+        "p90": 0.1004,
+        "p95": 0.1173,
+        "p99": 0.1915,
+        "max": 56.6972
+      },
+      "processing": {
+        "min": 0.0249,
+        "p50": 0.0307,
+        "p90": 0.0342,
+        "p95": 0.0355,
+        "p99": 0.0395,
+        "max": 0.0861
+      }
+    },
+    "features": {
+      "valid": 3326,
+      "samples": 3326,
+      "error": {
+        "min": 0.0,
+        "p50": 0.0375,
+        "p90": 0.146,
+        "p95": 0.229,
+        "p99": 0.3496,
+        "max": 0.5644
+      },
+      "heading": {
+        "min": 0.0,
+        "p50": 0.0452,
+        "p90": 0.1993,
+        "p95": 0.3932,
+        "p99": 1.1522,
+        "max": 4.81
+      },
+      "longestMiss": 0,
+      "gaps": {
+        "min": 0.0113,
+        "p50": 0.0829,
+        "p90": 0.1007,
+        "p95": 0.1173,
+        "p99": 1.2299,
+        "max": 9.9322
+      },
+      "processing": {
+        "min": 0.015,
+        "p50": 0.0217,
+        "p90": 0.0451,
+        "p95": 0.0488,
+        "p99": 0.0629,
+        "max": 0.0922
+      }
+    }
+  },
+  "misses": 25,
+  "spanSeconds": {
+    "min": 0.0,
+    "p50": 0.0,
+    "p90": 0.2028,
+    "p95": 0.2224,
+    "p99": 0.2823,
+    "max": 0.3008
+  },
+  "margin": {
+    "min": 0.0314,
+    "p50": 0.2351,
+    "p90": 0.3417,
+    "p95": 0.3641,
+    "p99": 0.4095,
+    "max": 0.4701
+  },
+  "limits": "Observer grades accepted camera states after the run. Strip uses separate left and right tests. Individual method gaps include time on the other tracker. Refusal spans exclude brake and restart latency."
+}

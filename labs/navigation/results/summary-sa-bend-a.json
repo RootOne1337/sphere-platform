@@ -1,0 +1,215 @@
+{
+  "reason": "arrived",
+  "label": "network",
+  "start": 1091.0,
+  "planned": 114.526,
+  "approach": 3.6758,
+  "seconds": 27.5616,
+  "arrived": true,
+  "observations": 596,
+  "updates": 301,
+  "health": 100.1,
+  "seated": true,
+  "travel": 114.665,
+  "endpoint": 0.7282,
+  "crossTrack": {
+    "min": 0.0002,
+    "p50": 0.0993,
+    "p90": 0.4484,
+    "p95": 0.5886,
+    "p99": 0.7886,
+    "max": 0.8466
+  },
+  "speed": {
+    "min": 0.0034,
+    "p50": 4.9386,
+    "p90": 6.3827,
+    "p95": 6.7421,
+    "p99": 7.5298,
+    "max": 7.7086
+  },
+  "endSpeed": 0.0034,
+  "furthest": 113.938,
+  "vision": {
+    "valid": 300,
+    "samples": 301,
+    "error": {
+      "min": 0.0008,
+      "p50": 0.0317,
+      "p90": 0.1106,
+      "p95": 0.1533,
+      "p99": 0.2087,
+      "max": 0.7599
+    },
+    "heading": {
+      "min": 0.0005,
+      "p50": 0.0742,
+      "p90": 0.5629,
+      "p95": 0.9389,
+      "p99": 3.0457,
+      "max": 5.9153
+    },
+    "longestMiss": 1,
+    "gaps": {
+      "min": 0.0163,
+      "p50": 0.0829,
+      "p90": 0.1001,
+      "p95": 0.1166,
+      "p99": 0.1335,
+      "max": 0.1999
+    },
+    "processing": {
+      "min": 0.0131,
+      "p50": 0.0165,
+      "p90": 0.0359,
+      "p95": 0.0374,
+      "p99": 0.0493,
+      "max": 0.1805
+    }
+  },
+  "steer": 42,
+  "plannedTurns": {
+    "left": 0,
+    "right": 0,
+    "absoluteDeg": 142,
+    "maxDeg": 19
+  },
+  "paint": {
+    "trip": 114.665,
+    "dual": 5.5238,
+    "steady": 5.5238,
+    "transition": 0.0,
+    "approach": 0.0,
+    "visible": 4.212,
+    "unknown": 1.3118,
+    "outside": 0.0,
+    "samples": 28,
+    "crossed": 0,
+    "body": {
+      "min": 2.0169,
+      "p50": 2.0648,
+      "p90": 2.0907,
+      "p95": 2.0913,
+      "p99": 2.0916,
+      "max": 2.0917
+    },
+    "uncoveredCruise": 0.0,
+    "lateral": {
+      "min": 7.5898,
+      "p50": 7.6483,
+      "p90": 7.6624,
+      "p95": 7.6972,
+      "p99": 7.7269,
+      "max": 7.7286
+    },
+    "examples": []
+  },
+  "trace": "54dc9bb2f1734ad68079bbccc966975f9a287f6980d8d75c031ee9ba7a85c60f",
+  "section": true,
+  "smoothing": {
+    "radius": 3.5,
+    "lateralScale": 0.9,
+    "seconds": 0.2976,
+    "checks": [],
+    "originalLength": 115.9848
+  },
+  "clearance": {
+    "graphOverlap": 0.0,
+    "axisOverlap": 0.0,
+    "unknown": 33.0473,
+    "unsupported": 0.0,
+    "outerCross": 0.0,
+    "wobble": 9.0533,
+    "minimum": 0.6124,
+    "turns": {
+      "left": 0,
+      "right": 0,
+      "absoluteDeg": 142,
+      "maxDeg": 19
+    },
+    "missingOuter": 0.0
+  },
+  "audit": {
+    "id": "bend-a",
+    "trace": "54dc9bb2f1734ad68079bbccc966975f9a287f6980d8d75c031ee9ba7a85c60f",
+    "metres": 114.665,
+    "graph": {
+      "frames": 596,
+      "observedTurns": [
+        {
+          "m": 1129.4384,
+          "deg": -55.1498,
+          "net": -32.9411,
+          "headingOK": true,
+          "speed": 4.8035,
+          "time": 4.1832,
+          "clearance": 2.9891,
+          "steerCorrect": 0.3571
+        },
+        {
+          "m": 1180.0866,
+          "deg": 42.2798,
+          "net": -2.8774,
+          "headingOK": false,
+          "speed": 4.8937,
+          "time": 12.4339,
+          "clearance": 0.1596,
+          "steerCorrect": 0.3148
+        },
+        {
+          "m": 1190.2701,
+          "deg": -49.4225,
+          "net": -15.4372,
+          "headingOK": true,
+          "speed": 5.4062,
+          "time": 14.6503,
+          "clearance": 0.3917,
+          "steerCorrect": 0.3699
+        }
+      ],
+      "probePoints": 4172,
+      "axis": {
+        "min": 0.6973,
+        "p50": 2.471,
+        "p90": 4.6351,
+        "p95": 7.59,
+        "p99": 7.662,
+        "max": 7.7286
+      },
+      "body": {
+        "min": 0.1596,
+        "p50": 1.978,
+        "p90": 3.6898,
+        "p95": 7.117,
+        "p99": 7.1896,
+        "max": 7.1925
+      },
+      "negative": 0.0,
+      "bodyOverlap": 0.0,
+      "outsideJunction": 0.0,
+      "span": 37.5281,
+      "unexpectedDirection": [
+        1180.0866
+      ]
+    },
+    "centrePaint": {
+      "fullySeen": 77.162,
+      "partlySeen": 4.4008,
+      "none": 33.1022,
+      "overlap": 0.0,
+      "minimum": {
+        "metres": 0.6096,
+        "t": 14.5238,
+        "chainage": 54.8366,
+        "lane": 1180.7559,
+        "allMarkersVisible": true
+      }
+    },
+    "envelope": [
+      0.9394,
+      1.9356
+    ],
+    "limitations": "Engine observer only. Driver centre, approximate rectangular scooter footprint without lean. Graph axis and measured centre paint peaks are distinct. Line width, slip, dynamic traffic and lane legality are not verified."
+  },
+  "recoveries": []
+}

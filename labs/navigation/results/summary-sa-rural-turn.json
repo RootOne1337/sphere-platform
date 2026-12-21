@@ -1,0 +1,50 @@
+{
+  "lastApproach": 0.6078,
+  "shot": "260c46830fcc582c6aad5cce57b17035055f45e41be8deabb045fd93585e8f1a",
+  "results": [
+    {
+      "input": "frame",
+      "accepted": true,
+      "estimated": [
+        1524.6493159341721,
+        1158.1150809549692,
+        16.2775
+      ],
+      "angle": -0.47925268031909274,
+      "diagnostic": {
+        "accepted": true,
+        "points": 577,
+        "ratio": 0.9948,
+        "duration": 0.2298,
+        "wide": true,
+        "recovery": "turn",
+        "levels": 3,
+        "offset": -0.2793
+      }
+    },
+    {
+      "input": "blank",
+      "accepted": false,
+      "estimated": [
+        1524.0086144735712,
+        1158.606061373223,
+        16.2919
+      ],
+      "angle": -0.1744,
+      "diagnostic": null
+    },
+    {
+      "input": "elsewhere",
+      "accepted": false,
+      "estimated": [
+        1524.0086144735712,
+        1158.606061373223,
+        16.2919
+      ],
+      "angle": -0.1744,
+      "diagnostic": null
+    }
+  ],
+  "metres": 0.0155,
+  "degrees": 0.0119
+}

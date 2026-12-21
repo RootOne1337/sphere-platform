@@ -1,0 +1,18 @@
+{
+  "width": 1920,
+  "height": 1080,
+  "frames": 12015,
+  "duration": 500.402,
+  "worstGapMs": 112.0,
+  "bytes": 583178081,
+  "sha256": "879a09d610aa2abf37693aea6c035d3b969624dd85b00c44ce9f281233621267",
+  "original": "1d997901d6f2813b6fb3280fe9509999a9927ba04246def1b7cea6f174a7b0a0",
+  "packets": "589e0ac36ee800dbed3a6ef13b09e099a4bd1e61646c5009e7057018ce333aa7",
+  "browserSeeking": [
+    485.39,
+    15.01,
+    250.2,
+    390.31
+  ],
+  "description": "All original video packets and timestamps verified before publishing the local index."
+}

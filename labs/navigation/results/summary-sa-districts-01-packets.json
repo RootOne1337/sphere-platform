@@ -1,0 +1,189 @@
+{
+  "plan": "49ac48ae80e1907f350f37e815444983173e7402b4260834e8fe58cf3360107c",
+  "packets": [
+    {
+      "id": "district-00",
+      "sha256": "fb9e84ed0ae354e289f3cba5c11d03038a2f2aa753fc7a3b9a8e57822180229c",
+      "seconds": 3.7002,
+      "bytes": 2033049
+    },
+    {
+      "id": "district-01",
+      "sha256": "ace54b865614781d544041c6d2cfc7348cd98da26fd0617e7c361d3773959668",
+      "seconds": 3.6947,
+      "bytes": 1757116
+    },
+    {
+      "id": "district-02",
+      "sha256": "4119f5709b5dfdb06f55ef69ba0d598d0360de5fa9c962e72e6b637ca2118a68",
+      "seconds": 3.7341,
+      "bytes": 2213919
+    },
+    {
+      "id": "district-03",
+      "sha256": "78a82d8a07b432f1fd519b9823546d73cda1f2d6e475530c309018a6fda4c134",
+      "seconds": 3.7106,
+      "bytes": 2773648
+    },
+    {
+      "id": "district-04",
+      "sha256": "972c5bce866f083d8935d82dc27a87e76daf97fbb4a4ff28e7807b748349f80a",
+      "seconds": 3.704,
+      "bytes": 2948912
+    },
+    {
+      "id": "district-05",
+      "sha256": "92b64824c006a8d572e476ae538a2acc7bc8c8611bf615bdedf7c76eb7de0477",
+      "seconds": 3.6918,
+      "bytes": 2549323
+    },
+    {
+      "id": "district-06",
+      "sha256": "ab0340d984f6fb4b2560a56e9501ab0e88a7aae610de493a389300e773075711",
+      "seconds": 3.7162,
+      "bytes": 2673252
+    },
+    {
+      "id": "district-07",
+      "sha256": "419594c7a3974bdc8f64616c239b0c02d194d22234473a6cc49852c24ebabef5",
+      "seconds": 3.7257,
+      "bytes": 1512401
+    },
+    {
+      "id": "district-08",
+      "sha256": "4c119a4b59c94c761914fc710584eb72c10e49fac456e918bd945f336c5b34e2",
+      "seconds": 3.6958,
+      "bytes": 2027546
+    },
+    {
+      "id": "district-09",
+      "sha256": "bfc9ae575af5c6ff166d50ac684cf2db7d84fc4ca53e314a90f4767afa96e5e1",
+      "seconds": 3.7444,
+      "bytes": 2708924
+    },
+    {
+      "id": "district-10",
+      "sha256": "77a168ddd7aa9832eeb63e70094d97099e1a91f41b8f096c6e1e33c87de53c57",
+      "seconds": 3.7406,
+      "bytes": 2201643
+    },
+    {
+      "id": "district-11",
+      "sha256": "dc760d0f476ef4915d7a55b5fcee5fdfe09995cbbf88574cc0c0b15af35f832d",
+      "seconds": 3.6909,
+      "bytes": 3218103
+    },
+    {
+      "id": "district-12",
+      "sha256": "89f5712489933f91649f4e05c9957b3effa1a6422ab223de506bdfdb11625637",
+      "seconds": 3.6928,
+      "bytes": 3036363
+    },
+    {
+      "id": "district-13",
+      "sha256": "16cb192f4d1042e9f9b7047368a22b30bd6e401df932537d1adb4780ff8a7c85",
+      "seconds": 3.702,
+      "bytes": 2540895
+    },
+    {
+      "id": "district-14",
+      "sha256": "c1c81a0957c3507a818bdabddc528112974058f9c44296f532b3cbdc3f47f7cc",
+      "seconds": 3.7095,
+      "bytes": 3025107
+    },
+    {
+      "id": "district-15",
+      "sha256": "74a45392300673cb8afbd36c9da468bbcd2b67c91092f2d398b30619dd6c4092",
+      "seconds": 3.7141,
+      "bytes": 1711208
+    },
+    {
+      "id": "district-16",
+      "sha256": "a6864ec3b1a887c8b4917491fca40c815069654209504eba4bac7e2bf76a6158",
+      "seconds": 3.7088,
+      "bytes": 1575649
+    },
+    {
+      "id": "district-17",
+      "sha256": "d845dc82b38c38ea36eaf182b356dbf73bbd98e850ad4550823503f447b50114",
+      "seconds": 3.702,
+      "bytes": 1786134
+    },
+    {
+      "id": "district-18",
+      "sha256": "4825b584be20bdcaa053cfc377fab277b673e8b7cc28100d805792d12a84512e",
+      "seconds": 3.6922,
+      "bytes": 2551223
+    },
+    {
+      "id": "district-19",
+      "sha256": "ea1a8bd6a25ab39df66231b8e62b9041a07cb55f86f05ed009a4e58942e708c1",
+      "seconds": 3.7041,
+      "bytes": 2939838
+    },
+    {
+      "id": "district-20",
+      "sha256": "5d4902d59455eb80c81f574230e85f70013a4a1241d3f5b382904e9a137d7ba9",
+      "seconds": 3.6906,
+      "bytes": 2681293
+    },
+    {
+      "id": "district-21",
+      "sha256": "9c4b7baf7f111a4c119fbac6bc7d6f4861d6d5a7b1bd845b65605d3cf625a24e",
+      "seconds": 3.6957,
+      "bytes": 2670627
+    },
+    {
+      "id": "district-22",
+      "sha256": "e8d5df44c3ef9619f90149e739df225e64956431ca873690e9fa74d5eeca9832",
+      "seconds": 3.6993,
+      "bytes": 1571950
+    },
+    {
+      "id": "district-23",
+      "sha256": "73d0a399dc11235bee7e44b76c2687c6589872ddce2a923ea44cb2e0729d5bee",
+      "seconds": 3.7285,
+      "bytes": 2457727
+    }
+  ],
+  "captureIssues": [
+    {
+      "id": "district-08",
+      "attempt": 1,
+      "reason": "No fresh frame",
+      "phase": "capture",
+      "origin": "field-regions-sweep.log"
+    },
+    {
+      "id": "district-08",
+      "attempt": 2,
+      "reason": "No fresh frame",
+      "phase": "capture"
+    },
+    {
+      "id": "district-10",
+      "attempt": 1,
+      "reason": "No fresh frame",
+      "phase": "capture"
+    },
+    {
+      "id": "district-10",
+      "attempt": 2,
+      "reason": "No fresh frame",
+      "phase": "capture"
+    },
+    {
+      "id": "district-13",
+      "attempt": 1,
+      "reason": "No fresh frame",
+      "phase": "capture"
+    },
+    {
+      "id": "district-13",
+      "attempt": 2,
+      "reason": "No fresh frame",
+      "phase": "capture"
+    }
+  ],
+  "bytes": 57165850
+}

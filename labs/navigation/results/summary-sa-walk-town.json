@@ -1,0 +1,496 @@
+{
+  "light": [
+    12,
+    1
+  ],
+  "arrived": true,
+  "reason": "arrived",
+  "routeMetres": 1198.3559,
+  "goalDistance": 0.717,
+  "travelMetres": 1200.3461,
+  "duration": 772.1809,
+  "mounted": true,
+  "observations": 19235,
+  "initialError": 0.0163,
+  "indexSeconds": 15.5304,
+  "firstImageSeconds": 5.725,
+  "inliers": 3505,
+  "landmarks": 3678365,
+  "good": 9795,
+  "samples": 9795,
+  "trackError": {
+    "min": 0.0005,
+    "p50": 0.0348,
+    "p90": 0.052,
+    "p95": 0.0587,
+    "p99": 0.0724,
+    "max": 0.7009
+  },
+  "lateral": {
+    "min": 0.0,
+    "p50": 0.1024,
+    "p90": 0.1939,
+    "p95": 0.218,
+    "p99": 0.2587,
+    "max": 0.5587
+  },
+  "gap": {
+    "min": 0.0127,
+    "p50": 0.0829,
+    "p90": 0.1129,
+    "p95": 0.117,
+    "p99": 0.1335,
+    "max": 0.533
+  },
+  "processing": {
+    "min": 0.011,
+    "p50": 0.0183,
+    "p90": 0.0218,
+    "p95": 0.023,
+    "p99": 0.0258,
+    "max": 0.1187
+  },
+  "wide": 7,
+  "reinit": 0,
+  "recoveries": 0,
+  "keys": 582,
+  "starts": 1,
+  "firstKey": 6.8182,
+  "courseOnly": true,
+  "health": [
+    100.1,
+    100.1
+  ],
+  "visited": 9,
+  "requested": 9,
+  "goals": [
+    {
+      "seconds": 99.5309,
+      "error": 0.1505,
+      "vertical": 0.0194,
+      "metres": 154.4071
+    },
+    {
+      "seconds": 157.7479,
+      "error": 0.03,
+      "vertical": 0.0038,
+      "metres": 245.0147
+    },
+    {
+      "seconds": 268.7907,
+      "error": 0.0189,
+      "vertical": 0.0038,
+      "metres": 417.7832
+    },
+    {
+      "seconds": 331.0203,
+      "error": 0.0617,
+      "vertical": 0.0038,
+      "metres": 514.599
+    },
+    {
+      "seconds": 411.2817,
+      "error": 0.1128,
+      "vertical": 0.0053,
+      "metres": 639.4814
+    },
+    {
+      "seconds": 525.1371,
+      "error": 0.0236,
+      "vertical": 0.0038,
+      "metres": 816.6459
+    },
+    {
+      "seconds": 613.277,
+      "error": 0.1001,
+      "vertical": 0.0116,
+      "metres": 953.7847
+    },
+    {
+      "seconds": 679.5708,
+      "error": 0.0224,
+      "vertical": 0.0266,
+      "metres": 1056.9377
+    },
+    {
+      "seconds": 771.8664,
+      "error": 0.5498,
+      "vertical": 0.0485,
+      "metres": 1200.3461
+    }
+  ],
+  "plan": {
+    "time": 0.9486,
+    "length": 1198.3532,
+    "read": 0,
+    "new": 0,
+    "marks": [
+      0.0,
+      154.27226829147725,
+      244.3413577279221,
+      416.54043110475925,
+      513.0278486562698,
+      637.4776886228074,
+      814.5714212938174,
+      951.3281031816491,
+      1054.7737846948805,
+      1198.3531940102105
+    ],
+    "support": 0.024,
+    "detours": 0,
+    "centre": [
+      2300.0,
+      -2100.0,
+      20.0
+    ],
+    "warm": true,
+    "contacts": {
+      "warm": true,
+      "saved": true,
+      "count": 184335,
+      "valid": 183621,
+      "sha": "e50ae1fddf74bc72e8fe0df984e60fb89981c95f6839df30fa122230cd552ef2",
+      "conflicts": 7,
+      "admitted": 183618
+    },
+    "totalSeconds": 1.0363,
+    "ready": 6.7791
+  },
+  "tracker": {
+    "refreshed": 0,
+    "rolls": [],
+    "localRebuild": false
+  },
+  "start": {
+    "pose": [
+      2093.6120999999994,
+      -2393.6847843749997,
+      22.554296478271485,
+      1.5719963705062865,
+      -0.29251531433504735
+    ],
+    "load": 15.5304,
+    "fromFirstFrame": 5.725,
+    "inliers": 3505,
+    "landmarks": 3678365,
+    "mode": "world",
+    "places": 0,
+    "scan": 3.6914,
+    "calibration": {
+      "method": "cylinders",
+      "count": 21,
+      "edges": 44,
+      "bridged": 0,
+      "lowerBand": false,
+      "coverageGap": 44.5691,
+      "residualDeg": {
+        "min": 0.0004,
+        "p50": 0.0153,
+        "p90": 0.0419,
+        "p95": 0.0611,
+        "p99": 0.1012,
+        "max": 0.1297
+      },
+      "firstSource": 0,
+      "measuredDegrees": [
+        0.0,
+        0.02,
+        -6.93,
+        -20.39,
+        -48.61,
+        -60.72,
+        -78.4,
+        -96.91,
+        -114.57,
+        -132.17,
+        -154.86,
+        -172.43,
+        -189.03,
+        -201.67,
+        -246.24,
+        -263.72,
+        -284.86,
+        -302.39,
+        -325.1,
+        -342.65,
+        -357.33
+      ],
+      "seconds": 0.1147,
+      "prepared": 0.1365,
+      "lens": 1
+    },
+    "ratio": 0.9815,
+    "residual": 0.3494,
+    "candidates": 1,
+    "optics": 1,
+    "controller": {
+      "sa_walk_command.py": "bf4fd54fde5855798bcaa0129af3fa0393599905d371a4e60bc60228448ebd87",
+      "sa_pilot.py": "ec983592940f9c54447d61dbdc49afed0649d7aa34e9acb2e66bf4753f3d079e"
+    },
+    "exterior": "e17467ecee181d8d25fcae547ecef8b3fcd15031112df5f36ad03939bc3fd41c",
+    "singleMap": {
+      "gpuBytes": 7143389438,
+      "cpuGrowthMiB": 3560,
+      "mapLoad": 14.0823,
+      "metreLoad": 7.2436,
+      "stations": 3678365,
+      "patched": 41898,
+      "ready": 15.5304
+    },
+    "prepared": 6.7791
+  },
+  "startup": {
+    "gpuBytes": 7143389438,
+    "cpuGrowthMiB": 3560,
+    "mapLoad": 14.0823,
+    "metreLoad": 7.2436,
+    "stations": 3678365,
+    "patched": 41898,
+    "ready": 15.5304
+  },
+  "weather": {
+    "begin": [
+      0.00451,
+      10030,
+      12,
+      10,
+      1,
+      1,
+      1
+    ],
+    "end": [
+      768.04649,
+      775015,
+      0,
+      55,
+      1,
+      1,
+      1
+    ],
+    "clockSamples": 154,
+    "codes": [
+      [
+        1,
+        1,
+        1
+      ]
+    ]
+  },
+  "name": "walk-town",
+  "mode": "walk",
+  "verifiedPavement": false,
+  "floor": {
+    "metres": 1200.3461,
+    "samples": 19235,
+    "spacing": 0.34,
+    "halfWidth": 0.21,
+    "rays": 57705,
+    "missing": 0,
+    "gapLength": 0.0,
+    "highSteps": 0,
+    "heightJump": {
+      "min": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "p95": 0.0,
+      "p99": 0.0001,
+      "max": 0.1056
+    },
+    "centre": {
+      "metres": {
+        "footpath": 1200.3461,
+        "paving": 0.0,
+        "road": 0.0,
+        "other": 0.0,
+        "unsupported": 0.0,
+        "overlap": 0.0,
+        "confirmed": 1200.3461
+      },
+      "segments": {
+        "footpath": 3531
+      },
+      "blocked": 2,
+      "roadSamples": [],
+      "uncertainSamples": []
+    },
+    "left": {
+      "metres": {
+        "footpath": 1200.3461,
+        "paving": 0.0,
+        "road": 0.0,
+        "other": 0.0,
+        "unsupported": 0.0,
+        "overlap": 0.0,
+        "confirmed": 1200.3461
+      },
+      "segments": {
+        "footpath": 3531
+      },
+      "blocked": 3,
+      "roadSamples": [],
+      "uncertainSamples": []
+    },
+    "right": {
+      "metres": {
+        "footpath": 1198.9863,
+        "other": 1.3598,
+        "paving": 0.0,
+        "road": 0.0,
+        "unsupported": 0.0,
+        "overlap": 0.0,
+        "confirmed": 1198.9863
+      },
+      "segments": {
+        "footpath": 3527,
+        "other": 4
+      },
+      "blocked": 241,
+      "roadSamples": [],
+      "uncertainSamples": [
+        146.86,
+        147.2,
+        147.54,
+        147.88
+      ]
+    }
+  },
+  "visits": [
+    {
+      "seconds": 99.5309,
+      "error": 0.1505,
+      "vertical": 0.0194,
+      "metres": 154.4071
+    },
+    {
+      "seconds": 157.7479,
+      "error": 0.03,
+      "vertical": 0.0038,
+      "metres": 245.0147
+    },
+    {
+      "seconds": 268.7907,
+      "error": 0.0189,
+      "vertical": 0.0038,
+      "metres": 417.7832
+    },
+    {
+      "seconds": 331.0203,
+      "error": 0.0617,
+      "vertical": 0.0038,
+      "metres": 514.599
+    },
+    {
+      "seconds": 411.2817,
+      "error": 0.1128,
+      "vertical": 0.0053,
+      "metres": 639.4814
+    },
+    {
+      "seconds": 525.1371,
+      "error": 0.0236,
+      "vertical": 0.0038,
+      "metres": 816.6459
+    },
+    {
+      "seconds": 613.277,
+      "error": 0.1001,
+      "vertical": 0.0116,
+      "metres": 953.7847
+    },
+    {
+      "seconds": 679.5708,
+      "error": 0.0224,
+      "vertical": 0.0266,
+      "metres": 1056.9377
+    },
+    {
+      "seconds": 771.8664,
+      "error": 0.5498,
+      "vertical": 0.0485,
+      "metres": 1200.3461
+    }
+  ],
+  "seed": {
+    "pose": [
+      2093.6120999999994,
+      -2393.6847843749997,
+      22.554296478271485,
+      1.5719963705062865,
+      -0.29251531433504735
+    ],
+    "load": 15.5304,
+    "fromFirstFrame": 5.725,
+    "inliers": 3505,
+    "landmarks": 3678365,
+    "mode": "world",
+    "places": 0,
+    "scan": 3.6914,
+    "calibration": {
+      "method": "cylinders",
+      "count": 21,
+      "edges": 44,
+      "bridged": 0,
+      "lowerBand": false,
+      "coverageGap": 44.5691,
+      "residualDeg": {
+        "min": 0.0004,
+        "p50": 0.0153,
+        "p90": 0.0419,
+        "p95": 0.0611,
+        "p99": 0.1012,
+        "max": 0.1297
+      },
+      "firstSource": 0,
+      "measuredDegrees": [
+        0.0,
+        0.02,
+        -6.93,
+        -20.39,
+        -48.61,
+        -60.72,
+        -78.4,
+        -96.91,
+        -114.57,
+        -132.17,
+        -154.86,
+        -172.43,
+        -189.03,
+        -201.67,
+        -246.24,
+        -263.72,
+        -284.86,
+        -302.39,
+        -325.1,
+        -342.65,
+        -357.33
+      ],
+      "seconds": 0.1147,
+      "prepared": 0.1365,
+      "lens": 1
+    },
+    "ratio": 0.9815,
+    "residual": 0.3494,
+    "candidates": 1,
+    "optics": 1,
+    "controller": {
+      "sa_walk_command.py": "bf4fd54fde5855798bcaa0129af3fa0393599905d371a4e60bc60228448ebd87",
+      "sa_pilot.py": "ec983592940f9c54447d61dbdc49afed0649d7aa34e9acb2e66bf4753f3d079e"
+    },
+    "exterior": "e17467ecee181d8d25fcae547ecef8b3fcd15031112df5f36ad03939bc3fd41c",
+    "singleMap": {
+      "gpuBytes": 7143389438,
+      "cpuGrowthMiB": 3560,
+      "mapLoad": 14.0823,
+      "metreLoad": 7.2436,
+      "stations": 3678365,
+      "patched": 41898,
+      "ready": 15.5304
+    },
+    "prepared": 6.7791
+  },
+  "commandToMove": 6.8182,
+  "timeToFix": 5.725,
+  "trace": "c66077a791b66aa28753e7249b34092096b5bd0305dcd5ebe747b1d2e6438521",
+  "finalWorldDistance": 0.5498,
+  "limits": "Offline motion. Ordered 3D goal visits, independent floor audit at 0.21 m left/right. Arrival and strict pavement checks are separate. No traffic or Android control."
+}

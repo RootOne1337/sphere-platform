@@ -1,0 +1,61 @@
+{
+  "tag": "deck-c",
+  "source": "delivery-ac",
+  "start": 1545.0,
+  "planned": 509.998,
+  "reason": "arrived",
+  "seated": true,
+  "metres": 509.8476,
+  "end": 0.9783,
+  "furthest": 509.0246,
+  "crossTrack": {
+    "min": 0.0,
+    "p50": 0.0855,
+    "p90": 0.2017,
+    "p95": 0.2508,
+    "p99": 0.443,
+    "max": 0.4859
+  },
+  "hour": 12,
+  "weather": 1,
+  "visual": {
+    "valid": 1025,
+    "samples": 1027,
+    "error": {
+      "min": 0.0008,
+      "p50": 0.0391,
+      "p90": 0.1498,
+      "p95": 0.1944,
+      "p99": 0.3449,
+      "max": 0.4517
+    },
+    "heading": {
+      "min": 0.0001,
+      "p50": 0.0422,
+      "p90": 0.1602,
+      "p95": 0.2882,
+      "p99": 0.9623,
+      "max": 3.0953
+    },
+    "longestMiss": 1,
+    "gaps": {
+      "min": 0.0152,
+      "p50": 0.0829,
+      "p90": 0.1001,
+      "p95": 0.1145,
+      "p99": 0.1329,
+      "max": 0.1838
+    },
+    "processing": {
+      "min": 0.0147,
+      "p50": 0.0196,
+      "p90": 0.0373,
+      "p95": 0.0407,
+      "p99": 0.0614,
+      "max": 0.082
+    }
+  },
+  "strips": 254,
+  "recoveries": 0,
+  "scope": "Known parking site, timed keys and camera only. No global localization, mounting or dismounting credit."
+}

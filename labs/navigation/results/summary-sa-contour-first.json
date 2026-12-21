@@ -1,0 +1,5028 @@
+{
+  "scope": "Known positions and synthetic pose offsets for calibration only.",
+  "source": "real96-a",
+  "cases": [
+    {
+      "id": "trial-a-00",
+      "shifts": [
+        {
+          "case": 0,
+          "score": {
+            "all": {
+              "n": 888,
+              "agree": 204,
+              "fraction": 0.2297,
+              "score": 0.563,
+              "lift": 0.1346,
+              "views": 6,
+              "cells": 50,
+              "sectors": 9,
+              "limit": 102
+            },
+            "near": {
+              "n": 172,
+              "agree": 62,
+              "fraction": 0.3605,
+              "score": 0.6281,
+              "lift": 0.1677,
+              "views": 5,
+              "cells": 11,
+              "sectors": 5,
+              "limit": 48
+            },
+            "far": {
+              "n": 716,
+              "agree": 142,
+              "fraction": 0.1983,
+              "score": 0.5473,
+              "lift": 0.0887,
+              "views": 5,
+              "cells": 39,
+              "sectors": 8,
+              "limit": 84
+            },
+            "upper": {
+              "n": 629,
+              "agree": 102,
+              "fraction": 0.1622,
+              "score": 0.5435,
+              "lift": 0.0964,
+              "views": 3,
+              "cells": 35,
+              "sectors": 6,
+              "limit": 62
+            }
+          },
+          "seconds": 0.1426
+        },
+        {
+          "case": 1,
+          "score": {
+            "all": {
+              "n": 861,
+              "agree": 159,
+              "fraction": 0.1847,
+              "score": 0.5432,
+              "lift": 0.093,
+              "views": 5,
+              "cells": 49,
+              "sectors": 9,
+              "limit": 89
+            },
+            "near": {
+              "n": 172,
+              "agree": 37,
+              "fraction": 0.2151,
+              "score": 0.5429,
+              "lift": 0.0757,
+              "views": 2,
+              "cells": 11,
+              "sectors": 4,
+              "limit": 35
+            },
+            "far": {
+              "n": 689,
+              "agree": 122,
+              "fraction": 0.1771,
+              "score": 0.5433,
+              "lift": 0.0792,
+              "views": 5,
+              "cells": 38,
+              "sectors": 8,
+              "limit": 80
+            },
+            "upper": {
+              "n": 608,
+              "agree": 88,
+              "fraction": 0.1447,
+              "score": 0.5364,
+              "lift": 0.0805,
+              "views": 3,
+              "cells": 34,
+              "sectors": 6,
+              "limit": 55
+            }
+          },
+          "seconds": 0.1306
+        },
+        {
+          "case": 2,
+          "score": {
+            "all": {
+              "n": 1013,
+              "agree": 177,
+              "fraction": 0.1747,
+              "score": 0.4975,
+              "lift": 0.0273,
+              "views": 4,
+              "cells": 48,
+              "sectors": 9,
+              "limit": 86
+            },
+            "near": {
+              "n": 193,
+              "agree": 29,
+              "fraction": 0.1503,
+              "score": 0.3977,
+              "lift": -0.1049,
+              "views": 3,
+              "cells": 5,
+              "sectors": 4,
+              "limit": 28
+            },
+            "far": {
+              "n": 820,
+              "agree": 148,
+              "fraction": 0.1805,
+              "score": 0.521,
+              "lift": 0.0258,
+              "views": 3,
+              "cells": 44,
+              "sectors": 5,
+              "limit": 60
+            },
+            "upper": {
+              "n": 756,
+              "agree": 127,
+              "fraction": 0.168,
+              "score": 0.5137,
+              "lift": 0.0152,
+              "views": 3,
+              "cells": 41,
+              "sectors": 7,
+              "limit": 71
+            }
+          },
+          "seconds": 0.1235
+        },
+        {
+          "case": 3,
+          "score": {
+            "all": {
+              "n": 889,
+              "agree": 116,
+              "fraction": 0.1305,
+              "score": 0.4664,
+              "lift": 0.037,
+              "views": 4,
+              "cells": 30,
+              "sectors": 8,
+              "limit": 72
+            },
+            "near": {
+              "n": 182,
+              "agree": 51,
+              "fraction": 0.2802,
+              "score": 0.5505,
+              "lift": 0.0261,
+              "views": 2,
+              "cells": 9,
+              "sectors": 3,
+              "limit": 36
+            },
+            "far": {
+              "n": 707,
+              "agree": 65,
+              "fraction": 0.0919,
+              "score": 0.4447,
+              "lift": -0.009,
+              "views": 4,
+              "cells": 22,
+              "sectors": 7,
+              "limit": 59
+            },
+            "upper": {
+              "n": 619,
+              "agree": 84,
+              "fraction": 0.1357,
+              "score": 0.4777,
+              "lift": 0.0496,
+              "views": 2,
+              "cells": 22,
+              "sectors": 6,
+              "limit": 51
+            }
+          },
+          "seconds": 0.1262
+        },
+        {
+          "case": 4,
+          "score": {
+            "all": {
+              "n": 725,
+              "agree": 48,
+              "fraction": 0.0662,
+              "score": 0.4372,
+              "lift": -0.0464,
+              "views": 3,
+              "cells": 22,
+              "sectors": 6,
+              "limit": 47
+            },
+            "near": {
+              "n": 172,
+              "agree": 11,
+              "fraction": 0.064,
+              "score": 0.4768,
+              "lift": -0.0608,
+              "views": 2,
+              "cells": 5,
+              "sectors": 2,
+              "limit": 11
+            },
+            "far": {
+              "n": 553,
+              "agree": 37,
+              "fraction": 0.0669,
+              "score": 0.4248,
+              "lift": -0.0418,
+              "views": 3,
+              "cells": 17,
+              "sectors": 4,
+              "limit": 36
+            },
+            "upper": {
+              "n": 524,
+              "agree": 37,
+              "fraction": 0.0706,
+              "score": 0.4486,
+              "lift": -0.0506,
+              "views": 3,
+              "cells": 16,
+              "sectors": 6,
+              "limit": 37
+            }
+          },
+          "seconds": 0.122
+        }
+      ],
+      "comparison": {
+        "count": 36,
+        "rank": 1,
+        "score": [
+          0.3627537786960602,
+          0.4665811061859131,
+          0.3465554714202881,
+          0.33097800612449646,
+          0.3307773768901825,
+          0.23511859774589539,
+          0.9508715271949768,
+          0.26464131474494934
+        ],
+        "difference": [
+          0.23060935735702515,
+          0.2865093946456909,
+          0.30606716871261597,
+          0.30448123812675476,
+          -0.0047712624073028564,
+          0.10347932577133179,
+          0.03807103633880615,
+          -0.09823381900787354
+        ]
+      }
+    },
+    {
+      "id": "trial-a-05",
+      "shifts": [
+        {
+          "case": 0,
+          "score": {
+            "all": {
+              "n": 5592,
+              "agree": 630,
+              "fraction": 0.1127,
+              "score": 0.4617,
+              "lift": 0.0409,
+              "views": 9,
+              "cells": 201,
+              "sectors": 19,
+              "limit": 187
+            },
+            "near": {
+              "n": 266,
+              "agree": 66,
+              "fraction": 0.2481,
+              "score": 0.576,
+              "lift": 0.1317,
+              "views": 8,
+              "cells": 15,
+              "sectors": 6,
+              "limit": 40
+            },
+            "far": {
+              "n": 5326,
+              "agree": 564,
+              "fraction": 0.1059,
+              "score": 0.456,
+              "lift": 0.0364,
+              "views": 9,
+              "cells": 186,
+              "sectors": 15,
+              "limit": 167
+            },
+            "upper": {
+              "n": 3720,
+              "agree": 454,
+              "fraction": 0.122,
+              "score": 0.4455,
+              "lift": 0.0524,
+              "views": 9,
+              "cells": 145,
+              "sectors": 15,
+              "limit": 162
+            }
+          },
+          "seconds": 0.1686
+        },
+        {
+          "case": 1,
+          "score": {
+            "all": {
+              "n": 5513,
+              "agree": 362,
+              "fraction": 0.0657,
+              "score": 0.4196,
+              "lift": -0.0012,
+              "views": 9,
+              "cells": 145,
+              "sectors": 15,
+              "limit": 167
+            },
+            "near": {
+              "n": 192,
+              "agree": 3,
+              "fraction": 0.0156,
+              "score": 0.3614,
+              "lift": -0.0681,
+              "views": 3,
+              "cells": 3,
+              "sectors": 0,
+              "limit": 3
+            },
+            "far": {
+              "n": 5321,
+              "agree": 359,
+              "fraction": 0.0675,
+              "score": 0.4217,
+              "lift": 0.0013,
+              "views": 8,
+              "cells": 142,
+              "sectors": 15,
+              "limit": 164
+            },
+            "upper": {
+              "n": 3710,
+              "agree": 295,
+              "fraction": 0.0795,
+              "score": 0.4049,
+              "lift": 0.0114,
+              "views": 8,
+              "cells": 118,
+              "sectors": 14,
+              "limit": 153
+            }
+          },
+          "seconds": 0.1809
+        },
+        {
+          "case": 2,
+          "score": {
+            "all": {
+              "n": 5991,
+              "agree": 288,
+              "fraction": 0.0481,
+              "score": 0.3955,
+              "lift": -0.0089,
+              "views": 9,
+              "cells": 141,
+              "sectors": 16,
+              "limit": 166
+            },
+            "near": {
+              "n": 268,
+              "agree": 14,
+              "fraction": 0.0522,
+              "score": 0.4194,
+              "lift": -0.0199,
+              "views": 5,
+              "cells": 8,
+              "sectors": 2,
+              "limit": 14
+            },
+            "far": {
+              "n": 5723,
+              "agree": 274,
+              "fraction": 0.0479,
+              "score": 0.3943,
+              "lift": -0.0085,
+              "views": 9,
+              "cells": 133,
+              "sectors": 15,
+              "limit": 158
+            },
+            "upper": {
+              "n": 3949,
+              "agree": 222,
+              "fraction": 0.0562,
+              "score": 0.3712,
+              "lift": -0.0059,
+              "views": 9,
+              "cells": 112,
+              "sectors": 15,
+              "limit": 147
+            }
+          },
+          "seconds": 0.1588
+        },
+        {
+          "case": 3,
+          "score": {
+            "all": {
+              "n": 5546,
+              "agree": 205,
+              "fraction": 0.037,
+              "score": 0.3804,
+              "lift": -0.0206,
+              "views": 9,
+              "cells": 108,
+              "sectors": 12,
+              "limit": 126
+            },
+            "near": {
+              "n": 257,
+              "agree": 6,
+              "fraction": 0.0233,
+              "score": 0.3951,
+              "lift": -0.0369,
+              "views": 3,
+              "cells": 3,
+              "sectors": 0,
+              "limit": 6
+            },
+            "far": {
+              "n": 5289,
+              "agree": 199,
+              "fraction": 0.0376,
+              "score": 0.3797,
+              "lift": -0.0199,
+              "views": 8,
+              "cells": 105,
+              "sectors": 11,
+              "limit": 121
+            },
+            "upper": {
+              "n": 3742,
+              "agree": 160,
+              "fraction": 0.0428,
+              "score": 0.3592,
+              "lift": -0.0172,
+              "views": 7,
+              "cells": 85,
+              "sectors": 10,
+              "limit": 108
+            }
+          },
+          "seconds": 0.1681
+        },
+        {
+          "case": 4,
+          "score": {
+            "all": {
+              "n": 5750,
+              "agree": 263,
+              "fraction": 0.0457,
+              "score": 0.3861,
+              "lift": -0.0145,
+              "views": 9,
+              "cells": 142,
+              "sectors": 13,
+              "limit": 146
+            },
+            "near": {
+              "n": 286,
+              "agree": 12,
+              "fraction": 0.042,
+              "score": 0.3987,
+              "lift": -0.0158,
+              "views": 5,
+              "cells": 8,
+              "sectors": 1,
+              "limit": 12
+            },
+            "far": {
+              "n": 5464,
+              "agree": 251,
+              "fraction": 0.0459,
+              "score": 0.3855,
+              "lift": -0.016,
+              "views": 9,
+              "cells": 135,
+              "sectors": 13,
+              "limit": 141
+            },
+            "upper": {
+              "n": 3770,
+              "agree": 197,
+              "fraction": 0.0523,
+              "score": 0.3693,
+              "lift": -0.0105,
+              "views": 8,
+              "cells": 101,
+              "sectors": 13,
+              "limit": 129
+            }
+          },
+          "seconds": 0.1752
+        }
+      ],
+      "comparison": {
+        "count": 109,
+        "rank": 1,
+        "score": [
+          0.31404104828834534,
+          0.5499517917633057,
+          0.2709272503852844,
+          0.26708024740219116,
+          0.35570812225341797,
+          0.13802970945835114,
+          0.7794147729873657,
+          0.3289438784122467
+        ],
+        "difference": [
+          0.1610410362482071,
+          0.2774999141693115,
+          0.1518242061138153,
+          0.18949571251869202,
+          0.06743982434272766,
+          0.05885720252990723,
+          0.08478444814682007,
+          -0.0676942765712738
+        ]
+      }
+    },
+    {
+      "id": "trial-a-06",
+      "shifts": [
+        {
+          "case": 0,
+          "score": {
+            "all": {
+              "n": 5454,
+              "agree": 489,
+              "fraction": 0.0897,
+              "score": 0.4678,
+              "lift": 0.0363,
+              "views": 9,
+              "cells": 154,
+              "sectors": 18,
+              "limit": 182
+            },
+            "near": {
+              "n": 617,
+              "agree": 82,
+              "fraction": 0.1329,
+              "score": 0.5744,
+              "lift": 0.0875,
+              "views": 8,
+              "cells": 21,
+              "sectors": 8,
+              "limit": 62
+            },
+            "far": {
+              "n": 4837,
+              "agree": 407,
+              "fraction": 0.0841,
+              "score": 0.4542,
+              "lift": 0.0297,
+              "views": 9,
+              "cells": 137,
+              "sectors": 16,
+              "limit": 159
+            },
+            "upper": {
+              "n": 4029,
+              "agree": 405,
+              "fraction": 0.1005,
+              "score": 0.4287,
+              "lift": 0.0358,
+              "views": 8,
+              "cells": 124,
+              "sectors": 15,
+              "limit": 151
+            }
+          },
+          "seconds": 0.203
+        },
+        {
+          "case": 1,
+          "score": {
+            "all": {
+              "n": 5472,
+              "agree": 382,
+              "fraction": 0.0698,
+              "score": 0.4501,
+              "lift": 0.0237,
+              "views": 9,
+              "cells": 142,
+              "sectors": 17,
+              "limit": 145
+            },
+            "near": {
+              "n": 554,
+              "agree": 38,
+              "fraction": 0.0686,
+              "score": 0.5379,
+              "lift": 0.0605,
+              "views": 8,
+              "cells": 12,
+              "sectors": 4,
+              "limit": 35
+            },
+            "far": {
+              "n": 4918,
+              "agree": 344,
+              "fraction": 0.0699,
+              "score": 0.4402,
+              "lift": 0.0195,
+              "views": 8,
+              "cells": 134,
+              "sectors": 15,
+              "limit": 134
+            },
+            "upper": {
+              "n": 4088,
+              "agree": 310,
+              "fraction": 0.0758,
+              "score": 0.4107,
+              "lift": 0.0209,
+              "views": 7,
+              "cells": 115,
+              "sectors": 12,
+              "limit": 113
+            }
+          },
+          "seconds": 0.1823
+        },
+        {
+          "case": 2,
+          "score": {
+            "all": {
+              "n": 5441,
+              "agree": 297,
+              "fraction": 0.0546,
+              "score": 0.4298,
+              "lift": 0.0162,
+              "views": 9,
+              "cells": 116,
+              "sectors": 16,
+              "limit": 162
+            },
+            "near": {
+              "n": 732,
+              "agree": 51,
+              "fraction": 0.0697,
+              "score": 0.4915,
+              "lift": 0.0633,
+              "views": 7,
+              "cells": 16,
+              "sectors": 6,
+              "limit": 39
+            },
+            "far": {
+              "n": 4709,
+              "agree": 246,
+              "fraction": 0.0522,
+              "score": 0.4202,
+              "lift": 0.0085,
+              "views": 9,
+              "cells": 101,
+              "sectors": 15,
+              "limit": 150
+            },
+            "upper": {
+              "n": 3888,
+              "agree": 236,
+              "fraction": 0.0607,
+              "score": 0.3773,
+              "lift": 0.007,
+              "views": 8,
+              "cells": 87,
+              "sectors": 13,
+              "limit": 136
+            }
+          },
+          "seconds": 0.2095
+        },
+        {
+          "case": 3,
+          "score": {
+            "all": {
+              "n": 5297,
+              "agree": 283,
+              "fraction": 0.0534,
+              "score": 0.4271,
+              "lift": 0.014,
+              "views": 8,
+              "cells": 108,
+              "sectors": 12,
+              "limit": 138
+            },
+            "near": {
+              "n": 602,
+              "agree": 42,
+              "fraction": 0.0698,
+              "score": 0.5348,
+              "lift": 0.0593,
+              "views": 6,
+              "cells": 13,
+              "sectors": 4,
+              "limit": 36
+            },
+            "far": {
+              "n": 4695,
+              "agree": 241,
+              "fraction": 0.0513,
+              "score": 0.4133,
+              "lift": 0.0059,
+              "views": 8,
+              "cells": 98,
+              "sectors": 12,
+              "limit": 129
+            },
+            "upper": {
+              "n": 3928,
+              "agree": 221,
+              "fraction": 0.0563,
+              "score": 0.3788,
+              "lift": -0.002,
+              "views": 6,
+              "cells": 89,
+              "sectors": 9,
+              "limit": 107
+            }
+          },
+          "seconds": 0.1735
+        },
+        {
+          "case": 4,
+          "score": {
+            "all": {
+              "n": 5916,
+              "agree": 320,
+              "fraction": 0.0541,
+              "score": 0.4087,
+              "lift": 0.0207,
+              "views": 9,
+              "cells": 120,
+              "sectors": 14,
+              "limit": 139
+            },
+            "near": {
+              "n": 633,
+              "agree": 52,
+              "fraction": 0.0821,
+              "score": 0.4943,
+              "lift": 0.0471,
+              "views": 6,
+              "cells": 15,
+              "sectors": 5,
+              "limit": 43
+            },
+            "far": {
+              "n": 5283,
+              "agree": 268,
+              "fraction": 0.0507,
+              "score": 0.3984,
+              "lift": 0.0174,
+              "views": 9,
+              "cells": 109,
+              "sectors": 12,
+              "limit": 131
+            },
+            "upper": {
+              "n": 4376,
+              "agree": 240,
+              "fraction": 0.0548,
+              "score": 0.3518,
+              "lift": 0.0055,
+              "views": 8,
+              "cells": 98,
+              "sectors": 12,
+              "limit": 116
+            }
+          },
+          "seconds": 0.1729
+        }
+      ],
+      "comparison": {
+        "count": 109,
+        "rank": 1,
+        "score": [
+          0.27092841267585754,
+          0.3465025722980499,
+          0.25598153471946716,
+          0.28094613552093506,
+          0.3675576150417328,
+          0.1330135315656662,
+          0.5367007851600647,
+          0.42250680923461914
+        ],
+        "difference": [
+          0.1539592146873474,
+          0.23302613198757172,
+          0.18116503953933716,
+          0.22416745126247406,
+          0.05730244517326355,
+          0.03274852782487869,
+          0.044881731271743774,
+          -0.014027774333953857
+        ]
+      }
+    },
+    {
+      "id": "trial-a-12",
+      "shifts": [
+        {
+          "case": 0,
+          "score": {
+            "all": {
+              "n": 4983,
+              "agree": 436,
+              "fraction": 0.0875,
+              "score": 0.4858,
+              "lift": 0.0484,
+              "views": 8,
+              "cells": 159,
+              "sectors": 16,
+              "limit": 175
+            },
+            "near": {
+              "n": 899,
+              "agree": 92,
+              "fraction": 0.1023,
+              "score": 0.5652,
+              "lift": 0.0682,
+              "views": 8,
+              "cells": 32,
+              "sectors": 8,
+              "limit": 80
+            },
+            "far": {
+              "n": 4084,
+              "agree": 344,
+              "fraction": 0.0842,
+              "score": 0.4683,
+              "lift": 0.0441,
+              "views": 8,
+              "cells": 131,
+              "sectors": 12,
+              "limit": 135
+            },
+            "upper": {
+              "n": 3897,
+              "agree": 335,
+              "fraction": 0.086,
+              "score": 0.4828,
+              "lift": 0.0496,
+              "views": 8,
+              "cells": 121,
+              "sectors": 15,
+              "limit": 168
+            }
+          },
+          "seconds": 0.1938
+        },
+        {
+          "case": 1,
+          "score": {
+            "all": {
+              "n": 4943,
+              "agree": 270,
+              "fraction": 0.0546,
+              "score": 0.4346,
+              "lift": -0.0054,
+              "views": 9,
+              "cells": 115,
+              "sectors": 14,
+              "limit": 149
+            },
+            "near": {
+              "n": 876,
+              "agree": 28,
+              "fraction": 0.032,
+              "score": 0.4442,
+              "lift": -0.0782,
+              "views": 8,
+              "cells": 19,
+              "sectors": 4,
+              "limit": 28
+            },
+            "far": {
+              "n": 4067,
+              "agree": 242,
+              "fraction": 0.0595,
+              "score": 0.4325,
+              "lift": 0.0103,
+              "views": 7,
+              "cells": 98,
+              "sectors": 12,
+              "limit": 132
+            },
+            "upper": {
+              "n": 3758,
+              "agree": 218,
+              "fraction": 0.058,
+              "score": 0.4239,
+              "lift": -0.0114,
+              "views": 9,
+              "cells": 96,
+              "sectors": 13,
+              "limit": 134
+            }
+          },
+          "seconds": 0.193
+        },
+        {
+          "case": 2,
+          "score": {
+            "all": {
+              "n": 5101,
+              "agree": 242,
+              "fraction": 0.0474,
+              "score": 0.4376,
+              "lift": 0.0054,
+              "views": 8,
+              "cells": 110,
+              "sectors": 14,
+              "limit": 132
+            },
+            "near": {
+              "n": 930,
+              "agree": 30,
+              "fraction": 0.0323,
+              "score": 0.4855,
+              "lift": 0.0078,
+              "views": 7,
+              "cells": 17,
+              "sectors": 3,
+              "limit": 30
+            },
+            "far": {
+              "n": 4171,
+              "agree": 212,
+              "fraction": 0.0508,
+              "score": 0.427,
+              "lift": 0.0049,
+              "views": 8,
+              "cells": 96,
+              "sectors": 12,
+              "limit": 112
+            },
+            "upper": {
+              "n": 3955,
+              "agree": 206,
+              "fraction": 0.0521,
+              "score": 0.4326,
+              "lift": 0.0068,
+              "views": 8,
+              "cells": 93,
+              "sectors": 13,
+              "limit": 121
+            }
+          },
+          "seconds": 0.1677
+        },
+        {
+          "case": 3,
+          "score": {
+            "all": {
+              "n": 4955,
+              "agree": 243,
+              "fraction": 0.049,
+              "score": 0.4044,
+              "lift": -0.0108,
+              "views": 8,
+              "cells": 118,
+              "sectors": 14,
+              "limit": 143
+            },
+            "near": {
+              "n": 874,
+              "agree": 31,
+              "fraction": 0.0355,
+              "score": 0.4373,
+              "lift": -0.0462,
+              "views": 8,
+              "cells": 20,
+              "sectors": 4,
+              "limit": 31
+            },
+            "far": {
+              "n": 4081,
+              "agree": 212,
+              "fraction": 0.0519,
+              "score": 0.3974,
+              "lift": -0.0032,
+              "views": 8,
+              "cells": 102,
+              "sectors": 11,
+              "limit": 126
+            },
+            "upper": {
+              "n": 3879,
+              "agree": 194,
+              "fraction": 0.05,
+              "score": 0.3958,
+              "lift": -0.0132,
+              "views": 8,
+              "cells": 93,
+              "sectors": 12,
+              "limit": 124
+            }
+          },
+          "seconds": 0.1901
+        },
+        {
+          "case": 4,
+          "score": {
+            "all": {
+              "n": 5179,
+              "agree": 220,
+              "fraction": 0.0425,
+              "score": 0.3812,
+              "lift": -0.0156,
+              "views": 9,
+              "cells": 111,
+              "sectors": 15,
+              "limit": 136
+            },
+            "near": {
+              "n": 900,
+              "agree": 25,
+              "fraction": 0.0278,
+              "score": 0.427,
+              "lift": 0.0001,
+              "views": 8,
+              "cells": 13,
+              "sectors": 4,
+              "limit": 25
+            },
+            "far": {
+              "n": 4279,
+              "agree": 195,
+              "fraction": 0.0456,
+              "score": 0.3716,
+              "lift": -0.0189,
+              "views": 7,
+              "cells": 99,
+              "sectors": 12,
+              "limit": 113
+            },
+            "upper": {
+              "n": 4034,
+              "agree": 163,
+              "fraction": 0.0404,
+              "score": 0.3689,
+              "lift": -0.0234,
+              "views": 9,
+              "cells": 85,
+              "sectors": 14,
+              "limit": 121
+            }
+          },
+          "seconds": 0.1893
+        }
+      ],
+      "comparison": {
+        "count": 112,
+        "rank": 1,
+        "score": [
+          0.21618692576885223,
+          0.26130205392837524,
+          0.16770926117897034,
+          0.183018296957016,
+          0.2927122116088867,
+          0.07508458197116852,
+          0.9549899101257324,
+          0.40179067850112915
+        ],
+        "difference": [
+          0.0457712858915329,
+          0.10265201330184937,
+          0.05471384525299072,
+          0.09237517416477203,
+          0.0016737580299377441,
+          -0.036133453249931335,
+          0.014115393161773682,
+          -0.14892685413360596
+        ]
+      }
+    },
+    {
+      "id": "trial-b-05",
+      "shifts": [
+        {
+          "case": 0,
+          "score": {
+            "all": {
+              "n": 5620,
+              "agree": 469,
+              "fraction": 0.0835,
+              "score": 0.4106,
+              "lift": 0.0116,
+              "views": 9,
+              "cells": 176,
+              "sectors": 18,
+              "limit": 173
+            },
+            "near": {
+              "n": 266,
+              "agree": 72,
+              "fraction": 0.2707,
+              "score": 0.5694,
+              "lift": 0.121,
+              "views": 7,
+              "cells": 15,
+              "sectors": 4,
+              "limit": 32
+            },
+            "far": {
+              "n": 5354,
+              "agree": 397,
+              "fraction": 0.0742,
+              "score": 0.4027,
+              "lift": 0.0061,
+              "views": 9,
+              "cells": 161,
+              "sectors": 16,
+              "limit": 154
+            },
+            "upper": {
+              "n": 3739,
+              "agree": 307,
+              "fraction": 0.0821,
+              "score": 0.3943,
+              "lift": 0.0182,
+              "views": 8,
+              "cells": 119,
+              "sectors": 13,
+              "limit": 137
+            }
+          },
+          "seconds": 0.1836
+        },
+        {
+          "case": 1,
+          "score": {
+            "all": {
+              "n": 5552,
+              "agree": 280,
+              "fraction": 0.0504,
+              "score": 0.3837,
+              "lift": -0.0124,
+              "views": 9,
+              "cells": 142,
+              "sectors": 16,
+              "limit": 155
+            },
+            "near": {
+              "n": 186,
+              "agree": 15,
+              "fraction": 0.0806,
+              "score": 0.3862,
+              "lift": -0.0098,
+              "views": 5,
+              "cells": 7,
+              "sectors": 2,
+              "limit": 15
+            },
+            "far": {
+              "n": 5366,
+              "agree": 265,
+              "fraction": 0.0494,
+              "score": 0.3836,
+              "lift": -0.0134,
+              "views": 9,
+              "cells": 135,
+              "sectors": 16,
+              "limit": 153
+            },
+            "upper": {
+              "n": 3781,
+              "agree": 177,
+              "fraction": 0.0468,
+              "score": 0.3754,
+              "lift": -0.002,
+              "views": 8,
+              "cells": 90,
+              "sectors": 13,
+              "limit": 121
+            }
+          },
+          "seconds": 0.178
+        },
+        {
+          "case": 2,
+          "score": {
+            "all": {
+              "n": 5903,
+              "agree": 259,
+              "fraction": 0.0439,
+              "score": 0.3641,
+              "lift": -0.0176,
+              "views": 9,
+              "cells": 138,
+              "sectors": 15,
+              "limit": 154
+            },
+            "near": {
+              "n": 265,
+              "agree": 17,
+              "fraction": 0.0642,
+              "score": 0.4144,
+              "lift": -0.0331,
+              "views": 5,
+              "cells": 6,
+              "sectors": 2,
+              "limit": 17
+            },
+            "far": {
+              "n": 5638,
+              "agree": 242,
+              "fraction": 0.0429,
+              "score": 0.3617,
+              "lift": -0.0187,
+              "views": 8,
+              "cells": 132,
+              "sectors": 14,
+              "limit": 142
+            },
+            "upper": {
+              "n": 3861,
+              "agree": 162,
+              "fraction": 0.042,
+              "score": 0.3486,
+              "lift": -0.0059,
+              "views": 7,
+              "cells": 90,
+              "sectors": 12,
+              "limit": 116
+            }
+          },
+          "seconds": 0.1773
+        },
+        {
+          "case": 3,
+          "score": {
+            "all": {
+              "n": 5564,
+              "agree": 208,
+              "fraction": 0.0374,
+              "score": 0.3513,
+              "lift": -0.0208,
+              "views": 9,
+              "cells": 110,
+              "sectors": 15,
+              "limit": 155
+            },
+            "near": {
+              "n": 255,
+              "agree": 15,
+              "fraction": 0.0588,
+              "score": 0.3799,
+              "lift": 0.0024,
+              "views": 5,
+              "cells": 6,
+              "sectors": 2,
+              "limit": 15
+            },
+            "far": {
+              "n": 5309,
+              "agree": 193,
+              "fraction": 0.0364,
+              "score": 0.3499,
+              "lift": -0.023,
+              "views": 8,
+              "cells": 104,
+              "sectors": 14,
+              "limit": 148
+            },
+            "upper": {
+              "n": 3705,
+              "agree": 127,
+              "fraction": 0.0343,
+              "score": 0.3247,
+              "lift": -0.0209,
+              "views": 8,
+              "cells": 71,
+              "sectors": 11,
+              "limit": 108
+            }
+          },
+          "seconds": 0.181
+        },
+        {
+          "case": 4,
+          "score": {
+            "all": {
+              "n": 5774,
+              "agree": 263,
+              "fraction": 0.0455,
+              "score": 0.3503,
+              "lift": -0.0242,
+              "views": 9,
+              "cells": 121,
+              "sectors": 14,
+              "limit": 150
+            },
+            "near": {
+              "n": 282,
+              "agree": 8,
+              "fraction": 0.0284,
+              "score": 0.3623,
+              "lift": -0.0223,
+              "views": 5,
+              "cells": 3,
+              "sectors": 1,
+              "limit": 8
+            },
+            "far": {
+              "n": 5492,
+              "agree": 255,
+              "fraction": 0.0464,
+              "score": 0.3497,
+              "lift": -0.0251,
+              "views": 9,
+              "cells": 118,
+              "sectors": 14,
+              "limit": 145
+            },
+            "upper": {
+              "n": 3786,
+              "agree": 141,
+              "fraction": 0.0372,
+              "score": 0.333,
+              "lift": -0.0156,
+              "views": 8,
+              "cells": 74,
+              "sectors": 13,
+              "limit": 106
+            }
+          },
+          "seconds": 0.1679
+        }
+      ],
+      "comparison": {
+        "count": 109,
+        "rank": 1,
+        "score": [
+          0.27756088972091675,
+          0.4952947199344635,
+          0.2841108441352844,
+          0.30085548758506775,
+          0.3649269938468933,
+          0.10079585015773773,
+          0.1880510002374649,
+          0.3279915153980255
+        ],
+        "difference": [
+          0.17214299738407135,
+          0.25167417526245117,
+          0.19179613888263702,
+          0.2214421182870865,
+          0.09699177742004395,
+          0.000432334840297699,
+          0.09020289033651352,
+          -0.06962069869041443
+        ]
+      }
+    },
+    {
+      "id": "trial-b-11",
+      "shifts": [
+        {
+          "case": 0,
+          "score": {
+            "all": {
+              "n": 3458,
+              "agree": 391,
+              "fraction": 0.1131,
+              "score": 0.5028,
+              "lift": 0.054,
+              "views": 9,
+              "cells": 143,
+              "sectors": 17,
+              "limit": 188
+            },
+            "near": {
+              "n": 626,
+              "agree": 66,
+              "fraction": 0.1054,
+              "score": 0.6076,
+              "lift": 0.1153,
+              "views": 9,
+              "cells": 23,
+              "sectors": 7,
+              "limit": 55
+            },
+            "far": {
+              "n": 2832,
+              "agree": 325,
+              "fraction": 0.1148,
+              "score": 0.4796,
+              "lift": 0.0375,
+              "views": 9,
+              "cells": 121,
+              "sectors": 14,
+              "limit": 157
+            },
+            "upper": {
+              "n": 2126,
+              "agree": 309,
+              "fraction": 0.1453,
+              "score": 0.5118,
+              "lift": 0.0752,
+              "views": 9,
+              "cells": 105,
+              "sectors": 17,
+              "limit": 177
+            }
+          },
+          "seconds": 0.2321
+        },
+        {
+          "case": 1,
+          "score": {
+            "all": {
+              "n": 3475,
+              "agree": 252,
+              "fraction": 0.0725,
+              "score": 0.4095,
+              "lift": -0.0023,
+              "views": 9,
+              "cells": 105,
+              "sectors": 17,
+              "limit": 174
+            },
+            "near": {
+              "n": 636,
+              "agree": 72,
+              "fraction": 0.1132,
+              "score": 0.5167,
+              "lift": 0.027,
+              "views": 9,
+              "cells": 17,
+              "sectors": 6,
+              "limit": 51
+            },
+            "far": {
+              "n": 2839,
+              "agree": 180,
+              "fraction": 0.0634,
+              "score": 0.3855,
+              "lift": -0.0089,
+              "views": 9,
+              "cells": 89,
+              "sectors": 14,
+              "limit": 141
+            },
+            "upper": {
+              "n": 2165,
+              "agree": 207,
+              "fraction": 0.0956,
+              "score": 0.407,
+              "lift": 0.0094,
+              "views": 9,
+              "cells": 77,
+              "sectors": 16,
+              "limit": 147
+            }
+          },
+          "seconds": 0.2446
+        },
+        {
+          "case": 2,
+          "score": {
+            "all": {
+              "n": 625,
+              "agree": 24,
+              "fraction": 0.0384,
+              "score": 0.3417,
+              "lift": -0.0166,
+              "views": 3,
+              "cells": 18,
+              "sectors": 3,
+              "limit": 24
+            },
+            "near": {
+              "n": 114,
+              "agree": 4,
+              "fraction": 0.0351,
+              "score": 0.3588,
+              "lift": -0.0301,
+              "views": 2,
+              "cells": 4,
+              "sectors": 0,
+              "limit": 4
+            },
+            "far": {
+              "n": 511,
+              "agree": 20,
+              "fraction": 0.0391,
+              "score": 0.3379,
+              "lift": -0.0212,
+              "views": 2,
+              "cells": 14,
+              "sectors": 3,
+              "limit": 20
+            },
+            "upper": {
+              "n": 585,
+              "agree": 24,
+              "fraction": 0.041,
+              "score": 0.3392,
+              "lift": -0.0151,
+              "views": 3,
+              "cells": 18,
+              "sectors": 3,
+              "limit": 24
+            }
+          },
+          "seconds": 0.2017
+        },
+        {
+          "case": 3,
+          "score": {
+            "all": {
+              "n": 3412,
+              "agree": 151,
+              "fraction": 0.0443,
+              "score": 0.3872,
+              "lift": -0.0153,
+              "views": 9,
+              "cells": 68,
+              "sectors": 14,
+              "limit": 126
+            },
+            "near": {
+              "n": 609,
+              "agree": 33,
+              "fraction": 0.0542,
+              "score": 0.4717,
+              "lift": -0.0135,
+              "views": 5,
+              "cells": 9,
+              "sectors": 4,
+              "limit": 32
+            },
+            "far": {
+              "n": 2803,
+              "agree": 118,
+              "fraction": 0.0421,
+              "score": 0.3688,
+              "lift": -0.0165,
+              "views": 8,
+              "cells": 59,
+              "sectors": 10,
+              "limit": 94
+            },
+            "upper": {
+              "n": 2096,
+              "agree": 112,
+              "fraction": 0.0534,
+              "score": 0.3764,
+              "lift": -0.015,
+              "views": 9,
+              "cells": 41,
+              "sectors": 11,
+              "limit": 92
+            }
+          },
+          "seconds": 0.2466
+        },
+        {
+          "case": 4,
+          "score": {
+            "all": {
+              "n": 3541,
+              "agree": 125,
+              "fraction": 0.0353,
+              "score": 0.3583,
+              "lift": -0.0387,
+              "views": 9,
+              "cells": 70,
+              "sectors": 13,
+              "limit": 114
+            },
+            "near": {
+              "n": 611,
+              "agree": 12,
+              "fraction": 0.0196,
+              "score": 0.4227,
+              "lift": -0.0609,
+              "views": 6,
+              "cells": 8,
+              "sectors": 2,
+              "limit": 12
+            },
+            "far": {
+              "n": 2930,
+              "agree": 113,
+              "fraction": 0.0386,
+              "score": 0.3448,
+              "lift": -0.0377,
+              "views": 9,
+              "cells": 62,
+              "sectors": 12,
+              "limit": 102
+            },
+            "upper": {
+              "n": 2181,
+              "agree": 87,
+              "fraction": 0.0399,
+              "score": 0.3451,
+              "lift": -0.0349,
+              "views": 9,
+              "cells": 46,
+              "sectors": 11,
+              "limit": 84
+            }
+          },
+          "seconds": 0.2258
+        }
+      ],
+      "comparison": {
+        "count": 44,
+        "rank": 1,
+        "score": [
+          0.5255511999130249,
+          0.7319998145103455,
+          0.4476822018623352,
+          0.46902018785476685,
+          0.4429810643196106,
+          0.5137789845466614,
+          0.8484519124031067,
+          0.5541489720344543
+        ],
+        "difference": [
+          0.38085469603538513,
+          0.23805415630340576,
+          0.36593055725097656,
+          0.3877679705619812,
+          0.3038761615753174,
+          0.42575308680534363,
+          0.15714925527572632,
+          -0.09390658140182495
+        ]
+      }
+    },
+    {
+      "id": "trial-b-12",
+      "shifts": [
+        {
+          "case": 0,
+          "score": {
+            "all": {
+              "n": 5049,
+              "agree": 431,
+              "fraction": 0.0854,
+              "score": 0.4861,
+              "lift": 0.0516,
+              "views": 9,
+              "cells": 145,
+              "sectors": 17,
+              "limit": 181
+            },
+            "near": {
+              "n": 855,
+              "agree": 98,
+              "fraction": 0.1146,
+              "score": 0.5996,
+              "lift": 0.0771,
+              "views": 9,
+              "cells": 28,
+              "sectors": 9,
+              "limit": 75
+            },
+            "far": {
+              "n": 4194,
+              "agree": 333,
+              "fraction": 0.0794,
+              "score": 0.4629,
+              "lift": 0.0464,
+              "views": 8,
+              "cells": 120,
+              "sectors": 12,
+              "limit": 134
+            },
+            "upper": {
+              "n": 3904,
+              "agree": 336,
+              "fraction": 0.0861,
+              "score": 0.4891,
+              "lift": 0.0562,
+              "views": 9,
+              "cells": 116,
+              "sectors": 17,
+              "limit": 173
+            }
+          },
+          "seconds": 0.1944
+        },
+        {
+          "case": 1,
+          "score": {
+            "all": {
+              "n": 4969,
+              "agree": 268,
+              "fraction": 0.0539,
+              "score": 0.435,
+              "lift": 0.0026,
+              "views": 8,
+              "cells": 117,
+              "sectors": 13,
+              "limit": 148
+            },
+            "near": {
+              "n": 886,
+              "agree": 18,
+              "fraction": 0.0203,
+              "score": 0.4255,
+              "lift": -0.1029,
+              "views": 8,
+              "cells": 12,
+              "sectors": 2,
+              "limit": 18
+            },
+            "far": {
+              "n": 4083,
+              "agree": 250,
+              "fraction": 0.0612,
+              "score": 0.437,
+              "lift": 0.0255,
+              "views": 7,
+              "cells": 107,
+              "sectors": 12,
+              "limit": 136
+            },
+            "upper": {
+              "n": 3812,
+              "agree": 220,
+              "fraction": 0.0577,
+              "score": 0.4301,
+              "lift": 0.0056,
+              "views": 8,
+              "cells": 94,
+              "sectors": 13,
+              "limit": 132
+            }
+          },
+          "seconds": 0.1921
+        },
+        {
+          "case": 2,
+          "score": {
+            "all": {
+              "n": 5066,
+              "agree": 249,
+              "fraction": 0.0492,
+              "score": 0.4392,
+              "lift": 0.0026,
+              "views": 8,
+              "cells": 110,
+              "sectors": 14,
+              "limit": 139
+            },
+            "near": {
+              "n": 848,
+              "agree": 32,
+              "fraction": 0.0377,
+              "score": 0.4773,
+              "lift": -0.0157,
+              "views": 7,
+              "cells": 13,
+              "sectors": 4,
+              "limit": 31
+            },
+            "far": {
+              "n": 4218,
+              "agree": 217,
+              "fraction": 0.0514,
+              "score": 0.4315,
+              "lift": 0.0063,
+              "views": 8,
+              "cells": 99,
+              "sectors": 12,
+              "limit": 125
+            },
+            "upper": {
+              "n": 3927,
+              "agree": 209,
+              "fraction": 0.0532,
+              "score": 0.4395,
+              "lift": 0.007,
+              "views": 8,
+              "cells": 91,
+              "sectors": 14,
+              "limit": 124
+            }
+          },
+          "seconds": 0.184
+        },
+        {
+          "case": 3,
+          "score": {
+            "all": {
+              "n": 5019,
+              "agree": 223,
+              "fraction": 0.0444,
+              "score": 0.3977,
+              "lift": -0.0191,
+              "views": 8,
+              "cells": 99,
+              "sectors": 14,
+              "limit": 126
+            },
+            "near": {
+              "n": 866,
+              "agree": 29,
+              "fraction": 0.0335,
+              "score": 0.4232,
+              "lift": -0.0728,
+              "views": 7,
+              "cells": 17,
+              "sectors": 4,
+              "limit": 29
+            },
+            "far": {
+              "n": 4153,
+              "agree": 194,
+              "fraction": 0.0467,
+              "score": 0.3924,
+              "lift": -0.0079,
+              "views": 8,
+              "cells": 84,
+              "sectors": 11,
+              "limit": 111
+            },
+            "upper": {
+              "n": 3894,
+              "agree": 163,
+              "fraction": 0.0419,
+              "score": 0.3885,
+              "lift": -0.0252,
+              "views": 8,
+              "cells": 69,
+              "sectors": 11,
+              "limit": 109
+            }
+          },
+          "seconds": 0.1953
+        },
+        {
+          "case": 4,
+          "score": {
+            "all": {
+              "n": 5157,
+              "agree": 238,
+              "fraction": 0.0462,
+              "score": 0.3839,
+              "lift": -0.0144,
+              "views": 9,
+              "cells": 108,
+              "sectors": 14,
+              "limit": 137
+            },
+            "near": {
+              "n": 830,
+              "agree": 46,
+              "fraction": 0.0554,
+              "score": 0.4384,
+              "lift": 0.0117,
+              "views": 9,
+              "cells": 20,
+              "sectors": 4,
+              "limit": 43
+            },
+            "far": {
+              "n": 4327,
+              "agree": 192,
+              "fraction": 0.0444,
+              "score": 0.3734,
+              "lift": -0.0194,
+              "views": 7,
+              "cells": 90,
+              "sectors": 12,
+              "limit": 107
+            },
+            "upper": {
+              "n": 4011,
+              "agree": 185,
+              "fraction": 0.0461,
+              "score": 0.3705,
+              "lift": -0.0238,
+              "views": 9,
+              "cells": 82,
+              "sectors": 14,
+              "limit": 125
+            }
+          },
+          "seconds": 0.1969
+        }
+      ],
+      "comparison": {
+        "count": 112,
+        "rank": 1,
+        "score": [
+          0.22791361808776855,
+          0.3209838569164276,
+          0.20267926156520844,
+          0.19473081827163696,
+          0.32294121384620667,
+          0.05801038816571236,
+          0.7785091400146484,
+          0.39870473742485046
+        ],
+        "difference": [
+          0.047687605023384094,
+          0.095613032579422,
+          0.05497783422470093,
+          0.09908730536699295,
+          0.014174997806549072,
+          -0.05267364904284477,
+          0.024925708770751953,
+          -0.15255317091941833
+        ]
+      }
+    },
+    {
+      "id": "trial-b-15",
+      "shifts": [
+        {
+          "case": 0,
+          "score": {
+            "all": {
+              "n": 9931,
+              "agree": 960,
+              "fraction": 0.0967,
+              "score": 0.4604,
+              "lift": 0.0435,
+              "views": 9,
+              "cells": 312,
+              "sectors": 19,
+              "limit": 216
+            },
+            "near": {
+              "n": 166,
+              "agree": 43,
+              "fraction": 0.259,
+              "score": 0.5553,
+              "lift": 0.1565,
+              "views": 4,
+              "cells": 15,
+              "sectors": 3,
+              "limit": 39
+            },
+            "far": {
+              "n": 9765,
+              "agree": 917,
+              "fraction": 0.0939,
+              "score": 0.4587,
+              "lift": 0.0416,
+              "views": 9,
+              "cells": 297,
+              "sectors": 18,
+              "limit": 202
+            },
+            "upper": {
+              "n": 7427,
+              "agree": 788,
+              "fraction": 0.1061,
+              "score": 0.4433,
+              "lift": 0.0441,
+              "views": 9,
+              "cells": 249,
+              "sectors": 19,
+              "limit": 212
+            }
+          },
+          "seconds": 0.1615
+        },
+        {
+          "case": 1,
+          "score": {
+            "all": {
+              "n": 10314,
+              "agree": 736,
+              "fraction": 0.0714,
+              "score": 0.4291,
+              "lift": 0.0114,
+              "views": 9,
+              "cells": 284,
+              "sectors": 18,
+              "limit": 198
+            },
+            "near": {
+              "n": 169,
+              "agree": 3,
+              "fraction": 0.0178,
+              "score": 0.3738,
+              "lift": -0.1785,
+              "views": 2,
+              "cells": 3,
+              "sectors": 1,
+              "limit": 3
+            },
+            "far": {
+              "n": 10145,
+              "agree": 733,
+              "fraction": 0.0723,
+              "score": 0.4301,
+              "lift": 0.0118,
+              "views": 9,
+              "cells": 281,
+              "sectors": 18,
+              "limit": 195
+            },
+            "upper": {
+              "n": 7796,
+              "agree": 632,
+              "fraction": 0.0811,
+              "score": 0.4164,
+              "lift": 0.0159,
+              "views": 9,
+              "cells": 235,
+              "sectors": 18,
+              "limit": 179
+            }
+          },
+          "seconds": 0.1452
+        },
+        {
+          "case": 2,
+          "score": {
+            "all": {
+              "n": 9321,
+              "agree": 510,
+              "fraction": 0.0547,
+              "score": 0.4175,
+              "lift": -0.0052,
+              "views": 9,
+              "cells": 215,
+              "sectors": 15,
+              "limit": 171
+            },
+            "near": {
+              "n": 30,
+              "agree": 0,
+              "fraction": 0.0,
+              "score": 0.3271,
+              "lift": -0.1626,
+              "views": 0,
+              "cells": 0,
+              "sectors": 0,
+              "limit": 0
+            },
+            "far": {
+              "n": 9291,
+              "agree": 510,
+              "fraction": 0.0549,
+              "score": 0.4178,
+              "lift": -0.005,
+              "views": 9,
+              "cells": 215,
+              "sectors": 15,
+              "limit": 171
+            },
+            "upper": {
+              "n": 6985,
+              "agree": 414,
+              "fraction": 0.0593,
+              "score": 0.4015,
+              "lift": -0.0033,
+              "views": 9,
+              "cells": 172,
+              "sectors": 15,
+              "limit": 158
+            }
+          },
+          "seconds": 0.1497
+        },
+        {
+          "case": 3,
+          "score": {
+            "all": {
+              "n": 9669,
+              "agree": 481,
+              "fraction": 0.0497,
+              "score": 0.4106,
+              "lift": -0.0033,
+              "views": 9,
+              "cells": 222,
+              "sectors": 18,
+              "limit": 197
+            },
+            "near": {
+              "n": 169,
+              "agree": 11,
+              "fraction": 0.0651,
+              "score": 0.4207,
+              "lift": -0.0634,
+              "views": 3,
+              "cells": 5,
+              "sectors": 1,
+              "limit": 11
+            },
+            "far": {
+              "n": 9500,
+              "agree": 470,
+              "fraction": 0.0495,
+              "score": 0.4104,
+              "lift": -0.0038,
+              "views": 9,
+              "cells": 217,
+              "sectors": 17,
+              "limit": 187
+            },
+            "upper": {
+              "n": 7235,
+              "agree": 379,
+              "fraction": 0.0524,
+              "score": 0.392,
+              "lift": -0.0043,
+              "views": 9,
+              "cells": 179,
+              "sectors": 17,
+              "limit": 170
+            }
+          },
+          "seconds": 0.1759
+        },
+        {
+          "case": 4,
+          "score": {
+            "all": {
+              "n": 10171,
+              "agree": 536,
+              "fraction": 0.0527,
+              "score": 0.4019,
+              "lift": -0.0135,
+              "views": 9,
+              "cells": 229,
+              "sectors": 18,
+              "limit": 189
+            },
+            "near": {
+              "n": 178,
+              "agree": 4,
+              "fraction": 0.0225,
+              "score": 0.3523,
+              "lift": -0.0537,
+              "views": 3,
+              "cells": 4,
+              "sectors": 1,
+              "limit": 4
+            },
+            "far": {
+              "n": 9993,
+              "agree": 532,
+              "fraction": 0.0532,
+              "score": 0.4028,
+              "lift": -0.0134,
+              "views": 9,
+              "cells": 225,
+              "sectors": 18,
+              "limit": 185
+            },
+            "upper": {
+              "n": 7649,
+              "agree": 441,
+              "fraction": 0.0577,
+              "score": 0.3851,
+              "lift": -0.0104,
+              "views": 9,
+              "cells": 183,
+              "sectors": 16,
+              "limit": 169
+            }
+          },
+          "seconds": 0.1484
+        }
+      ],
+      "comparison": {
+        "count": 44,
+        "rank": 1,
+        "score": [
+          0.2476111203432083,
+          0.2204175442457199,
+          0.23635545372962952,
+          0.22945678234100342,
+          0.37457922101020813,
+          0.12824834883213043,
+          0.6835636496543884,
+          0.47476252913475037
+        ],
+        "difference": [
+          0.11880610883235931,
+          0.06725309789180756,
+          0.15230104327201843,
+          0.12789253890514374,
+          0.06471341848373413,
+          0.02415355294942856,
+          0.02042776346206665,
+          -0.14758995175361633
+        ]
+      }
+    },
+    {
+      "id": "trial-c-00",
+      "shifts": [
+        {
+          "case": 0,
+          "score": {
+            "all": {
+              "n": 934,
+              "agree": 212,
+              "fraction": 0.227,
+              "score": 0.5474,
+              "lift": 0.1201,
+              "views": 6,
+              "cells": 52,
+              "sectors": 10,
+              "limit": 110
+            },
+            "near": {
+              "n": 183,
+              "agree": 66,
+              "fraction": 0.3607,
+              "score": 0.6745,
+              "lift": 0.1997,
+              "views": 6,
+              "cells": 13,
+              "sectors": 5,
+              "limit": 48
+            },
+            "far": {
+              "n": 751,
+              "agree": 146,
+              "fraction": 0.1944,
+              "score": 0.5164,
+              "lift": 0.0635,
+              "views": 4,
+              "cells": 39,
+              "sectors": 8,
+              "limit": 81
+            },
+            "upper": {
+              "n": 731,
+              "agree": 105,
+              "fraction": 0.1436,
+              "score": 0.511,
+              "lift": 0.063,
+              "views": 3,
+              "cells": 34,
+              "sectors": 7,
+              "limit": 69
+            }
+          },
+          "seconds": 0.1169
+        },
+        {
+          "case": 1,
+          "score": {
+            "all": {
+              "n": 891,
+              "agree": 141,
+              "fraction": 0.1582,
+              "score": 0.5275,
+              "lift": 0.0708,
+              "views": 4,
+              "cells": 45,
+              "sectors": 10,
+              "limit": 91
+            },
+            "near": {
+              "n": 187,
+              "agree": 41,
+              "fraction": 0.2193,
+              "score": 0.6009,
+              "lift": 0.1241,
+              "views": 3,
+              "cells": 11,
+              "sectors": 3,
+              "limit": 34
+            },
+            "far": {
+              "n": 704,
+              "agree": 100,
+              "fraction": 0.142,
+              "score": 0.508,
+              "lift": 0.0401,
+              "views": 4,
+              "cells": 34,
+              "sectors": 8,
+              "limit": 69
+            },
+            "upper": {
+              "n": 694,
+              "agree": 77,
+              "fraction": 0.111,
+              "score": 0.5021,
+              "lift": 0.0405,
+              "views": 3,
+              "cells": 31,
+              "sectors": 6,
+              "limit": 47
+            }
+          },
+          "seconds": 0.1149
+        },
+        {
+          "case": 2,
+          "score": {
+            "all": {
+              "n": 1101,
+              "agree": 211,
+              "fraction": 0.1916,
+              "score": 0.4806,
+              "lift": 0.0314,
+              "views": 5,
+              "cells": 54,
+              "sectors": 10,
+              "limit": 82
+            },
+            "near": {
+              "n": 179,
+              "agree": 19,
+              "fraction": 0.1061,
+              "score": 0.4149,
+              "lift": -0.125,
+              "views": 3,
+              "cells": 5,
+              "sectors": 4,
+              "limit": 19
+            },
+            "far": {
+              "n": 922,
+              "agree": 192,
+              "fraction": 0.2082,
+              "score": 0.4934,
+              "lift": 0.0244,
+              "views": 4,
+              "cells": 49,
+              "sectors": 6,
+              "limit": 63
+            },
+            "upper": {
+              "n": 908,
+              "agree": 172,
+              "fraction": 0.1894,
+              "score": 0.4882,
+              "lift": 0.0181,
+              "views": 3,
+              "cells": 45,
+              "sectors": 7,
+              "limit": 60
+            }
+          },
+          "seconds": 0.1043
+        },
+        {
+          "case": 3,
+          "score": {
+            "all": {
+              "n": 995,
+              "agree": 114,
+              "fraction": 0.1146,
+              "score": 0.4604,
+              "lift": 0.0095,
+              "views": 3,
+              "cells": 38,
+              "sectors": 6,
+              "limit": 66
+            },
+            "near": {
+              "n": 176,
+              "agree": 34,
+              "fraction": 0.1932,
+              "score": 0.5691,
+              "lift": 0.0144,
+              "views": 3,
+              "cells": 8,
+              "sectors": 3,
+              "limit": 32
+            },
+            "far": {
+              "n": 819,
+              "agree": 80,
+              "fraction": 0.0977,
+              "score": 0.437,
+              "lift": -0.0456,
+              "views": 3,
+              "cells": 30,
+              "sectors": 4,
+              "limit": 44
+            },
+            "upper": {
+              "n": 801,
+              "agree": 89,
+              "fraction": 0.1111,
+              "score": 0.4591,
+              "lift": -0.0217,
+              "views": 3,
+              "cells": 30,
+              "sectors": 4,
+              "limit": 43
+            }
+          },
+          "seconds": 0.1177
+        },
+        {
+          "case": 4,
+          "score": {
+            "all": {
+              "n": 831,
+              "agree": 80,
+              "fraction": 0.0963,
+              "score": 0.4761,
+              "lift": 0.0072,
+              "views": 3,
+              "cells": 35,
+              "sectors": 7,
+              "limit": 51
+            },
+            "near": {
+              "n": 167,
+              "agree": 11,
+              "fraction": 0.0659,
+              "score": 0.5135,
+              "lift": -0.0279,
+              "views": 3,
+              "cells": 7,
+              "sectors": 2,
+              "limit": 11
+            },
+            "far": {
+              "n": 664,
+              "agree": 69,
+              "fraction": 0.1039,
+              "score": 0.4667,
+              "lift": 0.016,
+              "views": 3,
+              "cells": 28,
+              "sectors": 5,
+              "limit": 42
+            },
+            "upper": {
+              "n": 646,
+              "agree": 75,
+              "fraction": 0.1161,
+              "score": 0.4918,
+              "lift": 0.0191,
+              "views": 3,
+              "cells": 31,
+              "sectors": 6,
+              "limit": 46
+            }
+          },
+          "seconds": 0.1083
+        }
+      ],
+      "comparison": {
+        "count": 36,
+        "rank": 1,
+        "score": [
+          0.18380461633205414,
+          0.10381141304969788,
+          0.1989966630935669,
+          0.16761605441570282,
+          0.30450528860092163,
+          0.10228889435529709,
+          0.433138906955719,
+          0.2648111879825592
+        ],
+        "difference": [
+          0.07717957347631454,
+          -0.018319733440876007,
+          0.15423566102981567,
+          0.13182446360588074,
+          -0.0005169212818145752,
+          -0.059154145419597626,
+          -0.002568542957305908,
+          -0.09808376431465149
+        ]
+      }
+    },
+    {
+      "id": "trial-c-09",
+      "shifts": [
+        {
+          "case": 0,
+          "score": {
+            "all": {
+              "n": 3386,
+              "agree": 342,
+              "fraction": 0.101,
+              "score": 0.4979,
+              "lift": 0.0472,
+              "views": 9,
+              "cells": 132,
+              "sectors": 21,
+              "limit": 203
+            },
+            "near": {
+              "n": 722,
+              "agree": 114,
+              "fraction": 0.1579,
+              "score": 0.631,
+              "lift": 0.0906,
+              "views": 9,
+              "cells": 27,
+              "sectors": 11,
+              "limit": 88
+            },
+            "far": {
+              "n": 2664,
+              "agree": 228,
+              "fraction": 0.0856,
+              "score": 0.4618,
+              "lift": 0.0355,
+              "views": 8,
+              "cells": 105,
+              "sectors": 13,
+              "limit": 142
+            },
+            "upper": {
+              "n": 1554,
+              "agree": 178,
+              "fraction": 0.1145,
+              "score": 0.4351,
+              "lift": 0.0486,
+              "views": 8,
+              "cells": 64,
+              "sectors": 12,
+              "limit": 119
+            }
+          },
+          "seconds": 0.1861
+        },
+        {
+          "case": 1,
+          "score": {
+            "all": {
+              "n": 3103,
+              "agree": 227,
+              "fraction": 0.0732,
+              "score": 0.4617,
+              "lift": 0.0134,
+              "views": 8,
+              "cells": 106,
+              "sectors": 17,
+              "limit": 151
+            },
+            "near": {
+              "n": 655,
+              "agree": 52,
+              "fraction": 0.0794,
+              "score": 0.535,
+              "lift": 0.0298,
+              "views": 8,
+              "cells": 19,
+              "sectors": 7,
+              "limit": 52
+            },
+            "far": {
+              "n": 2448,
+              "agree": 175,
+              "fraction": 0.0715,
+              "score": 0.4421,
+              "lift": 0.009,
+              "views": 8,
+              "cells": 88,
+              "sectors": 13,
+              "limit": 122
+            },
+            "upper": {
+              "n": 1383,
+              "agree": 103,
+              "fraction": 0.0745,
+              "score": 0.3996,
+              "lift": 0.0051,
+              "views": 8,
+              "cells": 50,
+              "sectors": 8,
+              "limit": 78
+            }
+          },
+          "seconds": 0.1638
+        },
+        {
+          "case": 2,
+          "score": {
+            "all": {
+              "n": 3581,
+              "agree": 188,
+              "fraction": 0.0525,
+              "score": 0.4393,
+              "lift": -0.0065,
+              "views": 9,
+              "cells": 104,
+              "sectors": 17,
+              "limit": 147
+            },
+            "near": {
+              "n": 770,
+              "agree": 54,
+              "fraction": 0.0701,
+              "score": 0.5372,
+              "lift": 0.0076,
+              "views": 9,
+              "cells": 23,
+              "sectors": 8,
+              "limit": 54
+            },
+            "far": {
+              "n": 2811,
+              "agree": 134,
+              "fraction": 0.0477,
+              "score": 0.4125,
+              "lift": -0.0104,
+              "views": 9,
+              "cells": 81,
+              "sectors": 12,
+              "limit": 104
+            },
+            "upper": {
+              "n": 1559,
+              "agree": 69,
+              "fraction": 0.0443,
+              "score": 0.3591,
+              "lift": -0.0224,
+              "views": 7,
+              "cells": 44,
+              "sectors": 8,
+              "limit": 60
+            }
+          },
+          "seconds": 0.163
+        },
+        {
+          "case": 3,
+          "score": {
+            "all": {
+              "n": 3327,
+              "agree": 163,
+              "fraction": 0.049,
+              "score": 0.4317,
+              "lift": -0.0124,
+              "views": 9,
+              "cells": 82,
+              "sectors": 13,
+              "limit": 109
+            },
+            "near": {
+              "n": 708,
+              "agree": 36,
+              "fraction": 0.0508,
+              "score": 0.5027,
+              "lift": -0.007,
+              "views": 9,
+              "cells": 14,
+              "sectors": 5,
+              "limit": 36
+            },
+            "far": {
+              "n": 2619,
+              "agree": 127,
+              "fraction": 0.0485,
+              "score": 0.4125,
+              "lift": -0.0139,
+              "views": 7,
+              "cells": 69,
+              "sectors": 9,
+              "limit": 81
+            },
+            "upper": {
+              "n": 1469,
+              "agree": 71,
+              "fraction": 0.0483,
+              "score": 0.3524,
+              "lift": -0.025,
+              "views": 5,
+              "cells": 41,
+              "sectors": 7,
+              "limit": 52
+            }
+          },
+          "seconds": 0.1746
+        },
+        {
+          "case": 4,
+          "score": {
+            "all": {
+              "n": 3774,
+              "agree": 175,
+              "fraction": 0.0464,
+              "score": 0.4214,
+              "lift": -0.0134,
+              "views": 9,
+              "cells": 105,
+              "sectors": 17,
+              "limit": 131
+            },
+            "near": {
+              "n": 730,
+              "agree": 44,
+              "fraction": 0.0603,
+              "score": 0.4908,
+              "lift": 0.0139,
+              "views": 8,
+              "cells": 17,
+              "sectors": 7,
+              "limit": 42
+            },
+            "far": {
+              "n": 3044,
+              "agree": 131,
+              "fraction": 0.043,
+              "score": 0.4047,
+              "lift": -0.02,
+              "views": 8,
+              "cells": 88,
+              "sectors": 12,
+              "limit": 97
+            },
+            "upper": {
+              "n": 1893,
+              "agree": 89,
+              "fraction": 0.047,
+              "score": 0.3514,
+              "lift": -0.0148,
+              "views": 9,
+              "cells": 61,
+              "sectors": 7,
+              "limit": 69
+            }
+          },
+          "seconds": 0.1587
+        }
+      ],
+      "comparison": {
+        "count": 117,
+        "rank": 1,
+        "score": [
+          0.40396571159362793,
+          0.49633756279945374,
+          0.3274634778499603,
+          0.37482795119285583,
+          0.45979538559913635,
+          0.34746214747428894,
+          0.821456789970398,
+          0.3211948275566101
+        ],
+        "difference": [
+          0.1255321502685547,
+          0.14162319898605347,
+          0.11919866502285004,
+          0.15878331661224365,
+          0.054032593965530396,
+          -0.042120009660720825,
+          0.025198400020599365,
+          -0.0542336106300354
+        ]
+      }
+    },
+    {
+      "id": "trial-c-11",
+      "shifts": [
+        {
+          "case": 0,
+          "score": {
+            "all": {
+              "n": 3273,
+              "agree": 566,
+              "fraction": 0.1729,
+              "score": 0.5166,
+              "lift": 0.0909,
+              "views": 9,
+              "cells": 164,
+              "sectors": 17,
+              "limit": 196
+            },
+            "near": {
+              "n": 609,
+              "agree": 85,
+              "fraction": 0.1396,
+              "score": 0.602,
+              "lift": 0.1305,
+              "views": 8,
+              "cells": 20,
+              "sectors": 7,
+              "limit": 61
+            },
+            "far": {
+              "n": 2664,
+              "agree": 481,
+              "fraction": 0.1806,
+              "score": 0.4971,
+              "lift": 0.0786,
+              "views": 9,
+              "cells": 145,
+              "sectors": 15,
+              "limit": 179
+            },
+            "upper": {
+              "n": 2037,
+              "agree": 483,
+              "fraction": 0.2371,
+              "score": 0.5359,
+              "lift": 0.1203,
+              "views": 9,
+              "cells": 134,
+              "sectors": 16,
+              "limit": 192
+            }
+          },
+          "seconds": 0.2341
+        },
+        {
+          "case": 1,
+          "score": {
+            "all": {
+              "n": 3388,
+              "agree": 326,
+              "fraction": 0.0962,
+              "score": 0.427,
+              "lift": 0.0154,
+              "views": 9,
+              "cells": 119,
+              "sectors": 17,
+              "limit": 176
+            },
+            "near": {
+              "n": 642,
+              "agree": 92,
+              "fraction": 0.1433,
+              "score": 0.5095,
+              "lift": 0.0332,
+              "views": 9,
+              "cells": 16,
+              "sectors": 7,
+              "limit": 51
+            },
+            "far": {
+              "n": 2746,
+              "agree": 234,
+              "fraction": 0.0852,
+              "score": 0.4077,
+              "lift": 0.0112,
+              "views": 9,
+              "cells": 103,
+              "sectors": 13,
+              "limit": 143
+            },
+            "upper": {
+              "n": 2089,
+              "agree": 281,
+              "fraction": 0.1345,
+              "score": 0.4377,
+              "lift": 0.0347,
+              "views": 9,
+              "cells": 95,
+              "sectors": 16,
+              "limit": 160
+            }
+          },
+          "seconds": 0.2429
+        },
+        {
+          "case": 2,
+          "score": {
+            "all": {
+              "n": 628,
+              "agree": 23,
+              "fraction": 0.0366,
+              "score": 0.174,
+              "lift": -0.0086,
+              "views": 2,
+              "cells": 15,
+              "sectors": 3,
+              "limit": 23
+            },
+            "near": {
+              "n": 128,
+              "agree": 5,
+              "fraction": 0.0391,
+              "score": 0.2472,
+              "lift": -0.0761,
+              "views": 2,
+              "cells": 4,
+              "sectors": 1,
+              "limit": 5
+            },
+            "far": {
+              "n": 500,
+              "agree": 18,
+              "fraction": 0.036,
+              "score": 0.1552,
+              "lift": 0.0056,
+              "views": 1,
+              "cells": 11,
+              "sectors": 2,
+              "limit": 18
+            },
+            "upper": {
+              "n": 587,
+              "agree": 21,
+              "fraction": 0.0358,
+              "score": 0.1558,
+              "lift": -0.0094,
+              "views": 1,
+              "cells": 13,
+              "sectors": 3,
+              "limit": 21
+            }
+          },
+          "seconds": 0.2057
+        },
+        {
+          "case": 3,
+          "score": {
+            "all": {
+              "n": 3253,
+              "agree": 179,
+              "fraction": 0.055,
+              "score": 0.3828,
+              "lift": 0.0023,
+              "views": 9,
+              "cells": 69,
+              "sectors": 15,
+              "limit": 137
+            },
+            "near": {
+              "n": 621,
+              "agree": 34,
+              "fraction": 0.0548,
+              "score": 0.4692,
+              "lift": -0.0245,
+              "views": 6,
+              "cells": 10,
+              "sectors": 4,
+              "limit": 34
+            },
+            "far": {
+              "n": 2632,
+              "agree": 145,
+              "fraction": 0.0551,
+              "score": 0.3624,
+              "lift": -0.0036,
+              "views": 9,
+              "cells": 59,
+              "sectors": 12,
+              "limit": 104
+            },
+            "upper": {
+              "n": 1962,
+              "agree": 141,
+              "fraction": 0.0719,
+              "score": 0.3787,
+              "lift": 0.003,
+              "views": 9,
+              "cells": 50,
+              "sectors": 14,
+              "limit": 112
+            }
+          },
+          "seconds": 0.2315
+        },
+        {
+          "case": 4,
+          "score": {
+            "all": {
+              "n": 3381,
+              "agree": 184,
+              "fraction": 0.0544,
+              "score": 0.3528,
+              "lift": -0.0145,
+              "views": 9,
+              "cells": 85,
+              "sectors": 14,
+              "limit": 136
+            },
+            "near": {
+              "n": 614,
+              "agree": 19,
+              "fraction": 0.0309,
+              "score": 0.3857,
+              "lift": -0.0796,
+              "views": 8,
+              "cells": 11,
+              "sectors": 3,
+              "limit": 19
+            },
+            "far": {
+              "n": 2767,
+              "agree": 165,
+              "fraction": 0.0596,
+              "score": 0.3456,
+              "lift": -0.0089,
+              "views": 9,
+              "cells": 74,
+              "sectors": 12,
+              "limit": 121
+            },
+            "upper": {
+              "n": 2107,
+              "agree": 140,
+              "fraction": 0.0664,
+              "score": 0.3456,
+              "lift": -0.0039,
+              "views": 9,
+              "cells": 60,
+              "sectors": 13,
+              "limit": 112
+            }
+          },
+          "seconds": 0.2527
+        }
+      ],
+      "comparison": {
+        "count": 44,
+        "rank": 1,
+        "score": [
+          0.523155927658081,
+          0.721714437007904,
+          0.45444047451019287,
+          0.522185742855072,
+          0.4550929665565491,
+          0.47610214352607727,
+          0.7985726594924927,
+          0.5550620555877686
+        ],
+        "difference": [
+          0.39132291078567505,
+          0.24397802352905273,
+          0.4062287211418152,
+          0.4505956172943115,
+          0.3639674782752991,
+          0.3880952000617981,
+          0.11597096920013428,
+          -0.09284347295761108
+        ]
+      }
+    },
+    {
+      "id": "trial-c-12",
+      "shifts": [
+        {
+          "case": 0,
+          "score": {
+            "all": {
+              "n": 5491,
+              "agree": 698,
+              "fraction": 0.1271,
+              "score": 0.5613,
+              "lift": 0.1061,
+              "views": 9,
+              "cells": 190,
+              "sectors": 17,
+              "limit": 190
+            },
+            "near": {
+              "n": 893,
+              "agree": 94,
+              "fraction": 0.1053,
+              "score": 0.6151,
+              "lift": 0.097,
+              "views": 9,
+              "cells": 32,
+              "sectors": 9,
+              "limit": 77
+            },
+            "far": {
+              "n": 4598,
+              "agree": 604,
+              "fraction": 0.1314,
+              "score": 0.5509,
+              "lift": 0.1079,
+              "views": 8,
+              "cells": 161,
+              "sectors": 12,
+              "limit": 144
+            },
+            "upper": {
+              "n": 4186,
+              "agree": 567,
+              "fraction": 0.1355,
+              "score": 0.5781,
+              "lift": 0.1212,
+              "views": 9,
+              "cells": 146,
+              "sectors": 16,
+              "limit": 185
+            }
+          },
+          "seconds": 0.1736
+        },
+        {
+          "case": 1,
+          "score": {
+            "all": {
+              "n": 5413,
+              "agree": 353,
+              "fraction": 0.0652,
+              "score": 0.4866,
+              "lift": 0.0234,
+              "views": 8,
+              "cells": 137,
+              "sectors": 14,
+              "limit": 143
+            },
+            "near": {
+              "n": 868,
+              "agree": 18,
+              "fraction": 0.0207,
+              "score": 0.4575,
+              "lift": -0.0814,
+              "views": 5,
+              "cells": 11,
+              "sectors": 3,
+              "limit": 18
+            },
+            "far": {
+              "n": 4545,
+              "agree": 335,
+              "fraction": 0.0737,
+              "score": 0.4921,
+              "lift": 0.0434,
+              "views": 8,
+              "cells": 127,
+              "sectors": 12,
+              "limit": 133
+            },
+            "upper": {
+              "n": 4123,
+              "agree": 277,
+              "fraction": 0.0672,
+              "score": 0.4952,
+              "lift": 0.0287,
+              "views": 8,
+              "cells": 105,
+              "sectors": 12,
+              "limit": 133
+            }
+          },
+          "seconds": 0.171
+        },
+        {
+          "case": 2,
+          "score": {
+            "all": {
+              "n": 5317,
+              "agree": 308,
+              "fraction": 0.0579,
+              "score": 0.489,
+              "lift": 0.0289,
+              "views": 8,
+              "cells": 130,
+              "sectors": 12,
+              "limit": 138
+            },
+            "near": {
+              "n": 934,
+              "agree": 31,
+              "fraction": 0.0332,
+              "score": 0.5125,
+              "lift": 0.0154,
+              "views": 5,
+              "cells": 15,
+              "sectors": 4,
+              "limit": 31
+            },
+            "far": {
+              "n": 4383,
+              "agree": 277,
+              "fraction": 0.0632,
+              "score": 0.484,
+              "lift": 0.0302,
+              "views": 8,
+              "cells": 116,
+              "sectors": 11,
+              "limit": 128
+            },
+            "upper": {
+              "n": 4121,
+              "agree": 266,
+              "fraction": 0.0645,
+              "score": 0.5007,
+              "lift": 0.04,
+              "views": 8,
+              "cells": 109,
+              "sectors": 12,
+              "limit": 129
+            }
+          },
+          "seconds": 0.1567
+        },
+        {
+          "case": 3,
+          "score": {
+            "all": {
+              "n": 5534,
+              "agree": 186,
+              "fraction": 0.0336,
+              "score": 0.4409,
+              "lift": -0.0029,
+              "views": 8,
+              "cells": 92,
+              "sectors": 13,
+              "limit": 125
+            },
+            "near": {
+              "n": 950,
+              "agree": 23,
+              "fraction": 0.0242,
+              "score": 0.4723,
+              "lift": -0.052,
+              "views": 5,
+              "cells": 15,
+              "sectors": 5,
+              "limit": 23
+            },
+            "far": {
+              "n": 4584,
+              "agree": 163,
+              "fraction": 0.0356,
+              "score": 0.4344,
+              "lift": 0.0067,
+              "views": 8,
+              "cells": 77,
+              "sectors": 11,
+              "limit": 115
+            },
+            "upper": {
+              "n": 4226,
+              "agree": 129,
+              "fraction": 0.0305,
+              "score": 0.4383,
+              "lift": -0.0063,
+              "views": 8,
+              "cells": 64,
+              "sectors": 12,
+              "limit": 107
+            }
+          },
+          "seconds": 0.1873
+        },
+        {
+          "case": 4,
+          "score": {
+            "all": {
+              "n": 5534,
+              "agree": 157,
+              "fraction": 0.0284,
+              "score": 0.3991,
+              "lift": -0.0204,
+              "views": 9,
+              "cells": 82,
+              "sectors": 12,
+              "limit": 121
+            },
+            "near": {
+              "n": 910,
+              "agree": 42,
+              "fraction": 0.0462,
+              "score": 0.451,
+              "lift": -0.0336,
+              "views": 9,
+              "cells": 15,
+              "sectors": 4,
+              "limit": 37
+            },
+            "far": {
+              "n": 4624,
+              "agree": 115,
+              "fraction": 0.0249,
+              "score": 0.3889,
+              "lift": -0.0243,
+              "views": 8,
+              "cells": 67,
+              "sectors": 10,
+              "limit": 86
+            },
+            "upper": {
+              "n": 4381,
+              "agree": 104,
+              "fraction": 0.0237,
+              "score": 0.3966,
+              "lift": -0.0258,
+              "views": 9,
+              "cells": 55,
+              "sectors": 12,
+              "limit": 89
+            }
+          },
+          "seconds": 0.1801
+        }
+      ],
+      "comparison": {
+        "count": 112,
+        "rank": 1,
+        "score": [
+          0.27660155296325684,
+          0.3950721025466919,
+          0.22342261672019958,
+          0.22072482109069824,
+          0.32307666540145874,
+          0.13605087995529175,
+          0.9736810326576233,
+          0.4014471769332886
+        ],
+        "difference": [
+          0.09093907475471497,
+          0.2681334316730499,
+          0.0644540786743164,
+          0.09990975260734558,
+          0.01698082685470581,
+          0.007904589176177979,
+          0.018420040607452393,
+          -0.14927035570144653
+        ]
+      }
+    },
+    {
+      "id": "trial-c-15",
+      "shifts": [
+        {
+          "case": 0,
+          "score": {
+            "all": {
+              "n": 9729,
+              "agree": 753,
+              "fraction": 0.0774,
+              "score": 0.4049,
+              "lift": 0.0167,
+              "views": 9,
+              "cells": 259,
+              "sectors": 18,
+              "limit": 216
+            },
+            "near": {
+              "n": 161,
+              "agree": 66,
+              "fraction": 0.4099,
+              "score": 0.6404,
+              "lift": 0.2273,
+              "views": 4,
+              "cells": 12,
+              "sectors": 4,
+              "limit": 39
+            },
+            "far": {
+              "n": 9568,
+              "agree": 687,
+              "fraction": 0.0718,
+              "score": 0.4009,
+              "lift": 0.0128,
+              "views": 9,
+              "cells": 247,
+              "sectors": 18,
+              "limit": 203
+            },
+            "upper": {
+              "n": 7321,
+              "agree": 586,
+              "fraction": 0.08,
+              "score": 0.3989,
+              "lift": 0.0233,
+              "views": 9,
+              "cells": 203,
+              "sectors": 18,
+              "limit": 206
+            }
+          },
+          "seconds": 0.1313
+        },
+        {
+          "case": 1,
+          "score": {
+            "all": {
+              "n": 10070,
+              "agree": 503,
+              "fraction": 0.05,
+              "score": 0.3878,
+              "lift": -0.0005,
+              "views": 9,
+              "cells": 236,
+              "sectors": 19,
+              "limit": 182
+            },
+            "near": {
+              "n": 172,
+              "agree": 3,
+              "fraction": 0.0174,
+              "score": 0.3867,
+              "lift": -0.1734,
+              "views": 1,
+              "cells": 2,
+              "sectors": 1,
+              "limit": 3
+            },
+            "far": {
+              "n": 9898,
+              "agree": 500,
+              "fraction": 0.0505,
+              "score": 0.3878,
+              "lift": -0.0005,
+              "views": 9,
+              "cells": 234,
+              "sectors": 18,
+              "limit": 179
+            },
+            "upper": {
+              "n": 7536,
+              "agree": 382,
+              "fraction": 0.0507,
+              "score": 0.3808,
+              "lift": 0.0052,
+              "views": 9,
+              "cells": 183,
+              "sectors": 17,
+              "limit": 164
+            }
+          },
+          "seconds": 0.1284
+        },
+        {
+          "case": 2,
+          "score": {
+            "all": {
+              "n": 8959,
+              "agree": 440,
+              "fraction": 0.0491,
+              "score": 0.3759,
+              "lift": -0.0108,
+              "views": 9,
+              "cells": 219,
+              "sectors": 17,
+              "limit": 173
+            },
+            "near": {
+              "n": 26,
+              "agree": 1,
+              "fraction": 0.0385,
+              "score": 0.2755,
+              "lift": -0.0723,
+              "views": 1,
+              "cells": 1,
+              "sectors": 0,
+              "limit": 1
+            },
+            "far": {
+              "n": 8933,
+              "agree": 439,
+              "fraction": 0.0491,
+              "score": 0.3762,
+              "lift": -0.0108,
+              "views": 9,
+              "cells": 218,
+              "sectors": 17,
+              "limit": 173
+            },
+            "upper": {
+              "n": 6733,
+              "agree": 337,
+              "fraction": 0.0501,
+              "score": 0.3701,
+              "lift": -0.0029,
+              "views": 9,
+              "cells": 169,
+              "sectors": 16,
+              "limit": 151
+            }
+          },
+          "seconds": 0.1339
+        },
+        {
+          "case": 3,
+          "score": {
+            "all": {
+              "n": 9411,
+              "agree": 461,
+              "fraction": 0.049,
+              "score": 0.3781,
+              "lift": -0.0092,
+              "views": 9,
+              "cells": 208,
+              "sectors": 19,
+              "limit": 198
+            },
+            "near": {
+              "n": 169,
+              "agree": 16,
+              "fraction": 0.0947,
+              "score": 0.4675,
+              "lift": -0.0614,
+              "views": 2,
+              "cells": 4,
+              "sectors": 1,
+              "limit": 12
+            },
+            "far": {
+              "n": 9242,
+              "agree": 445,
+              "fraction": 0.0481,
+              "score": 0.3765,
+              "lift": -0.0101,
+              "views": 9,
+              "cells": 204,
+              "sectors": 18,
+              "limit": 188
+            },
+            "upper": {
+              "n": 7069,
+              "agree": 369,
+              "fraction": 0.0522,
+              "score": 0.3741,
+              "lift": -0.0009,
+              "views": 9,
+              "cells": 160,
+              "sectors": 18,
+              "limit": 171
+            }
+          },
+          "seconds": 0.1268
+        },
+        {
+          "case": 4,
+          "score": {
+            "all": {
+              "n": 9940,
+              "agree": 438,
+              "fraction": 0.0441,
+              "score": 0.3694,
+              "lift": -0.011,
+              "views": 9,
+              "cells": 212,
+              "sectors": 18,
+              "limit": 176
+            },
+            "near": {
+              "n": 166,
+              "agree": 5,
+              "fraction": 0.0301,
+              "score": 0.3141,
+              "lift": -0.0738,
+              "views": 3,
+              "cells": 4,
+              "sectors": 1,
+              "limit": 5
+            },
+            "far": {
+              "n": 9774,
+              "agree": 433,
+              "fraction": 0.0443,
+              "score": 0.3703,
+              "lift": -0.0109,
+              "views": 9,
+              "cells": 208,
+              "sectors": 18,
+              "limit": 171
+            },
+            "upper": {
+              "n": 7420,
+              "agree": 333,
+              "fraction": 0.0449,
+              "score": 0.3634,
+              "lift": -0.0004,
+              "views": 9,
+              "cells": 165,
+              "sectors": 17,
+              "limit": 160
+            }
+          },
+          "seconds": 0.1281
+        }
+      ],
+      "comparison": {
+        "count": 44,
+        "rank": 1,
+        "score": [
+          0.2153668999671936,
+          0.24655236303806305,
+          0.2646700143814087,
+          0.3496885299682617,
+          0.3620765507221222,
+          0.0867166742682457,
+          -0.29079192876815796,
+          0.47473710775375366
+        ],
+        "difference": [
+          0.11368577182292938,
+          0.03144200146198273,
+          0.17233368754386902,
+          0.18873028457164764,
+          0.08143272995948792,
+          -0.022415712475776672,
+          -0.012927740812301636,
+          -0.14625626802444458
+        ]
+      }
+    },
+    {
+      "id": "trial-c-17",
+      "shifts": [
+        {
+          "case": 0,
+          "score": {
+            "all": {
+              "n": 6278,
+              "agree": 720,
+              "fraction": 0.1147,
+              "score": 0.431,
+              "lift": 0.0564,
+              "views": 6,
+              "cells": 208,
+              "sectors": 14,
+              "limit": 168
+            },
+            "near": {
+              "n": 2504,
+              "agree": 299,
+              "fraction": 0.1194,
+              "score": 0.4335,
+              "lift": 0.0632,
+              "views": 4,
+              "cells": 67,
+              "sectors": 12,
+              "limit": 135
+            },
+            "far": {
+              "n": 3774,
+              "agree": 421,
+              "fraction": 0.1116,
+              "score": 0.4294,
+              "lift": 0.052,
+              "views": 6,
+              "cells": 141,
+              "sectors": 12,
+              "limit": 129
+            },
+            "upper": {
+              "n": 5260,
+              "agree": 539,
+              "fraction": 0.1025,
+              "score": 0.416,
+              "lift": 0.0457,
+              "views": 5,
+              "cells": 161,
+              "sectors": 13,
+              "limit": 152
+            }
+          },
+          "seconds": 0.1457
+        },
+        {
+          "case": 1,
+          "score": {
+            "all": {
+              "n": 6509,
+              "agree": 546,
+              "fraction": 0.0839,
+              "score": 0.3868,
+              "lift": 0.0184,
+              "views": 6,
+              "cells": 184,
+              "sectors": 14,
+              "limit": 164
+            },
+            "near": {
+              "n": 2504,
+              "agree": 124,
+              "fraction": 0.0495,
+              "score": 0.3526,
+              "lift": -0.015,
+              "views": 4,
+              "cells": 48,
+              "sectors": 10,
+              "limit": 101
+            },
+            "far": {
+              "n": 4005,
+              "agree": 422,
+              "fraction": 0.1054,
+              "score": 0.4081,
+              "lift": 0.0322,
+              "views": 6,
+              "cells": 136,
+              "sectors": 12,
+              "limit": 127
+            },
+            "upper": {
+              "n": 5422,
+              "agree": 427,
+              "fraction": 0.0788,
+              "score": 0.3829,
+              "lift": 0.0169,
+              "views": 5,
+              "cells": 147,
+              "sectors": 13,
+              "limit": 143
+            }
+          },
+          "seconds": 0.1395
+        },
+        {
+          "case": 2,
+          "score": {
+            "all": {
+              "n": 4676,
+              "agree": 221,
+              "fraction": 0.0473,
+              "score": 0.3355,
+              "lift": -0.0161,
+              "views": 6,
+              "cells": 99,
+              "sectors": 13,
+              "limit": 137
+            },
+            "near": {
+              "n": 2221,
+              "agree": 108,
+              "fraction": 0.0486,
+              "score": 0.3375,
+              "lift": -0.0128,
+              "views": 5,
+              "cells": 45,
+              "sectors": 10,
+              "limit": 80
+            },
+            "far": {
+              "n": 2455,
+              "agree": 113,
+              "fraction": 0.046,
+              "score": 0.3338,
+              "lift": -0.019,
+              "views": 6,
+              "cells": 55,
+              "sectors": 9,
+              "limit": 86
+            },
+            "upper": {
+              "n": 3793,
+              "agree": 167,
+              "fraction": 0.044,
+              "score": 0.3295,
+              "lift": -0.0208,
+              "views": 6,
+              "cells": 75,
+              "sectors": 13,
+              "limit": 119
+            }
+          },
+          "seconds": 0.155
+        },
+        {
+          "case": 3,
+          "score": {
+            "all": {
+              "n": 6089,
+              "agree": 313,
+              "fraction": 0.0514,
+              "score": 0.3503,
+              "lift": -0.0156,
+              "views": 4,
+              "cells": 151,
+              "sectors": 13,
+              "limit": 149
+            },
+            "near": {
+              "n": 2454,
+              "agree": 103,
+              "fraction": 0.042,
+              "score": 0.3297,
+              "lift": -0.0211,
+              "views": 4,
+              "cells": 47,
+              "sectors": 9,
+              "limit": 89
+            },
+            "far": {
+              "n": 3635,
+              "agree": 210,
+              "fraction": 0.0578,
+              "score": 0.3641,
+              "lift": -0.0188,
+              "views": 4,
+              "cells": 104,
+              "sectors": 9,
+              "limit": 103
+            },
+            "upper": {
+              "n": 5094,
+              "agree": 269,
+              "fraction": 0.0528,
+              "score": 0.3519,
+              "lift": -0.0127,
+              "views": 4,
+              "cells": 126,
+              "sectors": 12,
+              "limit": 135
+            }
+          },
+          "seconds": 0.1419
+        },
+        {
+          "case": 4,
+          "score": {
+            "all": {
+              "n": 6653,
+              "agree": 349,
+              "fraction": 0.0525,
+              "score": 0.3479,
+              "lift": 0.0021,
+              "views": 5,
+              "cells": 171,
+              "sectors": 13,
+              "limit": 143
+            },
+            "near": {
+              "n": 2460,
+              "agree": 136,
+              "fraction": 0.0553,
+              "score": 0.3431,
+              "lift": -0.008,
+              "views": 4,
+              "cells": 49,
+              "sectors": 10,
+              "limit": 99
+            },
+            "far": {
+              "n": 4193,
+              "agree": 213,
+              "fraction": 0.0508,
+              "score": 0.3507,
+              "lift": 0.0039,
+              "views": 5,
+              "cells": 122,
+              "sectors": 8,
+              "limit": 93
+            },
+            "upper": {
+              "n": 5603,
+              "agree": 279,
+              "fraction": 0.0498,
+              "score": 0.3466,
+              "lift": 0.0014,
+              "views": 5,
+              "cells": 139,
+              "sectors": 11,
+              "limit": 126
+            }
+          },
+          "seconds": 0.1443
+        }
+      ],
+      "comparison": {
+        "count": 41,
+        "rank": 1,
+        "score": [
+          0.21382872760295868,
+          0.4452608525753021,
+          0.16822442412376404,
+          0.1848638355731964,
+          0.310578852891922,
+          -0.011748779565095901,
+          0.7550959587097168,
+          0.389752060174942
+        ],
+        "difference": [
+          0.0710674375295639,
+          0.03182891011238098,
+          0.10966923832893372,
+          0.12544652819633484,
+          0.054330676794052124,
+          -0.04749864339828491,
+          0.0944833755493164,
+          -0.15306881070137024
+        ]
+      }
+    },
+    {
+      "id": "trial-c-19",
+      "shifts": [
+        {
+          "case": 0,
+          "score": {
+            "all": {
+              "n": 13468,
+              "agree": 1061,
+              "fraction": 0.0788,
+              "score": 0.4199,
+              "lift": 0.0161,
+              "views": 9,
+              "cells": 340,
+              "sectors": 24,
+              "limit": 282
+            },
+            "near": {
+              "n": 1907,
+              "agree": 192,
+              "fraction": 0.1007,
+              "score": 0.3995,
+              "lift": 0.0247,
+              "views": 7,
+              "cells": 43,
+              "sectors": 10,
+              "limit": 91
+            },
+            "far": {
+              "n": 11561,
+              "agree": 869,
+              "fraction": 0.0752,
+              "score": 0.4233,
+              "lift": 0.0147,
+              "views": 9,
+              "cells": 301,
+              "sectors": 24,
+              "limit": 282
+            },
+            "upper": {
+              "n": 12036,
+              "agree": 936,
+              "fraction": 0.0778,
+              "score": 0.4077,
+              "lift": 0.0159,
+              "views": 9,
+              "cells": 305,
+              "sectors": 24,
+              "limit": 282
+            }
+          },
+          "seconds": 0.167
+        },
+        {
+          "case": 1,
+          "score": {
+            "all": {
+              "n": 13469,
+              "agree": 799,
+              "fraction": 0.0593,
+              "score": 0.4002,
+              "lift": 0.0012,
+              "views": 9,
+              "cells": 289,
+              "sectors": 24,
+              "limit": 281
+            },
+            "near": {
+              "n": 1869,
+              "agree": 105,
+              "fraction": 0.0562,
+              "score": 0.3627,
+              "lift": -0.0107,
+              "views": 7,
+              "cells": 32,
+              "sectors": 8,
+              "limit": 68
+            },
+            "far": {
+              "n": 11600,
+              "agree": 694,
+              "fraction": 0.0598,
+              "score": 0.4063,
+              "lift": 0.0028,
+              "views": 9,
+              "cells": 260,
+              "sectors": 24,
+              "limit": 273
+            },
+            "upper": {
+              "n": 12054,
+              "agree": 687,
+              "fraction": 0.057,
+              "score": 0.3867,
+              "lift": -0.0001,
+              "views": 9,
+              "cells": 256,
+              "sectors": 24,
+              "limit": 280
+            }
+          },
+          "seconds": 0.1601
+        },
+        {
+          "case": 2,
+          "score": {
+            "all": {
+              "n": 13795,
+              "agree": 745,
+              "fraction": 0.054,
+              "score": 0.379,
+              "lift": -0.0091,
+              "views": 9,
+              "cells": 296,
+              "sectors": 24,
+              "limit": 263
+            },
+            "near": {
+              "n": 1523,
+              "agree": 79,
+              "fraction": 0.0519,
+              "score": 0.3594,
+              "lift": -0.0113,
+              "views": 8,
+              "cells": 28,
+              "sectors": 8,
+              "limit": 60
+            },
+            "far": {
+              "n": 12272,
+              "agree": 666,
+              "fraction": 0.0543,
+              "score": 0.3814,
+              "lift": -0.0088,
+              "views": 9,
+              "cells": 273,
+              "sectors": 23,
+              "limit": 258
+            },
+            "upper": {
+              "n": 12449,
+              "agree": 632,
+              "fraction": 0.0508,
+              "score": 0.3647,
+              "lift": -0.0125,
+              "views": 9,
+              "cells": 262,
+              "sectors": 24,
+              "limit": 254
+            }
+          },
+          "seconds": 0.1566
+        },
+        {
+          "case": 3,
+          "score": {
+            "all": {
+              "n": 13438,
+              "agree": 633,
+              "fraction": 0.0471,
+              "score": 0.3712,
+              "lift": -0.0095,
+              "views": 9,
+              "cells": 279,
+              "sectors": 24,
+              "limit": 252
+            },
+            "near": {
+              "n": 1878,
+              "agree": 100,
+              "fraction": 0.0532,
+              "score": 0.3619,
+              "lift": 0.0003,
+              "views": 7,
+              "cells": 34,
+              "sectors": 8,
+              "limit": 75
+            },
+            "far": {
+              "n": 11560,
+              "agree": 533,
+              "fraction": 0.0461,
+              "score": 0.3727,
+              "lift": -0.0115,
+              "views": 9,
+              "cells": 246,
+              "sectors": 23,
+              "limit": 236
+            },
+            "upper": {
+              "n": 12070,
+              "agree": 527,
+              "fraction": 0.0437,
+              "score": 0.3552,
+              "lift": -0.0136,
+              "views": 9,
+              "cells": 236,
+              "sectors": 24,
+              "limit": 246
+            }
+          },
+          "seconds": 0.1543
+        },
+        {
+          "case": 4,
+          "score": {
+            "all": {
+              "n": 13269,
+              "agree": 668,
+              "fraction": 0.0503,
+              "score": 0.3573,
+              "lift": -0.0107,
+              "views": 9,
+              "cells": 265,
+              "sectors": 24,
+              "limit": 271
+            },
+            "near": {
+              "n": 1942,
+              "agree": 112,
+              "fraction": 0.0577,
+              "score": 0.3089,
+              "lift": 0.0002,
+              "views": 7,
+              "cells": 29,
+              "sectors": 8,
+              "limit": 71
+            },
+            "far": {
+              "n": 11327,
+              "agree": 556,
+              "fraction": 0.0491,
+              "score": 0.3655,
+              "lift": -0.0131,
+              "views": 9,
+              "cells": 238,
+              "sectors": 24,
+              "limit": 261
+            },
+            "upper": {
+              "n": 11843,
+              "agree": 571,
+              "fraction": 0.0482,
+              "score": 0.3401,
+              "lift": -0.014,
+              "views": 9,
+              "cells": 231,
+              "sectors": 23,
+              "limit": 256
+            }
+          },
+          "seconds": 0.1624
+        }
+      ],
+      "comparison": {
+        "count": 109,
+        "rank": 1,
+        "score": [
+          0.2176866978406906,
+          0.34681856632232666,
+          0.18926534056663513,
+          0.19822333753108978,
+          0.29052498936653137,
+          0.07190363854169846,
+          0.5933138728141785,
+          0.5159920454025269
+        ],
+        "difference": [
+          0.06108996272087097,
+          0.047734618186950684,
+          0.06701859086751938,
+          0.08337093144655228,
+          0.021485477685928345,
+          0.00024171918630599976,
+          0.02607816457748413,
+          -0.0074751973152160645
+        ]
+      }
+    },
+    {
+      "id": "trial-c-20",
+      "shifts": [
+        {
+          "case": 0,
+          "score": {
+            "all": {
+              "n": 4480,
+              "agree": 377,
+              "fraction": 0.0842,
+              "score": 0.4539,
+              "lift": 0.0261,
+              "views": 9,
+              "cells": 141,
+              "sectors": 20,
+              "limit": 211
+            },
+            "near": {
+              "n": 646,
+              "agree": 102,
+              "fraction": 0.1579,
+              "score": 0.628,
+              "lift": 0.0339,
+              "views": 9,
+              "cells": 33,
+              "sectors": 12,
+              "limit": 86
+            },
+            "far": {
+              "n": 3834,
+              "agree": 275,
+              "fraction": 0.0717,
+              "score": 0.4246,
+              "lift": 0.0247,
+              "views": 9,
+              "cells": 108,
+              "sectors": 16,
+              "limit": 151
+            },
+            "upper": {
+              "n": 2399,
+              "agree": 162,
+              "fraction": 0.0675,
+              "score": 0.394,
+              "lift": 0.0268,
+              "views": 9,
+              "cells": 61,
+              "sectors": 10,
+              "limit": 89
+            }
+          },
+          "seconds": 0.1941
+        },
+        {
+          "case": 1,
+          "score": {
+            "all": {
+              "n": 4427,
+              "agree": 316,
+              "fraction": 0.0714,
+              "score": 0.435,
+              "lift": 0.0163,
+              "views": 9,
+              "cells": 123,
+              "sectors": 18,
+              "limit": 180
+            },
+            "near": {
+              "n": 635,
+              "agree": 53,
+              "fraction": 0.0835,
+              "score": 0.5669,
+              "lift": 0.009,
+              "views": 9,
+              "cells": 19,
+              "sectors": 6,
+              "limit": 53
+            },
+            "far": {
+              "n": 3792,
+              "agree": 263,
+              "fraction": 0.0694,
+              "score": 0.4129,
+              "lift": 0.0175,
+              "views": 9,
+              "cells": 104,
+              "sectors": 16,
+              "limit": 151
+            },
+            "upper": {
+              "n": 2334,
+              "agree": 110,
+              "fraction": 0.0471,
+              "score": 0.368,
+              "lift": 0.003,
+              "views": 8,
+              "cells": 51,
+              "sectors": 7,
+              "limit": 63
+            }
+          },
+          "seconds": 0.2076
+        },
+        {
+          "case": 2,
+          "score": {
+            "all": {
+              "n": 4505,
+              "agree": 308,
+              "fraction": 0.0684,
+              "score": 0.4269,
+              "lift": 0.0112,
+              "views": 9,
+              "cells": 133,
+              "sectors": 21,
+              "limit": 208
+            },
+            "near": {
+              "n": 707,
+              "agree": 64,
+              "fraction": 0.0905,
+              "score": 0.5433,
+              "lift": -0.0001,
+              "views": 7,
+              "cells": 21,
+              "sectors": 10,
+              "limit": 64
+            },
+            "far": {
+              "n": 3798,
+              "agree": 244,
+              "fraction": 0.0642,
+              "score": 0.4052,
+              "lift": 0.0133,
+              "views": 9,
+              "cells": 112,
+              "sectors": 19,
+              "limit": 160
+            },
+            "upper": {
+              "n": 2409,
+              "agree": 106,
+              "fraction": 0.044,
+              "score": 0.3598,
+              "lift": -0.0008,
+              "views": 8,
+              "cells": 54,
+              "sectors": 9,
+              "limit": 71
+            }
+          },
+          "seconds": 0.2068
+        },
+        {
+          "case": 3,
+          "score": {
+            "all": {
+              "n": 4326,
+              "agree": 273,
+              "fraction": 0.0631,
+              "score": 0.4205,
+              "lift": 0.0096,
+              "views": 9,
+              "cells": 118,
+              "sectors": 19,
+              "limit": 182
+            },
+            "near": {
+              "n": 646,
+              "agree": 50,
+              "fraction": 0.0774,
+              "score": 0.5436,
+              "lift": 0.0045,
+              "views": 8,
+              "cells": 21,
+              "sectors": 8,
+              "limit": 50
+            },
+            "far": {
+              "n": 3680,
+              "agree": 223,
+              "fraction": 0.0606,
+              "score": 0.3988,
+              "lift": 0.0105,
+              "views": 9,
+              "cells": 97,
+              "sectors": 18,
+              "limit": 150
+            },
+            "upper": {
+              "n": 2248,
+              "agree": 89,
+              "fraction": 0.0396,
+              "score": 0.3495,
+              "lift": -0.0187,
+              "views": 7,
+              "cells": 42,
+              "sectors": 5,
+              "limit": 43
+            }
+          },
+          "seconds": 0.1849
+        },
+        {
+          "case": 4,
+          "score": {
+            "all": {
+              "n": 4694,
+              "agree": 266,
+              "fraction": 0.0567,
+              "score": 0.3991,
+              "lift": -0.0036,
+              "views": 9,
+              "cells": 119,
+              "sectors": 19,
+              "limit": 183
+            },
+            "near": {
+              "n": 645,
+              "agree": 40,
+              "fraction": 0.062,
+              "score": 0.5237,
+              "lift": -0.0021,
+              "views": 6,
+              "cells": 19,
+              "sectors": 6,
+              "limit": 40
+            },
+            "far": {
+              "n": 4049,
+              "agree": 226,
+              "fraction": 0.0558,
+              "score": 0.3793,
+              "lift": -0.0038,
+              "views": 9,
+              "cells": 100,
+              "sectors": 17,
+              "limit": 148
+            },
+            "upper": {
+              "n": 2464,
+              "agree": 87,
+              "fraction": 0.0353,
+              "score": 0.3397,
+              "lift": -0.0055,
+              "views": 9,
+              "cells": 49,
+              "sectors": 7,
+              "limit": 60
+            }
+          },
+          "seconds": 0.1968
+        }
+      ],
+      "comparison": {
+        "count": 110,
+        "rank": 1,
+        "score": [
+          0.29405391216278076,
+          0.3072165548801422,
+          0.27883321046829224,
+          0.32271385192871094,
+          0.4464211165904999,
+          0.192907452583313,
+          0.36639904975891113,
+          0.36172062158584595
+        ],
+        "difference": [
+          0.10217544436454773,
+          0.09763467311859131,
+          0.16291630268096924,
+          0.20581737160682678,
+          0.06687530875205994,
+          -0.0843694806098938,
+          0.025508642196655273,
+          -0.03553321957588196
+        ]
+      }
+    },
+    {
+      "id": "trial-d-00",
+      "shifts": [
+        {
+          "case": 0,
+          "score": {
+            "all": {
+              "n": 698,
+              "agree": 69,
+              "fraction": 0.0989,
+              "score": 0.4953,
+              "lift": 0.0164,
+              "views": 6,
+              "cells": 26,
+              "sectors": 8,
+              "limit": 55
+            },
+            "near": {
+              "n": 177,
+              "agree": 38,
+              "fraction": 0.2147,
+              "score": 0.6326,
+              "lift": 0.1128,
+              "views": 5,
+              "cells": 9,
+              "sectors": 4,
+              "limit": 29
+            },
+            "far": {
+              "n": 521,
+              "agree": 31,
+              "fraction": 0.0595,
+              "score": 0.4487,
+              "lift": -0.0163,
+              "views": 4,
+              "cells": 17,
+              "sectors": 5,
+              "limit": 31
+            },
+            "upper": {
+              "n": 484,
+              "agree": 48,
+              "fraction": 0.0992,
+              "score": 0.4786,
+              "lift": 0.0129,
+              "views": 3,
+              "cells": 16,
+              "sectors": 3,
+              "limit": 34
+            }
+          },
+          "seconds": 0.1149
+        },
+        {
+          "case": 1,
+          "score": {
+            "all": {
+              "n": 677,
+              "agree": 66,
+              "fraction": 0.0975,
+              "score": 0.4844,
+              "lift": -0.0042,
+              "views": 4,
+              "cells": 29,
+              "sectors": 7,
+              "limit": 57
+            },
+            "near": {
+              "n": 183,
+              "agree": 26,
+              "fraction": 0.1421,
+              "score": 0.5845,
+              "lift": 0.052,
+              "views": 2,
+              "cells": 11,
+              "sectors": 3,
+              "limit": 26
+            },
+            "far": {
+              "n": 494,
+              "agree": 40,
+              "fraction": 0.081,
+              "score": 0.4473,
+              "lift": -0.025,
+              "views": 4,
+              "cells": 18,
+              "sectors": 5,
+              "limit": 39
+            },
+            "upper": {
+              "n": 464,
+              "agree": 48,
+              "fraction": 0.1034,
+              "score": 0.4698,
+              "lift": -0.0085,
+              "views": 3,
+              "cells": 19,
+              "sectors": 4,
+              "limit": 39
+            }
+          },
+          "seconds": 0.1121
+        },
+        {
+          "case": 2,
+          "score": {
+            "all": {
+              "n": 795,
+              "agree": 79,
+              "fraction": 0.0994,
+              "score": 0.4305,
+              "lift": -0.0132,
+              "views": 3,
+              "cells": 31,
+              "sectors": 5,
+              "limit": 48
+            },
+            "near": {
+              "n": 189,
+              "agree": 10,
+              "fraction": 0.0529,
+              "score": 0.3828,
+              "lift": -0.1352,
+              "views": 2,
+              "cells": 3,
+              "sectors": 1,
+              "limit": 10
+            },
+            "far": {
+              "n": 606,
+              "agree": 69,
+              "fraction": 0.1139,
+              "score": 0.4454,
+              "lift": 0.0186,
+              "views": 3,
+              "cells": 28,
+              "sectors": 4,
+              "limit": 38
+            },
+            "upper": {
+              "n": 580,
+              "agree": 65,
+              "fraction": 0.1121,
+              "score": 0.4406,
+              "lift": 0.0007,
+              "views": 3,
+              "cells": 23,
+              "sectors": 4,
+              "limit": 34
+            }
+          },
+          "seconds": 0.1067
+        },
+        {
+          "case": 3,
+          "score": {
+            "all": {
+              "n": 757,
+              "agree": 92,
+              "fraction": 0.1215,
+              "score": 0.4682,
+              "lift": 0.003,
+              "views": 4,
+              "cells": 32,
+              "sectors": 5,
+              "limit": 58
+            },
+            "near": {
+              "n": 179,
+              "agree": 10,
+              "fraction": 0.0559,
+              "score": 0.4865,
+              "lift": -0.0932,
+              "views": 2,
+              "cells": 5,
+              "sectors": 2,
+              "limit": 10
+            },
+            "far": {
+              "n": 578,
+              "agree": 82,
+              "fraction": 0.1419,
+              "score": 0.4626,
+              "lift": 0.0328,
+              "views": 4,
+              "cells": 27,
+              "sectors": 4,
+              "limit": 51
+            },
+            "upper": {
+              "n": 535,
+              "agree": 69,
+              "fraction": 0.129,
+              "score": 0.4685,
+              "lift": 0.0197,
+              "views": 3,
+              "cells": 24,
+              "sectors": 5,
+              "limit": 53
+            }
+          },
+          "seconds": 0.1099
+        },
+        {
+          "case": 4,
+          "score": {
+            "all": {
+              "n": 617,
+              "agree": 13,
+              "fraction": 0.0211,
+              "score": 0.4072,
+              "lift": -0.0643,
+              "views": 3,
+              "cells": 8,
+              "sectors": 3,
+              "limit": 13
+            },
+            "near": {
+              "n": 163,
+              "agree": 8,
+              "fraction": 0.0491,
+              "score": 0.5439,
+              "lift": 0.0619,
+              "views": 2,
+              "cells": 5,
+              "sectors": 2,
+              "limit": 8
+            },
+            "far": {
+              "n": 454,
+              "agree": 5,
+              "fraction": 0.011,
+              "score": 0.3581,
+              "lift": -0.1097,
+              "views": 2,
+              "cells": 3,
+              "sectors": 1,
+              "limit": 5
+            },
+            "upper": {
+              "n": 428,
+              "agree": 10,
+              "fraction": 0.0234,
+              "score": 0.3971,
+              "lift": -0.0585,
+              "views": 3,
+              "cells": 6,
+              "sectors": 2,
+              "limit": 10
+            }
+          },
+          "seconds": 0.1043
+        }
+      ],
+      "comparison": {
+        "count": 36,
+        "rank": 1,
+        "score": [
+          0.25490057468414307,
+          0.1978067308664322,
+          0.292620450258255,
+          0.29158541560173035,
+          0.27500972151756287,
+          0.15067614614963531,
+          0.5335130095481873,
+          0.2646084427833557
+        ],
+        "difference": [
+          0.17045152187347412,
+          0.11896416544914246,
+          0.2350926697254181,
+          0.25862234830856323,
+          0.007064640522003174,
+          0.02071349322795868,
+          -0.004381299018859863,
+          -0.0979374349117279
+        ]
+      }
+    },
+    {
+      "id": "trial-d-17",
+      "shifts": [
+        {
+          "case": 0,
+          "score": {
+            "all": {
+              "n": 5877,
+              "agree": 604,
+              "fraction": 0.1028,
+              "score": 0.4334,
+              "lift": 0.0412,
+              "views": 5,
+              "cells": 191,
+              "sectors": 14,
+              "limit": 167
+            },
+            "near": {
+              "n": 2503,
+              "agree": 354,
+              "fraction": 0.1414,
+              "score": 0.4658,
+              "lift": 0.0696,
+              "views": 4,
+              "cells": 76,
+              "sectors": 12,
+              "limit": 144
+            },
+            "far": {
+              "n": 3374,
+              "agree": 250,
+              "fraction": 0.0741,
+              "score": 0.4094,
+              "lift": 0.0201,
+              "views": 5,
+              "cells": 116,
+              "sectors": 8,
+              "limit": 98
+            },
+            "upper": {
+              "n": 4907,
+              "agree": 447,
+              "fraction": 0.0911,
+              "score": 0.4153,
+              "lift": 0.0291,
+              "views": 5,
+              "cells": 152,
+              "sectors": 13,
+              "limit": 149
+            }
+          },
+          "seconds": 0.1419
+        },
+        {
+          "case": 1,
+          "score": {
+            "all": {
+              "n": 6068,
+              "agree": 359,
+              "fraction": 0.0592,
+              "score": 0.385,
+              "lift": 0.0049,
+              "views": 5,
+              "cells": 162,
+              "sectors": 14,
+              "limit": 151
+            },
+            "near": {
+              "n": 2570,
+              "agree": 140,
+              "fraction": 0.0545,
+              "score": 0.3788,
+              "lift": -0.0091,
+              "views": 4,
+              "cells": 50,
+              "sectors": 12,
+              "limit": 101
+            },
+            "far": {
+              "n": 3498,
+              "agree": 219,
+              "fraction": 0.0626,
+              "score": 0.3896,
+              "lift": 0.0125,
+              "views": 5,
+              "cells": 112,
+              "sectors": 10,
+              "limit": 95
+            },
+            "upper": {
+              "n": 5065,
+              "agree": 292,
+              "fraction": 0.0577,
+              "score": 0.3789,
+              "lift": 0.0035,
+              "views": 5,
+              "cells": 136,
+              "sectors": 11,
+              "limit": 128
+            }
+          },
+          "seconds": 0.1483
+        },
+        {
+          "case": 2,
+          "score": {
+            "all": {
+              "n": 4727,
+              "agree": 237,
+              "fraction": 0.0501,
+              "score": 0.3511,
+              "lift": -0.0125,
+              "views": 5,
+              "cells": 114,
+              "sectors": 12,
+              "limit": 138
+            },
+            "near": {
+              "n": 2337,
+              "agree": 117,
+              "fraction": 0.0501,
+              "score": 0.3583,
+              "lift": -0.0055,
+              "views": 4,
+              "cells": 47,
+              "sectors": 10,
+              "limit": 89
+            },
+            "far": {
+              "n": 2390,
+              "agree": 120,
+              "fraction": 0.0502,
+              "score": 0.344,
+              "lift": -0.0257,
+              "views": 5,
+              "cells": 67,
+              "sectors": 9,
+              "limit": 91
+            },
+            "upper": {
+              "n": 3882,
+              "agree": 187,
+              "fraction": 0.0482,
+              "score": 0.3483,
+              "lift": -0.013,
+              "views": 5,
+              "cells": 94,
+              "sectors": 12,
+              "limit": 126
+            }
+          },
+          "seconds": 0.1714
+        },
+        {
+          "case": 3,
+          "score": {
+            "all": {
+              "n": 5941,
+              "agree": 340,
+              "fraction": 0.0572,
+              "score": 0.3605,
+              "lift": -0.0057,
+              "views": 4,
+              "cells": 161,
+              "sectors": 14,
+              "limit": 147
+            },
+            "near": {
+              "n": 2443,
+              "agree": 114,
+              "fraction": 0.0467,
+              "score": 0.3546,
+              "lift": -0.0182,
+              "views": 4,
+              "cells": 49,
+              "sectors": 10,
+              "limit": 94
+            },
+            "far": {
+              "n": 3498,
+              "agree": 226,
+              "fraction": 0.0646,
+              "score": 0.3646,
+              "lift": -0.006,
+              "views": 4,
+              "cells": 112,
+              "sectors": 10,
+              "limit": 107
+            },
+            "upper": {
+              "n": 4968,
+              "agree": 283,
+              "fraction": 0.057,
+              "score": 0.357,
+              "lift": -0.0062,
+              "views": 4,
+              "cells": 137,
+              "sectors": 13,
+              "limit": 127
+            }
+          },
+          "seconds": 0.149
+        },
+        {
+          "case": 4,
+          "score": {
+            "all": {
+              "n": 6051,
+              "agree": 318,
+              "fraction": 0.0526,
+              "score": 0.3531,
+              "lift": -0.0028,
+              "views": 5,
+              "cells": 146,
+              "sectors": 12,
+              "limit": 129
+            },
+            "near": {
+              "n": 2494,
+              "agree": 129,
+              "fraction": 0.0517,
+              "score": 0.3519,
+              "lift": -0.0056,
+              "views": 4,
+              "cells": 51,
+              "sectors": 11,
+              "limit": 97
+            },
+            "far": {
+              "n": 3557,
+              "agree": 189,
+              "fraction": 0.0531,
+              "score": 0.3539,
+              "lift": -0.0009,
+              "views": 5,
+              "cells": 95,
+              "sectors": 8,
+              "limit": 82
+            },
+            "upper": {
+              "n": 5099,
+              "agree": 272,
+              "fraction": 0.0533,
+              "score": 0.3539,
+              "lift": 0.0009,
+              "views": 5,
+              "cells": 128,
+              "sectors": 12,
+              "limit": 119
+            }
+          },
+          "seconds": 0.1542
+        }
+      ],
+      "comparison": {
+        "count": 41,
+        "rank": 1,
+        "score": [
+          0.25218459963798523,
+          0.3024556338787079,
+          0.27024611830711365,
+          0.28229472041130066,
+          0.3392145037651062,
+          0.1695447862148285,
+          0.09155139327049255,
+          0.3910800516605377
+        ],
+        "difference": [
+          0.15828290581703186,
+          0.0944574773311615,
+          0.1812778264284134,
+          0.194254070520401,
+          0.0887027382850647,
+          0.0970129519701004,
+          0.09094603359699249,
+          -0.1526515781879425
+        ]
+      }
+    }
+  ]
+}

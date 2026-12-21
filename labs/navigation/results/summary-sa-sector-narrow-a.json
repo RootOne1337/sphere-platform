@@ -1,0 +1,373 @@
+{
+  "count": 11,
+  "guesses": 1,
+  "observations": [
+    {
+      "index": 2,
+      "source": "c7f35dfa596763139d5f77ee48b99b07f917e767498c77d3a0e6c5b8b7e1ffbc",
+      "refocus": null,
+      "scanned": 154,
+      "last": 6.51,
+      "ready": 6.5277,
+      "busy": 2.9584,
+      "segments": 1,
+      "peak": 32.5169,
+      "frames": [
+        101,
+        190,
+        191,
+        192,
+        195
+      ],
+      "times": [
+        3.268,
+        6.243,
+        6.29,
+        6.323,
+        6.51
+      ],
+      "guess": null,
+      "coverage": 32.9092,
+      "elapsed": 8.1412,
+      "timely": false,
+      "reason": "insufficient independent structures or camera bearings"
+    },
+    {
+      "index": 4,
+      "source": "94f89bba3a04922c774d387b42f12e52e90c009d4d241df359a52b0257ef2e4d",
+      "refocus": null,
+      "scanned": 44,
+      "last": 2.294,
+      "ready": 2.3117,
+      "busy": 0.822,
+      "segments": 1,
+      "peak": 33.1087,
+      "frames": [
+        0,
+        60,
+        61,
+        62,
+        64
+      ],
+      "times": [
+        0.0,
+        2.043,
+        2.087,
+        2.155,
+        2.294
+      ],
+      "guess": null,
+      "coverage": 32.9559,
+      "elapsed": 3.7574,
+      "timely": false,
+      "reason": "insufficient independent structures or camera bearings"
+    },
+    {
+      "index": 14,
+      "source": "d40ad79991813a380b604311100ba520db3e01b84613e8a341fdcc3797a1de26",
+      "refocus": null,
+      "scanned": 57,
+      "last": 2.835,
+      "ready": 2.8534,
+      "busy": 1.0311,
+      "segments": 1,
+      "peak": 33.2805,
+      "frames": [
+        36,
+        80,
+        81,
+        82,
+        83,
+        86
+      ],
+      "times": [
+        1.205,
+        2.624,
+        2.657,
+        2.694,
+        2.728,
+        2.835
+      ],
+      "guess": null,
+      "coverage": 33.2271,
+      "elapsed": 4.3807,
+      "timely": false,
+      "reason": "insufficient independent structures or camera bearings"
+    },
+    {
+      "index": 1,
+      "source": "953558f92f7765caaa7d21489d0aaa342bb40e5e6f9c18c9425d5081502cdc16",
+      "refocus": null,
+      "scanned": 77,
+      "last": 3.533,
+      "ready": 3.5535,
+      "busy": 1.6021,
+      "segments": 1,
+      "peak": 44.0974,
+      "frames": [
+        56,
+        68,
+        69,
+        71,
+        82,
+        97
+      ],
+      "times": [
+        1.974,
+        2.461,
+        2.525,
+        2.629,
+        3.028,
+        3.533
+      ],
+      "guess": null,
+      "coverage": 44.0736,
+      "elapsed": 5.0707,
+      "timely": false,
+      "reason": "insufficient independent structures or camera bearings"
+    },
+    {
+      "index": 3,
+      "source": "ec867525517a7573c47b341ce895249eccf75a5cb77188bf01890716a0c40b8b",
+      "refocus": null,
+      "scanned": 93,
+      "last": 5.854,
+      "ready": 5.8732,
+      "busy": 1.7867,
+      "segments": 2,
+      "peak": 31.8822,
+      "frames": [
+        93,
+        112,
+        114,
+        115,
+        123
+      ],
+      "times": [
+        4.316,
+        4.887,
+        4.947,
+        4.978,
+        5.247
+      ],
+      "guess": null,
+      "coverage": 33.2534,
+      "elapsed": 7.4514,
+      "timely": false,
+      "reason": "insufficient independent structures or camera bearings"
+    },
+    {
+      "index": 5,
+      "source": "f424158d7fb47638f8e1c60cc6a23843c462a8849f5e1e42488ef54bf235c4a1",
+      "refocus": null,
+      "scanned": 73,
+      "last": 3.442,
+      "ready": 3.4602,
+      "busy": 1.3799,
+      "segments": 1,
+      "peak": 33.2134,
+      "frames": [
+        0,
+        73,
+        82,
+        99,
+        100,
+        101
+      ],
+      "times": [
+        0.0,
+        2.457,
+        2.743,
+        3.358,
+        3.402,
+        3.442
+      ],
+      "guess": null,
+      "coverage": 33.0978,
+      "elapsed": 4.9702,
+      "timely": false,
+      "reason": "insufficient independent structures or camera bearings"
+    },
+    {
+      "index": 6,
+      "source": "b0c1ebc2041def469fbc47311d803cfc08c574acd377a8aaca877d83da445a81",
+      "refocus": null,
+      "scanned": 60,
+      "last": 2.906,
+      "ready": 2.925,
+      "busy": 1.1803,
+      "segments": 1,
+      "peak": 33.3809,
+      "frames": [
+        6,
+        80,
+        81,
+        82,
+        83,
+        85
+      ],
+      "times": [
+        0.225,
+        2.706,
+        2.744,
+        2.783,
+        2.831,
+        2.906
+      ],
+      "guess": null,
+      "coverage": 33.2223,
+      "elapsed": 4.4835,
+      "timely": false,
+      "reason": "insufficient independent structures or camera bearings"
+    },
+    {
+      "index": 7,
+      "source": "a0b1d8b46ce600d7b143e022970811255dda72130ea0bfb3ad821e8c957897ec",
+      "refocus": null,
+      "scanned": 89,
+      "last": 3.744,
+      "ready": 3.7624,
+      "busy": 1.6982,
+      "segments": 1,
+      "peak": 35.6134,
+      "frames": [
+        56,
+        83,
+        84,
+        85,
+        86,
+        116
+      ],
+      "times": [
+        1.671,
+        2.582,
+        2.616,
+        2.652,
+        2.686,
+        3.744
+      ],
+      "guess": {
+        "frames": [
+          0,
+          3,
+          5
+        ],
+        "cameraXYZ": [
+          -2929.6753,
+          2375.2455,
+          10.23145
+        ],
+        "span": 37.0177,
+        "diameter": 0.0293,
+        "az": 1.5250631479263306,
+        "pitch": -0.25359849051558037,
+        "families": 8,
+        "anchors": 239
+      },
+      "coverage": 37.3099,
+      "elapsed": 5.3557,
+      "timely": true
+    },
+    {
+      "index": 16,
+      "source": "6041237e864145bcc4938ccdfd31d679f2e9aee3149d2bd4abb788454fce384a",
+      "refocus": null,
+      "scanned": 61,
+      "last": 3.139,
+      "ready": 3.1568,
+      "busy": 1.1067,
+      "segments": 2,
+      "peak": 35.8255,
+      "frames": [
+        71,
+        73,
+        97,
+        100,
+        101,
+        102
+      ],
+      "times": [
+        2.164,
+        2.223,
+        2.972,
+        3.068,
+        3.103,
+        3.139
+      ],
+      "guess": null,
+      "coverage": 37.3948,
+      "elapsed": 5.7717,
+      "timely": false,
+      "reason": "insufficient independent structures or camera bearings"
+    },
+    {
+      "index": 18,
+      "source": "22b91517bd84e5c096f4d6fdecbadb5f1310eba61fbfdb994c0ec14c46adb6a4",
+      "refocus": null,
+      "scanned": 41,
+      "last": 2.139,
+      "ready": 2.1568,
+      "busy": 0.8128,
+      "segments": 1,
+      "peak": 33.9182,
+      "frames": [
+        4,
+        65,
+        66,
+        68,
+        70
+      ],
+      "times": [
+        0.115,
+        1.985,
+        2.023,
+        2.082,
+        2.139
+      ],
+      "guess": null,
+      "coverage": 35.495,
+      "elapsed": 4.5181,
+      "timely": false,
+      "reason": "insufficient independent structures or camera bearings"
+    },
+    {
+      "index": 19,
+      "source": "dd090f15769711016ff4306d70a75e960e2b143589db06a41e6cf27f36282912",
+      "refocus": null,
+      "scanned": 70,
+      "last": 3.654,
+      "ready": 3.6701,
+      "busy": 1.2695,
+      "segments": 1,
+      "peak": 41.1018,
+      "frames": [
+        61,
+        75,
+        76,
+        77,
+        78,
+        111,
+        114
+      ],
+      "times": [
+        1.838,
+        2.339,
+        2.393,
+        2.438,
+        2.488,
+        3.562,
+        3.654
+      ],
+      "guess": null,
+      "coverage": 42.8522,
+      "elapsed": 6.1487,
+      "timely": false,
+      "reason": "insufficient independent structures or camera bearings"
+    }
+  ],
+  "warmUp": 19.5774,
+  "evidence": "ca7d9f23d77348bd0a19ca2b8d0d74073cac14b050a33d511e1ce59481959f8e",
+  "permitMotion": false,
+  "method": "4a571e0351045b177e483f2890367920d1085be110dde2182a620ff2d17a2e10",
+  "limits": "Diagnostic partial field of view on held recordings. Uses an extra independent object test. No server ground truth. These guesses are not added to the 55 degree baseline."
+}

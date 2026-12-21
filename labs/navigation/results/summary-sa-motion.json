@@ -1,0 +1,301 @@
+{
+  "sources": {
+    "ped.ifp": "8080d95baab4eac630291e47c8c2b6525783524b18c8adbd75e90aace741a983",
+    "ped.ani": "956d2e17574b9b53e4d219e0a7943f4dce919bfef0b8739d2659294919f7aa61",
+    "bikev.ani": "dfeb778fc3c1a3ba8d7005e19e42a99e7bf9d838735a1f38a82735bcedb486c1"
+  },
+  "result": "1d42ebb6ff5b919c7139fbd5d4811cbf80f2894433942696ab6c2bae29ac6d7b",
+  "engine": 299,
+  "client": 294,
+  "shared": 294,
+  "identicalBefore": 94,
+  "incompatibleSkeletons": 46,
+  "engineOnly": [
+    "limp",
+    "playersprint_armed",
+    "run_csaw_right",
+    "walk_csaw_right",
+    "walkst_csaw_right"
+  ],
+  "covered": [
+    "run_1armed",
+    "run_armed",
+    "run_civi",
+    "run_csaw",
+    "run_fat",
+    "run_fatold",
+    "run_gang1",
+    "run_left",
+    "run_old",
+    "run_player",
+    "run_right",
+    "run_rocket",
+    "run_stop",
+    "run_stopr",
+    "run_wuzi",
+    "sprint_civi",
+    "sprint_panic",
+    "sprint_wuzi",
+    "turn_180",
+    "turn_l",
+    "turn_r",
+    "walk_armed",
+    "walk_civi",
+    "walk_csaw",
+    "walk_doorpartial",
+    "walk_drunk",
+    "walk_fat",
+    "walk_fatold",
+    "walk_gang1",
+    "walk_gang2",
+    "walk_old",
+    "walk_player",
+    "walk_rocket",
+    "walk_shuffle",
+    "walk_start",
+    "walk_start_armed",
+    "walk_start_csaw",
+    "walk_start_rocket",
+    "walk_wuzi"
+  ],
+  "updated": [
+    "run_1armed",
+    "run_armed",
+    "run_civi",
+    "run_csaw",
+    "run_player",
+    "run_rocket",
+    "sprint_civi",
+    "turn_180",
+    "turn_l",
+    "turn_r",
+    "walk_armed",
+    "walk_drunk",
+    "walk_gang1",
+    "walk_gang2",
+    "walk_player",
+    "walk_start",
+    "walk_start_armed",
+    "walk_start_csaw",
+    "walk_start_rocket"
+  ],
+  "bikeMatching": [
+    "bikev_back",
+    "bikev_drivebyft",
+    "bikev_drivebylhs",
+    "bikev_drivebyrhs",
+    "bikev_fwd",
+    "bikev_getoffback",
+    "bikev_getofflhs",
+    "bikev_getoffrhs",
+    "bikev_hit",
+    "bikev_jumponl",
+    "bikev_jumponr",
+    "bikev_kick",
+    "bikev_left",
+    "bikev_passenger",
+    "bikev_pushes",
+    "bikev_ride",
+    "bikev_right",
+    "bikev_still"
+  ],
+  "rootFrames": {
+    "run_1armed": [
+      24,
+      24,
+      24
+    ],
+    "run_armed": [
+      24,
+      8,
+      8
+    ],
+    "run_civi": [
+      23,
+      23,
+      23
+    ],
+    "run_csaw": [
+      8,
+      8,
+      8
+    ],
+    "run_fat": [
+      25,
+      25,
+      25
+    ],
+    "run_fatold": [
+      25,
+      25,
+      25
+    ],
+    "run_gang1": [
+      19,
+      19,
+      19
+    ],
+    "run_left": [
+      9,
+      9,
+      9
+    ],
+    "run_old": [
+      25,
+      25,
+      25
+    ],
+    "run_player": [
+      24,
+      23,
+      23
+    ],
+    "run_right": [
+      9,
+      9,
+      9
+    ],
+    "run_rocket": [
+      24,
+      24,
+      24
+    ],
+    "run_stop": [
+      10,
+      10,
+      10
+    ],
+    "run_stopr": [
+      10,
+      10,
+      10
+    ],
+    "run_wuzi": [
+      13,
+      13,
+      13
+    ],
+    "sprint_civi": [
+      17,
+      17,
+      17
+    ],
+    "sprint_panic": [
+      19,
+      19,
+      19
+    ],
+    "sprint_wuzi": [
+      11,
+      11,
+      11
+    ],
+    "turn_180": [
+      4,
+      4,
+      4
+    ],
+    "turn_l": [
+      5,
+      5,
+      5
+    ],
+    "turn_r": [
+      5,
+      5,
+      5
+    ],
+    "walk_armed": [
+      12,
+      12,
+      12
+    ],
+    "walk_civi": [
+      35,
+      35,
+      35
+    ],
+    "walk_csaw": [
+      12,
+      12,
+      12
+    ],
+    "walk_doorpartial": [
+      null,
+      null,
+      null
+    ],
+    "walk_drunk": [
+      38,
+      38,
+      38
+    ],
+    "walk_fat": [
+      19,
+      19,
+      19
+    ],
+    "walk_fatold": [
+      7,
+      7,
+      7
+    ],
+    "walk_gang1": [
+      21,
+      21,
+      21
+    ],
+    "walk_gang2": [
+      21,
+      21,
+      21
+    ],
+    "walk_old": [
+      35,
+      35,
+      35
+    ],
+    "walk_player": [
+      37,
+      37,
+      37
+    ],
+    "walk_rocket": [
+      33,
+      33,
+      33
+    ],
+    "walk_shuffle": [
+      35,
+      35,
+      35
+    ],
+    "walk_start": [
+      3,
+      3,
+      3
+    ],
+    "walk_start_armed": [
+      3,
+      7,
+      7
+    ],
+    "walk_start_csaw": [
+      3,
+      3,
+      3
+    ],
+    "walk_start_rocket": [
+      3,
+      7,
+      7
+    ],
+    "walk_wuzi": [
+      19,
+      19,
+      19
+    ]
+  },
+  "skippedLocomotion": [],
+  "scope": "Sampled transforms only. Runtime control laws and motion mixing require independent evidence."
+}
