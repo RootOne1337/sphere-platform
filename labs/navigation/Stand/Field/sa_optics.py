@@ -19,7 +19,10 @@ def direct(scene,eye,h,q,sweep,width,count,offset=0):
         if pairs is not None:parts.append(pairs)
     return fit(parts,nearest=2.2)
 
-def optimize(scene,hit,sweep,levels=((176,5,0.),(208,5,.5),(224,6,0.),(320,6,.5))):
+def optimize(scene,hit,sweep,levels=None):
+    if levels is None:
+        wide=getattr(sweep,"focal640",457.)<270.
+        levels=((176,5,0.),(208,5,.5),(288 if wide else 224,6,0.),(448 if wide else 320,6,.5))
     tic=time.perf_counter()
     origin=np.asarray(hit.eye,dtype=float);eye=origin.copy()
     heading=hit.heading;pitch=sweep.pitch

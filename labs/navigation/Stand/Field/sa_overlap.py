@@ -9,8 +9,9 @@ S=416
 HALF=242
 @lru_cache(maxsize=9)
 def remap(w,h,field,pitch):
-    longitude=np.arange(-HALF,HALF+1,dtype='f')[None,:]/S
-    altitude=np.linspace(-.295,.295,80,dtype='f')[:,None]
+    resolution,half,bottom,top=(304,282,-.77,.225)if field>=110 else(S,HALF,-.295,.295)
+    longitude=np.arange(-half,half+1,dtype='f')[None,:]/resolution
+    altitude=np.linspace(bottom,top,80,dtype='f')[:,None]
     x=np.cos(longitude);a=np.sin(longitude)
     sn=math.sin(pitch);cs=math.cos(pitch);z=altitude
     focal=.5*w/math.tan(math.radians(.5*field))
@@ -29,9 +30,9 @@ def strip(im,field,pitch):
     d=np.sqrt(cv2.GaussianBlur(b*b,(0,0),6.,2.8)+2.)
     return (b/d).reshape(40,2,-1).mean(1)
 
-def peak(a,b,expected,tol=.202):
+def peak(a,b,expected,tol=.202,resolution=S):
     # For a clockwise camera turn a fixed object shifts left in angular image space.
-    mid=round(angle(expected)*S);radius=round(tol*S)
+    mid=round(angle(expected)*resolution);radius=round(tol*resolution)
     w=a.shape[1];lo=max(0,radius-mid);hi=min(w,w-radius-mid)
     if hi-lo<65:return
     q=a[:,lo:hi];window=b[:,lo+mid-radius:hi+mid+radius]
@@ -52,7 +53,7 @@ def peak(a,b,expected,tol=.202):
     if votes<2:return
     slope=.5*(cost[j+1]-cost[j-1])
     delta=float(np.clip(slope/max(1e-6,2*top-cost[j+1]-cost[j-1]),-.5,.5))
-    diff=expected+(mid+j-radius+delta)/S-angle(expected)
+    diff=expected+(mid+j-radius+delta)/resolution-angle(expected)
     return diff,float(top*top*votes)
 
 def bearings(images,times,field=70.,pitch=math.atan2(-.144,7.)):
@@ -67,7 +68,7 @@ def bearings(images,times,field=70.,pitch=math.atan2(-.144,7.)):
         for j in range(i+1,n):
             expected=-(times[j]-times[i])*math.tau/3.55
             if abs(angle(expected))>.78:continue
-            p=peak(views[i],views[j],expected)
+            p=peak(views[i],views[j],expected,.28,304)if field>=110 else peak(views[i],views[j],expected)
             if p:edges.append((i,j,*p))
     connected={0}
     for _ in images:
