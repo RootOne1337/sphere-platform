@@ -1,0 +1,44 @@
+{
+  "plan": "49ac48ae80e1907f350f37e815444983173e7402b4260834e8fe58cf3360107c",
+  "items": [
+    {
+      "id": "district-08",
+      "prior": 2,
+      "complete": true,
+      "seconds": 3.6958,
+      "gaps": [
+        [
+          23,
+          0.4335,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "district-10",
+      "prior": 2,
+      "complete": true,
+      "seconds": 3.7406,
+      "gaps": [
+        [
+          32,
+          0.4996,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "district-13",
+      "prior": 2,
+      "complete": true,
+      "seconds": 3.702,
+      "gaps": [
+        [
+          51,
+          0.465,
+          1
+        ]
+      ]
+    }
+  ]
+}

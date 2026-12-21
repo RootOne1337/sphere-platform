@@ -20,7 +20,12 @@ def photograph(page,camera):
     times=[0.];frames=[img]
     page.keyboard.press('F7',delay=49)
     while time.perf_counter()-start<3.69:
-        t,img=camera.get()
+        try:t,img=camera.get()
+        except TimeoutError:
+            # A stationary rotation may stall during first visibility of an area. Preserve the
+            # actual gap. Never lengthen an active steering pulse or insert duplicate frames.
+            if time.perf_counter()-start>3.64:break
+            t,img=camera.get()
         if t-start>times[-1]+.045:
             times.append(t-start)
             frames.append(img)

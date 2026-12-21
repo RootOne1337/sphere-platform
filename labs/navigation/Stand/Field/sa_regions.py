@@ -80,10 +80,10 @@ def camera_only(job):
 
 def capture_all(lo=0,end=24):
     jobs=register()
+    problems=RUNS/(TAG+'-capture-issues.json')
+    issues=read(problems)if problems.exists()else []
     for j in jobs[lo:end]:
         if shutil.disk_usage(HOME).free<15*2**30:raise RuntimeError('Free space below 15 GiB')
-        problems=RUNS/(TAG+'-capture-issues.json')
-        issues=read(problems)if problems.exists()else []
         count=sum(1 for entry in issues if entry['id']==j['id'])
         while count<2:
             try:camera_only(j)
