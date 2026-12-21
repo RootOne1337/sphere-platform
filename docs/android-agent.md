@@ -1,6 +1,6 @@
 # Android Agent
 
-**21 декабря 2026 · Sphere Agent 1.3.3 / 10303.** [Совместимость, автозапуск, диагностика и проверка APK](operations/ANDROID-AGENT-1.3.3.md). Для LDPlayer используется отдельная сборка devDebug. Исторические результаты ниже относятся к указанным в них версиям.
+**21 декабря 2026 · Sphere Agent 1.3.4 / 10304.** [Первый запуск, автозапуск и диагностика](operations/ANDROID-AGENT-1.3.4.md). Для LDPlayer используется отдельная сборка devDebug. Исторические результаты ниже относятся к указанным в них версиям.
 
 **Исторический адресный canary, 22 октября 2026:** APK **1.2.85-dev / 10285** был
 установлен на PH010/PH011/PH025/PH030: completed OTA и независимый SHA подтверждены на каждом в этом срезе.
@@ -142,7 +142,7 @@ mechanisms, not an uptime guarantee.
 The current build declares **minSdk 21**, **targetSdk/compileSdk 35**.
 The app-scoped VPN requires API 23+ for Android Keystore and the verified
 native provider. The optional privileged operations require a separately
-authorized device. Check the [1.3.3 compatibility notes](operations/ANDROID-AGENT-1.3.3.md)
+authorized device. Check the [1.3.4 compatibility notes](operations/ANDROID-AGENT-1.3.4.md)
 for test scope, enrollment, recovery and release limitations.
 
 ## 2. Architecture
@@ -151,6 +151,7 @@ for test scope, enrollment, recovery and release limitations.
 | --- | --- |
 | `ScreenShareSession` / `ScreenCaptureService` | Coordinate viewer demand, local approval, pause and final stop |
 | `SetupActivity` / `AgentDashboard` | Show enrollment or device status when opened manually |
+| `InitialAccessActivity` / `InitialAccessPlan` | Offer supported permissions once after enrollment on a new installation |
 | `AgentHealth` / `AgentDiagnostics` | Keep eight process-local events and sample diagnostics on demand |
 | `BootReceiver` / `BootRecoveryJobService` | Request background recovery without launching the menu |
 | `SphereAgentService` | Starts the dispatcher, network monitor, management WS and config watchdog; closes service resources on destruction |
@@ -440,10 +441,18 @@ success does not establish a device tunnel. Follow the
 
 ## 9. H.264 Streaming
 
-The site can request video while the agent is online. If no approved projection
-is open, the device shows a dashboard action and a short-lived notification when
-Android allows it. Open **Screen sharing** locally and approve Android's prompt.
-Background recovery leaves the dashboard and permission prompts closed.
+Open the app from the launcher after a fresh install. Once it is enrolled and
+online, the app offers notification access on API 33+, VPN preparation when
+supported, an optional local root check and the Android screen sharing prompt.
+The prompts are separate and a declined step does not repeat on future launches.
+The screen prompt requires enabled notifications. Once sharing is ready, the
+launcher closes. Upgrades and background recovery leave the prompts closed.
+
+The site can request video while the agent is online. Without a live projection
+session the device shows a dashboard action and, when permitted, a notification.
+Open **Screen sharing** locally to request a new session. The agent can respond
+to a viewer already waiting on the same connection. Selecting one app in Android
+limits the shared content to that app.
 
 * One visible [projection session](https://developer.android.com/media/grow/media-projection#user_consent)
   supports repeated authorized connections. Several viewers share the same video.
@@ -460,12 +469,15 @@ and `StreamingManagerImpl`, with MediaProjection and MediaCodec. The dispatcher
 requests a keyframe when a viewer connects. Presence/pong can work while capture
 is broken; test connection and video delivery separately.
 
-Codec backpressure, buffer copying, encoder recovery, viewer churn and device
-permission/background transitions remain open runtime work. No verified FPS,
+On API 21–22, devices that expose only the original Google software AVC encoder
+use 224×400 or 400×224. Other devices keep their usual capture geometry.
+
+Isolated viewer and reboot tests cover the [listed configurations](operations/ANDROID-AGENT-1.3.4-QA.md).
+Codec backpressure, extended recovery and physical device testing remain open. No verified FPS,
 bitrate capacity, per-device RAM/CPU, battery usage or 10–64-emulator host capacity
 is established as a general fleet guarantee by this audit. Historical per-device
 frame measurements above remain specific to their dated trials. Start the future
-load matrix with idle connections, then DAG actions, then selected concurrent streams; retain per-device and host
+load matrix with idle connections, then DAG actions, then selected concurrent streams. Retain per-device and host
 measurements plus failure/reconnect timings.
 
 ### Stream and crash diagnostics (25 September 2026)
@@ -522,7 +534,7 @@ The local rotating log holds five 512 KiB segments. The separate lifecycle
 log is capped at 64 KiB and the crash log at 256 KiB. Queue overflow and
 write errors have independent process counters. Common credential fields
 are masked before storage and upload. Treat log tails as sensitive even
-after filtering. See [retention and diagnostic scope](operations/ANDROID-AGENT-1.3.3.md).
+after filtering. See [retention and diagnostic scope](operations/ANDROID-AGENT-1.3.4.md).
 
 ## 10. Troubleshooting
 
