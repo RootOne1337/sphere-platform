@@ -202,7 +202,9 @@ def challenge(scene,sw,out):
         if not a['usable']or a['ratio']<.86 or a['agree']<32 or a['azimuths']<3 or a['views']<3:
             return finish('insufficient distinctive 3-D support')
         if a['distinctRatio']<.64 or a['residual']>.72:return finish('weak distinctive 3-D support')
-        if b.get('agree',0)*3+15>a['agree']or b.get('distinctRatio',0.)>.36:return finish('two explanations')
+        if b.get('agree',0)*3+15>a['agree']or b.get('distinctRatio',0.)>.36:
+            from Field.sa_contour import arbitrate
+            if not arbitrate(scene,sw,winner,second,first['pitch'],item):return finish('two explanations')
     if top:
         from Field.sa_separation import clear_body
         proposal=dict(eye=winner['eye'],heading=winner['heading'],pitch=first['pitch'])

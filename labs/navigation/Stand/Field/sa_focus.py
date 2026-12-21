@@ -78,7 +78,9 @@ def prove(scene,sw,row):
     last=candidate['checks'][-1]
     area={};hold={}
     if candidate['accepted']and last and last['ratio']>.86 and .4<last['residual']<.60 and last['inliers']>850:
-        last,_=level(scene,sw,np.array(candidate['eye']),candidate['heading'],candidate['pitch'],indices(sw),384)
+        # A narrowly failed residual is checked against the alternate bearings
+        # at higher resolution. The admissible residual remains unchanged.
+        last,_=level(scene,sw,np.array(candidate['eye']),candidate['heading'],candidate['pitch'],indices(sw),704)
         candidate['checks'].append(last)
     if candidate['accepted']and trusted(last):
         area=agreement(scene,candidate,sw)

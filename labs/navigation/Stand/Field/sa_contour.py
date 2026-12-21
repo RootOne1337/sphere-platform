@@ -12,7 +12,7 @@ def normals(v):
     g=np.sqrt(x*x+y*y+.00001)
     return np.dstack((x/g,y/g)),g
 
-def slice_edges(d,r,img):
+def slice_edges(d,r,img,other=None):
     h,w=d.shape
     # Strong depth changes, including sky transitions. Select by geometry only.
     depth=np.where(d>0,d,np.float32(165.))
@@ -22,6 +22,14 @@ def slice_edges(d,r,img):
     edges=cv2.Canny(np.uint8(a*45),15,31,L2gradient=True)
     lo=cv2.erode(depth,None)
     keep=(edges>0)&(m>.085)&(lo>3.5)&(lo<139.)&(r[:,:,2]*lo>-.95)
+    if other is not None:
+        # A silhouette within a few pixels in both hypotheses cannot arbitrate.
+        alt=np.where(other>0,other,np.float32(165.))
+        radius=max(2,round(w*.006))
+        close=np.ones((2*radius+1,2*radius+1),'B')
+        hi=cv2.dilate(alt,close)
+        low=cv2.erode(alt,close)
+        keep&=(hi<1.17*low)&(np.maximum(hi,lo)>1.10*np.minimum(low,lo))
     keep[:17]=False;keep[-17:]=False;keep[:,:17]=False;keep[:,-17:]=False
     y,x=np.nonzero(keep)
     if len(x)<8:return
@@ -43,7 +51,7 @@ def slice_edges(d,r,img):
     score=np.einsum('ijk,ik->ij',result,weights).reshape(-1,5,3).max(2)
     return q,score,m[y,x]
 
-def inspect(scene,sw,pose,w=512):
+def inspect(scene,sw,pose,w=512,*,against=None):
     ids=unused(sw)
     if len(ids)<5:return {}
     if len(ids)>9:ids=[ids[i]for i in np.rint(np.linspace(0,len(ids)-1,9)).astype(int)]
@@ -51,7 +59,12 @@ def inspect(scene,sw,pose,w=512):
     def view(j):
         az=pose['heading']+angles[j]
         _,d,r=scene.view(eye,az,pose['pitch'],w=w,h=w*9//16,focal=sw.focal640*w/640.)
-        row=slice_edges(d.astype('f'),r,images[j])
+        other=None
+        if against is not None:
+            _,depth,_=scene.view(np.asarray(against['eye'],'d'),against['heading']+angles[j],
+                         pose['pitch'],w=w,h=w*9//16,focal=sw.focal640*w/640.)
+            other=depth.astype('f')
+        row=slice_edges(d.astype('f'),r,images[j],other)
         if row is not None:return *row,np.full(len(row[0]),j)
     if getattr(scene,'threads',1)>1:
         with ThreadPoolExecutor(max_workers=3)as workers:rows=[r for r in workers.map(view,ids)if r is not None]
@@ -99,7 +112,7 @@ def verify(scene,sw,out):
     if out.get('accept')or out.get('collision')or out.get('twins'):return
     h=out.get('hold')or{};a=out.get('objects')or{}
     if not stable(h.get('check'))or not stable(a.get('check')):return
-    if h['all']['spread']<8 or h['near']['agree']<1850 or h['above']['agree']<10:return
+    if h['all']['spread']<8 or h['near']['agree']<1850:return
     if (out.get('context',{}).get('total')or 0.)<.37:return
     from Field.sa_separation import competition,clear_body
     if not clear_body(out):return
@@ -109,4 +122,27 @@ def verify(scene,sw,out):
     if cmp['rank']!=1 or cmp['count']<36 or min(d[0],d[2],d[3])<.04:return
     q=inspect(scene,sw,out['test'])
     out['contours']=q
+    if h['above']['agree']<10:
+        # A foggy or monotone facade can have very few triangulated features.
+        # Require the mapped upper occlusions to be visible all around instead.
+        high=(q or{}).get('upper',{})
+        if high.get('agree',0)<240 or high['sectors']<12 or high['cells']<64 or high['lift']<.045:return
+        if h['near']['ratio']<.97 or h['check']['ratio']<.96 or a['check']['ratio']<.96:return
     if support(q,min(d[0],d[2],d[3])):out.update(accept=True,occluding=True)
+
+def arbitrate(scene,sw,winner,rival,pitch,proof):
+    """Resolve only a lopsided set of three-dimensional votes.
+    No interior point of a common building can support this decision.
+    """
+    a,b=proof['candidate'],proof['rival']
+    if (a['ratio']<.97 or a['agree']<50 or a['distinctRatio']<.90 or a['azimuths']<3
+            or a['residual']>.45 or b.get('ratio',0.)>.65 or b.get('agree',0)*2>a['agree']):return False
+    low,high=proof['render']
+    if min(low['advantage'],high['advantage'])<.065 or high['votes']<12 or high['contrary']>1:return False
+    x=inspect(scene,sw,dict(winner,pitch=pitch),against=rival)
+    if not x or x['all'].get('agree',0)<12:return False
+    y=inspect(scene,sw,dict(rival,pitch=pitch),against=winner)
+    proof['exclusive']=dict(first=x,second=y)
+    u=x['all'];v=(y or{}).get('all',{})
+    return bool(v.get('n',0)>=80 and u['n']>=170 and u['sectors']>=2 and u['cells']>=8 and u['views']>=3
+          and u['agree']>=4*v['agree']+4 and u['score']>=v['score']+.080 and u['lift']>=v['lift']+.025)
