@@ -136,8 +136,8 @@ def apply_bike(nav,p,target,steer,grade,dt=DT,proofs=None):
     if abs(contact)>.35:return None,'grade'
     return Pose(xyz,h,v,rate,wheel,bank),contact
 
-def trip(nav,ref,line,stops,top=TOP,*,prove=False):
-    pilot=Pilot(line,stops,top)
+def trip(nav,ref,line,stops,top=TOP,*,prove=False,factory=Pilot):
+    pilot=factory(line,stops,top)
     proofs=[] if prove else None
     p=Pose(line.at(0),line.heading(0,.8))
     z=level(nav,p.xyz)
