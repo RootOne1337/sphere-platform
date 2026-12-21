@@ -1,0 +1,68 @@
+{
+  "map": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "drive": true,
+  "requests": [
+    {
+      "name": "delivery-fargo",
+      "mode": "auto",
+      "site": 9,
+      "registered": true,
+      "video": true
+    }
+  ],
+  "engine": "f27849c6f98a8a5b0eeeed5f0316ac80a5b65aebb0ab4803bf0b5497642187a7",
+  "rows": [
+    {
+      "name": "delivery-fargo",
+      "mode": "scooter",
+      "site": 9,
+      "hour": 12,
+      "weather": 1,
+      "arrived": false,
+      "planned": true,
+      "automatic": true,
+      "choice": {
+        "chosen": "scooter",
+        "alternatives": {
+          "scooter": {
+            "estimated": 732.0069,
+            "ride": 4333.47,
+            "foot": 20.7228
+          },
+          "walk": {
+            "skipped": "Slower direct estimate",
+            "optimistic": 2829.9559
+          }
+        },
+        "speed": [
+          1.4,
+          6.1
+        ],
+        "transition": 6.8
+      },
+      "reason": "lost camera",
+      "visits": 2,
+      "fix": 7.6588,
+      "ready": 10.0959,
+      "first": 10.1486,
+      "error": 0.0092,
+      "report": "6e2c17420d4cfa8778c8d9e15bf318599018607800950c6a3da029141f295c08",
+      "wall": 204.9316
+    }
+  ],
+  "exterior": "e17467ecee181d8d25fcae547ecef8b3fcd15031112df5f36ad03939bc3fd41c",
+  "paced": "d9c26698fd35af0124ec5624acc9a2b38c8e90f457cc7386854801a9febbbbae",
+  "limits": "One warm visual map, independent engine launches. Fixtures create the scene only. Command latency excludes engine launch and index setup. Rejections stay in the denominator.",
+  "setup": 18.855,
+  "index": {
+    "gpuBytes": 7143389438,
+    "cpuGrowthMiB": 3561,
+    "mapLoad": 13.2816,
+    "metreLoad": 7.2006,
+    "stations": 3678365,
+    "patched": 41898,
+    "ready": 14.7335
+  },
+  "complete": true,
+  "seconds": 224.1231
+}
