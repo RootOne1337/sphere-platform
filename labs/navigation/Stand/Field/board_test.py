@@ -20,7 +20,9 @@ def test(preview=False):
             page.set_default_timeout(3700)
             if errors:raise ValueError(errors)
             page.wait_for_function('document.querySelector("#film").readyState>=1')
-            if preview:page.screenshot(path=str(CACHE/'board-desktop.jpg'),quality=85)
+            if preview:
+                page.wait_for_function('document.querySelector("#film").readyState>=2')
+                page.screenshot(path=str(CACHE/'board-desktop.jpg'),quality=85)
             allowed=movies()+originals()
             assert len(allowed)==page.locator('#playlist button').count()
             for i,b in enumerate(page.locator('#playlist button').all()):
@@ -30,6 +32,26 @@ def test(preview=False):
                 assert media.evaluate('v=>v.videoWidth===1920 && v.videoHeight===1080 && !v.poster')
                 assert media.evaluate('v=>v.currentSrc')==allowed[i]['url']
                 assert page.locator('#openMovie').get_attribute('href')==allowed[i]['url']
+                assert page.locator('#replay').is_visible()==bool(allowed[i].get('trip'))
+                if 'chapters'in allowed[i]:
+                    clip=allowed[i]
+                    assert page.locator('#visitRow button').count()==len(clip['checkpoints'])
+                    for j,chapter in enumerate(clip['chapters']):
+                        page.locator('#chapterRow button').nth(j).click()
+                        page.wait_for_function('t=>{const v=document.querySelector("#film");return !v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-t)<.1}',arg=chapter['at'])
+                        if preview and clip['label']=='O09' and j==1:
+                            page.wait_for_function('document.querySelector("#film").readyState>=3')
+                            # Allow the native progress indicator to fade after a long seek.
+                            page.wait_for_timeout(650)
+                            page.locator('#clips').screenshot(path=str(CACHE/'board-bridge.jpg'),quality=88)
+                    page.locator('#visitRow button').last.click()
+                    page.wait_for_function('t=>{const v=document.querySelector("#film");return !v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-t)<.1}',arg=clip['checkpoints'][-1]['at'])
+                    page.locator('#traceNow').click()
+                    assert page.locator('#track').input_value()==clip['trip']
+                    assert 'Скутер' in page.locator('#sceneType').inner_text()
+                    assert page.locator('#slider').evaluate('e=>Number(e.value)/Number(e.max)>.65')
+                    assert media.evaluate('v=>v.paused')
+                    media.evaluate('v=>v.currentTime=0')
                 if i==0:
                     media.evaluate('v=>v.play()')
                     page.wait_for_function('document.querySelector("#film").currentTime>.08')
@@ -120,7 +142,7 @@ def test(preview=False):
                 assert 'XYZ'in page.locator('#openingText').inner_text()
             if preview:
                 page.locator('#androidstart').screenshot(path=str(CACHE/'board-opening.jpg'),quality=87)
-            for name,count,first in [('delivery-ab',7,'6,21'),('delivery-aa',11,'8,79'),('delivery-x',8,'7,20'),('delivery-w',8,'7,35'),('delivery-o',8,'7,48'),('delivery-p',6,'8,56')]:
+            for name,count,first in [('delivery-af',11,'7,07'),('delivery-ad',8,'6,26'),('delivery-ab',7,'6,21'),('delivery-aa',11,'8,79'),('delivery-x',8,'7,20'),('delivery-w',8,'7,35'),('delivery-o',8,'7,48'),('delivery-p',6,'8,56')]:
                 page.locator('#track').select_option(value=name)
                 assert page.locator('#stops button').count()==count
                 assert 'Поиск по всей карте' in page.locator('#limitations').inner_text()

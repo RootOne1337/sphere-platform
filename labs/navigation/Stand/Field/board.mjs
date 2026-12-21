@@ -27,10 +27,48 @@ function highlight(id,active){
 function movie(k){
   const v=report.clips.find(a=>a.label===k),f=$('film');
   f.pause();f.src=v.url;f.load();
+  replay(v,f);
   $('openMovie').href=f.src;
   set($('clipTitle'),v.title);set($('clipText'),v.detail);
   set($('clipMeta'),(v.source==='lab-engine'?'Офлайн-движок':'Android')+' · 1920 × 1080 · '+num(v.bytes/1e6,1)+' МБ');
   highlight('playlist',k)
+}
+function replay(v,f){
+  const trip=report.tracks.find(x=>x.name===v.trip);
+  const replayBox=$('replay'),chapters=$('chapterRow'),points=$('visitRow');
+  replayBox.hidden=!trip;f.ontimeupdate=null;f.onseeked=null;$('traceNow').onclick=null;
+  chapters.replaceChildren();points.replaceChildren();
+  if(!trip)return;
+  const seek=(parent,item,label)=>{
+    const b=make('button',parent);
+    b.type='button';b.value=item.at;b.setAttribute('aria-label',label+' · '+time(item.at));
+    b.onclick=()=>{f.currentTime=item.at};
+    return b
+  };
+  for(const x of v.chapters){
+    const b=seek(chapters,x,x.label);
+    make('span',b,time(x.at));make('strong',b,x.label)
+  }
+  make('span',points,'Точки');
+  v.checkpoints.forEach((x,i)=>{
+    const label='Точка '+(i+1)+' · отклонение '+num(100*x.metres)+' см';
+    const b=seek(points,x,label);b.title=label+' · '+time(x.at);set(b,i+1)
+  });
+  const link=make('a',points,'Протокол ↗');
+  link.href='../results/summary-sa-'+v.trip+'.json';link.target='_blank';link.rel='noopener';
+  const at=()=>Math.min(f.currentTime+v.offset,trip.path.at(-1)[0]/10);
+  const refresh=()=>{
+    const ts=at()*10;
+    const p=trip.path.find(x=>x[0]>=ts)||trip.path.at(-1);
+    const step=['К скутеру','Посадка','Скутер','Высадка','К цели'][p[9]];
+    const pass=v.checkpoints.filter(x=>f.currentTime>=x.at).length;
+    set($('clipStage'),step+' · ≈ '+num(p[3]/10)+' м · '+pass+' из '+v.checkpoints.length+' точек');
+    for(const b of points.querySelectorAll('button'))b.classList.toggle('passed',f.currentTime>=Number(b.value));
+    for(const b of chapters.querySelectorAll('button'))b.classList.toggle('current',Math.abs(f.currentTime-Number(b.value))<2)
+  };
+  f.ontimeupdate=refresh;f.onseeked=refresh;
+  $('traceNow').onclick=()=>{f.pause();chooseRoute(trip.name,at())};
+  refresh()
 }
 function playlist(){
   set($('clipCount'),num(report.clips.length)+' видео');
@@ -216,7 +254,8 @@ function chooseRoute(name,at=0){
     set($('limitations'),mode+' Позиция сверяется с журналом движка после испытания.'+why+coverage)
     if(route.transfer)set($('limitations'),(route.mode==='world'?'Поиск по всей карте.':'Поиск среди '+route.places+' зон.')+' Заданы координаты скутера, промежуточные точки и цель. Выбор высадки по тротуару. '+(route.network?'Путь рассчитан по графу дорог с направлениями движения. ':'Доступны два обследованных направления. ')+'На пешем участке сверяется положение тела, в поездке отслеживается камера. При посадке и высадке есть пропуск измерений. Разметка и ось дорожного графа могут расходиться.'+(route.graphMin<0?' Габарит скутера зашёл за ось графа на '+num(-route.graphMin*100,0)+' см.':'')+why);
   }
-  $('slider').max=route.path.length-1;$('slider').value=Math.max(0,route.path.findIndex(p=>p[0]>=at*10));baseMap()
+  const next=route.path.findIndex(p=>p[0]>=at*10);
+  $('slider').max=route.path.length-1;$('slider').value=next<0?route.path.length-1:next;baseMap()
 }
 $('track').onchange=e=>chooseRoute(e.target.value);
 segment('kind',k=>chooseRoute(report.tracks.find(r=>r.kind===k).name));

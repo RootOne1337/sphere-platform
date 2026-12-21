@@ -5,8 +5,39 @@ from Field.sa_session import NATIVE
 def result(short):
     return read(RESULTS/f'summary-sa-{short}.json')
 
+def chapters(label,video):
+    tagged={'O09':('delivery-af',[(262.,'Въезд на мост')]),
+            'O08':('delivery-ad',[(190.,'Два поворота')]),
+            'O07':('delivery-x',[(190.,'Два поворота')])}
+    if label not in tagged:return {}
+    trip,events=tagged[label]
+    r=result(trip)
+    if r['video']['sha256']!=video['original']:raise ValueError('Different source recording')
+    offset=r['duration']-video['duration']
+    if not 0<=offset<=4:raise ValueError('Unknown time offset')
+    checkpoints=[dict(at=scale(s['second']-offset),metres=s['distance'])for s in r['visits']]
+    data=NATIVE/(trip+'.json')
+    card=RUNS/(trip+'-chapters.json')
+    if data.exists():
+        if digest(data)!=r['trace']:raise ValueError('Trip changed')
+        log=read(data)
+        if abs(log['foot'][0]['t']-offset)>.45:raise ValueError('Unexpected start of recording')
+        events.extend([(log['mount']-offset-1.,'Посадка'),(log['dismount']-offset-1.6,'Высадка')])
+        events.extend((q['t']-offset-1.5,'Повторный поиск')for q in log['rows']if 'recovered'in q)
+        marks=[dict(at=round(t,1),label=name)for t,name in sorted(events)]
+        if any(not 0<x['at']<video['duration']for x in marks+checkpoints):raise ValueError('Chapter outside video')
+        write(card,dict(trace=r['trace'],video=video['sha256'],marks=marks))
+    cached=read(card)
+    if cached['trace']!=r['trace']or cached['video']!=video['sha256']:raise ValueError('Stale chapters')
+    return dict(trip=trip,offset=scale(offset),chapters=cached['marks'],checkpoints=checkpoints)
+
+
 def movies():
     clips=[
+        ('O09','Мост и десять точек','sa-bridge.webm',result('bridge-media'),
+         'Пешком до скутера, 2 292 м по дороге и ещё 8 м пешком. На мосту скутер остановился для повторного поиска. Дальше доехал сам. До цели осталось 68 см. Съёмка началась после определения позиции.'),
+        ('O08','Плавность на поворотах','sa-damped.webm',result('damped-media'),
+         'На том же пути, что в O07, руль пять раз быстро сменил направление вместо прежних 25. Пройдены семь точек и пеший участок до финиша. До цели осталось 78 см.'),
         ('O07','Подъём и два поворота','sa-hill.webm',result('hill-media'),
          'Офлайн-движок · Поиск по всей карте за 7,20 с. Подход к скутеру, 1 375 м через семь точек и пеший финиш. До цели 61 см. Запись начинается после поиска. Связка поворотов на 03:10, высадка на 03:56.'),
         ('O06','Семь точек в тумане','sa-city-fog.webm',result('city-fog-media'),
@@ -26,7 +57,7 @@ def movies():
         path=HOME/'reports'/name
         if path.resolve()!=path.absolute()or digest(path)!=meta['sha256']:raise ValueError(name)
         out.append(dict(label=label,title=title,detail=text,url=path.as_uri(),bytes=meta['bytes'],
-             sha256=meta['sha256'],seconds=meta['duration'],source='lab-engine'))
+             sha256=meta['sha256'],seconds=meta['duration'],source='lab-engine',**chapters(label,meta)))
     return out
 
 def trajectory(r,name,title):
@@ -132,7 +163,12 @@ def panel():
               ('journey-h','Без каталога · закат'),('journey-d','До исправления · город'),
               ('journey-c','До исправления · за городом')]
     runs=[trajectory(result(n),n,title)for n,title in examples if (RESULTS/f'summary-sa-{n}.json').exists()]
-    mixed=[('delivery-ab','Утренняя поездка · 6 точек и пеший финиш'),
+    mixed=[('delivery-af','Мост · 10 точек и пеший финиш'),
+           ('delivery-ad','Плавность · 7 точек и пеший финиш'),
+           ('delivery-ah','Подъём · потеря позиции на 819 м'),
+           ('delivery-ag','Спуск · потеря позиции на 1 630 м'),
+           ('delivery-ac','Мост · остановка на 1 574 м'),
+           ('delivery-ab','Утренняя поездка · 6 точек и пеший финиш'),
            ('delivery-aa','Спуск · 10 точек и пеший финиш'),
            ('delivery-z','Остановка на спуске · 9 из 10 точек'),
            ('delivery-y','Выезд за осевую · 10 точек без финиша'),

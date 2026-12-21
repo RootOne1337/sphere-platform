@@ -11,11 +11,16 @@
 <nav><a href="#clips">Записи</a><a href="#paired">Точность</a><a href="#tracks">Траектории</a><a href="#search">Покрытие</a><a href="#client">Запись игры</a><a href="#log">Журнал</a></nav>
 <a href="overview.html" class="legacy">Архив 0.4 ↗</a></div></header>
 <main id="top" class="wrap">
-<div class="intro"><div><div class="kicker"><i></i>Лаборатория навигации &nbsp; / &nbsp; 0.15.0</div><h1>От первого лица</h1></div>
-<p class="subtitle">20 декабря 2026<br>Офлайн-движок и архив Android</p></div>
+<div class="intro"><div><div class="kicker"><i></i>Лаборатория навигации &nbsp; / &nbsp; 0.16.0</div><h1>От первого лица</h1></div>
+<p class="subtitle">21 декабря 2026<br>Офлайн-движок и архив Android</p></div>
 <section id="clips" class="viewer">
   <div class="cinema">
     <video id="film" controls muted playsinline preload="metadata" aria-label="Видео испытания от первого лица"></video>
+    <div id="replay" hidden>
+      <div class="cueRow"><span id="clipStage"></span><a id="traceNow" href="#tracks">Этот момент на карте ↗</a></div>
+      <div id="chapterRow" aria-label="Эпизоды поездки"></div>
+      <div class="visitRow" id="visitRow" aria-label="Промежуточные точки"></div>
+    </div>
     <div class="caption"><div><div id="clipMeta" class="kicker"></div><h2 id="clipTitle"></h2></div>
     <a class="openFile" id="openMovie" href="#" target="_blank" rel="noopener">Открыть файл ↗</a></div>
     <p id="clipText"></p>
@@ -217,7 +222,7 @@
 <a href="../records/NAV-20261220-008-weather.md"><b>08 &nbsp; Сравнение света</b><span>Три места, погода, экспозиция и подтверждённые расхождения ↗</span></a>
 <a href="../results/summary-field.json"><b>Сводка и контрольные суммы</b><span>Маршруты и исходные видео · JSON ↗</span></a>
 </div></section>
-<footer><span>SPHERE &nbsp; / &nbsp; NAV &nbsp; · &nbsp; 0.15.0</span><a href="#top">Наверх ↑</a></footer>
+<footer><span>SPHERE &nbsp; / &nbsp; NAV &nbsp; · &nbsp; 0.16.0</span><a href="#top">Наверх ↑</a></footer>
 </main>
 <script>const report=/*SNAPSHOT*/;
 /*APP*/</script></body></html>

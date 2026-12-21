@@ -36,6 +36,27 @@ video{width:100%;aspect-ratio:16/9;display:block;object-fit:contain;background:#
 .caption h2{margin-top:7px}
 .caption .kicker{color:var(--warm);font-size:12px}
 .cinema p{max-width:83ch;font-size:15px}
+.cinema{min-width:0}
+#replay{border-bottom:1px solid var(--line);padding:12px 0 15px}
+.cueRow,#chapterRow,.visitRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cueRow{justify-content:space-between;font-size:14px;color:var(--dim)}
+#traceNow,.visitRow a{color:var(--mint)}
+#chapterRow,.visitRow{margin-top:12px}
+#chapterRow button,.visitRow button{background:var(--soft);border:1px solid var(--line);border-radius:8px;min-height:34px}
+#chapterRow button{padding:6px 10px;display:flex;align-items:center;gap:8px}
+#chapterRow span{font:13px var(--mono);color:var(--warm)}
+#chapterRow strong{font-size:14px;font-weight:500}
+.visitRow{font-size:14px;color:var(--dim);gap:6px}
+.visitRow>span{margin-right:5px}
+.visitRow button{min-width:34px;font:14px var(--mono)}
+.visitRow a{margin-left:auto}
+#chapterRow button:is(.current,:hover),.visitRow button:is(.passed,:hover){background:#203532;border-color:#376458;color:var(--mint)}
+@media(max-width:620px){
+  #chapterRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:5px}
+  #chapterRow button{justify-content:flex-start;text-align:left;gap:6px;font-size:13px;min-height:42px}
+  #chapterRow strong{font-size:13px}
+  .visitRow button{min-width:38px;min-height:38px}
+}
 .playbox{padding:23px 24px;min-width:0}
 .playlist{margin:12px -11px 15px}
 .playlist button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;padding:10px 11px;border-radius:12px;border:1px solid transparent}
