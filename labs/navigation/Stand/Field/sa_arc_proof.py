@@ -49,7 +49,7 @@ def validate(scene,sw,raw,pose):
     def each(j):
         az=h+sw.angles[j]
         pitch=pose['pitch']+float(sw.pitchByFrame[j])-sw.pitch
-        trial=clip_pose(scene,raw[j],eye,az,pitch)
+        trial=clip_pose(scene,raw[j],eye,az,pitch,focal=sw.focal640)
         error=scale(math.dist(trial['eye'],eye))
         turn=scale(math.degrees(abs(angle(trial['az']-az))))
         usable=credible(trial)and error<.19 and turn<1.6
