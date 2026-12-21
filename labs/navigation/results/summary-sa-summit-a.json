@@ -1,0 +1,61 @@
+{
+  "tag": "summit-a",
+  "source": "delivery-ak",
+  "start": 458.0,
+  "planned": 283.9876,
+  "reason": "arrived",
+  "seated": true,
+  "metres": 283.0656,
+  "end": 0.6212,
+  "furthest": 283.4015,
+  "crossTrack": {
+    "min": 0.0001,
+    "p50": 0.0823,
+    "p90": 0.456,
+    "p95": 0.5384,
+    "p99": 0.7201,
+    "max": 0.7794
+  },
+  "hour": 12,
+  "weather": 1,
+  "visual": {
+    "valid": 634,
+    "samples": 640,
+    "error": {
+      "min": 0.001,
+      "p50": 0.0359,
+      "p90": 0.1545,
+      "p95": 0.2759,
+      "p99": 0.3874,
+      "max": 0.4218
+    },
+    "heading": {
+      "min": 0.0003,
+      "p50": 0.0505,
+      "p90": 0.2501,
+      "p95": 0.5158,
+      "p99": 1.4325,
+      "max": 2.692
+    },
+    "longestMiss": 5,
+    "gaps": {
+      "min": 0.016,
+      "p50": 0.0828,
+      "p90": 0.0997,
+      "p95": 0.101,
+      "p99": 0.1327,
+      "max": 2.6491
+    },
+    "processing": {
+      "min": 0.0163,
+      "p50": 0.0221,
+      "p90": 0.0447,
+      "p95": 0.0488,
+      "p99": 0.0794,
+      "max": 0.0865
+    }
+  },
+  "strips": 4,
+  "recoveries": 1,
+  "scope": "Known parking site, timed keys and camera only. No global localization, mounting or dismounting credit."
+}
