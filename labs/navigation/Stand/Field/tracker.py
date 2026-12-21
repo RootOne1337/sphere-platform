@@ -70,6 +70,9 @@ class Tracker:
     def observe(self,image):
         started=time.perf_counter()
         h,tilt,w,view=self.request
+        if image is None:
+            self.future.result()
+            return Evidence(False,0,0.,0.,'no_image',scale(time.perf_counter()-started),view)
         r=align(self.future.result(),image,h,tilt,w,view)
         rejection=test_update(r)
         moved=0.

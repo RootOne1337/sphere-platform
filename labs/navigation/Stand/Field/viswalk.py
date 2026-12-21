@@ -7,6 +7,8 @@ from dataclasses import asdict
 import argparse
 
 class Camera:
+    def clock(self,now):
+        pass
     def __init__(self,page,weather,start,tilt):
         self.body=start;self.page=page;self.pitch=tilt;self.weather=weather
         self.transforms=0;self.reloads=[];self.last=None
@@ -50,6 +52,7 @@ def walk_camera(nav,camera,observer,guide,marks,hz,limit_s):
     for i in range(math.ceil(guide.total*2.7/DT)):
         now=DT*i
         actual=camera.body
+        camera.clock(now)
         if i>=next_tick:
             camera.prepare()
             tick=time.perf_counter()
@@ -70,7 +73,7 @@ def walk_camera(nav,camera,observer,guide,marks,hz,limit_s):
             if len(events)%90==0:
                 print('observation',len(events),'t',round(now,1),'walk',round(total,1),'s',round(controller.s,1),
                       'error',round(events[-1][6],3),'held',holds,'wall',round(time.perf_counter()-start,1),flush=True)
-        if missed>8:reason='lost_visual';break
+        if missed>8 and actual.speed<.015:reason='lost_visual';break
         estimate=observer.pose
         if missed>1:
             v,w=0.,0.;holds+=1
@@ -101,21 +104,21 @@ def walk_camera(nav,camera,observer,guide,marks,hz,limit_s):
         evalOnly=True,initialPrior=False,actuatorBias=True)
     return trace,events,summary
 
-def run_trial(name,weather,tag,hz=3,width=288,duration=0,seed=5):
+def run_trial(name,weather,tag,hz=3,width=288,duration=0,seed=5,camera_factory=Camera):
     guide,marks,spawn=load_course(name)
     start=Pose(spawn[:3].tolist(),float(spawn[3]))
     tilt=float(np.random.default_rng(seed).uniform(-.165,-.08))
     print(name,weather,tag,'hz',hz,'width',width,flush=True)
     bank=Spectrum()
     with walking_mesh()as nav,viewer()as page:
-        camera=Camera(page,weather,start,tilt)
+        camera=camera_factory(page,weather,start,tilt)
         t=time.perf_counter()
         images=[camera.pixels(-i*math.pi/4)for i in range(8)]
         sweep_time=time.perf_counter()-t
         fix,scene,initial=cold(bank,images)
         print('cold',initial['accepted'],initial['total'],'sweep',round(sweep_time,3),'load',camera.reloads[0]['seconds'],flush=True)
         record=dict(route=name,condition=weather,detector=initial,captureTime=scale(sweep_time),
-                    observerWidth=width,loadIndex=scale(bank.init),seed=seed)
+                    observerWidth=width,loadIndex=scale(bank.init),seed=seed,camera=camera_factory.__name__)
         del bank
         if not fix:
             write(RUNS/(tag+'.json'),dict(**record,result='rejected_start'));return
