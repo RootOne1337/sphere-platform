@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="capture_title">Sphere Agent · Показ экрана</string>
+    <string name="capture_starting">Подготовка показа экрана</string>
+    <string name="capture_waiting">Готов к просмотру из Sphere · Видео не передаётся</string>
+    <string name="capture_waiting_row">Ожидает зрителя · Завершить сеанс</string>
+    <string name="capture_choice_title">Показ экрана в Sphere</string>
+    <string name="capture_choice_text">В режиме «До остановки» пользователи с правом просмотра этого устройства смогут подключаться повторно. Без зрителей видео не передаётся. Остановить показ можно здесь или в шторке. Android может завершить сеанс при блокировке экрана или перезагрузке.</string>
+    <string name="capture_choice_ongoing">До остановки</string>
+    <string name="capture_choice_once">Один просмотр</string>
+    <string name="capture_enable_notifications">Для повторных подключений разрешите уведомления. В шторке будет виден статус и кнопка остановки. Затем снова нажмите «Показ экрана».</string>
+    <string name="capture_denied">Показ экрана не запущен</string>
+    <string name="health_ev_capture_ready">Показ экрана разрешён</string>
+    <string name="health_ev_capture_paused">Видео приостановлено</string>
+</resources>

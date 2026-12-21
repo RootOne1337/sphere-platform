@@ -37,6 +37,7 @@ import com.sphereplatform.agent.service.SphereAgentService
 import com.sphereplatform.agent.store.AuthTokenStore
 import com.sphereplatform.agent.streaming.ScreenCaptureRequestActivity
 import com.sphereplatform.agent.streaming.ScreenCaptureService
+import com.sphereplatform.agent.streaming.ScreenShareSession
 import com.sphereplatform.agent.streaming.StreamingManager
 import com.sphereplatform.agent.vpn.AppScopedVpnClient
 import com.sphereplatform.agent.vpn.AppVpnConsentActivity
@@ -59,6 +60,7 @@ class AgentDashboard @Inject constructor(
     private val auth: AuthTokenStore,
     private val tunnel: AppScopedVpnClient,
     private val stream: StreamingManager,
+    private val sharing: ScreenShareSession,
     private val consent: ConsentRequests,
     private val diagnostics: javax.inject.Provider<AgentDiagnostics>,
 ) {
@@ -76,6 +78,7 @@ class AgentDashboard @Inject constructor(
     internal val exit = DashboardExit()
     private var permissionReady = false
     private var checkingTunnel = false
+    private var shareAfterNotifications = false
     private var retainedVpnState = false
     private val supportsTunnel get() = BuildConfig.APP_SCOPED_VPN_CANARY && Build.VERSION.SDK_INT >= 23
     private val packageUri get() = Uri.fromParts("package", activity.packageName, null)
@@ -99,16 +102,16 @@ class AgentDashboard @Inject constructor(
             owner.getString(R.string.dashboard_kb, page / 1024L)
         } else owner.getString(R.string.dashboard_unknown)
         serviceValue = detail(R.string.dashboard_service)
+        screenRow = row(R.drawable.home_screen, R.string.dashboard_screen) {
+            when {
+                sharing.isOpen() || stream.isActive() ->
+                    activity.stopService(Intent(owner, ScreenCaptureService::class.java))
+                socket.isConnected -> chooseSharing(notifications)
+                else -> Toast.makeText(owner, R.string.dashboard_offline, Toast.LENGTH_SHORT).show()
+            }
+        }
         notificationRow = row(R.drawable.home_bell, R.string.dashboard_notifications) {
-            if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(
-                    owner, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
-                !owner.getPreferences(Context.MODE_PRIVATE).getBoolean(NOTIFICATION_ASKED, false)
-            ) {
-                owner.getPreferences(Context.MODE_PRIVATE).edit().putBoolean(NOTIFICATION_ASKED, true).apply()
-                exit.external { notifications() }
-            } else if (Build.VERSION.SDK_INT >= 26) {
-                open(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, owner.packageName))
-            } else appSettings()
+            notificationSettings(notifications, forSharing = false)
         }
         powerRow = row(R.drawable.home_power, R.string.dashboard_battery) {
             if (Build.VERSION.SDK_INT >= 23 && !powerExempt()) {
@@ -125,14 +128,6 @@ class AgentDashboard @Inject constructor(
                     .setPositiveButton(R.string.dashboard_check) { _, _ -> activity.lifecycleScope.launch { checkTunnel() } }
                     .setNegativeButton(android.R.string.cancel, null).create().showFor(activity)
             }
-        }
-        screenRow = row(R.drawable.home_screen, R.string.dashboard_screen) {
-            consent.clear(Kind.SCREEN)
-            if (stream.isActive()) {
-                activity.stopService(Intent(owner, ScreenCaptureService::class.java))
-            } else if (socket.isConnected) {
-                open(Intent(owner, ScreenCaptureRequestActivity::class.java))
-            } else Toast.makeText(owner, R.string.dashboard_offline, Toast.LENGTH_SHORT).show()
         }
         rootRow = row(R.drawable.home_root, R.string.dashboard_root) { confirmRootCheck() }
         rootRow.label(R.string.dashboard_root_hint)
@@ -249,7 +244,8 @@ class AgentDashboard @Inject constructor(
         if (running) serviceValue.label(R.string.dashboard_running, GOOD)
         else serviceValue.label(R.string.dashboard_inactive, WARNING)
         if (stream.isActive()) screenRow.label(R.string.dashboard_screen_active, GOOD)
-        else if (connected && consent.isPending(Kind.SCREEN)) screenRow.label(R.string.dashboard_review, WARNING)
+        else if (sharing.isOpen()) screenRow.label(R.string.capture_waiting_row, GOOD)
+        else if (connected && (sharing.pendingRequest() != null || consent.isPending(Kind.SCREEN))) screenRow.label(R.string.dashboard_review, WARNING)
         else screenRow.label(R.string.dashboard_screen_inactive)
         renderTunnel()
     }
@@ -267,7 +263,7 @@ class AgentDashboard @Inject constructor(
     fun refreshPermissions() {
         if (NotificationManagerCompat.from(activity).areNotificationsEnabled()) {
             notificationRow.label(R.string.dashboard_notification_ready, GOOD)
-        } else notificationRow.label(R.string.dashboard_notification_detail)
+        } else notificationRow.label(R.string.dashboard_notification_detail, WARNING)
         if (Build.VERSION.SDK_INT < 23) powerRow.label(R.string.dashboard_not_applicable)
         else if (powerExempt()) powerRow.label(R.string.dashboard_battery_ready, GOOD)
         else powerRow.label(R.string.dashboard_battery_hint)
@@ -319,6 +315,66 @@ class AgentDashboard @Inject constructor(
             checkingTunnel = false
             renderTunnel()
         }
+    }
+
+    private fun chooseSharing(notifications: () -> Unit) {
+        val epoch = sharing.pendingRequest()
+        val dialog = MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.capture_choice_title)
+            .setMessage(R.string.capture_choice_text)
+            .setPositiveButton(R.string.capture_choice_ongoing) { _, _ ->
+                if (ScreenCaptureService.notificationsAvailable(activity)) requestProjection(true, null)
+                else notificationSettings(notifications, forSharing = true)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+        if (epoch != null) {
+            dialog.setNeutralButton(R.string.capture_choice_once) { _, _ -> requestProjection(false, epoch) }
+        }
+        dialog.create().showFor(activity)
+    }
+
+    private fun requestProjection(continuous: Boolean, epoch: Long?) {
+        if (sharing.isOpen()) return
+        if (!socket.isConnected || (!continuous && (epoch == null || epoch != sharing.pendingRequest()))) {
+            Toast.makeText(activity, R.string.capture_denied, Toast.LENGTH_SHORT).show()
+            return
+        }
+        consent.clear(Kind.SCREEN)
+        open(Intent(activity, ScreenCaptureRequestActivity::class.java)
+            .putExtra(ScreenCaptureService.EXTRA_CONTINUOUS, continuous)
+            .putExtra(ScreenCaptureService.EXTRA_REQUEST, epoch ?: -1L))
+    }
+
+    fun notificationResult(granted: Boolean) {
+        val proceed = shareAfterNotifications
+        shareAfterNotifications = false
+        refreshPermissions()
+        if (!proceed) return
+        if (granted && ScreenCaptureService.notificationsAvailable(activity)) {
+            requestProjection(true, null)
+        } else Toast.makeText(activity, R.string.capture_enable_notifications, Toast.LENGTH_LONG).show()
+    }
+
+    private fun notificationSettings(request: () -> Unit, forSharing: Boolean) {
+        val prefs = activity.getPreferences(Context.MODE_PRIVATE)
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(
+                activity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+            (!prefs.getBoolean(NOTIFICATION_ASKED, false) ||
+                activity.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS))
+        ) {
+            prefs.edit().putBoolean(NOTIFICATION_ASKED, true).apply()
+            shareAfterNotifications = forSharing
+            try { exit.external { request() } }
+            catch (_: RuntimeException) { shareAfterNotifications = false; unavailable() }
+            return
+        }
+        if (forSharing) Toast.makeText(activity, R.string.capture_enable_notifications, Toast.LENGTH_LONG).show()
+        if (Build.VERSION.SDK_INT < 26) return appSettings()
+        val settings = if (forSharing && NotificationManagerCompat.from(activity).areNotificationsEnabled()) {
+            Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_CHANNEL_ID, ScreenCaptureService.CHANNEL_ID)
+        } else Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+        open(settings.putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName))
     }
 
     private fun confirmRootCheck() {

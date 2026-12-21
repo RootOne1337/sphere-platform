@@ -1,7 +1,6 @@
 package com.sphereplatform.agent.commands
 
 import android.content.Context
-import android.content.Intent
 import com.sphereplatform.agent.BuildConfig
 import com.sphereplatform.agent.commands.model.CommandAck
 import com.sphereplatform.agent.commands.model.CommandType
@@ -16,7 +15,7 @@ import com.sphereplatform.agent.service.AgentHealth
 import com.sphereplatform.agent.service.monotonicMs
 import com.sphereplatform.agent.service.ConsentRequests
 import com.sphereplatform.agent.service.ConsentRequests.Kind
-import com.sphereplatform.agent.streaming.ScreenCaptureService
+import com.sphereplatform.agent.streaming.ScreenShareSession
 import com.sphereplatform.agent.streaming.StreamingManager
 import com.sphereplatform.agent.vpn.KillSwitchManager
 import com.sphereplatform.agent.vpn.SphereVpnManager
@@ -70,6 +69,7 @@ class CommandDispatcher @Inject constructor(
     private val updateCheckScheduler: UpdateCheckScheduler,
     private val health: AgentHealth = AgentHealth(),
     private val consent: ConsentRequests = ConsentRequests(appContext),
+    private val sharing: ScreenShareSession = ScreenShareSession(),
     private val scopedVpnClient: com.sphereplatform.agent.vpn.AppScopedVpnClient = com.sphereplatform.agent.vpn.AppScopedVpnClient(appContext),
 ) {
     private companion object {
@@ -153,6 +153,17 @@ class CommandDispatcher @Inject constructor(
             val type = msg["type"]?.jsonPrimitive?.contentOrNull
             if (type == "ping") {
                 handlePingImmediate(msg)
+            } else if (type == "start_stream" || type == "stop_stream") {
+                // Preserve authenticated wire order. Service work is posted to the
+                // main looper and never blocks this callback on codec teardown.
+                val start = type == "start_stream"
+                val attached = sharing.viewer(start)
+                if (!start || attached || streamingManager.isActive()) {
+                    consent.clear(Kind.SCREEN)
+                } else {
+                    consent.request(Kind.SCREEN)
+                }
+                Timber.i("Screen viewer request=%s local_session=%s", start, attached)
             } else if (directProbe.handle(msg)) {
                 // Media/input peer accepts only its scoped protocols, never ordinary commands.
             } else if (continuousInput?.handle(msg) == true) {
@@ -176,6 +187,7 @@ class CommandDispatcher @Inject constructor(
         }
         wsClient.onDisconnected = { _, _ ->
             health.mark(AgentHealth.Event.LOST)
+            sharing.viewer(false)
             consent.clearAll()
             continuousInput?.invalidate()
             sharedInput?.invalidate()
@@ -222,6 +234,7 @@ class CommandDispatcher @Inject constructor(
         wsClient.onJsonMessage = null
         wsClient.onConnected = null
         wsClient.onDisconnected = null
+        sharing.viewer(false)
         consent.clearAll()
     }
 
@@ -333,18 +346,6 @@ class CommandDispatcher @Inject constructor(
                 }
                 return
             }
-            "start_stream" -> {
-                // Viewer registration is retried after an agent reconnect. The
-                // current capture owns a one-shot MediaProjection grant; launching
-                // the consent Activity again would replace it and reset the encoder.
-                if (streamingManager.isActive()) {
-                    Timber.i("Ignoring duplicate start_stream — capture is already active")
-                    return
-                }
-                Timber.i("Received start_stream — preparing screen capture permission")
-                consent.request(Kind.SCREEN)
-                return
-            }
             "stream_quality" -> {
                 val id = msg["command_id"]?.jsonPrimitive?.contentOrNull ?: return
                 if (!Regex("interactive_[0-9a-fA-F-]{36}").matches(id)) return
@@ -367,12 +368,6 @@ class CommandDispatcher @Inject constructor(
                     val known = setOf("stream_quality_unsupported", "stream_quality_codec_refused", "stream_quality_storage_unavailable")
                     ack(id, "failed", error = error.message?.takeIf { it in known } ?: "stream_quality_invalid")
                 }
-                return
-            }
-            "stop_stream" -> {
-                Timber.i("Received stop_stream — stopping screen capture")
-                consent.clear(Kind.SCREEN)
-                appContext.stopService(Intent(appContext, ScreenCaptureService::class.java))
                 return
             }
             "viewer_connected" -> {

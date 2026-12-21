@@ -111,7 +111,9 @@ class AgentDiagnostics @Inject constructor(
         AgentHealth.Event.AUTHENTICATED -> R.string.health_ev_online
         AgentHealth.Event.LOST -> R.string.health_ev_lost
         AgentHealth.Event.STOP -> R.string.health_ev_stop
+        AgentHealth.Event.CAPTURE_READY -> R.string.health_ev_capture_ready
         AgentHealth.Event.CAPTURE_ON -> R.string.health_ev_capture_on
+        AgentHealth.Event.CAPTURE_PAUSED -> R.string.health_ev_capture_paused
         AgentHealth.Event.CAPTURE_OFF -> R.string.health_ev_capture_off
         AgentHealth.Event.CAPTURE_FAILED -> R.string.health_ev_capture_fail
     }

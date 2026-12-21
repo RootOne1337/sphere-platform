@@ -64,7 +64,7 @@ class SetupActivity : AppCompatActivity() {
     @Inject lateinit var dashboardFactory: javax.inject.Provider<AgentDashboard>
     private var dashboard: AgentDashboard? = null
     private val requestNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
-        dashboard?.refreshPermissions()
+        dashboard?.notificationResult(it)
     }
 
     private lateinit var tilServerUrl: TextInputLayout

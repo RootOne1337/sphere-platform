@@ -30,7 +30,7 @@
     <string name="dashboard_root_verified">Last check passed</string>
     <string name="dashboard_root_not_verified">Access not confirmed</string>
     <string name="dashboard_screen">Screen sharing</string>
-    <string name="dashboard_screen_inactive">Start with Android consent</string>
+    <string name="dashboard_screen_inactive">Choose how to share</string>
     <string name="dashboard_screen_active">Sharing • Tap to stop</string>
     <string name="dashboard_screen_request">Sphere requests screen sharing</string>
     <string name="dashboard_screen_action">Open the agent and tap Screen sharing</string>

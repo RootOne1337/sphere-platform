@@ -10,7 +10,9 @@ internal fun monotonicMs() = TimeUnit.NANOSECONDS.toMillis(System.nanoTime())
 /** Small process-local history. No context, network requests, raw payloads or additional timers. */
 @Singleton
 class AgentHealth @Inject constructor() {
-    enum class Event { START, AUTHENTICATED, LOST, STOP, CAPTURE_ON, CAPTURE_OFF, CAPTURE_FAILED }
+    enum class Event {
+        START, AUTHENTICATED, LOST, STOP, CAPTURE_READY, CAPTURE_ON, CAPTURE_PAUSED, CAPTURE_OFF, CAPTURE_FAILED,
+    }
     data class Entry(val event: Event, val timeMs: Long)
     data class Stats(
         val serviceMs: Long?,

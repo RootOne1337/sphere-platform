@@ -58,6 +58,7 @@ class CommandDeliveryTest {
         authStore: AuthTokenStore = mockk(relaxed = true),
         context: Context = appContext,
         otaService: OtaUpdateService = mockk(relaxed = true),
+        session: com.sphereplatform.agent.streaming.ScreenShareSession = com.sphereplatform.agent.streaming.ScreenShareSession(),
     ): CommandDispatcher {
         every { ws.onJsonMessage = captureNullable(callback) } just Runs
         every { ws.onConnected = captureNullable(connected) } just Runs
@@ -68,7 +69,7 @@ class CommandDeliveryTest {
         return CommandDispatcher(ws, adb, dag, cache,
             mockk(relaxed = true), mockk(relaxed = true), authStore,
             otaService, mockk(relaxed = true), mockk(relaxed = true),
-            mockk(relaxed = true), scope, streamingManager, context, journal(), updateCheckScheduler, consent = consent)
+            mockk(relaxed = true), scope, streamingManager, context, journal(), updateCheckScheduler, consent = consent, sharing = session)
             .also { it.start() }
     }
 
@@ -291,6 +292,27 @@ class CommandDeliveryTest {
         assertEquals("EOFException", evidence!!["error_type"]?.jsonPrimitive?.content)
         assertEquals(40_000, evidence["elapsed_ms"]?.jsonPrimitive?.int)
         dispatcher.stop()
+    }
+
+    @Test fun viewerPacketsUseOnlyTheApprovedSessionAndMaintainWireOrder() = runTest {
+        val session = com.sphereplatform.agent.streaming.ScreenShareSession()
+        val owner = Any()
+        val events = mutableListOf<Boolean>()
+        assertTrue(session.attach(owner, com.sphereplatform.agent.streaming.ScreenShareSession.Mode.UNTIL_STOPPED,
+            null) { events.add(session.pendingRequest() != null) })
+        val dispatcher = dispatcher(backgroundScope, session = session)
+        try {
+            listOf("start_stream", "start_stream", "stop_stream", "start_stream").forEach { type ->
+                callback.captured!!(buildJsonObject { put("type", type) })
+            }
+            assertEquals(listOf(true, false, true), events)
+            verify(exactly = 0) { appContext.startActivity(any()) }
+            verify(exactly = 0) { appContext.stopService(any()) }
+            verify(exactly = 0) { consent.request(any()) }
+        } finally {
+            dispatcher.stop()
+        }
+        assertEquals(listOf(true, false, true, false), events)
     }
 
     @Test fun duplicateStartStreamDoesNotRestartActiveCapture() = runTest {
