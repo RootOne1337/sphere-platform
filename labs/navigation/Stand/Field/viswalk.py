@@ -25,12 +25,14 @@ class Camera:
         if self.last is None or xy(self.body.xyz,self.last)>136:
             self.reloads.append(load_area(self.page,self.body.xyz,self.weather))
             self.last=self.body.xyz[:2]
-    def pixels(self,offset):
+    def packet(self,offset):
         x,y,z=self.body.xyz
         self.transforms+=1
         raw=self.page.evaluate('p=>field.capture(p)',[x,y,z+1.55,angle(self.body.yaw+offset),self.pitch])
         data=np.frombuffer(base64.b64decode(raw),'u1')
-        im=cv2.imdecode(data,1)
+        return data
+    def pixels(self,offset):
+        im=cv2.imdecode(self.packet(offset),1)
         if im.shape!=(360,640,3):raise ValueError('invalid camera')
         return im
     def perturb(self,v,w,t):
@@ -73,7 +75,6 @@ def walk_camera(nav,camera,observer,guide,marks,hz,limit_s):
             if len(events)%90==0:
                 print('observation',len(events),'t',round(now,1),'walk',round(total,1),'s',round(controller.s,1),
                       'error',round(events[-1][6],3),'held',holds,'wall',round(time.perf_counter()-start,1),flush=True)
-        if missed>8 and actual.speed<.015:reason='lost_visual';break
         estimate=observer.pose
         if missed>1:
             v,w=0.,0.;holds+=1
@@ -82,6 +83,7 @@ def walk_camera(nav,camera,observer,guide,marks,hz,limit_s):
             visits.append([controller.index,scale(now),scale(xy(actual.xyz,guide.at(marks[controller.index])))])
         trace.append((now,*actual.xyz,actual.yaw,actual.speed,actual.rot,total,controller.s,controller.index,
                *estimate.xyz,estimate.yaw,estimate.speed,estimate.rot,v,w))
+        if missed>8 and estimate.speed<.015:reason='lost_visual';break
         if controller.state=='arrived':reason='arrived';break
         if limit_s and now>=limit_s:reason='test_limit';break
         observer.advance(v,w)
