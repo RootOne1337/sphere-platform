@@ -1,0 +1,234 @@
+{
+  "version": "g7",
+  "tag": "far",
+  "map": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "proof": "1f093defa1f9b86364eb6344db3073f21806b6b23115de59157804690a224839",
+  "result": "f91a426336dfc6bcad6a55738e40f8fe544ad4ec4e31c02cf7a97071d7f956d0",
+  "spool": "283597f595d53199c0d937f54fd586271496eb6f6a23b528fa8bf52c31442c8c",
+  "secondsToLoad": 6.3672,
+  "secondsWithInputAndIO": 632.0451,
+  "grade": {
+    "n": 160,
+    "right": 146,
+    "refused": 9,
+    "wrong": 5,
+    "in5": 128,
+    "in10": 146,
+    "allSeconds": {
+      "min": 2.3766,
+      "p50": 3.2656,
+      "p90": 5.9092,
+      "p95": 7.3621,
+      "p99": 7.8973,
+      "max": 8.0172
+    },
+    "acceptedSeconds": {
+      "min": 2.3766,
+      "p50": 3.2042,
+      "p90": 5.4361,
+      "p95": 5.889,
+      "p99": 7.1796,
+      "max": 7.4204
+    },
+    "metres": {
+      "min": 0.0001,
+      "p50": 0.0007,
+      "p90": 0.0017,
+      "p95": 0.0022,
+      "p99": 15.5432,
+      "max": 457.6442
+    },
+    "degrees": {
+      "min": 0.0001,
+      "p50": 0.0137,
+      "p90": 0.0437,
+      "p95": 0.061,
+      "p99": 2.2454,
+      "max": 44.8787
+    },
+    "evidence": "f91a426336dfc6bcad6a55738e40f8fe544ad4ec4e31c02cf7a97071d7f956d0",
+    "misses": [
+      "F004",
+      "F012",
+      "F018",
+      "F028",
+      "F030",
+      "F037",
+      "F051",
+      "F068",
+      "F072",
+      "F120",
+      "F123",
+      "F130",
+      "F146",
+      "F152"
+    ],
+    "errors": [
+      {
+        "id": "F012",
+        "label": "night",
+        "accepted": true,
+        "elapsed": 5.9005,
+        "distance": 9.4181,
+        "heading": 2.1425,
+        "attempts": 2,
+        "nearest": 9.365,
+        "kind": "ride",
+        "group": "dense",
+        "render": 0.3465
+      },
+      {
+        "id": "F030",
+        "label": "night",
+        "accepted": true,
+        "elapsed": 3.2211,
+        "distance": 457.6442,
+        "heading": 0.0593,
+        "attempts": 1,
+        "nearest": 457.2222,
+        "kind": "ride",
+        "group": "dense",
+        "render": 0.558
+      },
+      {
+        "id": "F037",
+        "label": "fog",
+        "accepted": true,
+        "elapsed": 7.3197,
+        "distance": 9.3225,
+        "heading": 0.0868,
+        "attempts": 4,
+        "nearest": 6.4584,
+        "kind": "walk",
+        "group": "dense",
+        "render": 1.0015
+      },
+      {
+        "id": "F120",
+        "label": "fog",
+        "accepted": true,
+        "elapsed": 3.976,
+        "distance": 21.6682,
+        "heading": 2.3484,
+        "attempts": 2,
+        "nearest": 21.7042,
+        "kind": "ride",
+        "group": "open",
+        "render": 0.5677
+      },
+      {
+        "id": "F123",
+        "label": "fog",
+        "accepted": true,
+        "elapsed": 3.5127,
+        "distance": 0.0006,
+        "heading": 44.8787,
+        "attempts": 1,
+        "nearest": 0.3898,
+        "kind": "ride",
+        "group": "open",
+        "render": 0.4201
+      }
+    ],
+    "weather": {
+      "day": {
+        "n": 40,
+        "right": 39,
+        "refused": 1,
+        "wrong": 0,
+        "in5": 35,
+        "in10": 39
+      },
+      "fog": {
+        "n": 40,
+        "right": 36,
+        "refused": 1,
+        "wrong": 3,
+        "in5": 34,
+        "in10": 36
+      },
+      "mobile-slot": {
+        "n": 40,
+        "right": 35,
+        "refused": 5,
+        "wrong": 0,
+        "in5": 27,
+        "in10": 35
+      },
+      "night": {
+        "n": 40,
+        "right": 36,
+        "refused": 2,
+        "wrong": 2,
+        "in5": 32,
+        "in10": 36
+      }
+    },
+    "kind": {
+      "ride": {
+        "n": 80,
+        "right": 70,
+        "refused": 6,
+        "wrong": 4,
+        "in5": 60,
+        "in10": 70
+      },
+      "walk": {
+        "n": 80,
+        "right": 76,
+        "refused": 3,
+        "wrong": 1,
+        "in5": 68,
+        "in10": 76
+      }
+    },
+    "density": {
+      "dense": {
+        "n": 80,
+        "right": 73,
+        "refused": 4,
+        "wrong": 3,
+        "in5": 62,
+        "in10": 73
+      },
+      "mixed": {
+        "n": 48,
+        "right": 46,
+        "refused": 2,
+        "wrong": 0,
+        "in5": 44,
+        "in10": 46
+      },
+      "open": {
+        "n": 32,
+        "right": 27,
+        "refused": 3,
+        "wrong": 2,
+        "in5": 22,
+        "in10": 27
+      }
+    },
+    "inputs": "3c98893493679197f6330fc6057a611fc75900477930e1e95c109b668921c560",
+    "capturePlusSearch": {
+      "min": 2.7877,
+      "p50": 4.4518,
+      "p90": 7.1766,
+      "p95": 8.2338,
+      "p99": 8.6472,
+      "max": 8.9968
+    },
+    "renderingSeconds": {
+      "min": 0.2597,
+      "p50": 0.7513,
+      "p90": 1.903,
+      "p95": 2.3102,
+      "p99": 3.0367,
+      "max": 3.4598
+    },
+    "rightPlusCaptureIn10": 146
+  },
+  "utc": "2026-12-20T14:00:06.561730+00:00",
+  "closure": "Original summary compared native Python objects with JSON values. Verified all JSON decisions and the append-only recording exactly, then scored without further inference.",
+  "sourceRef": "ac02dc2",
+  "rows": 160
+}

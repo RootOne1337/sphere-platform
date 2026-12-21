@@ -1,0 +1,63 @@
+{
+  "seal": {
+    "version": "g7",
+    "experiment": "far",
+    "map": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+    "plan": "c58eb322a244ed1a7596c6d6269675dcfa0101d0aac39abe695aa7465330f906",
+    "inputs": "3c98893493679197f6330fc6057a611fc75900477930e1e95c109b668921c560",
+    "n": 160,
+    "source": {
+      "__init__.py": "4845bb265a968bee6d180cd7361ca3dc4b4ef30b2ea7bb6e4efe8983ea1d54c4",
+      "anchors.py": "2d1d94b8d531590ba29d8d69ad11b66cf45db8e60579e414013e724c17fe1c82",
+      "archive.py": "c73774aea3f9ac1fd71d683979253f4ea93c9ef8062a5adc83d5299e02a6e210",
+      "blind_run.py": "855f9861aba7ab7fc721405f884b84a24d27aa76eee550f6a9c7dee4a712c9a5",
+      "bundle.py": "21c2edf53ea55873d0cdb94fe11538c5bcadc17fcb80ee0c60f516481ed624b0",
+      "campaign.py": "ee76bf7fa9ed5dfb501e31885e7eb1f3b8aecf626a14e754a7ec99ff3f0440e7",
+      "check_horizon.py": "92cec0b70c0c71400d5da2af7057052a6261536c80ff135891071ac7874652b1",
+      "context.py": "93d845d32c2c1b4e516ac0ca2b5cd2af7ca74e3a4d8c086d9b5d117c8496ab75",
+      "fast_roof.py": "f2ed5372d1e4cf0186f36c7f0e9b84a90c1097938188aa09cd1f9024dab949c8",
+      "finder.py": "9ac1ddc3ea538df90a30f955c05033e3d8f795ef9224b9acca091f3bcd8aa387",
+      "horizon.py": "3e6c35df0c3ce734cf0399634966b6b955b09088ffe8eafa972f33027923d008",
+      "indoor.py": "975f41c987f7ac37d6b3201bc3e74fdcc4fa0b477b3a4b49393ef56a6045f02a",
+      "merge.py": "5e8f0fa8b16c65ec08d8957739644e50e5a71dda02975e4834fb164492eecb66",
+      "multilight.py": "576349001f6fd14271240b041c08b1eb7cf82543b113952064818d6f4eb945c2",
+      "neighborhood.py": "ac1d4372db7c83861fce536c3b417912240dc7e2d1b447b51ce5b95c72de1219",
+      "niche_cl.py": "e2bf42bb9995e0a212587a3adfc1d9d599d54078a5dd09faca9919bec4f24b5a",
+      "outfield.py": "4449439e5c9844d5168febf6df9e5159696178176465e258866ae79a16bfdab0",
+      "packed.py": "d105131aa8665838e047cbe34dafec369bfb8fa16bb837f528674210c73f2a39",
+      "palette.py": "02ef02f9e0b98f4f653d0f37a3eee139e38a86f2add7843c67b297a1b29d134b",
+      "parallax.py": "62e6d0fb6fefcaeecefb89fd79b61758029c47506579a07b28153d9272c0d3c0",
+      "partials.py": "f9274e26a0a877cfd50831484a3d3a6d5d4e58ba2a337e80a22b926d2632f8ae",
+      "project.py": "433a5ce36cb4ba63217798d6dbceef7b8603408504a9ae6b67eb46fd7c198796",
+      "projected_search.py": "ca502a219e4206435cb02b84a06ee38aced58645838ca96c356ce73771f4150a",
+      "ray_bank.py": "7e84ff34419d70498092166e736f919eb5404b386cefc2ba3ade09bdc768bcb4",
+      "refine.py": "d9aedb1e151c40aa034c7f3842148d8d7cd2ad2aecda7a4bda98618c11585722",
+      "render.py": "96b71147e4378a8338fd20cf30842e1f34d411887e5cead234f577295a0af8dd",
+      "rings.py": "abdc6c8f12121b34564e617c39f35aa75869011138cc055c85887eff19d2f902",
+      "scorecard.py": "f4e721bec7f1ef519541eb6f1f7809ec0480fc61946a6efa5d9d8ff59d6eecb1",
+      "silhouette.py": "b59e55fe5c8527fd99dc7e9c8c64cde8c94ab12d8cffd40efe869b5541937e9e",
+      "sim_cases.py": "af35cf05ade4ac81e047e4f9e8dab22893f422f1e55662f24f494ad807cfe0c4",
+      "source_sweep.py": "138b7f6c6f1bca41b8e179818ed5791098accb167d61fde085f27926d29e8ffe",
+      "spectrum.py": "8f4f29ec8c23ea6e4e7502a6f05871416a31146059160a602a38e4e11c1bb8b0",
+      "stereo.py": "cc7588aba8a4f59e2874d3fd7a7713546e31b6ead591e95f58c998647404fe5d",
+      "survey_grid.py": "44acad9bcd69c2c8c6b75ffe0797fd6ae8c0968f71b33941844c72fa31ab59ea",
+      "terrain.py": "bc2cfc321851abebde6533ee86e25eec6e77291daf3bbf38712694b28ba0407e",
+      "util_inputs.py": "f04ca9c870f8c92fcfeacfa02328d7fd0fb3952421552c7373a2ca86de8cfa68",
+      "validation.py": "c171266f8e4e9e2f6468ac255d3678bf25e3f8b297d5457390ad3185433be060",
+      "walknet.py": "36d37c65ef373b196c75b3c7cf4799c6f7c088086b2f7ef0d99f22d903cca751",
+      "wide_pool.py": "b16ebe63653e954177ee5f12573ffc1a25ab63a9414c009634334a54580ec3d3"
+    },
+    "criterion": {
+      "positionMetres": 0.5,
+      "headingDegrees": 3.0,
+      "targetWithCapture": 10.0,
+      "queryBudget": 8.0
+    },
+    "mapFiles": {
+      "profiles.q4": "5209efaa19bf784b0ad6ee7c847d338d5e9f7d01b1e29bdf5a5295377f5c4cc7",
+      "horizon-map.q4": "41b1b2f46db4ad3df36edbf4f6cccba5a4fc03573cc0be50ee49d4ab90bf087e",
+      "exterior-24.rgbd": "222dbf86c486cf204a37e6bdb29ec6d5ac83b9abaafd03d81f88e31ad83401c2"
+    }
+  },
+  "utc": "2026-12-20T13:48:30.717840+00:00"
+}
