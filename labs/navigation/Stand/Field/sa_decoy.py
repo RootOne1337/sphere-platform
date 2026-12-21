@@ -5,6 +5,7 @@ Do not measure retrieval performance with this test.
 from Field.sa_global import *
 from Field.periods import shifts
 from Field.sa_benchmark import grade
+from Field.sa_separation import clear_body,confirm
 
 def wrong(scene,sw,name,r):
     origin=np.array(r[13:16])
@@ -18,8 +19,9 @@ def wrong(scene,sw,name,r):
             ranked=order_set(scene,sw,rows,288,FINE,2)[0]
             direct=spaced(ranked,3,radius=2.1)
             results.extend(('adjacent',p)for p in direct)
-    with np.load(cache('p2',name),allow_pickle=False)as data:
-        pts=data['values']
+    ishold=name.startswith('hold-')
+    with np.load(cache('p1' if ishold else 'p2',name),allow_pickle=False)as data:
+        pts=data['iter3']if ishold else data['values']
         far=pts[np.linalg.norm(pts[:,:2]-origin[:2],axis=1)>50.]
         results.extend(('remote',p)for p in spaced(far,3,radius=30.,deg=35.))
     out=[]
@@ -29,6 +31,7 @@ def wrong(scene,sw,name,r):
         separated(scene,sw,attempt)
         longitudinal(scene,sw,attempt)
         repeat_check(scene,sw,attempt)
+        if attempt.get('hold')and clear_body(attempt):confirm(scene,sw,attempt)
         pose=attempt['test']
         dx=scale(xy(pose['eye'],origin))
         dh=scale(math.degrees(abs(angle(pose['heading']-yaw))))
@@ -41,10 +44,12 @@ def verify(version):
     if dest.exists():raise FileExistsError(dest)
     rows=[]
     with closing(WorldRays())as world:
-        for name in [f'district-{k:02d}'for k in range(24)]+[f'offset-{k:02d}'for k in range(14)]:
-            if not cache('p2',name).exists():continue
-            if not (NATIVE/f'{name}-all-a.json').exists():raise ValueError('Not a scored packet')
-            grade(name,'all-a')
+        for name in [f'district-{k:02d}'for k in range(24)]+[f'offset-{k:02d}'for k in range(14)]+[f'hold-{k:02d}'for k in range(24)]:
+            ishold=name.startswith('hold-')
+            if not cache('p1'if ishold else 'p2',name).exists():continue
+            prior='native-hold1'if ishold else 'all-a'
+            if not (NATIVE/f'{name}-{prior}.json').exists():raise ValueError('Not a scored packet')
+            grade(name,prior)
             q=next(p for p in read(NATIVE/f'{name}-truth.json')['skeleton']if p[0]>=0)
             sw,_=raw_sweep(*packet(name),1)
             group=wrong(world,sw,name,q)
@@ -55,6 +60,7 @@ def verify(version):
         sample=[r for r in rows if r['kind']==group]
         stats[group]=dict(count=len(sample),passedGeometry=sum(r['geometric']for r in sample),
             selected=sum(r['selected']for r in sample),incorrect=sum(r['failed']for r in sample))
-    write(dest,dict(calibration=True,stats=stats,samples=rows,code=digest(SOURCE/'sa_global.py')))
+    write(dest,dict(calibration=True,stats=stats,samples=rows,code=digest(SOURCE/'sa_global.py'),
+        gates=digest(SOURCE/'sa_separation.py')))
     print(stats,flush=True)
 if __name__=='__main__':verify(sys.argv[1])
