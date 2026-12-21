@@ -1,0 +1,2010 @@
+{
+  "method": "2d39d11c56c8f58cb490ae447c780d3ef6a00e83d4073777edf9aa7063ce984a",
+  "context": "13f0193fa69079fbc5f59d62918d4cd3dd906db95a2bf5290e7281bb6219e03e",
+  "summary": {
+    "control": {
+      "queries": 32,
+      "accepted": 32,
+      "wrong": 0
+    },
+    "mismatch": {
+      "queries": 96,
+      "accepted": 1,
+      "wrong": 1
+    }
+  },
+  "rows": [
+    {
+      "name": "delivery-a",
+      "frame": "abb3d67f750b1a5b0031d2faa9ccfd008f55c08fc90fd526c2e63e4238537703",
+      "rows": [
+        {
+          "offset": [
+            0.1,
+            -0.12,
+            0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -1335.6906504426283,
+            2700.6884706119868,
+            10.1968
+          ],
+          "az": 1.4904,
+          "midpoint": false,
+          "seconds": 0.1422,
+          "error": 0.0096,
+          "degrees": 0.0012,
+          "correct": true
+        },
+        {
+          "offset": [
+            -0.1,
+            0.12,
+            -0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -1335.6880452859673,
+            2700.687681465554,
+            10.198
+          ],
+          "az": 1.4908,
+          "midpoint": false,
+          "seconds": 0.1318,
+          "error": 0.0094,
+          "degrees": 0.0241,
+          "correct": true
+        },
+        {
+          "offset": [
+            -4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2785
+        },
+        {
+          "offset": [
+            4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2629
+        },
+        {
+          "offset": [
+            -5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2882
+        },
+        {
+          "offset": [
+            5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2598
+        },
+        {
+          "offset": [
+            0.0,
+            -4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2726
+        },
+        {
+          "offset": [
+            0.0,
+            4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2895
+        }
+      ]
+    },
+    {
+      "name": "delivery-aa",
+      "frame": "7ca83f6b40f9a5fe149f0d4e5ec0f9f35d04bdee3d5bf9221d4b7713462b0dcf",
+      "rows": [
+        {
+          "offset": [
+            0.1,
+            -0.12,
+            0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -457.0967474063543,
+            -1386.7454354505746,
+            32.473800000000004
+          ],
+          "az": 0.4189,
+          "midpoint": false,
+          "seconds": 0.1711,
+          "error": 0.0018,
+          "degrees": 0.0576,
+          "correct": true
+        },
+        {
+          "offset": [
+            -0.1,
+            0.12,
+            -0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -457.0977239365251,
+            -1386.745329320267,
+            32.4748
+          ],
+          "az": 0.4187,
+          "midpoint": false,
+          "seconds": 0.173,
+          "error": 0.0018,
+          "degrees": 0.0461,
+          "correct": true
+        },
+        {
+          "offset": [
+            -4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": true,
+          "eye": [
+            -461.1590125568964,
+            -1388.9428630392313,
+            32.305699999999995
+          ],
+          "az": 0.4137,
+          "midpoint": false,
+          "seconds": 0.1658,
+          "error": 4.6191,
+          "degrees": 0.2404,
+          "correct": false
+        },
+        {
+          "offset": [
+            4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.3342
+        },
+        {
+          "offset": [
+            -5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.4197
+        },
+        {
+          "offset": [
+            5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.3141
+        },
+        {
+          "offset": [
+            0.0,
+            -4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.3355
+        },
+        {
+          "offset": [
+            0.0,
+            4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2998
+        }
+      ]
+    },
+    {
+      "name": "delivery-ab",
+      "frame": "54af999448326bc50a20187c2a80cb94e6483e3dbc1038324fcb66faa47c1651",
+      "rows": [
+        {
+          "offset": [
+            0.1,
+            -0.12,
+            0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -1521.9264276351453,
+            2860.1892876927454,
+            10.1938
+          ],
+          "az": -0.8665,
+          "midpoint": false,
+          "seconds": 0.231,
+          "error": 0.0027,
+          "degrees": 0.0434,
+          "correct": true
+        },
+        {
+          "offset": [
+            -0.1,
+            0.12,
+            -0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -1521.9270582341037,
+            2860.1903476903617,
+            10.1945
+          ],
+          "az": -0.8667,
+          "midpoint": false,
+          "seconds": 0.2312,
+          "error": 0.0021,
+          "degrees": 0.0319,
+          "correct": true
+        },
+        {
+          "offset": [
+            -4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.4381
+        },
+        {
+          "offset": [
+            4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.4384
+        },
+        {
+          "offset": [
+            -5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.444
+        },
+        {
+          "offset": [
+            5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.4318
+        },
+        {
+          "offset": [
+            0.0,
+            -4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.4765
+        },
+        {
+          "offset": [
+            0.0,
+            4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.4763
+        }
+      ]
+    },
+    {
+      "name": "delivery-ad",
+      "frame": "ab51e13da20102375bd62617503e306142a091a8ade0f19e6409090aaf02df8e",
+      "rows": [
+        {
+          "offset": [
+            0.1,
+            -0.12,
+            0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2318.7198181320846,
+            1752.1155425627599,
+            10.4055
+          ],
+          "az": -0.9101,
+          "midpoint": false,
+          "seconds": 0.1267,
+          "error": 0.0044,
+          "degrees": 0.0814,
+          "correct": true
+        },
+        {
+          "offset": [
+            -0.1,
+            0.12,
+            -0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2318.719995407698,
+            1752.1190095638437,
+            10.405899999999999
+          ],
+          "az": -0.9106,
+          "midpoint": false,
+          "seconds": 0.124,
+          "error": 0.0021,
+          "degrees": 0.0528,
+          "correct": true
+        },
+        {
+          "offset": [
+            -4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2867
+        },
+        {
+          "offset": [
+            4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2634
+        },
+        {
+          "offset": [
+            -5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2943
+        },
+        {
+          "offset": [
+            5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.6502
+        },
+        {
+          "offset": [
+            0.0,
+            -4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2891
+        },
+        {
+          "offset": [
+            0.0,
+            4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2601
+        }
+      ]
+    },
+    {
+      "name": "delivery-af",
+      "frame": "a434477615d248c544dd24d4ea1f98c5c0674c8daa15709df4283dcf5529f370",
+      "rows": [
+        {
+          "offset": [
+            0.1,
+            -0.12,
+            0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2768.128614802664,
+            974.9890319635997,
+            10.411000000000001
+          ],
+          "az": 3.1016,
+          "midpoint": false,
+          "seconds": 0.1272,
+          "error": 0.0011,
+          "degrees": 0.0435,
+          "correct": true
+        },
+        {
+          "offset": [
+            -0.1,
+            0.12,
+            -0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2768.132635491365,
+            974.9913784899568,
+            10.4107
+          ],
+          "az": 3.1018,
+          "midpoint": false,
+          "seconds": 0.1285,
+          "error": 0.0046,
+          "degrees": 0.0549,
+          "correct": true
+        },
+        {
+          "offset": [
+            -4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.8132
+        },
+        {
+          "offset": [
+            4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.6189
+        },
+        {
+          "offset": [
+            -5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.4849
+        },
+        {
+          "offset": [
+            5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.5615
+        },
+        {
+          "offset": [
+            0.0,
+            -4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2655
+        },
+        {
+          "offset": [
+            0.0,
+            4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2712
+        }
+      ]
+    },
+    {
+      "name": "delivery-aj",
+      "frame": "179f5ba657ee006232e1c48278eb991e985bd56a018633bb1f7c50ad6d3ffba5",
+      "rows": [
+        {
+          "offset": [
+            0.1,
+            -0.12,
+            0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2900.192609615757,
+            2606.7515587988705,
+            10.079299999999998
+          ],
+          "az": 1.4643,
+          "midpoint": false,
+          "seconds": 0.1247,
+          "error": 0.0014,
+          "degrees": 0.0447,
+          "correct": true
+        },
+        {
+          "offset": [
+            -0.1,
+            0.12,
+            -0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2900.1920284744756,
+            2606.7512700164552,
+            10.080599999999999
+          ],
+          "az": 1.4644,
+          "midpoint": false,
+          "seconds": 0.1255,
+          "error": 0.0011,
+          "degrees": 0.0505,
+          "correct": true
+        },
+        {
+          "offset": [
+            -4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2528
+        },
+        {
+          "offset": [
+            4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.3805
+        },
+        {
+          "offset": [
+            -5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2456
+        },
+        {
+          "offset": [
+            5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2618
+        },
+        {
+          "offset": [
+            0.0,
+            -4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.235
+        },
+        {
+          "offset": [
+            0.0,
+            4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.3607
+        }
+      ]
+    },
+    {
+      "name": "delivery-al",
+      "frame": "21a95acd6e2031cbab9cb45806e2b9ac5143f0ad033e2b18f784a62778f9549b",
+      "rows": [
+        {
+          "offset": [
+            0.1,
+            -0.12,
+            0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2518.9544780660085,
+            1639.0409016141607,
+            10.415600000000001
+          ],
+          "az": -0.1053,
+          "midpoint": false,
+          "seconds": 0.2203,
+          "error": 0.002,
+          "degrees": 0.0347,
+          "correct": true
+        },
+        {
+          "offset": [
+            -0.1,
+            0.12,
+            -0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2518.953517516192,
+            1639.0413193687136,
+            10.415099999999999
+          ],
+          "az": -0.1055,
+          "midpoint": false,
+          "seconds": 0.2157,
+          "error": 0.0028,
+          "degrees": 0.0232,
+          "correct": true
+        },
+        {
+          "offset": [
+            -4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.3759
+        },
+        {
+          "offset": [
+            4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.3492
+        },
+        {
+          "offset": [
+            -5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.6264
+        },
+        {
+          "offset": [
+            5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.4381
+        },
+        {
+          "offset": [
+            0.0,
+            -4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.3262
+        },
+        {
+          "offset": [
+            0.0,
+            4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.4147
+        }
+      ]
+    },
+    {
+      "name": "delivery-am",
+      "frame": "78fbca5a61c72b5eb15255f243e131e627a2da18c5830c29e09b122420058792",
+      "rows": [
+        {
+          "offset": [
+            0.1,
+            -0.12,
+            0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2518.540999125359,
+            1638.8868441390148,
+            10.4175
+          ],
+          "az": -0.1106,
+          "midpoint": false,
+          "seconds": 0.2149,
+          "error": 0.0013,
+          "degrees": 0.0443,
+          "correct": true
+        },
+        {
+          "offset": [
+            -0.1,
+            0.12,
+            -0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2518.5392240190713,
+            1638.8870321366835,
+            10.415899999999999
+          ],
+          "az": -0.1108,
+          "midpoint": false,
+          "seconds": 0.217,
+          "error": 0.001,
+          "degrees": 0.0328,
+          "correct": true
+        },
+        {
+          "offset": [
+            -4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.3514
+        },
+        {
+          "offset": [
+            4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.3508
+        },
+        {
+          "offset": [
+            -5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.7398
+        },
+        {
+          "offset": [
+            5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.4305
+        },
+        {
+          "offset": [
+            0.0,
+            -4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.3384
+        },
+        {
+          "offset": [
+            0.0,
+            4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.5014
+        }
+      ]
+    },
+    {
+      "name": "delivery-c",
+      "frame": "abe449bf5a673d1416c109a3825769dcca157ea16fd399fee8993af3b96b7a35",
+      "rows": [
+        {
+          "offset": [
+            0.1,
+            -0.12,
+            0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2132.643432759941,
+            2870.020601593921,
+            19.2364
+          ],
+          "az": 0.2071,
+          "midpoint": false,
+          "seconds": 0.1223,
+          "error": 0.0068,
+          "degrees": 0.0337,
+          "correct": true
+        },
+        {
+          "offset": [
+            -0.1,
+            0.12,
+            -0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2132.6389418039284,
+            2870.0224642636476,
+            19.237
+          ],
+          "az": 0.207,
+          "midpoint": false,
+          "seconds": 0.12,
+          "error": 0.0033,
+          "degrees": 0.028,
+          "correct": true
+        },
+        {
+          "offset": [
+            -4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2706
+        },
+        {
+          "offset": [
+            4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2949
+        },
+        {
+          "offset": [
+            -5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.3285
+        },
+        {
+          "offset": [
+            5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2756
+        },
+        {
+          "offset": [
+            0.0,
+            -4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2635
+        },
+        {
+          "offset": [
+            0.0,
+            4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2793
+        }
+      ]
+    },
+    {
+      "name": "delivery-i",
+      "frame": "a5120211f121e821c67c7ffa2a24230aa311d64b055bbc72b5bc265542da02d9",
+      "rows": [
+        {
+          "offset": [
+            0.1,
+            -0.12,
+            0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2204.801832514994,
+            2878.5683438355954,
+            19.2215
+          ],
+          "az": -3.0944,
+          "midpoint": false,
+          "seconds": 0.1496,
+          "error": 0.0027,
+          "degrees": 0.0277,
+          "correct": true
+        },
+        {
+          "offset": [
+            -0.1,
+            0.12,
+            -0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2204.8065955324228,
+            2878.568467305772,
+            19.220299999999998
+          ],
+          "az": -3.0942,
+          "midpoint": false,
+          "seconds": 0.1199,
+          "error": 0.007,
+          "degrees": 0.0392,
+          "correct": true
+        },
+        {
+          "offset": [
+            -4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.269
+        },
+        {
+          "offset": [
+            4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2695
+        },
+        {
+          "offset": [
+            -5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2737
+        },
+        {
+          "offset": [
+            5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.3027
+        },
+        {
+          "offset": [
+            0.0,
+            -4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2618
+        },
+        {
+          "offset": [
+            0.0,
+            4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2978
+        }
+      ]
+    },
+    {
+      "name": "delivery-l",
+      "frame": "656897481907be6e9613c7a45c17715282d2896918909f372e119a464267db58",
+      "rows": [
+        {
+          "offset": [
+            0.1,
+            -0.12,
+            0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2205.2951265747247,
+            2878.4853172634544,
+            19.222900000000003
+          ],
+          "az": -3.1173,
+          "midpoint": false,
+          "seconds": 0.1242,
+          "error": 0.004,
+          "degrees": 0.0151,
+          "correct": true
+        },
+        {
+          "offset": [
+            -0.1,
+            0.12,
+            -0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2205.2957272911535,
+            2878.485723260054,
+            19.221199999999996
+          ],
+          "az": -3.1172,
+          "midpoint": false,
+          "seconds": 0.1241,
+          "error": 0.0041,
+          "degrees": 0.0208,
+          "correct": true
+        },
+        {
+          "offset": [
+            -4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2687
+        },
+        {
+          "offset": [
+            4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2785
+        },
+        {
+          "offset": [
+            -5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2856
+        },
+        {
+          "offset": [
+            5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2805
+        },
+        {
+          "offset": [
+            0.0,
+            -4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2455
+        },
+        {
+          "offset": [
+            0.0,
+            4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2791
+        }
+      ]
+    },
+    {
+      "name": "delivery-northday",
+      "frame": "af1693cd30f3ad0530d8a401cff4108057b59c7726dee61d38d8d6014491d4b9",
+      "rows": [
+        {
+          "offset": [
+            0.1,
+            -0.12,
+            0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2928.213462985054,
+            1343.6213361253851,
+            10.407299999999998
+          ],
+          "az": -1.6395,
+          "midpoint": false,
+          "seconds": 0.115,
+          "error": 0.0026,
+          "degrees": 0.0648,
+          "correct": true
+        },
+        {
+          "offset": [
+            -0.1,
+            0.12,
+            -0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2928.2177561054527,
+            1343.6222594739647,
+            10.410100000000002
+          ],
+          "az": -1.6387,
+          "midpoint": false,
+          "seconds": 0.1386,
+          "error": 0.0066,
+          "degrees": 0.1106,
+          "correct": true
+        },
+        {
+          "offset": [
+            -4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2202
+        },
+        {
+          "offset": [
+            4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2216
+        },
+        {
+          "offset": [
+            -5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2243
+        },
+        {
+          "offset": [
+            5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2286
+        },
+        {
+          "offset": [
+            0.0,
+            -4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2267
+        },
+        {
+          "offset": [
+            0.0,
+            4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2266
+        }
+      ]
+    },
+    {
+      "name": "delivery-o",
+      "frame": "71ba51c9b194ae587696747a43bfd3e9048cd9cc7691f0cccb6c39d1de1de9ef",
+      "rows": [
+        {
+          "offset": [
+            0.1,
+            -0.12,
+            0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2205.0972255966585,
+            2878.5314057218425,
+            19.2232
+          ],
+          "az": -3.0731,
+          "midpoint": false,
+          "seconds": 0.1219,
+          "error": 0.0038,
+          "degrees": 0.0131,
+          "correct": true
+        },
+        {
+          "offset": [
+            -0.1,
+            0.12,
+            -0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2205.1023767362963,
+            2878.5308268200724,
+            19.2219
+          ],
+          "az": -3.073,
+          "midpoint": false,
+          "seconds": 0.1168,
+          "error": 0.0051,
+          "degrees": 0.0189,
+          "correct": true
+        },
+        {
+          "offset": [
+            -4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2613
+        },
+        {
+          "offset": [
+            4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.3023
+        },
+        {
+          "offset": [
+            -5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2885
+        },
+        {
+          "offset": [
+            5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2627
+        },
+        {
+          "offset": [
+            0.0,
+            -4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2619
+        },
+        {
+          "offset": [
+            0.0,
+            4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.309
+        }
+      ]
+    },
+    {
+      "name": "delivery-p",
+      "frame": "da3a81526777f20c3f6f2562cfab4854a3f3a509c9755f98de4fc9af437c7936",
+      "rows": [
+        {
+          "offset": [
+            0.1,
+            -0.12,
+            0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2132.803011329235,
+            2869.909870637435,
+            19.2395
+          ],
+          "az": 0.154,
+          "midpoint": false,
+          "seconds": 0.1353,
+          "error": 0.0044,
+          "degrees": 0.0205,
+          "correct": true
+        },
+        {
+          "offset": [
+            -0.1,
+            0.12,
+            -0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2132.8014859252135,
+            2869.910417362564,
+            19.2394
+          ],
+          "az": 0.154,
+          "midpoint": false,
+          "seconds": 0.1303,
+          "error": 0.006,
+          "degrees": 0.0205,
+          "correct": true
+        },
+        {
+          "offset": [
+            -4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2739
+        },
+        {
+          "offset": [
+            4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2971
+        },
+        {
+          "offset": [
+            -5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.3203
+        },
+        {
+          "offset": [
+            5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.3721
+        },
+        {
+          "offset": [
+            0.0,
+            -4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2675
+        },
+        {
+          "offset": [
+            0.0,
+            4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2829
+        }
+      ]
+    },
+    {
+      "name": "delivery-w",
+      "frame": "8e462f9b8f484cc72bc585e6d79300e8cddb4012c1a6c0fbf9c10e6ecb5216a7",
+      "rows": [
+        {
+          "offset": [
+            0.1,
+            -0.12,
+            0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2318.9596089072766,
+            1752.2215572225427,
+            10.4071
+          ],
+          "az": -1.0916,
+          "midpoint": false,
+          "seconds": 0.136,
+          "error": 0.0067,
+          "degrees": 0.0263,
+          "correct": true
+        },
+        {
+          "offset": [
+            -0.1,
+            0.12,
+            -0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2318.9585025453357,
+            1752.2150640935965,
+            10.4045
+          ],
+          "az": -1.0917,
+          "midpoint": false,
+          "seconds": 0.1446,
+          "error": 0.0001,
+          "degrees": 0.0206,
+          "correct": true
+        },
+        {
+          "offset": [
+            -4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.4123
+        },
+        {
+          "offset": [
+            4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2767
+        },
+        {
+          "offset": [
+            -5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.4011
+        },
+        {
+          "offset": [
+            5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.6293
+        },
+        {
+          "offset": [
+            0.0,
+            -4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2628
+        },
+        {
+          "offset": [
+            0.0,
+            4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2855
+        }
+      ]
+    },
+    {
+      "name": "delivery-x",
+      "frame": "0f265b7c86fff6b213d46b7acb123886075f14a6a296dd63a61fc5d3b11a04fe",
+      "rows": [
+        {
+          "offset": [
+            0.1,
+            -0.12,
+            0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2318.9256607167345,
+            1751.9823160094797,
+            10.405800000000001
+          ],
+          "az": -0.8337,
+          "midpoint": false,
+          "seconds": 0.2508,
+          "error": 0.0027,
+          "degrees": 0.0562,
+          "correct": true
+        },
+        {
+          "offset": [
+            -0.1,
+            0.12,
+            -0.025
+          ],
+          "control": true,
+          "accepted": true,
+          "eye": [
+            -2318.925722341972,
+            1751.9841984769066,
+            10.4081
+          ],
+          "az": -0.8341,
+          "midpoint": false,
+          "seconds": 0.1478,
+          "error": 0.0037,
+          "degrees": 0.0333,
+          "correct": true
+        },
+        {
+          "offset": [
+            -4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2472
+        },
+        {
+          "offset": [
+            4.64,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2527
+        },
+        {
+          "offset": [
+            -5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2477
+        },
+        {
+          "offset": [
+            5.36,
+            0.0,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.6798
+        },
+        {
+          "offset": [
+            0.0,
+            -4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.252
+        },
+        {
+          "offset": [
+            0.0,
+            4.64,
+            0.0
+          ],
+          "control": false,
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2496
+        }
+      ]
+    }
+  ],
+  "limits": "16 known offline images. 32 small perturbations, 96 other positions. No live actuation."
+}

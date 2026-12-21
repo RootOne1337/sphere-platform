@@ -58,7 +58,7 @@ def route_with_parking(label,start,length_m,walk=12.,tail=12.,curb=1.28):
               plannedApproach=scale(length(first)),plannedDeparture=scale(length(final)))
     return route,ride,meta
 
-def relock_on_foot(scene,image,bike_eye,bike_yaw):
+def relock_on_foot(scene,image,bike_eye,bike_yaw,*,midpoints=False):
     # The dismount side, orientation and exact foot position are unknown.
     # Propose both sides of the visually located bike. Require independent first-person fits.
     start=time.perf_counter();q=PITCH
@@ -70,10 +70,19 @@ def relock_on_foot(scene,image,bike_eye,bike_yaw):
         for h,score in cylinder(scene,image,p,bike_yaw,q,span=305):
             candidates.append((score,d,h))
     attempts=[]
-    for score,d,h in sorted(candidates,reverse=True):
-        if score<.045:break
+    ordered=sorted((x for x in candidates if x[0]>=.045),reverse=True)
+    if midpoints:
+        # Keep the original matches first. A dismount may finish halfway
+        # between a wheel track and the outer side step. Try the parked
+        # bearing before fitting the nearest observed yaw peaks.
+        for side in (-.47,.47):
+            ordered.append((None,side,bike_yaw))
+            origin=ref+side*right(bike_yaw)+.21*bearing(bike_yaw)
+            for az,gap in cylinder(scene,image,origin,bike_yaw,q,span=305)[:3]:
+                if gap>=.045:ordered.append((gap,side,az))
+    for score,d,h in ordered:
         q=PITCH;eye=ref+d*right(bike_yaw)+.21*bearing(h)
-        row=dict(score=scale(score),side=d,heading=scale(h));attempts.append(row)
+        row=dict(score=scale(score)if score is not None else None,side=d,heading=scale(h));attempts.append(row)
         for w in (224,256,320,384):
             result=alignment(scene,image,eye,h,q,w)
             if not result or result['inliers']<30 or result['ratio']<.40:break
@@ -85,8 +94,12 @@ def relock_on_foot(scene,image,bike_eye,bike_yaw):
             if w<320:continue
             if not valid(result,True)or np.linalg.norm(dx[:3])>.085 or abs(dx[3])>.012:break
             if w==384 and result['sectors']>=3 and result['ratio']>=.78 and abs(q-PITCH)<.015:
+                if midpoints:
+                    from Field.sa_foot_witness import distinct
+                    row['context']=distinct(scene,image,eye,h,q)
+                    if not row['context']['confirmed']:break
                 v=Vision(scene,eye,h,q);v.prev=sensor_gray(image)
-                return v,dict(elapsed=scale(time.perf_counter()-start),attempts=attempts,pose=[*v.pos,h,q])
+                return v,dict(elapsed=scale(time.perf_counter()-start),attempts=attempts,pose=[*v.pos,h,q],midpoint=abs(d)==.47)
     return None,dict(elapsed=scale(time.perf_counter()-start),attempts=attempts)
 
 def final_approach(v,bike,route):
@@ -172,8 +185,18 @@ def traverse(page,cam,v,line,route,name,video):
         if hasattr(cam,'riding'):cam.riding=False
         t,im=cam.get()
         cv2.imwrite(str(NATIVE/f'{name}-exit.jpg'),im,[cv2.IMWRITE_JPEG_QUALITY,94])
-        foot,info=relock_on_foot(bike.scene,im,bike.eye,bike.yaw);data['exitCheck']=info
+        foot,info=relock_on_foot(bike.scene,im,bike.eye,bike.yaw,midpoints=hasattr(getattr(cam,'strips',None),'advance'))
+        data['exitCheck']=info
         if foot is None:return done('exit unconfirmed')
+        if info.get('midpoint'):
+            page.wait_for_timeout(114)
+            t2,again=cam.get()
+            fresh=alignment(bike.scene,again,foot.eye,foot.yaw,foot.pitch,448)
+            info.update(followup=fresh,interval=scale(t2-t))
+            if t2-t<.105 or not valid(fresh,True)or fresh['sectors']<3:return done('exit unconfirmed')
+            change=np.asarray(fresh['shift'])
+            if np.linalg.norm(change[:3])>.075 or abs(change[3])>.014:return done('exit unconfirmed')
+            foot.prev=sensor_gray(again)
         path=final_approach(foot,bike,route)
         data.update(depart=scale(time.perf_counter()-origin),departure=path)
         print('on foot',info['elapsed'],info['pose'],flush=True)

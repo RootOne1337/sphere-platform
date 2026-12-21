@@ -1,0 +1,1093 @@
+{
+  "context": "13f0193fa69079fbc5f59d62918d4cd3dd906db95a2bf5290e7281bb6219e03e",
+  "method": "2d39d11c56c8f58cb490ae447c780d3ef6a00e83d4073777edf9aa7063ce984a",
+  "summary": {
+    "baseline": {
+      "accepted": 15,
+      "wrong": 0
+    },
+    "extended": {
+      "accepted": 16,
+      "wrong": 0
+    },
+    "side": {
+      "accepted": 0,
+      "wrong": 0
+    },
+    "behind": {
+      "accepted": 0,
+      "wrong": 0
+    }
+  },
+  "rows": [
+    {
+      "name": "delivery-a",
+      "frame": "abb3d67f750b1a5b0031d2faa9ccfd008f55c08fc90fd526c2e63e4238537703",
+      "rows": [
+        {
+          "mode": "baseline",
+          "accepted": true,
+          "eye": [
+            -1335.6895008203874,
+            2700.6940003891696,
+            10.1951
+          ],
+          "az": 1.4907,
+          "midpoint": false,
+          "seconds": 0.1015,
+          "context": [],
+          "error": 0.0046,
+          "degrees": 0.0184,
+          "correct": true
+        },
+        {
+          "mode": "extended",
+          "accepted": true,
+          "eye": [
+            -1335.6895008203874,
+            2700.6940003891696,
+            10.1951
+          ],
+          "az": 1.4907,
+          "midpoint": false,
+          "seconds": 0.1465,
+          "context": [
+            {
+              "high": 0.4262,
+              "low": 0.4627,
+              "support": [
+                11090,
+                37874
+              ],
+              "confirmed": true
+            }
+          ],
+          "error": 0.0046,
+          "degrees": 0.0184,
+          "correct": true
+        },
+        {
+          "mode": "side",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.273,
+          "context": []
+        },
+        {
+          "mode": "behind",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2841,
+          "context": []
+        }
+      ]
+    },
+    {
+      "name": "delivery-aa",
+      "frame": "7ca83f6b40f9a5fe149f0d4e5ec0f9f35d04bdee3d5bf9221d4b7713462b0dcf",
+      "rows": [
+        {
+          "mode": "baseline",
+          "accepted": true,
+          "eye": [
+            -457.09731500949,
+            -1386.743637452318,
+            32.4758
+          ],
+          "az": 0.4185,
+          "midpoint": false,
+          "seconds": 0.1314,
+          "context": [],
+          "error": 0.0003,
+          "degrees": 0.0346,
+          "correct": true
+        },
+        {
+          "mode": "extended",
+          "accepted": true,
+          "eye": [
+            -457.09731500949,
+            -1386.743637452318,
+            32.4758
+          ],
+          "az": 0.4185,
+          "midpoint": false,
+          "seconds": 0.1956,
+          "context": [
+            {
+              "high": 0.5085,
+              "low": 0.4161,
+              "support": [
+                22425,
+                29105
+              ],
+              "confirmed": true
+            }
+          ],
+          "error": 0.0003,
+          "degrees": 0.0346,
+          "correct": true
+        },
+        {
+          "mode": "side",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.3101,
+          "context": []
+        },
+        {
+          "mode": "behind",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.3488,
+          "context": []
+        }
+      ]
+    },
+    {
+      "name": "delivery-ab",
+      "frame": "54af999448326bc50a20187c2a80cb94e6483e3dbc1038324fcb66faa47c1651",
+      "rows": [
+        {
+          "mode": "baseline",
+          "accepted": true,
+          "eye": [
+            -1521.923913208179,
+            2860.1871774758215,
+            10.193299999999999
+          ],
+          "az": -0.8666,
+          "midpoint": false,
+          "seconds": 0.1642,
+          "context": [],
+          "error": 0.0059,
+          "degrees": 0.0377,
+          "correct": true
+        },
+        {
+          "mode": "extended",
+          "accepted": true,
+          "eye": [
+            -1521.923913208179,
+            2860.1871774758215,
+            10.193299999999999
+          ],
+          "az": -0.8666,
+          "midpoint": false,
+          "seconds": 0.2358,
+          "context": [
+            {
+              "high": 0.4083,
+              "low": 0.577,
+              "support": [
+                27399,
+                37178
+              ],
+              "confirmed": true
+            }
+          ],
+          "error": 0.0059,
+          "degrees": 0.0377,
+          "correct": true
+        },
+        {
+          "mode": "side",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.4455,
+          "context": []
+        },
+        {
+          "mode": "behind",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.4753,
+          "context": []
+        }
+      ]
+    },
+    {
+      "name": "delivery-ad",
+      "frame": "ab51e13da20102375bd62617503e306142a091a8ade0f19e6409090aaf02df8e",
+      "rows": [
+        {
+          "mode": "baseline",
+          "accepted": true,
+          "eye": [
+            -2318.7199379991366,
+            1752.1168120880232,
+            10.403899999999998
+          ],
+          "az": -0.9102,
+          "midpoint": false,
+          "seconds": 0.0972,
+          "context": [],
+          "error": 0.0034,
+          "degrees": 0.0757,
+          "correct": true
+        },
+        {
+          "mode": "extended",
+          "accepted": true,
+          "eye": [
+            -2318.7199379991366,
+            1752.1168120880232,
+            10.403899999999998
+          ],
+          "az": -0.9102,
+          "midpoint": false,
+          "seconds": 0.1335,
+          "context": [
+            {
+              "high": 0.6374,
+              "low": 0.4653,
+              "support": [
+                5791,
+                38533
+              ],
+              "confirmed": true
+            }
+          ],
+          "error": 0.0034,
+          "degrees": 0.0757,
+          "correct": true
+        },
+        {
+          "mode": "side",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2588,
+          "context": []
+        },
+        {
+          "mode": "behind",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.3631,
+          "context": []
+        }
+      ]
+    },
+    {
+      "name": "delivery-af",
+      "frame": "a434477615d248c544dd24d4ea1f98c5c0674c8daa15709df4283dcf5529f370",
+      "rows": [
+        {
+          "mode": "baseline",
+          "accepted": true,
+          "eye": [
+            -2768.128659760002,
+            974.9851504467465,
+            10.409600000000001
+          ],
+          "az": 3.1011,
+          "midpoint": false,
+          "seconds": 0.0991,
+          "context": [],
+          "error": 0.0049,
+          "degrees": 0.0148,
+          "correct": true
+        },
+        {
+          "mode": "extended",
+          "accepted": true,
+          "eye": [
+            -2768.128659760002,
+            974.9851504467465,
+            10.409600000000001
+          ],
+          "az": 3.1011,
+          "midpoint": false,
+          "seconds": 0.1326,
+          "context": [
+            {
+              "high": 0.4617,
+              "low": 0.4066,
+              "support": [
+                7645,
+                39170
+              ],
+              "confirmed": true
+            }
+          ],
+          "error": 0.0049,
+          "degrees": 0.0148,
+          "correct": true
+        },
+        {
+          "mode": "side",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2787,
+          "context": []
+        },
+        {
+          "mode": "behind",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2716,
+          "context": []
+        }
+      ]
+    },
+    {
+      "name": "delivery-aj",
+      "frame": "179f5ba657ee006232e1c48278eb991e985bd56a018633bb1f7c50ad6d3ffba5",
+      "rows": [
+        {
+          "mode": "baseline",
+          "accepted": true,
+          "eye": [
+            -2900.191320352034,
+            2606.751702874864,
+            10.080699999999998
+          ],
+          "az": 1.4644,
+          "midpoint": false,
+          "seconds": 0.0971,
+          "context": [],
+          "error": 0.0005,
+          "degrees": 0.0505,
+          "correct": true
+        },
+        {
+          "mode": "extended",
+          "accepted": true,
+          "eye": [
+            -2900.191320352034,
+            2606.751702874864,
+            10.080699999999998
+          ],
+          "az": 1.4644,
+          "midpoint": false,
+          "seconds": 0.1241,
+          "context": [
+            {
+              "high": 0.6618,
+              "low": 0.4273,
+              "support": [
+                26024,
+                33580
+              ],
+              "confirmed": true
+            }
+          ],
+          "error": 0.0005,
+          "degrees": 0.0505,
+          "correct": true
+        },
+        {
+          "mode": "side",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.3275,
+          "context": []
+        },
+        {
+          "mode": "behind",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2756,
+          "context": []
+        }
+      ]
+    },
+    {
+      "name": "delivery-al",
+      "frame": "21a95acd6e2031cbab9cb45806e2b9ac5143f0ad033e2b18f784a62778f9549b",
+      "rows": [
+        {
+          "mode": "baseline",
+          "accepted": true,
+          "eye": [
+            -2518.951779168923,
+            1639.0417355267825,
+            10.414399999999999
+          ],
+          "az": -0.1056,
+          "midpoint": false,
+          "seconds": 0.1498,
+          "context": [],
+          "error": 0.0044,
+          "degrees": 0.0175,
+          "correct": true
+        },
+        {
+          "mode": "extended",
+          "accepted": true,
+          "eye": [
+            -2518.951779168923,
+            1639.0417355267825,
+            10.414399999999999
+          ],
+          "az": -0.1056,
+          "midpoint": false,
+          "seconds": 0.2066,
+          "context": [
+            {
+              "high": 0.5406,
+              "low": 0.5197,
+              "support": [
+                32330,
+                37053
+              ],
+              "confirmed": true
+            }
+          ],
+          "error": 0.0044,
+          "degrees": 0.0175,
+          "correct": true
+        },
+        {
+          "mode": "side",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.4344,
+          "context": []
+        },
+        {
+          "mode": "behind",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.7176,
+          "context": [
+            {
+              "high": 0.0375,
+              "low": 0.4347,
+              "support": [
+                30824,
+                37440
+              ],
+              "confirmed": false
+            },
+            {
+              "high": 0.0375,
+              "low": 0.4347,
+              "support": [
+                30824,
+                37440
+              ],
+              "confirmed": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "delivery-am",
+      "frame": "78fbca5a61c72b5eb15255f243e131e627a2da18c5830c29e09b122420058792",
+      "rows": [
+        {
+          "mode": "baseline",
+          "accepted": true,
+          "eye": [
+            -2518.5418090451276,
+            1638.8874496991068,
+            10.417
+          ],
+          "az": -0.1108,
+          "midpoint": false,
+          "seconds": 0.1565,
+          "context": [],
+          "error": 0.0018,
+          "degrees": 0.0328,
+          "correct": true
+        },
+        {
+          "mode": "extended",
+          "accepted": true,
+          "eye": [
+            -2518.5418090451276,
+            1638.8874496991068,
+            10.417
+          ],
+          "az": -0.1108,
+          "midpoint": false,
+          "seconds": 0.2219,
+          "context": [
+            {
+              "high": 0.523,
+              "low": 0.5296,
+              "support": [
+                32076,
+                37009
+              ],
+              "confirmed": true
+            }
+          ],
+          "error": 0.0018,
+          "degrees": 0.0328,
+          "correct": true
+        },
+        {
+          "mode": "side",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.4785,
+          "context": []
+        },
+        {
+          "mode": "behind",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.6712,
+          "context": []
+        }
+      ]
+    },
+    {
+      "name": "delivery-c",
+      "frame": "abe449bf5a673d1416c109a3825769dcca157ea16fd399fee8993af3b96b7a35",
+      "rows": [
+        {
+          "mode": "baseline",
+          "accepted": true,
+          "eye": [
+            -2132.6388489106703,
+            2870.0235507091156,
+            19.2374
+          ],
+          "az": 0.2069,
+          "midpoint": false,
+          "seconds": 0.097,
+          "context": [],
+          "error": 0.0042,
+          "degrees": 0.0222,
+          "correct": true
+        },
+        {
+          "mode": "extended",
+          "accepted": true,
+          "eye": [
+            -2132.6388489106703,
+            2870.0235507091156,
+            19.2374
+          ],
+          "az": 0.2069,
+          "midpoint": false,
+          "seconds": 0.1334,
+          "context": [
+            {
+              "high": 0.5478,
+              "low": 0.4858,
+              "support": [
+                9928,
+                36161
+              ],
+              "confirmed": true
+            }
+          ],
+          "error": 0.0042,
+          "degrees": 0.0222,
+          "correct": true
+        },
+        {
+          "mode": "side",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2627,
+          "context": []
+        },
+        {
+          "mode": "behind",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.3208,
+          "context": []
+        }
+      ]
+    },
+    {
+      "name": "delivery-i",
+      "frame": "a5120211f121e821c67c7ffa2a24230aa311d64b055bbc72b5bc265542da02d9",
+      "rows": [
+        {
+          "mode": "baseline",
+          "accepted": true,
+          "eye": [
+            -2204.802210107933,
+            2878.568464678717,
+            19.221999999999998
+          ],
+          "az": -3.0942,
+          "midpoint": false,
+          "seconds": 0.089,
+          "context": [],
+          "error": 0.0029,
+          "degrees": 0.0392,
+          "correct": true
+        },
+        {
+          "mode": "extended",
+          "accepted": true,
+          "eye": [
+            -2204.802210107933,
+            2878.568464678717,
+            19.221999999999998
+          ],
+          "az": -3.0942,
+          "midpoint": false,
+          "seconds": 0.1288,
+          "context": [
+            {
+              "high": 0.5055,
+              "low": 0.4625,
+              "support": [
+                13606,
+                34949
+              ],
+              "confirmed": true
+            }
+          ],
+          "error": 0.0029,
+          "degrees": 0.0392,
+          "correct": true
+        },
+        {
+          "mode": "side",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.3005,
+          "context": []
+        },
+        {
+          "mode": "behind",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2718,
+          "context": []
+        }
+      ]
+    },
+    {
+      "name": "delivery-l",
+      "frame": "656897481907be6e9613c7a45c17715282d2896918909f372e119a464267db58",
+      "rows": [
+        {
+          "mode": "baseline",
+          "accepted": true,
+          "eye": [
+            -2205.293587726192,
+            2878.486948295535,
+            19.2191
+          ],
+          "az": -3.1171,
+          "midpoint": false,
+          "seconds": 0.0927,
+          "context": [],
+          "error": 0.0018,
+          "degrees": 0.0266,
+          "correct": true
+        },
+        {
+          "mode": "extended",
+          "accepted": true,
+          "eye": [
+            -2205.293587726192,
+            2878.486948295535,
+            19.2191
+          ],
+          "az": -3.1171,
+          "midpoint": false,
+          "seconds": 0.1238,
+          "context": [
+            {
+              "high": 0.5014,
+              "low": 0.4513,
+              "support": [
+                12816,
+                34998
+              ],
+              "confirmed": true
+            }
+          ],
+          "error": 0.0018,
+          "degrees": 0.0266,
+          "correct": true
+        },
+        {
+          "mode": "side",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2628,
+          "context": []
+        },
+        {
+          "mode": "behind",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2712,
+          "context": []
+        }
+      ]
+    },
+    {
+      "name": "delivery-northday",
+      "frame": "af1693cd30f3ad0530d8a401cff4108057b59c7726dee61d38d8d6014491d4b9",
+      "rows": [
+        {
+          "mode": "baseline",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.1283,
+          "context": []
+        },
+        {
+          "mode": "extended",
+          "accepted": true,
+          "eye": [
+            -2928.2138065168956,
+            1343.6219218766407,
+            10.409400000000002
+          ],
+          "az": -1.6393,
+          "midpoint": true,
+          "seconds": 0.2334,
+          "context": [
+            {
+              "high": 0.3825,
+              "low": 0.4874,
+              "support": [
+                2922,
+                36080
+              ],
+              "confirmed": true
+            }
+          ],
+          "error": 0.0027,
+          "degrees": 0.0762,
+          "correct": true
+        },
+        {
+          "mode": "side",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2337,
+          "context": []
+        },
+        {
+          "mode": "behind",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2206,
+          "context": []
+        }
+      ]
+    },
+    {
+      "name": "delivery-o",
+      "frame": "71ba51c9b194ae587696747a43bfd3e9048cd9cc7691f0cccb6c39d1de1de9ef",
+      "rows": [
+        {
+          "mode": "baseline",
+          "accepted": true,
+          "eye": [
+            -2205.102553417853,
+            2878.5312385549605,
+            19.221200000000003
+          ],
+          "az": -3.0729,
+          "midpoint": false,
+          "seconds": 0.0885,
+          "context": [],
+          "error": 0.0049,
+          "degrees": 0.0246,
+          "correct": true
+        },
+        {
+          "mode": "extended",
+          "accepted": true,
+          "eye": [
+            -2205.102553417853,
+            2878.5312385549605,
+            19.221200000000003
+          ],
+          "az": -3.0729,
+          "midpoint": false,
+          "seconds": 0.121,
+          "context": [
+            {
+              "high": 0.5286,
+              "low": 0.4678,
+              "support": [
+                14326,
+                35006
+              ],
+              "confirmed": true
+            }
+          ],
+          "error": 0.0049,
+          "degrees": 0.0246,
+          "correct": true
+        },
+        {
+          "mode": "side",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2976,
+          "context": []
+        },
+        {
+          "mode": "behind",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2963,
+          "context": []
+        }
+      ]
+    },
+    {
+      "name": "delivery-p",
+      "frame": "da3a81526777f20c3f6f2562cfab4854a3f3a509c9755f98de4fc9af437c7936",
+      "rows": [
+        {
+          "mode": "baseline",
+          "accepted": true,
+          "eye": [
+            -2132.8033589432966,
+            2869.9086575652696,
+            19.239700000000003
+          ],
+          "az": 0.1542,
+          "midpoint": false,
+          "seconds": 0.0959,
+          "context": [],
+          "error": 0.0035,
+          "degrees": 0.032,
+          "correct": true
+        },
+        {
+          "mode": "extended",
+          "accepted": true,
+          "eye": [
+            -2132.8033589432966,
+            2869.9086575652696,
+            19.239700000000003
+          ],
+          "az": 0.1542,
+          "midpoint": false,
+          "seconds": 0.1303,
+          "context": [
+            {
+              "high": 0.491,
+              "low": 0.4739,
+              "support": [
+                11822,
+                35839
+              ],
+              "confirmed": true
+            }
+          ],
+          "error": 0.0035,
+          "degrees": 0.032,
+          "correct": true
+        },
+        {
+          "mode": "side",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2618,
+          "context": []
+        },
+        {
+          "mode": "behind",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.278,
+          "context": []
+        }
+      ]
+    },
+    {
+      "name": "delivery-w",
+      "frame": "8e462f9b8f484cc72bc585e6d79300e8cddb4012c1a6c0fbf9c10e6ecb5216a7",
+      "rows": [
+        {
+          "mode": "baseline",
+          "accepted": true,
+          "eye": [
+            -2318.959195462263,
+            1752.2202907842916,
+            10.4048
+          ],
+          "az": -1.0917,
+          "midpoint": false,
+          "seconds": 0.0926,
+          "context": [],
+          "error": 0.0053,
+          "degrees": 0.0206,
+          "correct": true
+        },
+        {
+          "mode": "extended",
+          "accepted": true,
+          "eye": [
+            -2318.959195462263,
+            1752.2202907842916,
+            10.4048
+          ],
+          "az": -1.0917,
+          "midpoint": false,
+          "seconds": 0.1454,
+          "context": [
+            {
+              "high": 0.6279,
+              "low": 0.5181,
+              "support": [
+                6239,
+                37978
+              ],
+              "confirmed": true
+            }
+          ],
+          "error": 0.0053,
+          "degrees": 0.0206,
+          "correct": true
+        },
+        {
+          "mode": "side",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.3115,
+          "context": []
+        },
+        {
+          "mode": "behind",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.3548,
+          "context": []
+        }
+      ]
+    },
+    {
+      "name": "delivery-x",
+      "frame": "0f265b7c86fff6b213d46b7acb123886075f14a6a296dd63a61fc5d3b11a04fe",
+      "rows": [
+        {
+          "mode": "baseline",
+          "accepted": true,
+          "eye": [
+            -2318.9274739165057,
+            1751.9799638159948,
+            10.4062
+          ],
+          "az": -0.8332,
+          "midpoint": false,
+          "seconds": 0.0903,
+          "context": [],
+          "error": 0.0047,
+          "degrees": 0.0849,
+          "correct": true
+        },
+        {
+          "mode": "extended",
+          "accepted": true,
+          "eye": [
+            -2318.9274739165057,
+            1751.9799638159948,
+            10.4062
+          ],
+          "az": -0.8332,
+          "midpoint": false,
+          "seconds": 0.1234,
+          "context": [
+            {
+              "high": 0.6589,
+              "low": 0.4541,
+              "support": [
+                5306,
+                38558
+              ],
+              "confirmed": true
+            }
+          ],
+          "error": 0.0047,
+          "degrees": 0.0849,
+          "correct": true
+        },
+        {
+          "mode": "side",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2593,
+          "context": []
+        },
+        {
+          "mode": "behind",
+          "accepted": false,
+          "eye": null,
+          "az": null,
+          "midpoint": false,
+          "seconds": 0.2543,
+          "context": []
+        }
+      ]
+    }
+  ],
+  "limits": "16 offline stills, including the development case. Two deliberately inconsistent rider positions per still. A new motion command requires an additional live observation for the new midpoint."
+}
