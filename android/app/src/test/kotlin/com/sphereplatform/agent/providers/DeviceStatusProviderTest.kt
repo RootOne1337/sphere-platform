@@ -70,6 +70,15 @@ class DeviceStatusProviderTest {
         assertEquals(80, level2)
     }
 
+    @Test fun zeroScaleDoesNotBreakTheHeartbeat() {
+        every { context.registerReceiver(null, any()) } returns mockk<Intent> {
+            every { getIntExtra(BatteryManager.EXTRA_LEVEL, -1) } returns 0
+            every { getIntExtra(BatteryManager.EXTRA_SCALE, -1) } returns 0
+        }
+
+        assertEquals(-1, provider.getBatteryLevel())
+    }
+
     @Test
     fun `getBatteryLevel при scale = -1 → -1`() {
         val intent = mockk<Intent> {
@@ -86,7 +95,7 @@ class DeviceStatusProviderTest {
     @Test
     fun `getRamUsageMb вычисляет total - available`() {
         val am = mockk<ActivityManager>()
-        every { context.getSystemService(ActivityManager::class.java) } returns am
+        every { context.getSystemService(Context.ACTIVITY_SERVICE) } returns am
         every { am.getMemoryInfo(any()) } answers {
             val memInfo = firstArg<ActivityManager.MemoryInfo>()
             memInfo.totalMem = 4L * 1024 * 1024 * 1024  // 4 GB
@@ -102,7 +111,7 @@ class DeviceStatusProviderTest {
     @Test
     fun `isScreenOn делегирует в PowerManager`() {
         val pm = mockk<PowerManager>()
-        every { context.getSystemService(PowerManager::class.java) } returns pm
+        every { context.getSystemService(Context.POWER_SERVICE) } returns pm
         every { pm.isInteractive } returns true
 
         assertTrue(provider.isScreenOn())
@@ -111,7 +120,7 @@ class DeviceStatusProviderTest {
     @Test
     fun `isScreenOn false когда экран выключен`() {
         val pm = mockk<PowerManager>()
-        every { context.getSystemService(PowerManager::class.java) } returns pm
+        every { context.getSystemService(Context.POWER_SERVICE) } returns pm
         every { pm.isInteractive } returns false
 
         assertFalse(provider.isScreenOn())

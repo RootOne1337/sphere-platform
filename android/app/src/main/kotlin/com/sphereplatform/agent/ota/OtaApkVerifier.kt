@@ -29,7 +29,8 @@ class OtaApkVerifier(private val context: Context) {
         if (version(candidate) != payload.version_code.toLong()
             || candidate.versionName != payload.version) reject("ota_version_mismatch")
         val application = candidate.applicationInfo ?: reject("ota_archive_unreadable")
-        if (application.minSdkVersion > Build.VERSION.SDK_INT) reject("ota_sdk_unsupported")
+        // On API 21–23 the package installer is the SDK compatibility authority.
+        if (Build.VERSION.SDK_INT >= 24 && application.minSdkVersion > Build.VERSION.SDK_INT) reject("ota_sdk_unsupported")
         @Suppress("DEPRECATION")
         val installed = try {
             manager.getPackageInfo(context.packageName, flags)

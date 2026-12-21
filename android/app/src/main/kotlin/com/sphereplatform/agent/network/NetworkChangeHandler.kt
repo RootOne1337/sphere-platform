@@ -30,9 +30,7 @@ class NetworkChangeHandler @Inject constructor(
 
     fun register() {
         if (registered) return
-        registered = true
-
-        val connectivityManager = context.getSystemService(ConnectivityManager::class.java)
+        val connectivityManager = androidx.core.content.ContextCompat.getSystemService(context, ConnectivityManager::class.java) ?: return
         val request = NetworkRequest.Builder()
             .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
             .build()
@@ -51,8 +49,14 @@ class NetworkChangeHandler @Inject constructor(
                 // WebSocket получит onFailure/onClosed автоматически от OkHttp
             }
         }
-        networkCallback = callback
-        connectivityManager.registerNetworkCallback(request, callback)
+        try {
+            connectivityManager.registerNetworkCallback(request, callback)
+            networkCallback = callback
+            registered = true
+        } catch (e: RuntimeException) {
+            // OEM callback quota may be exhausted. The socket already retries on its own.
+            Timber.w("Network callbacks unavailable (%s)", e.javaClass.simpleName)
+        }
     }
 
     /**
@@ -62,8 +66,8 @@ class NetworkChangeHandler @Inject constructor(
     fun unregister() {
         if (!registered) return
         try {
-            val connectivityManager = context.getSystemService(ConnectivityManager::class.java)
-            networkCallback?.let { connectivityManager.unregisterNetworkCallback(it) }
+            val connectivityManager = androidx.core.content.ContextCompat.getSystemService(context, ConnectivityManager::class.java)
+            networkCallback?.let { connectivityManager?.unregisterNetworkCallback(it) }
         } catch (e: Exception) {
             Timber.w(e, "NetworkChangeHandler: unregister failed")
         } finally {

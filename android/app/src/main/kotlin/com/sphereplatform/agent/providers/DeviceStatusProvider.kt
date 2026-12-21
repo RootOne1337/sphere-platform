@@ -35,7 +35,7 @@ class DeviceStatusProvider @Inject constructor(
         val intent = context.registerReceiver(null, filter) ?: return cachedBattery.also { batteryExpireAt = now + 30_000L }
         val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
         val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
-        cachedBattery = if (level == -1 || scale == -1) -1 else (level * 100 / scale)
+        cachedBattery = if (scale <= 0 || level !in 0..scale) -1 else (level * 100L / scale).toInt()
         batteryExpireAt = now + 30_000L
         return cachedBattery
     }
@@ -91,7 +91,7 @@ class DeviceStatusProvider @Inject constructor(
     /** Используемая системная RAM в MiB (через ActivityManager.MemoryInfo). */
     fun getRamUsageMb(): Long {
         return try {
-            val am = context.getSystemService(ActivityManager::class.java)
+            val am = androidx.core.content.ContextCompat.getSystemService(context, ActivityManager::class.java) ?: return 0L
             val memInfo = ActivityManager.MemoryInfo()
             am.getMemoryInfo(memInfo)
             (memInfo.totalMem - memInfo.availMem) / (1024 * 1024)
@@ -102,7 +102,7 @@ class DeviceStatusProvider @Inject constructor(
 
     /** Экран включён? */
     fun isScreenOn(): Boolean {
-        val pm = context.getSystemService(PowerManager::class.java)
+        val pm = androidx.core.content.ContextCompat.getSystemService(context, PowerManager::class.java) ?: return false
         return pm.isInteractive
     }
 

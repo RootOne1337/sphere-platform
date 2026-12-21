@@ -1,5 +1,7 @@
 package com.sphereplatform.agent.ota
 
+import com.sphereplatform.agent.compat.awaitExit
+import com.sphereplatform.agent.compat.terminate
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -262,9 +264,9 @@ class OtaUpdateService @Inject constructor(
             )
             // FIX C1: Таймаут 120с — pm install может быть долгим на слабых эмуляторах,
             // но бесконечное ожидание недопустимо (su может зависнуть)
-            val finished = process.waitFor(120, TimeUnit.SECONDS)
+            val finished = process.awaitExit(120, TimeUnit.SECONDS)
             if (!finished) {
-                process.destroyForcibly()
+                process.terminate()
                 Timber.e("OTA: root install timed out after 120s")
                 return false
             }
