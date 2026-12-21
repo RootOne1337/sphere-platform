@@ -1,0 +1,61 @@
+{
+  "tag": "night-lamp",
+  "source": "delivery-midnight",
+  "start": 164,
+  "planned": 147.9788,
+  "reason": "repeated loss",
+  "seated": true,
+  "metres": 51.7223,
+  "end": 93.6311,
+  "furthest": 52.1783,
+  "crossTrack": {
+    "min": 0.0,
+    "p50": 0.0772,
+    "p90": 0.4659,
+    "p95": 0.7627,
+    "p99": 0.9335,
+    "max": 0.971
+  },
+  "hour": 23,
+  "weather": 8,
+  "visual": {
+    "valid": 127,
+    "samples": 141,
+    "error": {
+      "min": 0.0004,
+      "p50": 0.0315,
+      "p90": 0.2671,
+      "p95": 0.3406,
+      "p99": 0.5395,
+      "max": 0.6786
+    },
+    "heading": {
+      "min": 0.0006,
+      "p50": 0.0789,
+      "p90": 1.6013,
+      "p95": 2.5628,
+      "p99": 3.5909,
+      "max": 3.7095
+    },
+    "longestMiss": 5,
+    "gaps": {
+      "min": 0.0167,
+      "p50": 0.0834,
+      "p90": 0.1173,
+      "p95": 0.1335,
+      "p99": 0.2799,
+      "max": 2.8161
+    },
+    "processing": {
+      "min": 0.0214,
+      "p50": 0.0298,
+      "p90": 0.0863,
+      "p95": 0.1066,
+      "p99": 0.1198,
+      "max": 0.1263
+    }
+  },
+  "strips": 15,
+  "recoveries": 1,
+  "scope": "Known parking site, timed keys and camera only. No global localization, mounting or dismounting credit."
+}

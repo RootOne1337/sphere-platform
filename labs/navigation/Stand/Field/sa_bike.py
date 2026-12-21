@@ -35,6 +35,7 @@ class Rider:
         self.scene=scene;self.eye=np.array(eye,dtype=float);self.yaw=yaw
         self.pitch=TILT;self.speed=0.;self.rot=0.;self.prev=None;self.time=None
         self.ground_frame=None
+        self.light_frame=None
         self.prefer_wide=False
         self.slope=0.
         self.strips=getattr(self,'strips',None)
@@ -53,10 +54,18 @@ class Rider:
         self.delta+=tick*(self.speed+before)*.5
         drive=1 if 'a'in keys else -1 if 'd'in keys else 0
         movement=None
+        lamp=None
         if periphery is not None:
             frame,field=periphery
             current=expose(cv2.resize(gray(frame),(480,270),interpolation=cv2.INTER_AREA)[:180])
-            movement=rotation_delta(self.raw,current,field)
+            if hasattr(self.strips,'lights') and self.strips.dark(frame):
+                self.light_frame,lamp=self.strips.lights(self.light_frame,frame,field)
+            else:self.light_frame=None
+            if lamp and .0<tick<.21 and abs(lamp['radians'])<.062+2.55*tick:
+                movement=lamp['radians']
+            else:
+                lamp=None
+                movement=rotation_delta(self.raw,current,field)
             self.raw=current
         if movement is None and self.prev is not None:movement=angular_motion(self.prev,g)
         self.prev=g
@@ -71,7 +80,7 @@ class Rider:
                 # steps than the wall clock suggests. A proposal must still
                 # pass the usual independent map checks before it can steer.
                 self.delta+=metric['metres']-step
-                movement=metric['radians']
+                if not lamp:movement=metric['radians']
         else:self.ground_frame=None
         self.yaw_step+=movement
         turn=self.yaw_step
@@ -187,6 +196,7 @@ class Rider:
             inliers=r['inliers']if r else 0,ratio=r['ratio']if r else 0,processing=scale(time.perf_counter()-start))
         if measured is not None:self.last['terrainStep']=scale(measured[2]-p[2])
         if metric:self.last['pavementFlow']=metric
+        if lamp:self.last['lights']=lamp
         if r and 'strip' in r:self.last.update(strip=r['strip'])
         if r and 'bend'in r:self.last['bendMatch']=r['bend']
         return bool(best)
