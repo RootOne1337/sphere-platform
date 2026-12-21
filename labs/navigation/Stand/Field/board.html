@@ -8,10 +8,10 @@
 <body>
 <header><div class="wrap bar">
 <a class="brand" href="#top" aria-label="Sphere, наверх"><svg viewBox="0 0 42 42" width="36" height="36" fill="none" aria-hidden="true"><circle cx="21" cy="21" r="18" stroke="currentColor" stroke-width="2"/><path d="M29 10 24 24 10 30l6-14Z" fill="currentColor"/><circle cx="20" cy="20" r="3.3" fill="#0b1318"/></svg>SPHERE <i>/</i> NAV</a>
-<nav><a href="#clips">Записи</a><a href="#paired">Точность</a><a href="#tracks">Траектории</a><a href="#commands">Команды</a><a href="#follow">Android</a><a href="#log">Журнал</a></nav>
+<nav><a href="#clips">Записи</a><a href="#paired">Точность</a><a href="#tracks">Траектории</a><a href="#itinerary">Маршруты</a><a href="#commands">Команды</a><a href="#follow">Android</a><a href="#log">Журнал</a></nav>
 <a href="overview.html" class="legacy">Архив 0.4 ↗</a></div></header>
 <main id="top" class="wrap">
-<div class="intro"><div><div class="kicker"><i></i>Лаборатория навигации &nbsp; / &nbsp; 0.20.0</div><h1>От первого лица</h1></div>
+<div class="intro"><div><div class="kicker"><i></i>Лаборатория навигации &nbsp; / &nbsp; 0.21.0</div><h1>От первого лица</h1></div>
 <p class="subtitle">21 декабря 2026<br>Офлайн-движок и архив Android</p></div>
 <section id="clips" class="viewer">
   <div class="cinema">
@@ -85,6 +85,23 @@
   </div>
 </div>
 <div id="integrity" class="story"></div>
+</section>
+<section id="itinerary" aria-labelledby="itineraryTitle">
+<div class="sectionhead"><div><div class="kicker">Пройденный путь &nbsp; / &nbsp; Данные движка</div><h2 id="itineraryTitle">От команды до финиша</h2></div>
+<a id="routeSource" class="legacy">Протокол ↗</a></div>
+<div class="routePicks" id="routePicks" aria-label="Выберите попытку"></div>
+<div class="numbers" id="routeCounts"></div>
+<div class="panel streetCompare routeCompare">
+ <div>
+  <div class="routeFrame"><svg id="routeTrace" viewBox="0 0 640 352" role="img" aria-label="Схема маршрута"></svg></div>
+  <div class="streetNames routeKey"><span>Пройдено</span><span>Цель впереди</span><span>План</span></div>
+ </div>
+ <aside aria-live="polite">
+  <div class="kicker" id="routeMode"></div><h3 id="routeResult"></h3>
+  <div id="routeSteps"></div><p id="routeNote" class="fine"></p>
+ </aside>
+</div>
+<p class="fine" id="routeChoice"></p>
 </section>
 <section id="commands" aria-labelledby="cmdTitle">
 <div class="sectionhead"><div><div class="kicker">С чистого старта &nbsp; / &nbsp; Без движения</div><h2 id="cmdTitle">От обзора до готового пути</h2></div>
@@ -274,7 +291,7 @@
 <a href="../records/NAV-20261220-008-weather.md"><b>08 &nbsp; Сравнение света</b><span>Три места, погода, экспозиция и подтверждённые расхождения ↗</span></a>
 <a href="../results/summary-field.json"><b>Сводка и контрольные суммы</b><span>Маршруты и исходные видео · JSON ↗</span></a>
 </div></section>
-<footer><span>SPHERE &nbsp; / &nbsp; NAV &nbsp; · &nbsp; 0.20.0</span><a href="#top">Наверх ↑</a></footer>
+<footer><span>SPHERE &nbsp; / &nbsp; NAV &nbsp; · &nbsp; 0.21.0</span><a href="#top">Наверх ↑</a></footer>
 </main>
 <script>const report=/*SNAPSHOT*/;
 /*APP*/</script></body></html>

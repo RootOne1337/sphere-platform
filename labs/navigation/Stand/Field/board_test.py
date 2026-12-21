@@ -63,6 +63,20 @@ def test(preview=False):
                             media.evaluate('(v,t)=>v.currentTime=t',moment)
                             page.wait_for_function('t=>{const v=document.querySelector("#film");return !v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-t)<.1}',arg=moment)
             assert page.locator('#pairedPlace button').count()==24
+            from Field.sa_itinerary import summaries
+            actual=summaries()['rows']
+            routes=page.locator('#routePicks button')
+            assert routes.count()==len(actual)>=7
+            for b,row in zip(routes.all(),actual,strict=True):
+                b.click()
+                assert b.get_attribute('aria-pressed')=='true'
+                assert page.locator('#routeSource').get_attribute('href').endswith('summary-sa-'+row['name']+'.json')
+                assert page.locator('#routeTrace polyline').count()==2
+                assert page.locator('#routeTrace circle[fill="none"]').count()==int(not row['arrived'])
+                assert ('Достигнута цель' in page.locator('#routeResult').inner_text())==row['arrived']
+                assert not any(word in page.locator('#itinerary').inner_text()for word in ('undefined','NaN','null'))
+            routes.first.click()
+            if preview:page.locator('#itinerary').screenshot(path=str(CACHE/'board-itinerary.jpg'),quality=92)
             commands=read(RESULTS/'summary-sa-series-coverage-first.json')['rows']
             buttons=page.locator('#cmdList button')
             assert len(commands)==buttons.count()==16
@@ -80,7 +94,8 @@ def test(preview=False):
             buttons.first.click()
             if preview:page.locator('#commands').screenshot(path=str(CACHE/'board-commands.jpg'),quality=92)
             groups=[read(RESULTS/f'summary-sa-paired-{tag}.json')for tag in
-                    ('mt-pair-1','fast-dev-c','real96-a','adapt-old-a','adapt-new-a','lean-new-a','single-range-a','single-factor-a','single-season-a')
+                    ('mt-pair-1','fast-dev-c','real96-a','adapt-old-a','adapt-new-a','lean-new-a','single-range-a','visible-range-a',
+                     'single-factor-a','visible-factor-a','single-season-a','visible-season-a')
                     if (RESULTS/f'summary-sa-paired-{tag}.json').exists()]
             series=groups[-1]
             assert str(series['first']['onTime'])+' / 96' in page.locator('#pairMain').inner_text()
@@ -106,7 +121,7 @@ def test(preview=False):
                 assert str(expected)+' / 96'in page.locator('#pairMain').inner_text()
                 assert page.locator('#lightStrip i').count()==96
                 assert 'undefined' not in page.locator('#paired').inner_text()
-                assert page.locator('#repeatNote').is_visible()==(num in (1,3,5))
+                assert page.locator('#repeatNote').is_visible()==(num in (1,3,5)or trial['version'].startswith('visible-'))
                 assert page.locator('#lightStrip b').all_inner_texts()==[
                     str(slot['first']['onTime'])+' / 24'for slot in trial['exposures']]
                 assert page.locator('#pairedPlace button').count()==24

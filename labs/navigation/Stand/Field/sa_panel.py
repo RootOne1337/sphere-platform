@@ -220,8 +220,11 @@ def panel():
              ('adapt-new-a','3 · Новые места','Первая проверка в незнакомых местах',False),
              ('lean-new-a','3 · Один индекс','После разбора ошибок на тех же кадрах. Основные буферы на видеокарте занимают 7,14 ГБ',True),
              ('single-range-a','4 · На дороге','Новые места. Добавлены старты на дорогах. Четыре сочетания времени и погоды',False),
+             ('visible-range-a','4 · Повтор','Те же снимки дороги с новым учётом освещения и направления границ',True),
              ('single-factor-a','5 · Свет и туман','В новых местах проверены два времени суток с туманом и без него',False),
-             ('single-season-a','6 · Другие условия','Ещё 24 места с четырьмя новыми сочетаниями времени и погоды',False)]
+             ('visible-factor-a','5 · Повтор','На тех же кадрах проверяем влияние новой обработки видимости',True),
+             ('single-season-a','6 · Другие условия','Ещё 24 места с четырьмя новыми сочетаниями времени и погоды',False),
+             ('visible-season-a','6 · Повтор','Новая обработка тех же снимков. Повторные съёмки исключены из числа удачных стартов',True)]
     metrics['paired']=[]
     for version,title,subtitle,known in studies:
         if not (RESULTS/f'summary-sa-paired-{version}.json').exists():continue
@@ -230,6 +233,8 @@ def panel():
     metrics['follow']=following()
     metrics['streets']=streets()
     metrics['commands']=command_series()
+    from Field.sa_itinerary import summaries
+    metrics['itineraries']=summaries()
     return runs,metrics
 
 def districts():

@@ -759,3 +759,77 @@ function showCommands(){
   segment('cmdList',select);select('0')
 }
 showCommands();
+function showItinerary(){
+  const {rows,choices,planned,within}=report.metrics.itineraries;
+  const seconds=t=>t==null?'—':num(t,2)+' с', metres=t=>num(t,t>100?0:1)+' м';
+  const panel=$('routeTrace');
+  function add(tag,attrs){
+    const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [k,v]of Object.entries(attrs))node.setAttribute(k,v);
+    panel.appendChild(node);
+    return node
+  }
+  function diagram(row){
+    panel.replaceChildren();
+    panel.setAttribute('aria-label',row.title+'. Достигнуто целей '+row.count+' из '+row.goals.length);
+    const all=[...row.plan,...row.travel,...row.goals];
+    const x=all.map(p=>p[0]),y=all.map(p=>p[1]),a=Math.min(...x),b=Math.max(...x),c=Math.min(...y),d=Math.max(...y);
+    const k=Math.min(546/Math.max(b-a,.1),264/Math.max(d-c,.1));
+    const pt=([x,y])=>[320+(x-.5*(a+b))*k,173-(y-.5*(c+d))*k];
+    const line=(arr,stroke,width)=>add('polyline',{points:arr.map(p=>pt(p).map(v=>v.toFixed(1)).join(',')).join(' '),
+        stroke,fill:'none','stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round'});
+    line(row.plan,'#668094',8);line(row.travel,tint.right,4);
+    const [sx,sy]=pt(row.travel[0]);
+    add('circle',{cx:sx,cy:sy,r:7,fill:'#fff',stroke:'#0b171c','stroke-width':3});
+    set(add('text',{x:Math.min(554,sx+11),y:sy-13,fill:'#e5edf3','font-size':15,'font-weight':600}),'Старт');
+    const used=[];
+    row.goals.forEach((g,j)=>{
+      const [x,y]=pt(g),color=j<row.count?tint.right:tint.unknown;
+      add('circle',{cx:x,cy:y,r:5,fill:color,stroke:'#101820','stroke-width':2});
+      const places=[[-15,-17],[16,18],[16,-17],[-16,18],[36,0],[-36,0],[0,35],[0,-35]];
+      const [dx,dy]=places.find(([u,v])=>used.every(([p,q])=>Math.hypot(p-x-u,q-y-v)>24))||places[0];
+      const tx=x+dx,ty=y+dy;
+      used.push([tx,ty]);
+      add('line',{x1:x,y1:y,x2:tx,y2:ty,stroke:color,'stroke-width':1});
+      add('circle',{cx:tx,cy:ty,r:12,fill:'#101820',stroke:color,'stroke-width':1.5});
+      set(add('text',{x:tx,y:ty+5,fill:color,'text-anchor':'middle','font-size':15,'font-weight':700}),String(j+1));
+    });
+    if(!row.arrived){
+      const [cx,cy]=pt(row.travel.at(-1));
+      add('circle',{cx,cy,r:10,fill:'none',stroke:'#fe8c84','stroke-width':3});
+    }
+    const length=[.5,1,2,5,10,20,50,100,200,500,1000,2000].filter(v=>v*k<108).at(-1);
+    if(length){
+      add('path',{d:'M22 319v5h'+length*k+'v-5',stroke:'#95acba','stroke-width':2,fill:'none'});
+      set(add('text',{x:22,y:311,fill:'#b2c4cd','font-size':14}),num(length,length<1?1:0)+' м')
+    }
+  }
+  function select(index){
+    highlight('routePicks',index);
+    const v=rows[Number(index)],el=$('routeSteps');
+    diagram(v);
+    $('routeSource').href='../results/summary-sa-'+v.name+'.json';
+    facts($('routeCounts'),[['Позиция',seconds(v.fix)],['Первый шаг',seconds(v.first)],
+        ['Цели с финишем',v.count+' / '+v.goals.length],[v.walk?'Пешком':'На скутере',metres(v.metres)]]);
+    set($('routeMode'),v.walk?'Пешком  /  по тротуару':'Пешком  /  скутер  /  пешком');
+    const failure={'seat unconfirmed':'Посадка не подтверждена','lost camera':'Потеря привязки','approach lost camera':'Потеря привязки на подходе'};
+    set($('routeResult'),v.arrived?'Достигнута цель':failure[v.reason]||'Движение прервано');
+    $('routeResult').style.color=v.arrived?tint.right:tint.unknown;
+    el.replaceChildren();
+    function item(label,value){const part=make('div',el);make('span',part,label);make('b',part,value)}
+    item(v.walk?'Длина плана':'Длина поездки по плану',metres(v.planned));
+    if(!v.walk)item('Пешком до и после',metres(v.approach)+' / '+(v.tail==null?'—':metres(v.tail)));
+    item('Время движения с паузами',time(v.duration));
+    if(v.samples)item(v.walk?'Подтверждения на ходу':'Подтверждения в седле',num(v.good)+' / '+num(v.samples));
+    if(v.p95!=null)item('Ошибка позиции, P95',num(v.p95,2)+' м');
+    if(v.finish!=null)item('До цели при остановке',num(v.finish,2)+' м');
+    let note=v.arrived?'Все точки подтверждены по журналу движка.':'Красный круг отмечает остановку. Оставшаяся часть плана в результат не засчитана.';
+    if(v.walk&&!v.strict)note+=' Проверка тротуара не пройдена. Справа '+num(v.right,2)+' м другого покрытия. Пересечений по краям и центру '+v.blocked.join(' / ')+' (слева, центр, справа).';
+    set($('routeNote'),note)
+  }
+  for(const [i,v]of rows.entries()){const b=make('button',$('routePicks'),v.title);b.value=String(i)}
+  segment('routePicks',select);select('0');
+  const foot=choices.find(v=>v.mode==='walk'),seat=choices.find(v=>v.mode==='scooter');
+  set($('routeChoice'),'Автовыбор при планировании. Для '+metres(foot.metres)+' выбран пеший путь, для '+num(seat.metres/1000,2)+' км — скутер. Отдельно '+within+' из '+planned+' пеших команд получили план за 10 с. Время дано от первого кадра с загруженной картой. Все поездки выполнены на автономном стенде без трафика.');
+}
+showItinerary();
