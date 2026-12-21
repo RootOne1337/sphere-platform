@@ -46,6 +46,7 @@ def command(page,cam,v,line,name,rows,origin,changes,limit_s):
     started=time.perf_counter();next_image=0.;count=0
     from collections import deque
     recent=deque(maxlen=13)
+    recovery=[]
     turn_until=-math.inf
     loader=None
     if line.total>320 and not hasattr(v.scene,'corridor'):
@@ -63,7 +64,15 @@ def command(page,cam,v,line,name,rows,origin,changes,limit_s):
             keys=[]
             if not ok:
                 driving=0
-                if v.fail>=5:return 'lost camera'
+                if v.fail>=5:
+                    if len(recovery)>=3 or (recovery and s-recovery[-1]<12.):return 'repeated loss'
+                    from Field.sa_recover import relock
+                    log=relock(page,cam,v,line,s,held,origin,changes)
+                    if not log:return 'lost camera'
+                    row['recovered']=log;recovery.append(s)
+                    last=free=time.perf_counter();progress=s;stopped=None
+                    print('restored',log,flush=True)
+                    continue
                 if v.fail>=2 and v.speed>3:keys.append('s')
             else:
                 pos=v.eye-.16*bearing(v.yaw)
@@ -94,7 +103,10 @@ def command(page,cam,v,line,name,rows,origin,changes,limit_s):
                            peak=scale(sharp),near=scale(near),tight=tight,recover=recover,look=scale(look))
                 if d>2.32:return 'off lane'
                 if t-last>3.5 and remain>1.8:return 'no progress'
-                if lag>.25:return 'stale frame'
+                if lag>.25:
+                    buttons(page,[],held,origin,changes)
+                    if lag>.65:return 'stale frame'
+                    continue
                 if remain<1.38 and speed<1.68:
                     if stopped is None:stopped=t
                     if t-stopped>.62:return 'arrived'
