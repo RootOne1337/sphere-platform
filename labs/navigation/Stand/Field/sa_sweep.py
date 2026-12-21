@@ -86,15 +86,17 @@ def relative(frames,stamps):
     ordered=np.sort(headings%math.tau)
     gap=np.max(np.diff(np.r_[ordered,ordered[0]+math.tau]))
     bridged=0
+    missing=[]
     if math.radians(54)<gap<math.radians(125) and len(ids)>=15 and ids[-1]==n-1:
         # Blank sky and untextured walls give no points. Keep the two measured endpoints and
         # interpolate only intermediate exposure times. Flag them separately for verification.
         bridged=n-len(ids)
+        missing=np.setdiff1d(np.arange(n),ids).tolist()
         headings=np.interp(stamps,stamps[ids],headings)
         ids=np.arange(n)
     if (gap>math.radians(54)and not bridged)or np.percentile(errors,80)>.014 or len(b)<len(ids):
         raise ValueError(f'Sweep underconstrained {len(ids)} frames, {len(b)} links, gap {math.degrees(gap):.1f}')
-    report=dict(count=len(ids),bridged=bridged,edges=len(b),coverageGap=scale(math.degrees(gap)),seconds=scale(time.perf_counter()-tic),
+    report=dict(count=len(ids),bridged=bridged,interpolated=missing,edges=len(b),coverageGap=scale(math.degrees(gap)),seconds=scale(time.perf_counter()-tic),
           residualDeg=stats(np.degrees(errors)),firstSource=int(ids[0]),measuredDegrees=np.degrees(headings).round(2).tolist())
     return ids,headings,report
 

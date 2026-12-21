@@ -102,6 +102,18 @@ def raw_sweep(frames,times,profile):
         # The narrower common region still supplies a complete sequence of overlapping views.
         ids,angles,proof=relative([forward(im,profile)for im in frames],times)
         proof.update(method='features',fallback=str(ex))
+        if proof.get('interpolated'):
+            # A wide frame still covers the gap. A guessed bearing, however,
+            # must never count as a measurement in the pose verifier.
+            keep=~np.isin(ids,proof['interpolated'])
+            if keep.sum()<12 or not keep[0]:raise ValueError('Too few measured bearings')
+            ids=ids[keep];angles=angles[keep]
+            from Field.sa_angular import refine
+            from Field.rings import polar
+            angles,details=refine([frames[i]for i in ids],angles,field,q)
+            proof.update(count=len(ids),measuredDegrees=np.degrees(angles).round(2).tolist(),subpixel=details)
+            _,ok=polar([frames[i]for i in ids],angles,q,384,np.linspace(.232,-.88,32,dtype='f'),320./math.tan(math.radians(.5*field)))
+            if ok.mean()<.975:raise ValueError('Missing angular coverage after excluding interpolated frames')
     f=320./math.tan(math.radians(.5*field))
     # Retain all camera cuts for independent confirmation. Use eight roughly equal
     # directions at the map focal length for the coarse GPU search.
