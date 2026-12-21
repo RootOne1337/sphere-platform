@@ -82,6 +82,11 @@ def search(bank,sw,budget=5.56):
         fast=bank.rank(sw,data,{})
         trial.detail.update(angular=info,denseRank=scale(t-left()))
         stage('metre',fast,6,.090)
+        if not trial.fix and len(fast) and left()>1.70:
+            # A broad colour and edge match can lie several metres away on a
+            # repeating road. Re-test its neighbourhood without using mission data.
+            from Field.sa_district_search import extend
+            stage('districts',extend(scene,sw,fast),4,.078)
         if not trial.fix and left()>1.35:
             # Search a second radius as well. Corridors can have a strong neighbouring
             # peak up to two metres away with the right heading and the wrong phase.
