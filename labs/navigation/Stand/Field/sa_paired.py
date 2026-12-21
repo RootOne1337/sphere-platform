@@ -10,17 +10,17 @@ from contextlib import closing
 from datetime import datetime,timezone
 import re
 
-def survey():
+def survey(*,config=configuration,prefix='pair'):
     groups=[];records=[];problems=set()
     for block in range(4):
-        path=configuration(block)
+        path=config(block)
         packets=path.with_name(path.stem+'-packets.json')
         manifest=read(packets)
         if manifest['plan']!=digest(path)or len(manifest['packets'])!=24:
             raise ValueError('Survey integrity')
         groups.append(dict(source=packets.name,digest=digest(packets)))
         for k,r in enumerate(manifest['packets']):
-            expected=f'pair-{chr(97+block)}-{k:02d}'
+            expected=f'{prefix}-{chr(97+block)}-{k:02d}'
             if r['id']!=expected or digest(NATIVE/(expected+'-ring.npz'))!=r['sha256']:
                 raise ValueError('Unregistered camera packet')
             records.append((expected,r['sha256']))
@@ -52,10 +52,10 @@ def counts(rows):
         totalSeconds=stats([r['combined']for r in rows]),confirmedSeconds=stats([r['combined']for r in right]),
         metres=stats([r['error']for r in right]),degrees=stats([r['degrees']for r in right]))
 
-def analyse(version,trial,problems):
+def analyse(version,trial,problems,*,config=configuration):
     jobs={}
     for i in range(4):
-        for j in read(configuration(i))['plan']:jobs[j['id']]=j
+        for j in read(config(i))['plan']:jobs[j['id']]=j
     if len(jobs)!=96 or set(jobs)!={r['id']for r in trial}or len(trial)!=96:raise ValueError('Unmatched observations')
     codes={p:i for i,p in enumerate(HOURS)}
     conditions={k:[]for k in range(4)}
@@ -93,8 +93,8 @@ def analyse(version,trial,problems):
         density={k:compare(v)for k,v in densities.items()},siteResults=paired,contrasts=contrasts,
         limits='Paired offline captures. The same 24 starting poses recur four times. Compare joint time/weather regimes. First-pass numerator excludes retries and denominator includes all attempts. Warm total includes rotation, frame decoding and search. No in-game deployment claim.')
 
-def evaluate(version,method=search,bank_class=Global,external=None,warm=prime):
-    groups,records,problems=survey()
+def evaluate(version,method=search,bank_class=Global,external=None,warm=prime,*,config=configuration,prefix='pair'):
+    groups,records,problems=survey(config=config,prefix=prefix)
     tag='sa-paired-'+version
     if (RESULTS/f'summary-{tag}.json').exists():raise FileExistsError(tag)
     path,code=seal(version,method,bank_class,groups,records,external)
@@ -113,11 +113,11 @@ def evaluate(version,method=search,bank_class=Global,external=None,warm=prime):
             data['source']=sha
             write(dest,data)
     if any(digest(SOURCE/k)!=v for k,v in code.items()):raise RuntimeError('Source changed during evaluation')
-    if survey()!=(groups,records,problems):raise ValueError('Source changed')
+    if survey(config=config,prefix=prefix)!=(groups,records,problems):raise ValueError('Source changed')
     if not all((NATIVE/f'{k}-{version}.json').exists()for k,_ in records):raise ValueError('Incomplete run')
     # No observation, intended site, environmental label or physical pose is graded before this barrier.
     report=summarize(version,[k for k,_ in records])
-    result=analyse(version,report['trials'],problems)
+    result=analyse(version,report['trials'],problems,config=config)
     result.update(registration=digest(path),startup=duration,completed=datetime.now(timezone.utc).isoformat())
     save(tag,result)
     print('paired',result['first'],result['always'],result['never'],flush=True)
