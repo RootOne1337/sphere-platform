@@ -130,12 +130,16 @@ def plan(nav,surface,graphs,goals,start):
     if any(xy(arc.at(s),point)>1.1 for point,s in zip(request,marks)):raise ValueError('Waypoint changed')
     return arc,marks,dict(time=scale(time.perf_counter()-tic),length=scale(arc.total),read=tiles.hits,new=tiles.loads,marks=marks,support=delay,detours=len(details['repairs']))
 
-def visual_bank(shortlist,optics,points=None,*,metre=False,split=False):
+def visual_bank(shortlist,optics,points=None,*,metre=False,split=False,adaptive=False):
+    if adaptive and not split:raise ValueError('Camera calibration requires the corrected reference')
     if split and not metre:raise ValueError('Material corrections require the metre index')
     if metre:
         if shortlist or optics!=1 or points is not None:raise ValueError('Metre search requires wide optics and no place list')
         from Field.sa_metre_pose import AllWeather,warm
-        bank=AllWeather(split=split)
+        if adaptive:
+            from Field.sa_adaptive import Adaptive
+            bank=Adaptive()
+        else:bank=AllWeather(split=split)
         try:warm(bank)
         except BaseException:
             bank.close()
