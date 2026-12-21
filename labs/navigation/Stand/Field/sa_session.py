@@ -63,7 +63,8 @@ def local_server(profile,overlay=None,bone=False,materials=None):
     if loader.count(marker)!=1:raise RuntimeError('Unknown disk cache switch')
     memory_only=loader.replace(marker,b'store = null;')
     # Optional WebGPU instrumentation runs inside this disposable lab origin only.
-    test_worker=None if not materials else materials+ b'\n'+files['/worker.js'].read_bytes()
+    shader=materials.script() if hasattr(materials,'script')else materials
+    test_worker=None if not shader else shader+b'\n'+files['/worker.js'].read_bytes()
     class Stream(BaseHTTPRequestHandler):
         protocol_version='HTTP/1.1'
         def log_message(self,*a):pass
@@ -73,9 +74,11 @@ def local_server(profile,overlay=None,bone=False,materials=None):
             path=unquote(urlsplit(self.path).path)
             item=files.get(path)
             body=index if path=='/game-index.json'else memory_only if path=='/loader.js'else test_worker if path=='/worker.js'else None
+            if path.startswith('/terrain/') and hasattr(materials,'fetch'):
+                body=materials.fetch(path)
             if item is None and body is None:self.send_error(404);return
             n=len(body)if body is not None else item.stat().st_size
-            mime='application/json' if path=='/game-index.json' else {'.wasm':'application/wasm','.js':'text/javascript','.html':'text/html'}.get(item.suffix,'application/octet-stream')
+            mime='application/octet-stream' if item is None and path.startswith('/terrain/')else 'application/json' if path=='/game-index.json' else {'.wasm':'application/wasm','.js':'text/javascript','.html':'text/html'}.get(item.suffix,'application/octet-stream')
             rng=self.headers.get('Range')
             a,b=0,n-1
             if rng:

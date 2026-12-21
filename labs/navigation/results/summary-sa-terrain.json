@@ -1,0 +1,23 @@
+{
+  "total": 2235,
+  "models": 2057,
+  "matched": 2170,
+  "ambiguous": 65,
+  "unavailable": 0,
+  "masks": 1891,
+  "baseLayers": 32,
+  "metresPerTile": 8.0,
+  "calibrated": false,
+  "manifest": "c73582d5cbdb370a4ed37183b3aff67c3ce0274ceb6dcb177f57bf34fac94b0b",
+  "ide": "3547ecdeab7a0260d7534095394244c09d74de9b43156377fd92170205d0aede",
+  "shader": "6c6b27414a9f415e7f70c8e1461a0c83252120b10dbe36ee0a56af1930d06fed",
+  "anchor": "b031325",
+  "anchorMatches": 1,
+  "method": "Verified source layers sampled in world XY. Original UV only for the mask. Skip ambiguous matches.",
+  "seconds": 0.7152,
+  "checked": 1923,
+  "sizes": {
+    "256": 5,
+    "512": 1918
+  }
+}
