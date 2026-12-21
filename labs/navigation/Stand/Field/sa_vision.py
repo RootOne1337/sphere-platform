@@ -81,7 +81,15 @@ def expose(g):
     hist=np.bincount(a.ravel(),minlength=256).cumsum()
     low,high=np.searchsorted(hist,[a.size*.025,a.size*.975])
     dynamic=high-low
-    if dynamic<9 or dynamic>108:return g
+    if dynamic>108:
+        # Bright sunset behind a nearly black road. Meter the lower third independently.
+        foreground=a[len(a)*2//3:]
+        level=int(np.searchsorted(np.bincount(foreground.ravel(),minlength=256).cumsum(),foreground.size*.78))
+        if level<3 or level>48:return g
+        knee=min(68,max(30,level+9))
+        curve=np.interp(np.arange(256),[0,knee,255],[0,min(138.,4*knee),255])
+        return cv2.LUT(g,curve.astype('u1'))
+    if dynamic<9:return g
     gain=min(4.,118./dynamic)
     table=np.clip((np.arange(256)-low)*gain+26,0,255).astype('u1')
     return cv2.LUT(g,table)
@@ -136,7 +144,7 @@ def cylinder(scene,image,eye,yaw,pitch,span=106):
     return picks
 
 def sensor_gray(image):
-    return cv2.resize(gray(image),(320,180),interpolation=cv2.INTER_AREA)
+    return expose(cv2.resize(gray(image),(320,180),interpolation=cv2.INTER_AREA))
 
 def angular_motion(prev,curr):
     # Angular displacement measured from real images. It is only an initialization for the 3D solve.

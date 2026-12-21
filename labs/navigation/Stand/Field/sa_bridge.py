@@ -40,9 +40,9 @@ def contrast():
         runs.append(dict(id=name,source=digest(im),offset=step,comparison=pairs))
     save('sa-bridge-dark',dict(cases=runs,scope='Two known offsets near the stopped camera. Paired feature count test, not a relocalization trial.'))
 
-def turn():
-    p=read(NATIVE/'bridge-b.json')
-    shot=HOME/'reports/bridge-yaw.png'
+def turn(name='bridge-b',frame='bridge-yaw',label_out='sa-bridge-turn'):
+    p=read(NATIVE/f'{name}.json')
+    shot=HOME/f'reports/{frame}.png'
     last=next(x for x in reversed(p['rows'])if x['accepted'])
     image=cv2.imread(str(shot))
     xyz=np.array(last['pose'][:3]);h,t=last['pose'][3:]
@@ -52,13 +52,14 @@ def turn():
     rows=[]
     for label,im in [('frame',image),('blank',np.full_like(image,24)),('elsewhere',cv2.imread(str(HOME/'reports/bridge-loss.png')))]:
         v=Vision(scene,xyz+.21*bearing(h),h,t)
-        ok=v.after_turn(im,expected,1)
+        sign=next((1 if key=='a'else -1 for ti,key,on in reversed(p['keys'])if key in ('a','d') and ti>last['t']-.62),0)
+        ok=v.after_turn(im,expected,sign)
         rows.append(dict(input=label,accepted=ok,estimated=v.eye.tolist(),angle=v.yaw,diagnostic=v.last))
     stand=p['skeleton'][-1]
     err=scale(xy(rows[0]['estimated'],stand[13:16]))
     rot=scale(math.degrees(abs(angle(rows[0]['angle']-stand[9]))))
     if not rows[0]['accepted'] or err>.12 or rot>.5 or any(row['accepted']for row in rows[1:]):raise ValueError((err,rot,rows))
-    save('sa-bridge-turn',dict(lastApproach=scale(expected),shot=digest(shot),results=rows,metres=err,degrees=rot))
+    save(label_out,dict(lastApproach=scale(expected),shot=digest(shot),results=rows,metres=err,degrees=rot))
     print('turn replay',err,rot,rows[0]['diagnostic'],flush=True)
 
 def run_part(name,source='journey-e',offset=1219.,hour=21,weather=9):
