@@ -9,11 +9,12 @@ from Field.context import agreement
 from Field.finder import accepted_model
 
 class Atlas(LightingMap):
+    profile=ColorMap
     def __init__(self):
         started=time.perf_counter()
         super().__init__()
         self.roof=FastRoof(self.detail)
-        self.map=ColorMap(self.wide.eyes,self.detail.ctx)
+        self.map=self.profile(self.wide.eyes,self.detail.ctx)
         self.warp=Reproject(self.map.color,self.map.depth,self.map.ctx)
         self.deviceBytes+=self.roof.bytes
         self.init=scale(time.perf_counter()-started)
@@ -55,7 +56,8 @@ def broaden(bank,sweep,record,extra,n=140):
     before=time.perf_counter()
     result,delay,samples=bank.map.locate(pts,sweep,return_samples=True)
     candidates=cull(result,130)
-    stages,times=bank.warp.solve(candidates,sweep,extra=True,samples=samples)
+    stages,times=bank.warp.solve(candidates,sweep,extra=True,samples=samples,
+                                beam=getattr(bank,'beam',(112,40,40)))
     rows=stages[-1]
     output=[]
     for row in rows:
@@ -95,6 +97,8 @@ def locate_sweep_3d(bank,sweep,budget=8.,attempts=8,*,early=True):
             trial,area,okay=verify_close(scene,h,sweep)
         else:
             trial,area,okay=prove(scene,h,sweep,allow_sift=(kind!='extra'),floating=True)
+        if not okay and getattr(bank,'additional',None) is not None:
+            okay=bank.additional(scene,trial,area,sweep)
         trial_list.append(dict(initial=asdict(h),test=trial,context=area,accept=okay,load=scale(loaded-t),kind=kind))
         if okay:return dict(eye=trial['eye'],heading=trial['heading'],pitch=trial['pitch']),scene
         return None,None

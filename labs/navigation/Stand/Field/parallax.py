@@ -128,7 +128,7 @@ class Reproject:
         self.kernel=cl.Program(self.ctx,PROGRAM).build(cache_dir=str(CACHE)).optimize
     def copy(self,a):
         return cl.Buffer(self.ctx,cl.mem_flags.READ_ONLY|cl.mem_flags.COPY_HOST_PTR,hostbuf=np.ascontiguousarray(a))
-    def solve(self,proposals,sweep,*,extra=False,observer=None,samples=None):
+    def solve(self,proposals,sweep,*,extra=False,observer=None,samples=None,beam=(112,40,40),stencil=None):
         if not (0<len(proposals)<=2400):raise ValueError('Bad pool')
         start=time.perf_counter()
         used,ids=np.unique(proposals[:,5].astype(int),return_inverse=True)
@@ -147,6 +147,7 @@ class Reproject:
         stages=[];times=[scale(time.perf_counter()-start)]
         phases=[grid(2,.38,1,.165,3,.011),grid(2,.152,2,.073,3,.0045),grid(2,.055,2,.029,2,.0023)]
         if extra:phases.insert(0,grid(1,.96,1,.20,3,.023))
+        if stencil is not None:phases=stencil
         for index,step in enumerate(phases):
             begin=time.perf_counter()
             n=len(step);m=len(proposals)*n
@@ -163,7 +164,7 @@ class Reproject:
             opt=np.arange(len(p))*n+best
             p=p+step[best]
             order=np.argsort(-raw[opt])
-            if index<len(phases)-1:order=order[:(112 if index==0 else 40)]
+            if index<len(phases)-1:order=order[:beam[min(index,len(beam)-1)]]
             ids=ids[order];p=p[order];proposals=proposals[order]
             updated=proposals.copy()
             updated[:,:4]+=p;updated[:,4]=raw[opt[order]]
