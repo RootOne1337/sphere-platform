@@ -75,6 +75,10 @@ def _ride(page,cam,v,line,name,rows,origin,changes,limit_s):
     started=time.perf_counter();next_image=0.;count=0
     from collections import deque
     recent=deque(maxlen=13)
+    pace=None
+    if hasattr(getattr(v,'strips',None),'junction'):
+        from Field.sa_visibility_speed import Pace
+        pace=Pace()
     recovery=[];archive=[]
     turn_until=-math.inf;bend_until=-math.inf
     loader=None
@@ -86,10 +90,15 @@ def _ride(page,cam,v,line,name,rows,origin,changes,limit_s):
             step=time.perf_counter()
             t,im=cam.get();dt=t-origin
             recent.append(im)
-            ok=v.update(im,dt,held,getattr(cam,"observed",None))
+            frame=getattr(cam,"observed",None)
+            if pace is None:ok=v.update(im,dt,held,frame)
+            else:
+                media=getattr(getattr(cam,'raw',None),'pts',None)
+                ok=v.update(im,dt,held,frame,media=media)
             now=time.perf_counter()
             lag=now-t
             row=dict(**v.last,lag=scale(lag));rows.append(row)
+            if pace is not None:pace.observe(row,frame is not None and v.strips.dark(frame[0]),lag)
             keys=[]
             if not ok:
                 driving=0
@@ -152,6 +161,7 @@ def _ride(page,cam,v,line,name,rows,origin,changes,limit_s):
                 # Downhill coast outlasts the level-ground brake fit. Limit speed before
                 # a long run-out leaves the small visual search neighbourhood.
                 if grade<-.028:target=min(target,max(4.5,6.65+26.*grade))
+                if pace is not None:target=pace.request(row,target,near,v.rot)
                 desire=min(target,math.sqrt(max(0.,17.*(remain-.70))))
                 anticipate=e-v.rot*(.25+lag)
                 row.update(s=scale(s),lateral=scale(lateral),course=scale(e),aim=scale(aim),target=scale(desire),

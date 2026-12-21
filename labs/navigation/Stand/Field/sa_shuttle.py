@@ -111,7 +111,7 @@ def loop(tag,source,start,metres,hour=12,weather=1,*,motion=False,evidence=False
     sa_strip_ncc.preload()
     with closing(local(line))as scene,run('range',overlay=setup,observe=obs,bone=True,materials=Ground())as page:
         page.keyboard.press('F8',delay=78);page.wait_for_timeout(720);select_lens(page,1)
-        cam=WideCamera(page,1);cam.get();page.keyboard.press('f',delay=122);page.wait_for_timeout(3400)
+        cam=WideCamera(page,1,sensor=motion);cam.get();page.keyboard.press('f',delay=122);page.wait_for_timeout(3400)
         cam.riding=True;cam.damping=Damp()
         if motion:cam.strips=sa_strip_ncc
         origin=time.perf_counter()

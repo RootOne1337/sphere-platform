@@ -4,6 +4,7 @@ from Field.stereo import partial_scene
 from Field.sa_session import NATIVE
 from Field.sa_inputs import SOURCE_GAME
 from Field.arc import Arc
+from Field.sa_sensor import interval
 
 TILT=math.radians(-10.)
 def predicted(speed,dt,keys):
@@ -36,17 +37,19 @@ class Rider:
         self.pitch=TILT;self.speed=0.;self.rot=0.;self.prev=None;self.time=None
         self.ground_frame=None
         self.light_frame=None
+        self.pts=self.accepted_pts=None
         self.prefer_wide=False
         self.slope=0.
         self.strips=getattr(self,'strips',None)
         self.recent=[]
         self.fail=0;self.tries=0;self.last={};self.delta=0.;self.qtime=None;self.raw=None;self.yaw_step=0.
-    def update(self,im,t,keys,periphery=None):
+    def update(self,im,t,keys,periphery=None,*,media=None):
         start=time.perf_counter()
         g=sensor_gray(im)
         self.tries+=1
-        dt=0. if self.time is None else min(.55,max(0.,t-self.time))
-        tick=0. if self.qtime is None else min(.35,max(0.,t-self.qtime))
+        dt=interval(t,self.time,media,self.accepted_pts,.55)
+        tick=interval(t,self.qtime,media,self.pts,.35)
+        self.pts=media
         self.qtime=t
         before=self.speed
         self.speed=predicted(before,tick,keys)
@@ -197,11 +200,13 @@ class Rider:
             if len(run)>=2:self.slope=limit(float(np.median(run)),-.245,.245)
             elif not run and len(self.recent)<2:self.slope=0.
             self.recent.append((t,x.copy()))
+            self.accepted_pts=media
             self.eye=x;self.yaw=az;self.prev=g;self.pitch=b;self.time=t;self.delta=0.;self.fail=0;self.yaw_step=0.
         else:self.fail+=1;r=None
         self.last=dict(t=scale(t),accepted=bool(best),eye=[*map(scale,self.eye)],yaw=scale(self.yaw),
             pitch=scale(self.pitch),speed=scale(self.speed),turn=scale(self.rot),fail=self.fail,wide=wide,incline=incline,slope=scale(self.slope),periphery=peripheral,flow=scale(movement),
             inliers=r['inliers']if r else 0,ratio=r['ratio']if r else 0,processing=scale(time.perf_counter()-start))
+        if media is not None:self.last.update(media=round(media,6),interval=scale(tick))
         if measured is not None:self.last['terrainStep']=scale(measured[2]-p[2])
         if metric:self.last['pavementFlow']=metric
         if lamp:self.last['lights']=lamp

@@ -76,8 +76,8 @@ def remap(width,height,field,pitch,reference,focal):
     return cv2.convertMaps(u.astype('f'),v.astype('f'),cv2.CV_16SC2)
 
 class WideCamera:
-    def __init__(self,page,profile):
-        self.raw=Camera(page)
+    def __init__(self,page,profile,*,sensor=False):
+        self.raw=Camera(page,sensor=sensor)
         self.profile=profile;self.riding=False
     def get(self):
         stamp,image=self.raw.get()

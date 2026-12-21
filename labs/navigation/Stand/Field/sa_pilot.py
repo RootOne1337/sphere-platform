@@ -33,10 +33,14 @@ class PathLine:
         return self.s,float(d[where])
 
 class Camera:
-    def __init__(self,page):
+    def __init__(self,page,*,sensor=False):
         self.page=page
         self.serial=0
-        page.evaluate(TRACK.replace('448','896').replace('252','504'))
+        self.pts=None
+        if sensor:
+            from Field.sa_capture_clock import camera_script
+            page.evaluate(camera_script())
+        else:page.evaluate(TRACK.replace('448','896').replace('252','504'))
 
     def get(self):
         for i in range(32):
@@ -45,6 +49,7 @@ class Camera:
                 self.serial=data['serial']
                 if data['age']<168:
                     t=time.perf_counter()-max(0,data['age'])*.001
+                    self.pts=(data.get('sensor')or {}).get('media')
                     im=cv2.imdecode(np.frombuffer(base64.b64decode(data['jpeg']),np.uint8),cv2.IMREAD_COLOR)
                     if im is None or im.shape!=(504,896,3):raise ValueError('Bad camera frame')
                     return t,im

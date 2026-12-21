@@ -163,7 +163,7 @@ def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,
     obs=Observer()
     with session as (bank,roads,nav,surface),run('range',overlay=setup,observe=obs,bone=True,materials=Ground(),surface=exterior)as page:
         page.keyboard.press('F8',delay=78);page.wait_for_timeout(720)
-        select_lens(page,1);cam=WideCamera(page,1)
+        select_lens(page,1);cam=WideCamera(page,1,sensor=flow)
         if paced:
             from Field.sa_paced import Paced
             cam.damping=Paced()
@@ -198,7 +198,7 @@ def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,
                         departure=meta['departure'],safety=meta['clearance'])
         data,clock=live_command(page,cam,name,positions,goals,video,ready)
         if exterior:data['seed']['exterior']=digest(SOURCE/'sa_water_scope.py')
-        if flow:data['seed'].update(flow={key:digest(SOURCE/key) for key in ('sa_bike.py','sa_road_flow.py','sa_turn_flow.py','sa_approach.py','sa_lights.py','sa_ride.py','sa_brake_bands.py','sa_strip_ncc.py','sa_road_witness.py','sa_road_joint.py','sa_road_shapes.py','sa_normals.py','sa_recover.py','sa_parking.py','sa_transfers.py','sa_foot_witness.py')})
+        if flow:data['seed'].update(flow={key:digest(SOURCE/key) for key in ('sa_bike.py','sa_road_flow.py','sa_turn_flow.py','sa_approach.py','sa_lights.py','sa_ride.py','sa_capture_clock.py','sa_sensor.py','sa_pilot.py','sa_wide.py','sa_visibility_speed.py','sa_brake_bands.py','sa_strip_ncc.py','sa_road_witness.py','sa_road_joint.py','sa_road_shapes.py','sa_normals.py','sa_recover.py','sa_parking.py','sa_transfers.py','sa_foot_witness.py')})
         if video:data['seed'].update(captureSetup=capture_setup)
         if damped:data['seed'].update(response=cam.damping.sha)
         if paced:data['seed'].update(paced=digest(SOURCE/'sa_paced.py'))
