@@ -27,6 +27,7 @@
 | Видео и ввод | [Протокол continuous input](protocols/CONTINUOUS-INPUT-SERVER.md), [результаты ввода](protocols/CONTINUOUS-INPUT-RECEIPTS.md), [запись траекторий](operations/POINTER-PATH-RECORDING.md) |
 | VPN | [VPN в Web](operations/VPN-WEB-GUIDE.md), [Профили](operations/VPN-PROFILES.md), [результаты управления](operations/VPN-CONTROL-OUTCOMES.md) |
 | Обучающая запись и маршруты | [Teaching в web](operations/TEACHING-WEB.md), [Route Studio](operations/ROUTE-STUDIO.md), [пилот маршрута](operations/WALK-ROUTE-PILOT.md), [Motor Worker](operations/MOTOR-WORKER.md) |
+| Поиск по круговому обзору, пеший маршрут и скутер | [Границы проверки](../labs/navigation/README.md), [протоколы по дате](../labs/navigation/records/INDEX.md), [обновление данных](operations/NAVIGATION-LAB.md) |
 
 [Карта Web UI](web-ui-guide.md) содержит маршруты и основные действия,
 сверенные с исходниками; установленную версию и конкретные сценарии проверяйте отдельно.
