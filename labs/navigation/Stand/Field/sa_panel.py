@@ -6,7 +6,8 @@ def result(short):
     return read(RESULTS/f'summary-sa-{short}.json')
 
 def chapters(label,video):
-    tagged={'O10':('delivery-aj',[(147.,'Подъём'),(269.,'Спуск с разметкой'),(450.,'Разворот')]),
+    tagged={'O11':('delivery-al',[(71.,'Разворот по кварталу'),(101.,'Подъём'),(135.,'Обратный проезд')]),
+            'O10':('delivery-aj',[(147.,'Подъём'),(269.,'Спуск с разметкой'),(450.,'Разворот')]),
             'O09':('delivery-af',[(262.,'Въезд на мост')]),
             'O08':('delivery-ad',[(190.,'Два поворота')]),
             'O07':('delivery-x',[(190.,'Два поворота')])}
@@ -35,6 +36,8 @@ def chapters(label,video):
 
 def movies():
     clips=[
+        ('O11','Обратный путь и восемь точек','sa-return.webm',result('return-media'),
+         'Пешком к скутеру, разворот вокруг квартала, обратный проезд по той же улице и финиш пешком. На скутере пройдено 2 504 м. Две остановки для проверки позиции. До цели осталось 61 см. Запись после поиска.'),
         ('O10','Склоны и десять точек','sa-ridge.webm',result('ridge-media'),
          'Пешком к скутеру, 2 880 м по дороге, высадка и пеший финиш. До цели осталось 72 см. Скутер четырежды остановился для повторной проверки и поехал дальше. На спуске отрабатывает измерение высоты дороги. Съёмка началась после поиска.'),
         ('O09','Мост и десять точек','sa-bridge.webm',result('bridge-media'),
@@ -166,7 +169,9 @@ def panel():
               ('journey-h','Без каталога · закат'),('journey-d','До исправления · город'),
               ('journey-c','До исправления · за городом')]
     runs=[trajectory(result(n),n,title)for n,title in examples if (RESULTS/f'summary-sa-{n}.json').exists()]
-    mixed=[('delivery-aj','Склоны · 10 точек и пеший финиш'),
+    mixed=[('delivery-al','Возврат · 8 точек и пеший финиш'),
+           ('delivery-ak','Подъём · потеря позиции на 553 м'),
+           ('delivery-aj','Склоны · 10 точек и пеший финиш'),
            ('delivery-af','Мост · 10 точек и пеший финиш'),
            ('delivery-ad','Плавность · 7 точек и пеший финиш'),
            ('delivery-ah','Подъём · потеря позиции на 819 м'),
@@ -209,12 +214,16 @@ def panel():
              ('real96-a','2 · Исходный поиск','Второй набор мест до проверки силуэтов',False),
              ('adapt-old-a','2 · С калибровкой','Те же кадры с поправкой материалов, калибровкой и проверкой обочины',True),
              ('adapt-new-a','3 · Новые места','Первая проверка в незнакомых местах',False),
-             ('lean-new-a','3 · Один индекс','После разбора ошибок на тех же кадрах. Основные буферы на видеокарте занимают 7,14 ГБ',True)]
+             ('lean-new-a','3 · Один индекс','После разбора ошибок на тех же кадрах. Основные буферы на видеокарте занимают 7,14 ГБ',True),
+             ('single-range-a','4 · На дороге','Новые места. Добавлены старты на дорогах. Четыре сочетания времени и погоды',False),
+             ('single-factor-a','5 · Свет и туман','В новых местах проверены два времени суток с туманом и без него',False),
+             ('single-season-a','6 · Другие условия','Ещё 24 места с четырьмя новыми сочетаниями времени и погоды',False)]
     metrics['paired']=[]
     for version,title,subtitle,known in studies:
         if not (RESULTS/f'summary-sa-paired-{version}.json').exists():continue
         values=paired(version,replay=version=='fast-dev-c')
         metrics['paired'].append(dict(values,title=title,subtitle=subtitle,known=known))
+    metrics['follow']=following()
     metrics['streets']=streets()
     return runs,metrics
 
@@ -294,7 +303,7 @@ def paired(version,replay=False):
 def streets():
     kernel=result('kerbs')
     out=[]
-    for version in ('beta','gamma','delta','epsilon'):
+    for version in ('beta','gamma','delta','epsilon','zeta','theta'):
         doc=result('streets-'+version)
         if doc['source']!=digest(RESULTS/'summary-sa-kerbs.json'):raise ValueError('Different kerb list')
         if len(doc['cases'])!=len(kernel['plan'])or len(doc['cases'])!=48:raise ValueError('Missing street pair')
@@ -306,3 +315,35 @@ def streets():
         if sum(x['checked']for x in doc['cases'])!=doc['checked']:raise ValueError('Different plan count')
         out.append(doc)
     return out
+
+def following():
+    from Field.archive import captures
+    sources=captures()
+    matrices=[]
+    for label,title in [('initial','По соседним кадрам'),('compass','С повторным поиском направления')]:
+        report=RESULTS/f'summary-sa-android-follow-{label}.json'
+        if not report.exists():continue
+        info=read(report)
+        if info['permitMotion'] or info['seconds']!=54:raise ValueError('Different video test')
+        videos=[]
+        for item in info['clips']:
+            i=item['index']
+            p=CACHE/f'follow-{label}-{i:02d}.json'
+            if digest(p)!=item['trace']:raise ValueError('Different follow-up trace')
+            if not matrices and digest(sources[i])!=item['seed']['source']:raise ValueError('Mobile video changed')
+            rows=[r for r in read(p) if r['public']]
+            timeline=[[r['t'],int(bool(r['pose'])),int(bool(r.get('relock'))),r['frame']] for r in rows]
+            stats_=item['stats']
+            if sum(v[1] for v in timeline)!=stats_['verified'] or len(rows)!=stats_['total']:
+                raise ValueError('Follow-up count changed')
+            if any(r[0]<item['seed']['ready'] or (k and timeline[k-1][0]>=r[0]) for k,r in enumerate(timeline)):
+                raise ValueError('Invalid follow-up times')
+            videos.append(dict(id=i,source=item['seed']['source'],url=sources[i].as_uri(),
+                start=item['seed']['ready'],points=timeline,stats=stats_))
+        if matrices:
+            for a,b in zip(matrices[0]['clips'],videos,strict=True):
+                if a['id']!=b['id'] or a['start']!=b['start'] or a['source']!=b['source'] or [
+                        (q[0],q[3])for q in a['points']]!=[(q[0],q[3])for q in b['points']]:
+                    raise ValueError('Unpaired follow-up samples')
+        matrices.append(dict(label=label,title=title,clips=videos))
+    return matrices

@@ -37,7 +37,7 @@ video{width:100%;aspect-ratio:16/9;display:block;object-fit:contain;background:#
 .caption .kicker{color:var(--warm);font-size:12px}
 .cinema p{max-width:83ch;font-size:15px}
 .cinema{min-width:0}
-#pairedMethod{flex-wrap:wrap}
+#pairedMethod,#streetStage{flex-wrap:wrap}
 .lightStrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:12px 0 16px}
 .lightStrip>div{display:grid;grid-template-columns:1fr auto;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 15px;align-items:center}
 .lightStrip span,.lightStrip small{color:var(--dim)}
@@ -253,3 +253,19 @@ footer{margin-top:60px;border-top:1px solid var(--line);padding:30px 0;color:var
 #streetNote{margin:1rem 0 0}
 @media(max-width:820px){.streetCompare{grid-template-columns:1fr}}
 @media(max-width:560px){#streetGrid{gap:5px;grid-template-columns:repeat(6,1fr)}#streetGrid button{font-size:13px;padding:10px 0}.streetNames{font-size:12px;gap:10px}#streetContext div{font-size:13px}#streetContext b{font-size:14px}}
+#followClips{margin:0 0 15px;flex-wrap:wrap}
+.followBox{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:30px;padding:24px}
+.followViewer video{width:100%;aspect-ratio:16/9;border-radius:10px;background:#090e13;display:block;object-fit:contain}
+.followViewer .line{margin:12px 0 0;flex-wrap:wrap;gap:4px}
+#followBars article{margin:15px 0 18px}
+#followBars .line{flex-wrap:wrap;margin:0 0 7px;gap:4px;font-size:15px}
+#followBars .line b{font:15px var(--mono);color:var(--mint)}
+#followBars canvas{position:static;inset:auto;cursor:pointer;display:block;width:100%;height:34px;background:#354550;border-radius:6px;max-width:100%}
+#followBars canvas:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#followBars small{display:block;color:var(--dim);margin-top:5px;font-size:13px}
+.followLegend{justify-content:flex-start;gap:15px;flex-wrap:wrap;color:var(--dim);font-size:13px}
+.followLegend span:before{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--mint);content:""}
+.followLegend span:nth-child(2):before{background:var(--warm)}
+.followLegend span:nth-child(3):before{background:#465965}
+@media(max-width:900px){.followBox{grid-template-columns:minmax(0,1fr);padding:17px;gap:15px}}
+@media(max-width:520px){.followBox{padding:12px}.followLegend{gap:9px;font-size:12px}}

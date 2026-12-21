@@ -63,7 +63,7 @@ def test(preview=False):
                             page.wait_for_function('t=>{const v=document.querySelector("#film");return !v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-t)<.1}',arg=moment)
             assert page.locator('#pairedPlace button').count()==24
             groups=[read(RESULTS/f'summary-sa-paired-{tag}.json')for tag in
-                    ('mt-pair-1','fast-dev-c','real96-a','adapt-old-a','adapt-new-a','lean-new-a')
+                    ('mt-pair-1','fast-dev-c','real96-a','adapt-old-a','adapt-new-a','lean-new-a','single-range-a','single-factor-a','single-season-a')
                     if (RESULTS/f'summary-sa-paired-{tag}.json').exists()]
             series=groups[-1]
             assert str(series['first']['onTime'])+' / 96' in page.locator('#pairMain').inner_text()
@@ -88,13 +88,34 @@ def test(preview=False):
                 page.locator(f'#pairedMethod button[value="{num}"]').click()
                 assert str(expected)+' / 96'in page.locator('#pairMain').inner_text()
                 assert page.locator('#lightStrip i').count()==96
+                assert 'undefined' not in page.locator('#paired').inner_text()
                 assert page.locator('#repeatNote').is_visible()==(num in (1,3,5))
                 assert page.locator('#lightStrip b').all_inner_texts()==[
                     str(slot['first']['onTime'])+' / 24'for slot in trial['exposures']]
                 assert page.locator('#pairedPlace button').count()==24
                 photos()
+            choices=page.locator('#followClips button')
+            assert choices.count()==8
+            for i in [*range(1,8),0]:
+                choices.nth(i).click()
+                player=page.locator('#followPlayer')
+                page.wait_for_function('document.querySelector("#followPlayer").readyState>=1')
+                assert player.evaluate('v=>v.currentSrc')==page.locator('#followOpen').get_attribute('href')
+                assert page.locator('#followBars canvas').count() in (1,2)
+                assert 'undefined' not in page.locator('#follow').inner_text()
+                bar=page.locator('#followBars canvas').last
+                assert bar.evaluate("v=>getComputedStyle(v).position==='static' && v.offsetHeight>=30 && v.offsetWidth>150")
+                bar.click()
+                page.wait_for_function('t=>{const p=document.querySelector("#followPlayer");return !p.seeking&&p.readyState>=2&&Math.abs(p.currentTime-t)<.25}',arg=player.evaluate('v=>v.currentTime'),timeout=8000)
+                assert abs(float(bar.get_attribute('aria-valuenow'))-27)<.2
+                bar.press('ArrowLeft')
+                assert abs(float(bar.get_attribute('aria-valuenow'))-26)<.25
+            if preview:
+                page.wait_for_function('document.querySelector("#followPlayer").readyState>=3')
+                page.wait_for_timeout(370)
+                page.locator('#follow').screenshot(path=str(CACHE/'board-follow.jpg'),quality=92)
             assert page.locator('#streetGrid button').count()==48
-            for i,n in [(0,8),(1,8),(2,11),(3,13)]:
+            for i,n in [(0,8),(1,8),(2,11),(3,13),(4,15),(5,16)]:
                 page.locator(f'#streetStage button[value="{i}"]').click()
                 assert page.locator('#streetGrid .streetReady').count()==n
                 assert page.locator('#streetGrid button[aria-pressed=true]').get_attribute('value')=='17'
@@ -153,7 +174,7 @@ def test(preview=False):
             assert '86' in page.locator('#openingText').inner_text()
             if preview:
                 page.locator('#androidstart').screenshot(path=str(CACHE/'board-opening.jpg'),quality=87)
-            for name,count,first in [('delivery-aj',11,'6,75'),('delivery-af',11,'7,07'),('delivery-ad',8,'6,26'),('delivery-ab',7,'6,21'),('delivery-aa',11,'8,79'),('delivery-x',8,'7,20'),('delivery-w',8,'7,35'),('delivery-o',8,'7,48'),('delivery-p',6,'8,56')]:
+            for name,count,first in [('delivery-al',9,'8,28'),('delivery-aj',11,'6,75'),('delivery-af',11,'7,07'),('delivery-ad',8,'6,26'),('delivery-ab',7,'6,21'),('delivery-aa',11,'8,79'),('delivery-x',8,'7,20'),('delivery-w',8,'7,35'),('delivery-o',8,'7,48'),('delivery-p',6,'8,56')]:
                 page.locator('#track').select_option(value=name)
                 assert page.locator('#stops button').count()==count
                 assert 'Поиск по всей карте' in page.locator('#limitations').inner_text()

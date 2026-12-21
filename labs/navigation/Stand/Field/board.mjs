@@ -437,11 +437,14 @@ function compareWeather(value=String(report.metrics.paired.length-1)){
   set($('pairedModeText'),data.subtitle);
   const g=data.first, all=data.sites;
   const groups={all,varies:all.filter(s=>s.count>0&&s.count<4),passed:all.filter(s=>s.count===4),none:all.filter(s=>!s.count)};
-  const light={1:'День',4:'Сумерки',8:'Ночь',9:'Туман'};
+  const light=c=>{
+    const time=String(c.hour).padStart(2,'0')+':00';
+    return time+' · '+(c.weather===9?'Туман':'Погода '+String(c.weather).padStart(2,'0'));
+  };
   const lightBox=$('lightStrip');lightBox.replaceChildren();
   for(const slot of data.exposures){
     const cell=make('div',lightBox),s=slot.first;
-    make('span',cell,light[slot.weather]+' · '+String(slot.hour).padStart(2,'0')+':00');
+    make('span',cell,light(slot));
     make('b',cell,s.onTime+' / '+slot.total);
     const line=make('div',cell);
     for(const site of all){
@@ -474,7 +477,7 @@ function compareWeather(value=String(report.metrics.paired.length-1)){
     const box=$('pairViews');
     box.replaceChildren();
     for(const [j,v]of active.views.entries()){
-      const c=data.exposures[j],label=light[c.weather]+' · '+String(c.hour).padStart(2,'0')+':00';
+      const c=data.exposures[j],label=light(c);
       const card=make('article',box);
       make('h3',card,label);
       const a=make('a',card);a.href=v.image;a.target='_blank';a.rel='noopener';
@@ -508,7 +511,7 @@ function compareWeather(value=String(report.metrics.paired.length-1)){
   segment('pairSelect',display);highlight('pairSelect','all');display('all');
   set($('pairTip'),'Полоски под номером соответствуют четырём режимам слева направо. Нажмите на кадр, чтобы открыть его.');
   const clock=g.confirmedSeconds, pace=clock&&clock.p50!=null?'Среди верных ответов медиана '+num(clock.p50,2)+' с, 95-й процентиль '+num(clock.p95,2)+' с. ':'';
-  set($('pairLimits'),pace+'Один старт и направление во всех четырёх обзорах. Проверка на офлайн-движке, погода и время менялись вместе. Для успеха нужны ошибка до 2 м и 5° и ответ за 10 с с начала съёмки. '+(data.known?'Эти записи использовались при настройке. ':'')+(data.startup!=null?'Загрузка карты и прогрев заняли ещё '+num(data.startup,1)+' с перед серией. ':'')+'Зелёный означает успех, жёлтый — отказ или опоздание, красный — ложный адрес.');
+  set($('pairLimits'),pace+'Один старт и направление во всех четырёх обзорах. Каждая карточка указывает время и режим погоды офлайн-движка. Для успеха нужны ошибка до 2 м и 5° и ответ за 10 с с начала съёмки. '+(data.known?'Эти записи использовались при настройке. ':'')+(data.startup!=null?'Загрузка карты и прогрев заняли ещё '+num(data.startup,1)+' с перед серией. ':'')+'Зелёный означает успех, жёлтый — отказ или опоздание, красный — ложный адрес.');
 }
 report.metrics.paired.forEach((s,i)=>{make('button',$('pairedMethod'),s.title).value=String(i)});
 segment('pairedMethod',compareWeather);compareWeather();
@@ -624,6 +627,94 @@ function streetCheck(){
     }
     segment('streetGrid',select);select(String(index));
   }
-  segment('streetStage',stage);stage('3');
+  segment('streetStage',stage);stage(String(stages.length-1));
 }
 streetCheck();
+
+function following(){
+  const stages=report.metrics.follow;
+  if(!stages||!stages.length)return;
+  $('follow').hidden=false;
+  const current=stages.at(-1),first=stages[0],player=$('followPlayer');
+  $('followProof').href='../results/summary-sa-android-follow-'+current.label+'.json';
+  const sum=(m,k)=>m.clips.reduce((a,b)=>a+(b.stats[k]||0),0);
+  const known=sum(current,'verified'),n=sum(current,'total'),prior=sum(first,'verified');
+  facts($('followFacts'),[['Записей',current.clips.length],['Подтверждено',num(known)+' / '+num(n)],
+      ['Доля кадров',num(100*known/n,1)+'%'],stages.length>1?['Изменение',num(100*(known-prior)/n,1)+' п. п.']:['Отказов',num(n-known)]]);
+  const name=c=>'R'+String(c.id).padStart(2,'0');
+  current.clips.forEach((v,i)=>{make('button',$('followClips'),name(v)).value=String(i)});
+  let active=[];
+  function render(playhead){
+    for(const [canvas,clip] of active){
+      const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+      ctx.clearRect(0,0,w,h);
+      const project=t=>(t-clip.start)/54*w;
+      for(let i=0;i<clip.points.length;i++){
+        const [t,pass,relock]=clip.points[i];
+        const left=project(Math.max(t-.118,i ? .5*(t+clip.points[i-1][0]):clip.start));
+        const right=project(Math.min(t+.118,i<clip.points.length-1 ? .5*(t+clip.points[i+1][0]):t+.118));
+        ctx.fillStyle=pass?tint.right:tint.unknown;
+        ctx.fillRect(Math.floor(left),0,Math.ceil(right)-Math.floor(left),h);
+        if(relock){ctx.fillStyle='#192e36';ctx.fillRect(left,0,6,h/3)}
+      }
+      const x=project(playhead);
+      canvas.setAttribute('aria-valuenow',String(Math.round(Math.min(54,Math.max(0,playhead-clip.start))*10)/10));
+      if(x>=0&&x<w){ctx.fillStyle='#0c1116';ctx.fillRect(x-4,0,8,h);ctx.fillStyle='white';ctx.fillRect(x-2,0,4,h)}
+    }
+  }
+  function choose(key){
+    const c=current.clips[Number(key)];
+    active=[];
+    player.pause();player.src=c.url;
+    function seek(target){
+      if(!player.readyState)return;
+      player.currentTime=Math.max(c.start,Math.min(target,c.start+54,Number.isFinite(player.duration)?player.duration:Infinity));
+      render(player.currentTime);
+    }
+    $('followOpen').href=c.url;
+    set($('followName'),name(c)+' · Android');
+    set($('followOffset'),'Проверка с '+num(c.start,2)+' с по '+num(c.start+54,2)+' с исходного ролика. Нажмите на полосу, чтобы перейти к кадру.');
+    $('followBars').replaceChildren();
+    for(const stage of stages){
+      const v=stage.clips[Number(key)],s=v.stats;
+      const item=make('article',$('followBars')),row=make('div',item);
+      row.className='line';make('strong',row,stage.title);make('b',row,s.verified+' / '+s.total);
+      const bar=make('canvas',item);
+      bar.width=1536;bar.height=70;
+      bar.tabIndex=0;
+      bar.setAttribute('role','slider');
+      bar.setAttribute('aria-valuemin','0');
+      bar.setAttribute('aria-valuemax','54');
+      bar.title='Перейти к моменту записи. Стрелки вправо и влево меняют время на секунду.';
+      bar.addEventListener('click',e=>{
+        const box=bar.getBoundingClientRect();
+        seek(c.start+54*(e.clientX-box.left)/box.width);
+      });
+      bar.addEventListener('keydown',e=>{
+        const current=Math.max(c.start,Math.min(c.start+54,player.currentTime));
+        const values={Home:c.start,End:c.start+54,ArrowLeft:current-1,ArrowRight:current+1,
+          ArrowDown:current-1,ArrowUp:current+1,PageUp:current+5,PageDown:current-5};
+        if(!Object.hasOwn(values,e.key))return;
+        e.preventDefault();seek(values[e.key]);
+      });
+      bar.setAttribute('aria-label',stage.title+'. Подтверждено '+s.verified+' из '+s.total+'. Самый длинный промежуток '+num(s.largestGap,2)+' с.');
+      make('small',item,'Без подтверждения до '+num(s.largestGap,2)+' с · Медиана '+num(1000*s.seconds.p50)+' мс');
+      active.push([bar,v]);
+    }
+    const a=first.clips[Number(key)],b=c.stats;
+    const change=stages.length===1?'':(' Изменение за тот же отрезок '+(b.verified>a.stats.verified?'+':'')+(b.verified-a.stats.verified)+' кадров.');
+    set($('followStory'),'Подтверждено '+num(100*b.verified/b.total,1)+'% кадров.'+change+
+      (b.recovered?' Верхние отметки показывают повторный поиск направления. Успешных восстановлений '+b.recovered+'.':''));
+    render(-1);
+  }
+  player.addEventListener('loadedmetadata',()=>{
+    if(active.length&&player.seekable.length&&player.seekable.end(player.seekable.length-1)>active[0][1].start){
+      player.currentTime=active[0][1].start;
+    }
+  });
+  player.addEventListener('timeupdate',()=>render(player.currentTime));
+  player.addEventListener('play',()=>$('film').pause());
+  $('film').addEventListener('play',()=>player.pause());
+  segment('followClips',choose);highlight('followClips','0');choose('0')
+}
+following();
