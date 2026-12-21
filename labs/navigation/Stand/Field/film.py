@@ -37,6 +37,13 @@ HUD=r"""({area,action,count,bike,stations})=>{
         rect(left,1004,474,4,2,'#48555b');
         rect(left,1004,474*f.age,4,2,c);
       }
+      if(row.stripe){
+        const k=row.stripe;
+        rect(1374,909,500,121,18,ink);
+        label(k.label,1402,953,26,accent,650);
+        label('От оси  '+value(k.offset,2)+' м',1402,998,22,muted,550);
+        label('Наклон  '+value(k.lean)+'°',1645,998,22,'#fff',550);
+      }
       return canvas.toDataURL('image/jpeg',.946).split(',')[1];
     };
 }"""
