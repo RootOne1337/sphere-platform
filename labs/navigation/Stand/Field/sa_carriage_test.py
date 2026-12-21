@@ -1,5 +1,5 @@
 """Height projection regression, including measured stop on the sloping zebra crossing."""
-from Field.sa_carriage import seed,downhill,parked
+from Field.sa_carriage import seed,downhill,uphill,parked
 from Field.sa_shuttle import local,Arc,NATIVE,closing
 from Field.sa_recover import estimate
 from Field.sa_separation import xy
@@ -30,6 +30,15 @@ def synthetic():
     assert downhill(road,a,b,0.,.19)is None
     assert downhill(road,a,other,0.,-.19)is None
     assert downhill(road,a,b*4,0.,-.19)is None
+    rise=Surface(.19)
+    assert np.allclose(uphill(rise,a,b,0.,.19),[.6,0.,1.679])
+    bias=np.array([0.,0.,.05])
+    assert np.allclose(uphill(rise,a+bias,b+bias,0.,.19),[.6,0.,1.718])
+    for unsafe in (Surface(.19,.25),Surface(.81),Surface(-.19),Surface(0.)):
+        assert uphill(unsafe,a,b,0.,.19)is None
+    assert uphill(rise,a,b,0.,-.19)is None
+    assert uphill(rise,other,b,0.,.19)is None
+    assert uphill(rise,a,b*4,0.,.19)is None
 
 
 def recorded(tag):

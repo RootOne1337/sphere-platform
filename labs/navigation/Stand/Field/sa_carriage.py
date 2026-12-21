@@ -57,3 +57,18 @@ def parked(scene,points,yaw):
         credible=np.isfinite(z)&(np.abs(z-out[:,2])>.065)&(np.abs(z-out[:,2])<.585)
         out[credible,2]=z[credible]
     return out
+
+def uphill(scene,previous,proposal,yaw,grade):
+    # The seated eye rises with the suspension. Lift the candidate by the
+    # measured surface difference rather than assuming a constant world Z.
+    if not .045<grade<=.245:return
+    step=float(np.linalg.norm(proposal[:2]-previous[:2]))
+    if step<.03 or step>1.82:return
+    a,b=seed(scene,[previous,proposal],yaw)
+    if not np.isfinite(a+b) or abs(previous[2]-a)>.145:return
+    dz=b-a
+    if dz<.012 or dz>step*.31+.035 or abs(dz-step*grade)>step*.135+.045:return
+    point=proposal.copy()
+    point[2]=b+.78*(previous[2]-a)
+    if abs(point[2]-previous[2])>.31*step+.08:return
+    return point

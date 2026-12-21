@@ -95,6 +95,9 @@ class Rider:
         if self.strips is not None and dt<.30 and self.slope<-.035:
             from Field.sa_carriage import downhill
             measured=downhill(self.scene,self.eye,p,h,self.slope)
+        elif self.strips is not None and dt<.27 and self.slope>.045 and self.delta>0.:
+            from Field.sa_carriage import uphill
+            measured=uphill(self.scene,self.eye,p,h,self.slope)
         prediction=p if measured is None else measured
         height=prediction[2]if measured is not None else None
         def surface():
