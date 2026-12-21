@@ -86,7 +86,7 @@ def map_data():
     return base64.b64encode(lines.tobytes()).decode('ascii')
 
 def panel(tag,version):
-    template=tag if tag in ('unseen','far')else 'sweeps'
+    template=tag if tag in ('unseen','far','roam')else 'sweeps'
     labels=(read(RUNS/template/'plan.json')['cases']if template!='sweeps'else read(RUNS/'sweeps/truth.json'))
     source={r['id']:r for r in labels}
     paths=RUNS/f'{version}-{tag}-scores.json'
@@ -107,6 +107,10 @@ def build():
         grade=read(RESULTS/'summary-first-g7-far.json')
         if digest(RUNS/'g7-far.json')!=grade['result']:raise ValueError('First decisions changed')
         collection.insert(0,panel('far','g7'))
+    if (RESULTS/'summary-first-g8-roam.json').exists():
+        trial=read(RESULTS/'summary-first-g8-roam.json')
+        if digest(RUNS/'g8-roam.json')!=trial['result']:raise ValueError('Different blind decisions')
+        collection.insert(0,panel('roam','g8'))
     if (RUNS/'g6-unseen-scores.json').exists():collection.append(panel('unseen','g6'))
     collection.append(panel('survey','g5'))
     if (RUNS/'g6-survey-scores.json').exists():collection.append(panel('survey','g6'))

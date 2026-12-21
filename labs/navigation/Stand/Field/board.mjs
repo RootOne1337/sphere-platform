@@ -233,7 +233,7 @@ function quantile(values,f){
   return v[Math.floor(k)]+(k%1)*(v[Math.ceil(k)]-v[Math.floor(k)])
 }
 for(const [i,d]of report.sets.entries()){
-  const condition=d.tag==='survey'?'18 мест × 4 профиля':d.tag==='unseen'?(d.version==='G5'?'72 новых места':'Повтор 72 мест'):d.tag==='far'&&d.version==='G7'?'160 новых мест':'Повтор 160 мест';
+  const condition=d.tag==='roam'?'80 новых мест':d.tag==='survey'?'18 мест × 4 профиля':d.tag==='unseen'?(d.version==='G5'?'72 новых места':'Повтор 72 мест'):d.tag==='far'&&d.version==='G7'?'160 новых мест':'Повтор 160 мест';
   $('series').add(new Option(d.version+' · '+condition,i))
 }
 function coverage(){
@@ -288,7 +288,7 @@ function recount(){
   $('case').replaceChildren();
   for(const item of [...b,...c,...a])$('case').add(new Option(item.id+' · '+weather[item.weather]+' · '+label[item.score],item.id));
   set($('experiment'),data.tag==='survey'?'Четыре условия в каждом из 18 ранее изученных мест. На карте точки одного места разведены для выбора.':data.tag==='unseen'&&data.version!=='G5'?'Повтор знакомых мест после разбора ошибок. Сравните с первым результатом G5.':'Места определены до съёмки и отложены для независимой проверки.');
-  if(data.tag==='far')set($('experiment'),data.version==='G7'?'Первая попытка на 160 точках. Между ними не меньше 125 м. В каждом профиле погоды 40 разных мест.':'Повтор после разбора ошибок. Первая попытка сохранена в серии G7.');
+  if(data.tag==='far'||data.tag==='roam')set($('experiment'),data.version==='G8'?'Первая попытка на 80 новых точках. Между ними не меньше 120 м. До прежних точек минимум 105 м. По 20 разных мест на каждый из четырёх вариантов освещения. Обзоры собраны в упрощённой модели карты.':data.version==='G7'?'Первая попытка на 160 точках. Между ними не меньше 125 м. В каждом профиле погоды 40 разных мест.':'Повтор после разбора ошибок. Первая попытка сохранена в серии G7.');
   coverage()
 }
 $('where').onchange=recount;
