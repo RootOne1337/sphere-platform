@@ -4,6 +4,28 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AgentPresentationTest {
+    @Test fun homeReleasesTheDashboardWithoutBreakingConsentOrRotation() {
+        val exit = DashboardExit()
+        assertFalse(exit.release(rotating = false))
+        exit.userLeft()
+        assertTrue(exit.release(rotating = false))
+        assertFalse(exit.release(rotating = true))
+        exit.resumed()
+        exit.external { exit.userLeft() }
+        assertFalse(exit.release(rotating = false))
+        exit.resumed()
+        assertFalse(exit.release(rotating = false))
+        exit.userLeft()
+        assertTrue(exit.release(rotating = false))
+    }
+
+    @Test fun failedSettingsLaunchDoesNotPinTheDashboard() {
+        val exit = DashboardExit()
+        assertTrue(runCatching { exit.external { throw IllegalStateException() } }.isFailure)
+        exit.userLeft()
+        assertTrue(exit.release(rotating = false))
+    }
+
     @Test fun onlyUsefulModelInformationIsShown() {
         assertEquals("Pixel 9", deviceLabel("unknown", "Pixel 9"))
         assertEquals("Xiaomi 123", deviceLabel("Xiaomi", "123"))

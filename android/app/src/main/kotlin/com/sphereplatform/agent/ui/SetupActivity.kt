@@ -130,6 +130,22 @@ class SetupActivity : AppCompatActivity() {
         handleEnrollIntent(intent)
     }
 
+    override fun onResume() {
+        super.onResume()
+        dashboard?.exit?.resumed()
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        dashboard?.exit?.userLeft()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // The foreground service owns the connection independently of this Activity.
+        if (!isFinishing && dashboard?.exit?.release(isChangingConfigurations) == true) finish()
+    }
+
     // ── Binding ────────────────────────────────────────────────────────────
 
     private fun bindViews() {

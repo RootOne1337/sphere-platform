@@ -73,6 +73,7 @@ class AgentDashboard @Inject constructor(
     private var lastOnline = false
     private var routeRevision = -1L
     private var rootChecking = false
+    internal val exit = DashboardExit()
     private var permissionReady = false
     private var checkingTunnel = false
     private val supportsTunnel get() = BuildConfig.APP_SCOPED_VPN_CANARY && Build.VERSION.SDK_INT >= 23
@@ -103,7 +104,7 @@ class AgentDashboard @Inject constructor(
                 !owner.getPreferences(Context.MODE_PRIVATE).getBoolean(NOTIFICATION_ASKED, false)
             ) {
                 owner.getPreferences(Context.MODE_PRIVATE).edit().putBoolean(NOTIFICATION_ASKED, true).apply()
-                notifications()
+                exit.external { notifications() }
             } else if (Build.VERSION.SDK_INT >= 26) {
                 open(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, owner.packageName))
             } else appSettings()
@@ -121,7 +122,7 @@ class AgentDashboard @Inject constructor(
                 MaterialAlertDialogBuilder(activity).setTitle(R.string.dashboard_vpn)
                     .setMessage(if (issue) R.string.dashboard_vpn_issue else R.string.dashboard_vpn_explain)
                     .setPositiveButton(R.string.dashboard_check) { _, _ -> activity.lifecycleScope.launch { checkTunnel() } }
-                    .setNegativeButton(android.R.string.cancel, null).show()
+                    .setNegativeButton(android.R.string.cancel, null).create().showFor(activity)
             }
         }
         screenRow = row(R.drawable.home_screen, R.string.dashboard_screen) {
@@ -333,13 +334,13 @@ class AgentDashboard @Inject constructor(
                         rootChecking = false
                     }
                 }
-            }.show()
+            }.create().showFor(activity)
     }
 
     private fun appSettings() = open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri))
 
     private fun open(intent: Intent) {
-        try { activity.startActivity(intent) }
+        try { exit.external { activity.startActivity(intent) } }
         catch (_: RuntimeException) { unavailable() }
     }
 

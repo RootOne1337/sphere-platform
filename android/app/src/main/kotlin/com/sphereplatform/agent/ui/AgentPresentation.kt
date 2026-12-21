@@ -11,6 +11,28 @@ internal fun endpointLabel(url: String): String? = runCatching {
 }.getOrNull()
 
 internal enum class LinkHealth { STARTING, ONLINE, OFFLINE, STOPPED }
+
+/** Close an enrolled dashboard when the user leaves, preserving settings and consent round trips. */
+internal class DashboardExit {
+    private var leaving = false
+    private var awaitingResult = false
+    fun resumed() {
+        leaving = false
+        awaitingResult = false
+    }
+    fun userLeft() { leaving = true }
+    fun external(launch: () -> Unit) {
+        awaitingResult = true
+        try {
+            launch()
+        } catch (failure: RuntimeException) {
+            awaitingResult = false
+            throw failure
+        }
+    }
+    fun release(rotating: Boolean) = leaving && !rotating && !awaitingResult
+}
+
 internal enum class TunnelHealth { UNKNOWN, DISCONNECTED, NO_CONSENT, PENDING, PROTECTED, PAUSED, UNCONFIRMED }
 
 /** Only authenticated sessions count as online. A started service is a separate signal. */

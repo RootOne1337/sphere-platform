@@ -13,6 +13,8 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.sphereplatform.agent.BuildConfig
@@ -46,8 +48,7 @@ class AgentDiagnostics @Inject constructor(
             .setNeutralButton(R.string.health_copy, null)
             .create()
         var fetch: Job? = null
-        dialog.setOnDismissListener { fetch?.cancel() }
-        dialog.show()
+        dialog.showFor(owner) { fetch?.cancel() }
         val copy = dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
         fun update() {
             if (fetch?.isActive == true) return
@@ -139,6 +140,19 @@ class AgentDiagnostics @Inject constructor(
             }
         }
     } catch (_: RuntimeException) { R.string.dashboard_unknown }
+}
+
+/** Release the window on rotation or when Home finishes the dashboard. */
+internal fun AlertDialog.showFor(owner: AppCompatActivity, cleanup: () -> Unit = {}) {
+    val observer = object : DefaultLifecycleObserver {
+        override fun onDestroy(owner: LifecycleOwner) { dismiss() }
+    }
+    owner.lifecycle.addObserver(observer)
+    setOnDismissListener {
+        owner.lifecycle.removeObserver(observer)
+        cleanup()
+    }
+    show()
 }
 
 internal fun duration(milliseconds: Long?): String {
