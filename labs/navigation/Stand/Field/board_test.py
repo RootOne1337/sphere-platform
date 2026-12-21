@@ -1,7 +1,7 @@
 """Browser regression of the local report. No network access, no persistent browsing profile."""
 from Field import *
 from probe import browse
-from Field.board import originals
+from Field.board import originals,movies
 import tempfile
 from playwright.sync_api import sync_playwright
 from urllib.parse import urlparse,unquote
@@ -21,7 +21,7 @@ def test(preview=False):
             if errors:raise ValueError(errors)
             page.wait_for_function('document.querySelector("#film").readyState>=1')
             if preview:page.screenshot(path=str(CACHE/'board-desktop.jpg'),quality=85)
-            allowed=originals()
+            allowed=movies()+originals()
             assert len(allowed)==page.locator('#playlist button').count()
             for i,b in enumerate(page.locator('#playlist button').all()):
                 b.click()
@@ -34,10 +34,31 @@ def test(preview=False):
                     media.evaluate('v=>v.play()')
                     page.wait_for_function('document.querySelector("#film").currentTime>.08')
                     media.evaluate('v=>v.pause()')
-            for kind in ['walk','ride']:
+            for name in ['leaf','ground','lens','sky']:
+                page.locator('#material button[value="'+name+'"]').click()
+                page.wait_for_function('m=>["before","corrected"].every(k=>{const f=document.getElementById(k);return f.complete && f.naturalWidth===(["lens","sky"].includes(m)?896:1920) && f.src.includes(m)})',arg=name)
+                page.locator('#wipe').press('Home')
+                assert page.locator('#edge').evaluate('e=>e.style.left')=='0%'
+                page.locator('#wipe').press('End')
+                assert page.locator('#edge').evaluate('e=>e.style.left')=='100%'
+            for group,count in (('offset',14),('base',7),('dual',14)):
+                page.locator('#setGroup button[value="'+group+'"]').click()
+                assert page.locator('#results tr').count()==count
+                assert page.locator('#proof > div').count()==4
+                assert page.locator('#integrity > div').count()==3
+            assert 'undefined' not in page.locator('#measure').inner_text()
+            if preview:
+                page.locator('#material button[value="leaf"]').click()
+                page.evaluate('document.querySelector("#measure").scrollIntoView()')
+                page.screenshot(path=str(CACHE/'board-measures.jpg'),quality=85)
+            for kind in ['engine','walk','ride']:
                 page.locator('#kind button[value="'+kind+'"]').click()
                 for opt in page.locator('#track option').all():
                     page.locator('#track').select_option(value=opt.get_attribute('value'))
+                    if kind=='engine':
+                        assert 'NaN'not in page.locator('#tracks').inner_text()
+                        page.locator('#slider').press('End')
+                        if page.locator('#finish').inner_text()=='Остановка':continue
                     page.locator('#stops button').last.click()
                     assert page.locator('#slider').evaluate('e=>Number(e.value)/Number(e.max)>.97')
                     assert page.locator('#stops button').last.evaluate('e=>e.classList.contains("here")')
@@ -73,6 +94,17 @@ def test(preview=False):
                     page.locator('#tracks').scroll_into_view_if_needed()
                     page.evaluate('document.querySelector("#tracks").scrollIntoView()')
                     page.screenshot(path=str(CACHE/f'board-{sz}.jpg'),quality=84)
+            for site in ('waterfront','station','garage'):
+                page.locator('#pairSite button[value="'+site+'"]').click()
+                for effect in ('cross1','cross2'):
+                    page.locator('#pairMode button[value="'+effect+'"]').click()
+                    page.wait_for_function('arr=>arr.every(([id,name,width])=>{const f=document.getElementById(id);return f.complete && f.naturalWidth===width && f.src.endsWith(name)})',arg=[
+                        ['androidStill','android-'+site+'.jpg',1920],['standStill',effect+'-'+site+'.png',896]])
+                    assert 'NaN' not in page.locator('#crossStats').inner_text()
+            if preview:
+                page.set_viewport_size(dict(width=1440,height=950))
+                page.evaluate('document.querySelector("#client").scrollIntoView()')
+                page.screenshot(path=str(CACHE/'board-client.jpg'),quality=85)
             for item in page.locator('a').evaluate_all('a=>a.map(x=>x.href)'):
                 url=urlparse(item)
                 if url.scheme!='file':raise ValueError(item)

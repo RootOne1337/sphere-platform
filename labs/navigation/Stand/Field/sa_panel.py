@@ -1,0 +1,85 @@
+"""Link recorded inputs and held-out traces to the local viewer, without exporting game data."""
+from Field import *
+from Field.sa_session import NATIVE
+
+def result(short):
+    return read(RESULTS/f'summary-sa-{short}.json')
+
+def movies():
+    clips=[
+        ('O04','Левый поворот в городе','sa-city.webm',result('mix-i')['video'],
+         'Офлайн-движок · Первое лицо. Старт из восьми мест, скутер, левый поворот, переход на правую полосу и пеший финиш. На выходе из поворота минимальный расчётный зазор до центра разметки составил 24 см.'),
+        ('O03','Два пеших участка и скутер','sa-transfer.webm',result('mix-d')['video'],
+         'Офлайн-движок · Первое лицо. Старт из восьми зон, посадка, 198 м по правой полосе, остановка и пеший финиш. На 13 м разметка не подтверждена. Оптика 114,5°. На краю кадра виден дефект неба.'),
+        ('O01','Пешком к скутеру','sa-rider.webm',result('seat')['video'],
+         'Офлайн-движок · Проверка посадки, разгона и торможения с заданной длительностью нажатий. Камера закреплена на голове. Самостоятельная езда по полосе здесь не проверялась.'),
+        ('O02','Пешком с двумя поворотами','sa-walk-layers.webm',result('layered')['runs'][0]['capture'],
+         'Офлайн-движок · Маршрут на 105 м с коррекцией по изображению. Съёмка до восстановления дальности у части зданий. В конце видна пятиэтажка с плоской крышей.')]
+    out=[]
+    for label,title,name,meta,text in clips:
+        path=HOME/'reports'/name
+        if path.resolve()!=path.absolute()or digest(path)!=meta['sha256']:raise ValueError(name)
+        out.append(dict(label=label,title=title,detail=text,url=path.as_uri(),bytes=meta['bytes'],
+             sha256=meta['sha256'],seconds=meta['duration'],source='lab-engine'))
+    return out
+
+def trajectory(r,name,title):
+    p=NATIVE/f'{name}.json'
+    reduced=RUNS/f'{name}-observed.json'
+    if not p.exists():
+        cache=read(reduced)
+        if cache['summary']!=r:raise ValueError('Missing source or changed summary')
+        return dict(cache['view'],title=title)
+    if r.get('trace')and digest(p)!=r['trace']:raise ValueError('Input changed')
+    record=read(p)
+    g=np.array([v for v in record['skeleton']if v[0]>=0])
+    rows=record['rows']
+    t=g[:,0];pts=g[:,2:4]
+    if t[-1]<1 or abs(r['duration']-t[-1])>1.3:raise ValueError('Invalid duration')
+    distance=np.r_[0,np.cumsum(np.linalg.norm(np.diff(pts,axis=0),axis=1))]
+    velocity=np.gradient(distance)/np.gradient(t).clip(.01)
+    velocity=np.convolve(velocity,np.ones(9)/9,'same')
+    numbers=np.array([i for i,v in enumerate(rows)if v['accepted']])
+    stamps=np.array([rows[i]['t']for i in numbers]);pred=np.array([rows[i]['pose'][:2]for i in numbers])
+    loc=np.column_stack([np.interp(stamps,t,axis)for axis in pts.T])
+    error=np.linalg.norm(pred-loc,axis=1)
+    times=[q['seconds']for q in r.get('goals',[])]
+    if not times and 'requested'not in r and r['arrived']:times=[float(t[-1])]
+    markers=np.minimum(len(t)-1,np.searchsorted(t,times))
+    ix=np.unique(np.r_[markers,np.round(np.linspace(0,len(t)-1,min(len(t),840))).astype(int)])
+    j=np.maximum(0,np.searchsorted(stamps,t[ix],side='right')-1)
+    ok=(t[ix]-stamps[j]<.21)&(g[ix,12]>0)
+    path=np.rint(np.c_[t[ix]*10,pts[ix]*10,distance[ix]*10,velocity[ix]*100,np.degrees(g[ix,9]),
+                       error[j]*1000,ok,numbers[j]+1]).astype(int)
+    view=dict(name=name,title=title,kind='engine',metres=r['travelMetres'],duration=r['duration'],
+                first=r['firstImageSeconds'],plan=r.get('plan',{}).get('time'),status='arrived'if r['arrived']else 'stopped',
+                preset={1:'day',4:'twilight',8:'night',9:'fog'}.get(r['light'][1],'mobile-slot'),preload=r['indexSeconds'],
+                sceneLoad=None,expected=r.get('requested',1),matched=r['good'],images=r['samples'],p95=r['trackError']['p95'],
+                maximum=r['trackError']['max'],rate=round(r['samples']/r['duration'],1),holds=max(0,r['starts']-1),
+                worstStop=max([q['error']for q in r.get('goals',[])]or[r['goalDistance']])if len(times)else None,
+                stops=np.searchsorted(ix,markers).tolist(),path=path.tolist(),health=r.get('health'),
+                mode=r.get('start',{}).get('mode','world'if r.get('plan')else 'route'),planned=r['routeMetres'],ready=r.get('firstKey'))
+
+    write(reduced,dict(source=digest(p),summary=r,view=view))
+    return view
+
+def panel():
+    examples=[('journey-i','Девять целей · вечер и ночь'),('journey-f','Пять целей · туман'),('journey-e','Туман · остановка на мосту'),
+              ('journey-h','Без каталога · закат'),('journey-d','До исправления · город'),
+              ('journey-c','До исправления · за городом')]
+    runs=[trajectory(result(n),n,title)for n,title in examples if (RESULTS/f'summary-sa-{n}.json').exists()]
+    for r,time_ in zip(result('layered')['runs'],('день','туман','ночь')):
+        runs.append(trajectory(r,r['id'],f'Два поворота · {time_}'))
+    for item in runs:
+        file=RESULTS/f"summary-sa-floor-{item['name']}.json"
+        if file.exists():item['floor']=read(file)['centre']['metres']
+    metrics=dict(globalSearch=result('global'),known=result('global-place-v4'),heldOut=result('places-negative-v4'),
+        optics=result('lens'),drive=result('active-e'),
+        geometry=result('placements'),building=result('roof'),health=result('health'))
+    metrics['offset']=dict(plan=result('offset-a')['plan'],world=result('global-offset-world1'),known=result('global-offset-known1'))
+    metrics['offset']['dual']=result('global-offset-dual2')
+    metrics['cross']=result('compare-calib1')['profiles']
+    for item in metrics['cross']:
+        meta=item['meta']
+        if digest(HOME/'reports'/(meta['tag']+'.png'))!=meta['sha256']:raise ValueError(meta['tag'])
+    return runs,metrics

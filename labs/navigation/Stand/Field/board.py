@@ -7,6 +7,7 @@ from Field.roads import read_vehicle_paths
 from Field.scorecard import success
 from Field import *
 import base64,zlib
+from Field.sa_panel import movies,panel as physical_panel
 
 FRESH=['live-block-1-10-day','live-block-14-4-night','live-block-22-3-day','live-block-2-6-fog','live-block-18-10-mobile-slot','live-block-4-5-mobile-slot']
 EXTRA=['lane-outer-city-fog','depth-outer-long-day','proof-dock-1-fog']
@@ -47,9 +48,9 @@ def dossier():
             p=doc['livePlan'];row.update(planner=p['seconds'],coldToPlan=scale(p['seconds']+row['cold']['total']))
         row.update(atlasArrival=doc.get('detector',{}).get('accepted'),title=TITLES[name])
         summaries.append(row)
-    videos=originals()
+    videos=movies()+originals()
     live=[x for x in summaries if x.get('planner')is not None]
-    d=dict(revision=REV,version='0.5.1',runs=summaries,media=videos,missions=dict(
+    d=dict(revision=REV,version='0.7.0',runs=summaries,media=videos,missions=dict(
         ids=[a['id']for a in live],distance=scale(sum(s['metres']for s in live)),rays=sum(s['footing']['rays']for s in live),
         steps=sum(s['tickCount']for s in live),observations=sum(s['images']for s in live),matched=sum(s['matched']for s in live),
         stops=sum(s['visited']for s in live),planned=sum(s['stops']for s in live),
@@ -110,7 +111,8 @@ def build():
     collection.append(panel('survey','g5'))
     if (RUNS/'g6-survey-scores.json').exists():collection.append(panel('survey','g6'))
     summary=read(RESULTS/'summary-right-lane.json')['cases'][1]
-    dataset=dict(tracks=[track(q)for q in record['runs']],missions=record['missions'],sets=collection,
+    tested,metrics=physical_panel()
+    dataset=dict(tracks=tested+[track(q)for q in record['runs']],metrics=metrics,missions=record['missions'],sets=collection,
                  clips=record['media'],lanes=summary['lanes'],roads=map_data())
     directory=HOME/'reports'
     if directory.resolve()!=directory.absolute():raise RuntimeError('Unexpected destination')
