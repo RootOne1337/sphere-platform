@@ -12,6 +12,7 @@ import cv2,zlib,texture2ddecoder as tex
 from scripts.pilot.world_map_lab.browser_mip_levels import chunks
 BANK=SOURCE_GAME/'data/maps/brworld'
 SHADER=SOURCE/'terrain.mjs'
+SKY=SOURCE/'horizon.mjs'
 
 def sources():
     files=defaultdict(list)
@@ -108,7 +109,8 @@ def mips(im):
         im=cv2.resize(im,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA)
 
 class Terrain:
-    def __init__(self,metres=8.):
+    def __init__(self,metres=8.,*,horizon=True):
+        self.horizon=horizon
         if not 2.<=metres<=32.:raise ValueError('Unmeasured tile scale')
         start=time.perf_counter()
         self.requests=Counter()
@@ -143,12 +145,13 @@ class Terrain:
                 matched=len(patches)+aliased,ambiguous=bad,unavailable=missing,
                 masks=len(self.masks),baseLayers=len(self.names),metresPerTile=metres,
                 calibrated=False,manifest=digest(MOBILE/'asset-manifest.jsonl'),ide=digest(IDE),
-                shader=digest(SHADER),anchor='b031325',anchorMatches=sum(q['name']=='b031325'for q in patches),
+                shader=digest(SHADER),sky=digest(SKY)if horizon else None,anchor='b031325',anchorMatches=sum(q['name']=='b031325'for q in patches),
                 method='Verified source layers sampled in world XY. Original UV only for the mask. Skip ambiguous matches.',
                 seconds=scale(time.perf_counter()-start))
         if self.report['anchorMatches']!=1:raise RuntimeError('Missing regression patch')
     def script(self):
-        return SHADER.read_bytes()+b'\nlayerProbe('+json.dumps(self.spec,separators=(',',':')).encode()+b');'
+        worker=SHADER.read_bytes()+b'\nlayerProbe('+json.dumps(self.spec,separators=(',',':')).encode()+b');'
+        return worker+b'\n'+SKY.read_bytes()if self.horizon else worker
     def fetch(self,path):
         m=re.fullmatch(r'/terrain/([0-9]{1,5})',path)
         if not m or int(m[1])>=len(self.refs):return
