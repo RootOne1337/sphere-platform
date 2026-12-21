@@ -9,6 +9,12 @@
 !/Stand/*.html
 !/Stand/Tracking/
 !/Stand/Tracking/*.py
+!/Stand/Field/
+!/Stand/Field/*.py
+!/Stand/Field/*.html
+!/Stand/Field/*.mjs
+!/Stand/Field/*.css
+!/Stand/Field/*.md
 !/records/
 !/records/*.md
 !/results/
