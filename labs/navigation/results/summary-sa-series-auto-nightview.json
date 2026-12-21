@@ -1,0 +1,71 @@
+{
+  "map": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "drive": true,
+  "flow": true,
+  "requests": [
+    {
+      "name": "delivery-nightview",
+      "mode": "auto",
+      "site": 14,
+      "registered": true,
+      "video": true,
+      "hour": 23,
+      "weather": 8
+    }
+  ],
+  "engine": "1866d03e21b2b3bff882c5541a0f1c2668b734953760a45926cf89c4f983951f",
+  "rows": [
+    {
+      "name": "delivery-nightview",
+      "mode": "scooter",
+      "site": 14,
+      "hour": 23,
+      "weather": 8,
+      "arrived": false,
+      "planned": true,
+      "automatic": true,
+      "choice": {
+        "chosen": "scooter",
+        "alternatives": {
+          "scooter": {
+            "estimated": 624.8992,
+            "ride": 3685.2638,
+            "foot": 19.5406
+          },
+          "walk": {
+            "skipped": "Slower direct estimate",
+            "optimistic": 2176.055
+          }
+        },
+        "speed": [
+          1.4,
+          6.1
+        ],
+        "transition": 6.8
+      },
+      "reason": "lost camera",
+      "visits": 0,
+      "fix": 6.095,
+      "ready": 7.3713,
+      "first": 7.4106,
+      "error": 0.0114,
+      "report": "faedd93e5c9dcfdc4c2b579bee39ac008a71601485e2a1c46e624cf22661549d",
+      "wall": 114.5535
+    }
+  ],
+  "exterior": "e17467ecee181d8d25fcae547ecef8b3fcd15031112df5f36ad03939bc3fd41c",
+  "paced": "d9c26698fd35af0124ec5624acc9a2b38c8e90f457cc7386854801a9febbbbae",
+  "limits": "One warm visual map, independent engine launches. Fixtures create the scene only. Command latency excludes engine launch and index setup. Rejections stay in the denominator.",
+  "setup": 18.5661,
+  "index": {
+    "gpuBytes": 7143389438,
+    "cpuGrowthMiB": 3557,
+    "mapLoad": 13.106,
+    "metreLoad": 7.1882,
+    "stations": 3678365,
+    "patched": 41898,
+    "ready": 14.5526
+  },
+  "complete": true,
+  "seconds": 133.461
+}
