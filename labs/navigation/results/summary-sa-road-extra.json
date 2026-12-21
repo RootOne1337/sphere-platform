@@ -1,0 +1,15 @@
+{
+  "map": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "graph": "91c8d7f923f084aa3c97407eb062e0ba7a56df43078e4699740936902f6058e6",
+  "program": "72ee389d8d9aaac106df8f190ce74b48806d499262635c959d64ea9d8d6e6d50",
+  "shader": "7a5d1be6359d32f641a42ada1cf0d616cdd8b6fda26f3a8cd76cf0945683e55d",
+  "step": 0.94,
+  "rows": 26446,
+  "extra": 3585,
+  "links": 1681,
+  "total": 28868,
+  "length": 24859.2831,
+  "identity": "fa1d194493b5243fbb5ec609d99c726bb1b27c40087565326ccf38f787833668",
+  "seconds": 249.2826,
+  "bytes": 1405037
+}
