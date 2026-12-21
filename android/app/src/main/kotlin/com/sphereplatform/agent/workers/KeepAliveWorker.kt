@@ -133,7 +133,7 @@ class KeepAliveWorker @AssistedInject constructor(
     private fun createForegroundInfo(): ForegroundInfo {
         ensureWorkerNotificationChannel()
         val notification = NotificationCompat.Builder(applicationContext, WORKER_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_sphere)
+            .setSmallIcon(R.drawable.ic_status_sphere)
             .setContentTitle("Sphere Platform")
             .setContentText("Запуск агента...")
             .setOngoing(true)

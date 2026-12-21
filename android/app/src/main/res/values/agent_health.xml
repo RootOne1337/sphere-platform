@@ -1,0 +1,36 @@
+<resources>
+    <string name="health_diagnostics">Diagnostics</string>
+    <string name="health_log_size">Logs on device</string>
+    <string name="health_service_time">Service uptime</string>
+    <string name="health_online_time">Session uptime</string>
+    <string name="health_ping">Last server ping</string>
+    <string name="health_connection_count">Sessions</string>
+    <string name="health_pss">Agent memory (PSS)</string>
+    <string name="health_missed">Dropped log entries</string>
+    <string name="health_refresh">Refresh</string>
+    <string name="health_copy">Copy summary</string>
+    <string name="health_copied">Summary copied</string>
+    <string name="health_brief">Session history</string>
+    <string name="health_empty_events">No events yet</string>
+    <string name="health_ev_start">Service started</string>
+    <string name="health_ev_stop">Service stopped</string>
+    <string name="health_ev_online">Sphere authenticated</string>
+    <string name="health_ev_lost">Connection lost</string>
+    <string name="health_ev_capture_on">Screen sharing started</string>
+    <string name="health_ev_capture_off">Screen sharing ended</string>
+    <string name="health_ev_capture_fail">Screen sharing unavailable</string>
+    <string name="health_mib">%1$.1f MiB</string>
+    <string name="health_ago_s">%1$d s ago</string>
+    <string name="health_network">Network</string>
+    <string name="health_net_wired">Ethernet</string>
+    <string name="health_net_wifi">Wi-Fi</string>
+    <string name="health_net_mobile">Cellular</string>
+    <string name="health_net_other">Other</string>
+    <string name="health_net_none">Offline</string>
+    <string name="health_net_vpn">VPN</string>
+    <string name="health_diag_hint">The report includes connection events and counters only.</string>
+    <string name="health_diag_show">View diagnostics</string>
+    <string name="health_enrollment_hint">Use the enrollment key for this device.</string>
+    <string name="health_log_loss">Recording errors</string>
+    <string name="health_kib">%1$d KiB</string>
+</resources>

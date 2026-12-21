@@ -38,9 +38,13 @@ class SphereAgentService : Service() {
 
     companion object {
         const val NOTIFICATION_ID = 1
+        @Volatile
+        var running: Boolean = false
+            private set
         private const val CHANNEL_ID = "sphere_agent"
 
         fun start(context: Context) {
+            if (running) return
             ContextCompat.startForegroundService(
                 context,
                 Intent(context, SphereAgentService::class.java)
@@ -52,6 +56,7 @@ class SphereAgentService : Service() {
         }
     }
 
+    @Inject lateinit var health: AgentHealth
     @Inject lateinit var wsClient: SphereWebSocketClient
     @Inject lateinit var commandHandler: DeviceCommandHandler
     @Inject lateinit var networkChangeHandler: NetworkChangeHandler
@@ -84,6 +89,7 @@ class SphereAgentService : Service() {
         }
 
         // 1. Регистрируем callbacks ПЕРЕД подключением (иначе пропустим onConnected)
+        health.mark(AgentHealth.Event.START)
         commandHandler.start()
 
         // 2. Мониторинг сети
@@ -107,6 +113,7 @@ class SphereAgentService : Service() {
 
         // 6. ServiceWatchdog — AlarmManager гарантирует перезапуск после OOM kill
         ServiceWatchdog.schedule(this)
+        running = true
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -115,25 +122,31 @@ class SphereAgentService : Service() {
     }
 
     private fun buildNotification(): Notification {
-        val manager = getSystemService(NotificationManager::class.java)
-        if (manager.getNotificationChannel(CHANNEL_ID) == null) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = getSystemService(NotificationManager::class.java)
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Sphere Platform Agent",
-                NotificationManager.IMPORTANCE_MIN
+                getString(R.string.notification_channel_name),
+                NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Работа агента в фоне"
+                description = getString(R.string.dashboard_battery)
                 setShowBadge(false)
             }
             manager.createNotificationChannel(channel)
         }
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_sphere)
-            .setContentTitle("Sphere Platform")
-            .setContentText("Agent running")
+            .setSmallIcon(R.drawable.ic_status_sphere)
+            .setContentTitle(getString(R.string.app_name))
+            .setOnlyAlertOnce(true)
+            .setContentText(getString(R.string.notification_content))
+            .setContentIntent(android.app.PendingIntent.getActivity(
+                this, 1, Intent(this, com.sphereplatform.agent.ui.SetupActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE,
+            ))
             .setOngoing(true)
-            .setPriority(NotificationCompat.PRIORITY_MIN)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setSilent(true)
             .build()
@@ -142,6 +155,8 @@ class SphereAgentService : Service() {
     override fun onBind(intent: Intent?): IBinder = binder
 
     override fun onDestroy() {
+        running = false
+        health.mark(AgentHealth.Event.STOP)
         // FIX D1: Отменяем все service-scoped корутины (WS, configWatchdog, heartbeat)
         serviceScope.cancel()
         // FIX D1: Отменяем heartbeat watchdog loop в CommandDispatcher

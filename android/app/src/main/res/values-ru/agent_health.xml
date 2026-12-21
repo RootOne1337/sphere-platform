@@ -1,0 +1,36 @@
+<resources>
+    <string name="health_diagnostics">Диагностика</string>
+    <string name="health_log_size">Журналы на диске</string>
+    <string name="health_service_time">Время работы службы</string>
+    <string name="health_online_time">Время на связи</string>
+    <string name="health_ping">Последний сигнал</string>
+    <string name="health_connection_count">Подключения</string>
+    <string name="health_pss">Память агента (PSS)</string>
+    <string name="health_missed">Пропущено записей</string>
+    <string name="health_refresh">Обновить</string>
+    <string name="health_copy">Скопировать</string>
+    <string name="health_copied">Сводка скопирована</string>
+    <string name="health_brief">События процесса</string>
+    <string name="health_empty_events">Событий пока нет</string>
+    <string name="health_ev_start">Служба запущена</string>
+    <string name="health_ev_stop">Служба остановлена</string>
+    <string name="health_ev_online">Sphere подтвердила вход</string>
+    <string name="health_ev_lost">Связь прервана</string>
+    <string name="health_ev_capture_on">Показ экрана начат</string>
+    <string name="health_ev_capture_off">Показ экрана завершён</string>
+    <string name="health_ev_capture_fail">Не удалось начать показ</string>
+    <string name="health_mib">%1$.1f МиБ</string>
+    <string name="health_ago_s">%1$d с назад</string>
+    <string name="health_network">Сеть</string>
+    <string name="health_net_wired">Ethernet</string>
+    <string name="health_net_wifi">Wi-Fi</string>
+    <string name="health_net_mobile">Мобильная</string>
+    <string name="health_net_other">Другая</string>
+    <string name="health_net_none">Нет сети</string>
+    <string name="health_net_vpn">VPN</string>
+    <string name="health_diag_hint">Сводка содержит только события соединения и счётчики.</string>
+    <string name="health_diag_show">Открыть диагностику</string>
+    <string name="health_enrollment_hint">Введите ключ регистрации устройства из Sphere.</string>
+    <string name="health_log_loss">Ошибки записи</string>
+    <string name="health_kib">%1$d КиБ</string>
+</resources>

@@ -12,12 +12,12 @@
         <item name="colorOnSurface">@color/brand_on_surface</item>
         <item name="colorOnSurfaceVariant">@color/brand_on_surface_muted</item>
         <item name="android:colorBackground">@color/brand_background</item>
+        <item name="android:windowBackground">@color/brand_background</item>
         <item name="colorOutline">@color/brand_outline</item>
         <item name="colorError">@color/brand_error</item>
         <item name="colorErrorContainer">@color/brand_error_container</item>
         <item name="android:statusBarColor">@color/brand_background</item>
         <item name="android:navigationBarColor">@color/brand_background</item>
-        <item name="android:windowLightStatusBar">false</item>
     </style>
 
     <!-- The qualified values-v27 variant inherits the same base style. -->

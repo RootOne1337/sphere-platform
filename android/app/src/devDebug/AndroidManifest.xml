@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- A package query does not grant access to data or start the target. -->
+    <queries>
+        <package android:name="com.br.top" />
+    </queries>
+    <!-- Declare the optional owner-managed root request to LDPlayer's permission UI. -->
+    <uses-permission android:name="android.permission.ACCESS_SUPERUSER" />
+</manifest>
