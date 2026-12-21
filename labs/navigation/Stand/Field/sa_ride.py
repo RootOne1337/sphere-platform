@@ -47,7 +47,7 @@ def command(page,cam,v,line,name,rows,origin,changes,limit_s):
     from collections import deque
     recent=deque(maxlen=13)
     recovery=[];archive=[]
-    turn_until=-math.inf
+    turn_until=-math.inf;bend_until=-math.inf
     loader=None
     if line.total>320 and not hasattr(v.scene,'corridor'):
         loader=Tracker(dict(eye=v.eye.tolist(),heading=v.yaw,pitch=v.pitch),v.scene)
@@ -90,6 +90,11 @@ def command(page,cam,v,line,name,rows,origin,changes,limit_s):
                 # is based on the lane, release depends on the measured yaw rate.
                 if tight:turn_until=s+9.
                 recover=s<turn_until and not tight
+                # A shallow curve can still require more angular velocity than one short
+                # pulse per 290 ms can produce. Keep its tail in the speed envelope.
+                bend=not tight and not recover and abs(near)>.035
+                if bend:bend_until=s+5.5
+                tail=s<bend_until and not tight and not recover
                 look=limit(2.6+speed*.49,3.,8.)
                 if tight:look=limit(1.95+speed*.48,3.3,4.35)
                 turn=abs(angle(line.heading(s+look+4.,3.5)-line.heading(s,3.)))
@@ -97,11 +102,15 @@ def command(page,cam,v,line,name,rows,origin,changes,limit_s):
                 e=angle(aim-v.yaw)
                 target=min(curve_limit,limit(7.7-turn*6.,4.4,7.7))
                 if recover:target=min(target,4.35+(s-turn_until+9.)*.18)
+                if tail:target=min(target,5.25+.21*max(0.,s-bend_until+5.5))
+                tangent=angle(line.heading(s+1.,2.)-v.yaw)
+                if abs(tangent)>.156 or abs(lateral)>.65:
+                    target=min(target,4.38)
                 if abs(v.rot)>.68:target=min(target,4.18)
                 desire=min(target,math.sqrt(max(0.,17.*(remain-.70))))
                 anticipate=e-v.rot*(.25+lag)
                 row.update(s=scale(s),lateral=scale(lateral),course=scale(e),aim=scale(aim),target=scale(desire),
-                           peak=scale(sharp),near=scale(near),tight=tight,recover=recover,look=scale(look))
+                           peak=scale(sharp),near=scale(near),tight=tight,recover=recover,bend=bend,tail=tail,tangent=scale(tangent),look=scale(look))
                 if d>2.32:return 'off lane'
                 if t-last>3.5 and remain>1.8:return 'no progress'
                 if lag>.25:
@@ -127,6 +136,12 @@ def command(page,cam,v,line,name,rows,origin,changes,limit_s):
                                 driving=1 if delta>0 else -1
                                 keys.append('a'if driving>0 else'd')
                                 free=t+(.14 if tight else .23)
+                            else:driving=0
+                        elif (bend or abs(tangent)>.14 or abs(lateral)>.68) and abs(anticipate)>.048 and anticipate*e>0.:
+                            if t>=free or abs(anticipate)>.104:
+                                driving=1 if anticipate>0. else -1
+                                keys.append('a'if driving>0 else'd')
+                                free=t+.166
                             else:driving=0
                         elif t>free and abs(anticipate)>.047 and e*anticipate>0.:
                             driving=1 if anticipate>0 else -1
