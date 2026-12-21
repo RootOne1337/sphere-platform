@@ -39,11 +39,11 @@ def test(preview=False):
                     for j,chapter in enumerate(clip['chapters']):
                         page.locator('#chapterRow button').nth(j).click()
                         page.wait_for_function('t=>{const v=document.querySelector("#film");return !v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-t)<.1}',arg=chapter['at'])
-                        if preview and clip['label']=='O09' and j==1:
+                        if preview and clip['label']in ('O09','O10')and ((clip['label']=='O09'and j==1)or chapter['label']=='Спуск с разметкой'):
                             page.wait_for_function('document.querySelector("#film").readyState>=3')
                             # Allow the native progress indicator to fade after a long seek.
                             page.wait_for_timeout(650)
-                            page.locator('#clips').screenshot(path=str(CACHE/'board-bridge.jpg'),quality=88)
+                            page.locator('#clips').screenshot(path=str(CACHE/('board-ridge.jpg'if clip['label']=='O10'else'board-bridge.jpg')),quality=88)
                     page.locator('#visitRow button').last.click()
                     page.wait_for_function('t=>{const v=document.querySelector("#film");return !v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-t)<.1}',arg=clip['checkpoints'][-1]['at'])
                     page.locator('#traceNow').click()
@@ -63,7 +63,7 @@ def test(preview=False):
                             page.wait_for_function('t=>{const v=document.querySelector("#film");return !v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-t)<.1}',arg=moment)
             assert page.locator('#pairedPlace button').count()==24
             groups=[read(RESULTS/f'summary-sa-paired-{tag}.json')for tag in
-                    ('mt-pair-1','fast-dev-c','real96-a','adapt-old-a','adapt-new-a')
+                    ('mt-pair-1','fast-dev-c','real96-a','adapt-old-a','adapt-new-a','lean-new-a')
                     if (RESULTS/f'summary-sa-paired-{tag}.json').exists()]
             series=groups[-1]
             assert str(series['first']['onTime'])+' / 96' in page.locator('#pairMain').inner_text()
@@ -88,7 +88,7 @@ def test(preview=False):
                 page.locator(f'#pairedMethod button[value="{num}"]').click()
                 assert str(expected)+' / 96'in page.locator('#pairMain').inner_text()
                 assert page.locator('#lightStrip i').count()==96
-                assert page.locator('#repeatNote').is_visible()==(num in (1,3))
+                assert page.locator('#repeatNote').is_visible()==(num in (1,3,5))
                 assert page.locator('#lightStrip b').all_inner_texts()==[
                     str(slot['first']['onTime'])+' / 24'for slot in trial['exposures']]
                 assert page.locator('#pairedPlace button').count()==24
@@ -141,7 +141,7 @@ def test(preview=False):
                 page.evaluate('document.querySelector("#measure").scrollIntoView()')
                 page.screenshot(path=str(CACHE/'board-measures.jpg'),quality=85)
             assert page.locator('#openingGrid button').count()==21
-            for key in ('first','second','third'):
+            for key in ('first','second','third','settle-b'):
                 page.locator(f'#openingMode button[value="{key}"]').click()
                 assert key in page.locator('#openReceipt').get_attribute('href')
                 for idx in (0,1,6):
@@ -149,9 +149,11 @@ def test(preview=False):
                     assert f'R{idx:02d}'in page.locator('#openingTag').inner_text()
                     assert 'NaN'not in page.locator('#androidstart').inner_text()
                 assert 'XYZ'in page.locator('#openingText').inner_text()
+            page.locator('#openingGrid button[value="18"]').click()
+            assert '86' in page.locator('#openingText').inner_text()
             if preview:
                 page.locator('#androidstart').screenshot(path=str(CACHE/'board-opening.jpg'),quality=87)
-            for name,count,first in [('delivery-af',11,'7,07'),('delivery-ad',8,'6,26'),('delivery-ab',7,'6,21'),('delivery-aa',11,'8,79'),('delivery-x',8,'7,20'),('delivery-w',8,'7,35'),('delivery-o',8,'7,48'),('delivery-p',6,'8,56')]:
+            for name,count,first in [('delivery-aj',11,'6,75'),('delivery-af',11,'7,07'),('delivery-ad',8,'6,26'),('delivery-ab',7,'6,21'),('delivery-aa',11,'8,79'),('delivery-x',8,'7,20'),('delivery-w',8,'7,35'),('delivery-o',8,'7,48'),('delivery-p',6,'8,56')]:
                 page.locator('#track').select_option(value=name)
                 assert page.locator('#stops button').count()==count
                 assert 'Поиск по всей карте' in page.locator('#limitations').inner_text()

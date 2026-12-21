@@ -514,9 +514,9 @@ report.metrics.paired.forEach((s,i)=>{make('button',$('pairedMethod'),s.title).v
 segment('pairedMethod',compareWeather);compareWeather();
 function openingReport(){
   const data=report.metrics.opening;
-  const title={first:'165 мс',second:'270 мс',third:'270 мс и объекты'};
+  const title={first:'165 мс',second:'270 мс',third:'270 мс и объекты','settle-b':'Проверка резкости'};
   const mode=$('openingMode');
-  let chosen=6;
+  let chosen=18;
   for(const name of Object.keys(data)){
     const b=make('button',mode,title[name]||name);b.value=name;
   }
@@ -540,6 +540,7 @@ function openingReport(){
       let text=fix?'Оценка XYZ  '+fix.cameraXYZ.map(q=>num(q,2)).join('  ·  ')+' м. Совпало ракурсов '+fix.frames.length+' при разбросе '+num(fix.diameter*100,1)+' см. Это согласованность кадров одной записи.'+(fix.instances?' Совпали '+fix.points+' деталей на объектах, число моделей '+fix.families+'.':''):
         wasShort?'В начале записи не хватило разных направлений для поиска по карте. Координаты не выдавались.':
         code==='unconfirmed'?'Проверка по независимым углам не дала единственного надёжного результата. Координаты не выдавались.':'Кадры не образовали надёжный обзор. Поиск по карте не запускался.';
+      if(fix&&fix.replacement!=null)text+=' Кадр '+row.refocus.initial+' проверен по более резкому кадру '+fix.replacement+'. Разница углов '+num(row.refocus.angle,2)+'°. Оба учитываются как один ракурс.';
       set($('openingText'),text);
       const bar=$('openingLine'),times=$('openingTimes');
       bar.replaceChildren();times.replaceChildren();
@@ -561,7 +562,7 @@ function openingReport(){
       cell.onclick=()=>detail(row);
     }
     detail(rows.find(r=>r.index===chosen)||rows[0]);
-    set($('openingScope'),'Шаг чтения '+num(group.step*1000)+' мс. Поиск получает кадры по порядку. Время подготовки карты '+num(group.warmUp,1)+' с вынесено отдельно. Во всех сериях повторяются записи, в них встречаются одни и те же места. Разброс оценок одной камеры не измеряет точность на сервере.');
+    set($('openingScope'),'Основной шаг '+num(group.step*1000)+' мс. '+(group.settle?'Соседние кадры проверяются на резкость. ':'')+'Поиск получает кадры по порядку. Время подготовки карты '+num(group.warmUp,1)+' с вынесено отдельно. Во всех сериях повторяются записи, в них встречаются одни и те же места. Разброс оценок одной камеры не измеряет точность на сервере.');
   }
   segment('openingMode',show);show(Object.keys(data).at(-1))
 }

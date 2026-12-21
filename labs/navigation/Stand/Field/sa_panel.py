@@ -6,7 +6,8 @@ def result(short):
     return read(RESULTS/f'summary-sa-{short}.json')
 
 def chapters(label,video):
-    tagged={'O09':('delivery-af',[(262.,'Въезд на мост')]),
+    tagged={'O10':('delivery-aj',[(147.,'Подъём'),(269.,'Спуск с разметкой'),(450.,'Разворот')]),
+            'O09':('delivery-af',[(262.,'Въезд на мост')]),
             'O08':('delivery-ad',[(190.,'Два поворота')]),
             'O07':('delivery-x',[(190.,'Два поворота')])}
     if label not in tagged:return {}
@@ -34,6 +35,8 @@ def chapters(label,video):
 
 def movies():
     clips=[
+        ('O10','Склоны и десять точек','sa-ridge.webm',result('ridge-media'),
+         'Пешком к скутеру, 2 880 м по дороге, высадка и пеший финиш. До цели осталось 72 см. Скутер четырежды остановился для повторной проверки и поехал дальше. На спуске отрабатывает измерение высоты дороги. Съёмка началась после поиска.'),
         ('O09','Мост и десять точек','sa-bridge.webm',result('bridge-media'),
          'Пешком до скутера, 2 292 м по дороге и ещё 8 м пешком. На мосту скутер остановился для повторного поиска. Дальше доехал сам. До цели осталось 68 см. Съёмка началась после определения позиции.'),
         ('O08','Плавность на поворотах','sa-damped.webm',result('damped-media'),
@@ -163,7 +166,8 @@ def panel():
               ('journey-h','Без каталога · закат'),('journey-d','До исправления · город'),
               ('journey-c','До исправления · за городом')]
     runs=[trajectory(result(n),n,title)for n,title in examples if (RESULTS/f'summary-sa-{n}.json').exists()]
-    mixed=[('delivery-af','Мост · 10 точек и пеший финиш'),
+    mixed=[('delivery-aj','Склоны · 10 точек и пеший финиш'),
+           ('delivery-af','Мост · 10 точек и пеший финиш'),
            ('delivery-ad','Плавность · 7 точек и пеший финиш'),
            ('delivery-ah','Подъём · потеря позиции на 819 м'),
            ('delivery-ag','Спуск · потеря позиции на 1 630 м'),
@@ -193,7 +197,7 @@ def panel():
         meta=item['meta']
         if digest(HOME/'reports'/(meta['tag']+'.png'))!=meta['sha256']:raise ValueError(meta['tag'])
     metrics['opening']={}
-    for tag in ['first','second','third']:
+    for tag in ['first','second','third','settle-b']:
         r=result('opening-'+tag)
         if r['count']!=len(r['observations'])or r['permitMotion']:raise ValueError('Unexpected opening report')
         if any(row['source']!=read(RUNS/f"archive-{row['index']:02}.json")['sha256']for row in r['observations']):
@@ -204,7 +208,8 @@ def panel():
              ('fast-dev-c','1 · Повтор','Те же кадры после изменения порядка поиска',True),
              ('real96-a','2 · Исходный поиск','Второй набор мест до проверки силуэтов',False),
              ('adapt-old-a','2 · С калибровкой','Те же кадры с поправкой материалов, калибровкой и проверкой обочины',True),
-             ('adapt-new-a','3 · Новые места','Новый набор мест. Итог сверяется после записи всех решений',False)]
+             ('adapt-new-a','3 · Новые места','Первая проверка в незнакомых местах',False),
+             ('lean-new-a','3 · Один индекс','После разбора ошибок на тех же кадрах. Основные буферы на видеокарте занимают 7,14 ГБ',True)]
     metrics['paired']=[]
     for version,title,subtitle,known in studies:
         if not (RESULTS/f'summary-sa-paired-{version}.json').exists():continue
