@@ -1,0 +1,575 @@
+{
+  "revision": "3013795c0341c548d5987b840444e6dfe49c5e2c04d7a747994e33ce7f9ef6c4",
+  "before": {
+    "count": 78,
+    "bytes": 12719476
+  },
+  "rows": [
+    {
+      "id": 0,
+      "graphHit": false,
+      "build": 2.4128,
+      "elapsed": 2.6041,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 252256,
+        "valid": 251050,
+        "sha": "b6ded392c2f981347bbbe3315e135eddc3aa6a524b9608b4ffca929583f5c0c1"
+      }
+    },
+    {
+      "id": 1,
+      "graphHit": true,
+      "build": 0.076,
+      "elapsed": 0.2205,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 184335,
+        "valid": 183621,
+        "sha": "e50ae1fddf74bc72e8fe0df984e60fb89981c95f6839df30fa122230cd552ef2",
+        "changed": 7,
+        "relaxed": 3
+      }
+    },
+    {
+      "id": 2,
+      "graphHit": true,
+      "build": 0.0489,
+      "elapsed": 0.1662,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 140732,
+        "valid": 138966,
+        "sha": "3cecc50228868e4a5b3504e8409096d2c05b4297d58696c6464820d1603c3a38",
+        "changed": 134,
+        "relaxed": 0
+      }
+    },
+    {
+      "id": 3,
+      "graphHit": false,
+      "build": 2.4194,
+      "elapsed": 2.6244,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 248305,
+        "valid": 244533,
+        "sha": "98e2b3d9ce28fba9a0f31938c3c6c65c97dad5ce5bf825db2b7eaff7fa87d24c"
+      }
+    },
+    {
+      "id": 4,
+      "graphHit": true,
+      "build": 0.081,
+      "elapsed": 0.2907,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 230330,
+        "valid": 226183,
+        "sha": "3508733ed834ed54a6228b66727859ac193e9a24309a918b61f7026d90029cb7",
+        "changed": 347,
+        "relaxed": 19
+      }
+    },
+    {
+      "id": 5,
+      "graphHit": false,
+      "build": 0.7101,
+      "elapsed": 0.7719,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 76366,
+        "valid": 75414,
+        "sha": "28a1055dbd452f468023baed233aa33c13ce58dccb60a456fa0206cbab845c24"
+      }
+    },
+    {
+      "id": 6,
+      "graphHit": false,
+      "build": 0.4795,
+      "elapsed": 0.5228,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 49357,
+        "valid": 49302,
+        "sha": "8394d7a200cf0f9755e1c105da04734cf50179d25f57c6e455022ad262a8dd10"
+      }
+    },
+    {
+      "id": 7,
+      "graphHit": false,
+      "build": 0.7863,
+      "elapsed": 0.8603,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 78333,
+        "valid": 76500,
+        "sha": "de49c68960a4e43a1e0ea03bf42c0bf35666ffe55e49febf20780db307716f04"
+      }
+    },
+    {
+      "id": 8,
+      "graphHit": false,
+      "build": 1.4166,
+      "elapsed": 1.558,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 136418,
+        "valid": 134938,
+        "sha": "7ab237ed5285edebc4329025164f22a83f4ee401846b5a2cb3888bd2fba60f2d"
+      }
+    },
+    {
+      "id": 9,
+      "graphHit": false,
+      "build": 2.1099,
+      "elapsed": 2.2967,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 212407,
+        "valid": 207632,
+        "sha": "650a8f0909095e2116e5f8a28f138c421e38ef826acec9ab10629f417b3162d4"
+      }
+    },
+    {
+      "id": 10,
+      "graphHit": false,
+      "build": 0.3073,
+      "elapsed": 0.3263,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 19204,
+        "valid": 16461,
+        "sha": "abc0365818da687bed1a624f2e4afc002de38c033fa1d579c863cb32f2284c8e"
+      }
+    },
+    {
+      "id": 11,
+      "graphHit": false,
+      "build": 1.0198,
+      "elapsed": 1.1143,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 98316,
+        "valid": 97820,
+        "sha": "052111eae73f7db287991c98bd2fc83b4a1ec9fdc729776b88162a789b71e2cd"
+      }
+    },
+    {
+      "id": 12,
+      "graphHit": false,
+      "build": 0.2917,
+      "elapsed": 0.3227,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 29879,
+        "valid": 29878,
+        "sha": "36eddd4bd773ab13c31705e178a64ad357582ecd42ca20b00854637df764a0b8"
+      }
+    },
+    {
+      "id": 13,
+      "graphHit": false,
+      "build": 1.6432,
+      "elapsed": 1.8066,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 166356,
+        "valid": 162071,
+        "sha": "3d6465a26999cbe509596529bd56b53be365986f2ee11fe75ebe312bee72ccc9"
+      }
+    },
+    {
+      "id": 14,
+      "graphHit": true,
+      "build": 0.0655,
+      "elapsed": 0.2043,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 142619,
+        "valid": 138801,
+        "sha": "a3696bb9b9be9e65065d1fc4c786e075199fa54b0bfa6385ff6f58a2b41c5105",
+        "changed": 95,
+        "relaxed": 1
+      }
+    },
+    {
+      "id": 15,
+      "graphHit": false,
+      "build": 1.3465,
+      "elapsed": 1.4689,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 140092,
+        "valid": 139994,
+        "sha": "ea8a5863285a671ac3f3d46fdf9262975cc6a2f271a55f2b863de571d67a4af0"
+      }
+    },
+    {
+      "id": 16,
+      "graphHit": false,
+      "build": 2.2721,
+      "elapsed": 2.4742,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 238676,
+        "valid": 235749,
+        "sha": "4e8b97a5eb8bb0d441b66dd832030139749305b978daced7b3a8b9b57d7638b7"
+      }
+    },
+    {
+      "id": 17,
+      "graphHit": false,
+      "build": 0.3757,
+      "elapsed": 0.4052,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 36417,
+        "valid": 35089,
+        "sha": "b3827b3e89ffdb7b6f4fdc0d999e178122643d2217118c31305f57b486d29ba2"
+      }
+    },
+    {
+      "id": 18,
+      "graphHit": true,
+      "build": 0.0186,
+      "elapsed": 0.0704,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 60445,
+        "valid": 59723,
+        "sha": "24a569100feee2f54b407fee2bd1d618f0780c4f6e6171963cd6e7c10d396409",
+        "changed": 17,
+        "relaxed": 1
+      }
+    },
+    {
+      "id": 19,
+      "graphHit": false,
+      "build": 0.5892,
+      "elapsed": 0.6434,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 58002,
+        "valid": 55802,
+        "sha": "92abd981f2c4f57043fe0ded5da89e1e9b8e992492ab3a8d9a68599282edb226"
+      }
+    },
+    {
+      "id": 20,
+      "graphHit": false,
+      "build": 0.7296,
+      "elapsed": 0.7895,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 72864,
+        "valid": 72535,
+        "sha": "9fd09df850c5fb5cf3a26d4c0410cd002a51b99932f700930f8a19cb5f17b252"
+      }
+    },
+    {
+      "id": 21,
+      "graphHit": false,
+      "build": 0.3168,
+      "elapsed": 0.3443,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 19993,
+        "valid": 19660,
+        "sha": "337066d7ce2047f6f392b449afd184e22eda6cf3d5a317ec94eed1cefa8e27cc"
+      }
+    },
+    {
+      "id": 22,
+      "graphHit": true,
+      "build": 0.0128,
+      "elapsed": 0.0525,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 39802,
+        "valid": 38910,
+        "sha": "01a0c2276be5bf14bec6b06ee9e01f5d819fffd5d946ad684a190a6e4805e48f",
+        "changed": 0,
+        "relaxed": 0
+      }
+    },
+    {
+      "id": 23,
+      "graphHit": false,
+      "build": 0.0823,
+      "elapsed": 0.0836,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 0,
+        "valid": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": 24,
+      "graphHit": false,
+      "build": 0.263,
+      "elapsed": 0.2886,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 24513,
+        "valid": 24324,
+        "sha": "f9f2749c77c72a5048e1a977ec30a6ab024b0d4d7d4a9810f222ed6f5b1248cd"
+      }
+    },
+    {
+      "id": 25,
+      "graphHit": false,
+      "build": 0.115,
+      "elapsed": 0.1224,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 6443,
+        "valid": 6157,
+        "sha": "867143f296ad07341ec4d3630767a41623f335e24faeac1af5fb5c8320c3f4e7"
+      }
+    },
+    {
+      "id": 26,
+      "graphHit": false,
+      "build": 0.3566,
+      "elapsed": 0.3873,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 35506,
+        "valid": 34814,
+        "sha": "5209984395b9572e24eeba019ecd04afdd7014c23986e4bb43a2ad7ab2619430"
+      }
+    },
+    {
+      "id": 27,
+      "graphHit": false,
+      "build": 0.132,
+      "elapsed": 0.1413,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 11023,
+        "valid": 8370,
+        "sha": "faf9774ba6601e35e8105f1bc22feb0fe23d2ff5d4e21f4a547f48aa2b7ae15a"
+      }
+    },
+    {
+      "id": 28,
+      "graphHit": false,
+      "build": 0.0749,
+      "elapsed": 0.0806,
+      "ground": {
+        "warm": true,
+        "saved": true,
+        "count": 0,
+        "valid": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": 29,
+      "graphHit": false,
+      "build": 0.0812,
+      "elapsed": 0.082,
+      "ground": {
+        "warm": true,
+        "saved": true,
+        "count": 0,
+        "valid": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": 30,
+      "graphHit": false,
+      "build": 0.1294,
+      "elapsed": 0.1343,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 2116,
+        "valid": 2108,
+        "sha": "a3eefa8ea9bdd28856b5e5b422f751df733c4559d7301fee6b7b0fbd6dace2ba"
+      }
+    },
+    {
+      "id": 31,
+      "graphHit": false,
+      "build": 0.1486,
+      "elapsed": 0.1595,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 12054,
+        "valid": 11994,
+        "sha": "a2fc96cf817b233047f02f796d1125468fe239ae365192859b3417d49d81c018"
+      }
+    },
+    {
+      "id": 32,
+      "graphHit": false,
+      "build": 0.1278,
+      "elapsed": 0.1369,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 9681,
+        "valid": 9522,
+        "sha": "05b3730f59d05c6a4c9c35abc55174e3d84870cb804eca3f24f616c8d819f9bc"
+      }
+    },
+    {
+      "id": 33,
+      "graphHit": false,
+      "build": 0.1072,
+      "elapsed": 0.1105,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 1215,
+        "valid": 1215,
+        "sha": "9a3260e42ba55da27996a58c906bf76a80cabd0cd4dbefcb2e1d28983a350931"
+      }
+    },
+    {
+      "id": 34,
+      "graphHit": false,
+      "build": 0.0816,
+      "elapsed": 0.084,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 559,
+        "valid": 559,
+        "sha": "a1c60af7a809afeb9ff3b77a7ef616ef16a8e3fd4f128767aabcb993aeb0a9f2"
+      }
+    },
+    {
+      "id": 35,
+      "graphHit": false,
+      "build": 0.0993,
+      "elapsed": 0.1025,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 1191,
+        "valid": 1150,
+        "sha": "6b17be397dbef0bd33ae0f319a29dc5c776fefbd62511958af27bb6167329e2b"
+      }
+    },
+    {
+      "id": 36,
+      "graphHit": false,
+      "build": 0.3727,
+      "elapsed": 0.4018,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 37286,
+        "valid": 37265,
+        "sha": "bb53a7531a98e7456587961a67a37ed550817e45c594d655d26c4068df83680b"
+      }
+    },
+    {
+      "id": 37,
+      "graphHit": false,
+      "build": 0.1765,
+      "elapsed": 0.1855,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 7679,
+        "valid": 7489,
+        "sha": "25ad34732352b9326df7c7dfb2a5f37fbd65783f2df6dffea1e4220b5eeced31"
+      }
+    },
+    {
+      "id": 38,
+      "graphHit": false,
+      "build": 0.0962,
+      "elapsed": 0.1003,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 1560,
+        "valid": 1498,
+        "sha": "b382d4ef0ecaa542ecada1d8c7360de9f6358c07bf28d9261813a41853ce4da8"
+      }
+    },
+    {
+      "id": 39,
+      "graphHit": false,
+      "build": 0.0836,
+      "elapsed": 0.0874,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 1783,
+        "valid": 1783,
+        "sha": "8f222d17e4091df3ab7cd35f0368a95d329ab15ed9f4e32929af8c8084d91ff5"
+      }
+    },
+    {
+      "id": 40,
+      "graphHit": false,
+      "build": 0.289,
+      "elapsed": 0.3144,
+      "ground": {
+        "warm": false,
+        "saved": true,
+        "count": 30968,
+        "valid": 29465,
+        "sha": "1c42db2be1b30298fdd3959d93961f483675823aa0208241934b7a0b55818bc5"
+      }
+    },
+    {
+      "id": 41,
+      "graphHit": false,
+      "build": 0.0608,
+      "elapsed": 0.0615,
+      "ground": {
+        "warm": true,
+        "saved": true,
+        "count": 0,
+        "valid": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "complete": true,
+  "limits": "Static districts in the existing pavement catalog. No visual recognition or movement. Startup and query clocks are separate.",
+  "after": {
+    "count": 114,
+    "bytes": 45580505
+  },
+  "bytes": 63366,
+  "seconds": 42.376
+}
