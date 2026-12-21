@@ -1,0 +1,25 @@
+{
+  "revision": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "spec": "line-lobes-v1",
+  "step": 0.94,
+  "rows": 177609,
+  "edges": 13471,
+  "directed": 25283,
+  "coverageM": 166766.2824,
+  "tiles": 221,
+  "centres": [
+    -10.2,
+    -5.1,
+    0.0,
+    5.1,
+    10.2
+  ],
+  "lateralSamples": 45,
+  "sampler": "7a5d1be6359d32f641a42ada1cf0d616cdd8b6fda26f3a8cd76cf0945683e55d",
+  "builder": "6efef30f84c6849c4db5e43de9bf7f60d94a926611701723d2ade2cbf5e97f86",
+  "coordinates": "5b9adac02dcd1a4ba167d3a61cd07da720db788ac3711ff3a3402ae72c08eed5",
+  "digest": "91c8d7f923f084aa3c97407eb062e0ba7a56df43078e4699740936902f6058e6",
+  "bytes": 9370651,
+  "seconds": 336.0822,
+  "rays": 63051195
+}
