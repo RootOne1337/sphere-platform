@@ -40,7 +40,14 @@ def ranking(scene,sw,proposals,src):
                      *[p[:6]for p in proposals.values()]])
     base=spaced(first,30,.56)
     delta=ring(.334,True)
-    options=plane(scene,grid(base,delta))
+    # A strong sparse-map peak may be up to 2 m away even when the dense
+    # channels agree on the neighbourhood. Search both spatial scales.
+    coarse=src.get('bearings')
+    extras=[grid(base,delta)]
+    if coarse is not None and len(coarse):
+        anchors=spaced(coarse,8,1.8,5.)
+        extras.append(grid(anchors,ring(1.34,True)))
+    options=plane(scene,np.vstack(extras))
     v,t,_=order_set(scene,sw,options,320,FINE[::2],1)
     sorted_rows=np.stack([v[np.argsort(-t[:,i])[:13]]for i in [0,3,5]],1)
     return spaced(np.vstack([sorted_rows.reshape(-1,6),u[:8]]),10,.47,3.)

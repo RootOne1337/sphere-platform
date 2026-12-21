@@ -101,6 +101,7 @@ def search(bank,sw,budget=5.56):
                        src['hedges'][:75],src['nedges'][:60],src['color'][:50,:6]]),398)
                 v,e,_=order_set(scene,sw,other,144,LAT)
                 stage('fine bearings',v,4,.195)
+                if compact and not fix:src['bearings']=v[:12]
             extra,details['angular']=optional.result()
         if compact and not fix and left()>.87:
             reduced=bank.rank(sw,extra,src)
