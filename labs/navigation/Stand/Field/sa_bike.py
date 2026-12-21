@@ -48,7 +48,7 @@ class Rider:
         self.qtime=t
         before=self.speed
         self.speed=predicted(before,tick,keys)
-        if self.strips is not None:self.speed=self.strips.coast(self.speed,tick,keys,self.slope)
+        if self.strips is not None:self.speed=self.strips.coast(self.speed,tick,keys,self.slope,before)
         self.delta+=tick*(self.speed+before)*.5
         drive=1 if 'a'in keys else -1 if 'd'in keys else 0
         movement=None
@@ -96,7 +96,7 @@ class Rider:
             if abs(self.slope)>=.065:
                 origin=self.strips.grade_seed(self.scene,self.eye,p,self.slope)
                 if origin is None:return
-            item=self.strips.estimate(self.scene,periphery[0],origin,h,periphery[1])
+            item=self.strips.estimate(self.scene,periphery[0],origin,h,periphery[1],grade=self.slope)
             if item and origin is not p:
                 item[-1]['strip']['rise']=scale(origin[2]-p[2])
             return item

@@ -93,17 +93,51 @@ def grade_seed(scene,previous,proposal,slope):
     if abs(ground-np.linspace(ground[0],ground[-1],5)).max()>.035:return
     return proposal+np.array([0.,0.,dz])
 
-def coast(speed,tick,keys,slope):
-    if speed<2.8 or slope>-.06 or 'w'in keys or 's'in keys or 'Space'in keys:return speed
+def coast(speed,tick,keys,slope,before=None):
+    if speed<2.8 or 's'in keys or 'Space'in keys:return speed
+    if 'w'in keys:
+        # Observed loading transition on a steep ascent. Do not remove the
+        # initial acceleration from rest, or alter the level road model.
+        if slope<=.06 or before is None or before<=4.05:return speed
+        weight=min(1.,(slope-.06)/.055)*min(1.,(before-4.05)/.75)
+        uphill=before+tick*max(-.70,3.8-18.*slope)
+        return speed+weight*(uphill-speed)
+    if slope>-.06:return speed
     return min(18.,speed+tick*min(3.6,max(0.,-18.*slope-.75)))
 
-def estimate(scene,frame,p,h,field):
+def feasible(shift,corr):
+    # A distant correction supported by a weak secondary period of the road
+    # must not overturn the short, time-bounded motion prediction.
+    return abs(shift[1])<=.29 or corr>=.55
+
+def constrained(b,samples,f,grade):
+    # Evaluate a second set of candidates close to the local tangent plane.
+    # Use these only after the unconstrained optimum failed quality controls.
+    grid0=grid((3,5,1,2),(.034,.064,.022,.008)).copy()
+    grid0[:,2]+=grid0[:,1]*grade
+    small=samples[::max(1,len(samples)//330)].copy()
+    scores=score(b,small,f,grid0)
+    best=grid0[np.argpartition(scores,-5)[-5:]]
+    for m in (1.,.47):
+        steps=grid((1,1,1,1),(.016,.033,.011,.0039))*m
+        steps[:,2]+=steps[:,1]*grade
+        fine=(best[:,None,:]+steps).reshape(-1,4)
+        hits=score(b,small,f,fine)
+        best=fine[hits.argmax()][None,:]
+    return best[0],float(score(b,samples,f,best)[0])
+
+def estimate(scene,frame,p,h,field,*,grade=None):
     b,samples,f=part(scene,frame,p,h,field=field)
     if len(samples)<3400:return
     valid=np.arange(len(samples))%3==0
     answer=peak(b,samples[~valid],f)
     if not answer:return
     v,corr,coarse=answer
+    alternative=False
+    if grade is not None and (not feasible(v,corr) or (.16<corr<.40 and abs(grade)>.075)):
+        v,corr=constrained(b,samples[~valid],f,grade)
+        alternative=True
+        if not feasible(v,corr):return
     if corr<.40:return
     tests=np.array([[0,0,0,0],[0,.32,0,0],[0,-.32,0,0],[.12,0,0,0],[-.12,0,0,0],[0,0,0,.034],[0,0,0,-.034]],'f')+v
     checks=[]
@@ -117,4 +151,5 @@ def estimate(scene,frame,p,h,field):
     delta=bearing(h-math.pi/2)*v[0]+bearing(h)*v[1]+np.array([0.,0.,v[2]])
     report=dict(inliers=0,ratio=0.,strip=dict(correlation=round(corr,4),support=[round(float(g),4)for g in y[:,0]],
         margin=[round(float(g),4)for g in gap],shift=[round(float(g),5)for g in v]))
+    if alternative:report['strip']['constrained']=True
     return p+delta,angle(h+v[3]),TILT,report
