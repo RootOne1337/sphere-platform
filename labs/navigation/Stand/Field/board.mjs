@@ -146,9 +146,16 @@ function paintRoute(){
   const w=canvas.clientWidth,h=canvas.clientHeight;
   c.drawImage(routeCanvas,0,0,w,h);
   const px=i=>view.x(a[i][1]/10),py=i=>view.y(a[i][2]/10);
-  const accent=route.kind==='ride'?tint.unknown:tint.right;
+  const accent=route.kind==='ride'||p[9]===2?tint.unknown:tint.right;
   c.beginPath();for(let j=0;j<=i;j++)c[j?'lineTo':'moveTo'](px(j),py(j));
   c.strokeStyle=accent;c.lineWidth=3.6;c.stroke();
+  if(route.transfer){
+    for(let k=0;k<5;k++){
+      c.beginPath();
+      for(let j=1;j<=i;j++)if(a[j][9]===k){c.moveTo(px(j-1),py(j-1));c.lineTo(px(j),py(j))}
+      c.strokeStyle=k===2?tint.unknown:tint.right;c.lineWidth=3.6;c.stroke()
+    }
+  }
   const here=route.stops.filter(s=>s<=i).length-1;
   route.stops.forEach((s,j)=>{
     let x=px(s),y=py(s);const last=j===route.stops.length-1,done=s<=i;
@@ -164,7 +171,8 @@ function paintRoute(){
   c.beginPath();c.moveTo(13,0);c.lineTo(-8,-8);c.lineTo(-5,0);c.lineTo(-8,8);c.closePath();
   c.fillStyle='#fff';c.fill();c.strokeStyle='#08141d';c.lineWidth=1.6;c.stroke();c.restore();
   set($('elapsed'),time(p[0]/10));set($('runtime'),time(a[len-1][0]/10));
-  const bike=route.kind==='ride';
+  const bike=route.kind==='ride'||p[9]===2;
+  if(route.transfer)set($('sceneType'),weather[route.preset]+' · '+['К скутеру','Посадка','Скутер','Высадка','К цели'][p[9]]+' · '+route.rate+' Гц');
   for(const [j,text]of [num(p[3]/10,1)+' м',num(p[4]*(bike?.036:.01),1)+(bike?' км/ч':' м/с'),p[7]?num(p[6]/10,1)+' см':'Пропуск',num(p[8])+' / '+num(route.images)].entries())set($('readout').children[j].lastChild,text)
 }
 for(const s of ['Пройдено','Скорость','Ошибка позиции','Сверка']){
@@ -189,6 +197,7 @@ function chooseRoute(name,at=0){
   if(route.missing>0)items.push(['Пробел слоя покрытия',num(route.missing,2)+' м']);
   if(route.untyped>0)items.push(['Покрытие без метки',num(route.untyped,2)+' м']);
   items.push(['Сверки',num(route.matched)+' / '+num(route.images)],['Ошибка на 95% шагов','до '+num(route.p95*100,1)+' см'],['Ошибка у целей',route.worstStop==null?'Нет замера':'до '+num(route.worstStop*100,1)+' см']);
+  if(route.transfer)items.push(['Поездка',num(route.drive,1)+' м'],['До конечной цели',num(route.target*100,0)+' см'],['Без видимой оси',num(route.unmarked,1)+' м']);
   if(route.floor){
     const f=route.floor;
     items.push(['Тротуар и мощение',num(f.confirmed,1)+' м'],['Проезжая часть',num(f.road,1)+' м'],['Нет точной классификации',num(f.overlap+f.unsupported+f.other,1)+' м']);
@@ -204,6 +213,7 @@ function chooseRoute(name,at=0){
     const coverage=route.floor?' Покрытие сверено по центральной линии фактического пути.':'';
     const mode=({route:'Готовая линия и локальный индекс.',world:'Старт без подсказки района.',catalogue:'Поиск среди семи заданных мест.'})[route.mode];
     set($('limitations'),mode+' Позиция сверяется с журналом движка после испытания.'+why+coverage)
+    if(route.transfer)set($('limitations'),(route.mode==='world'?'Поиск по всей карте.':'Поиск среди '+route.places+' зон.')+' Заданы координаты скутера, промежуточные точки и цель. Выбор высадки по тротуару. Доступны два обследованных направления. Пешком сверяется положение тела, на скутере — камеры. Во время посадки и высадки есть пропуск измерений.');
   }
   $('slider').max=route.path.length-1;$('slider').value=Math.max(0,route.path.findIndex(p=>p[0]>=at*10));baseMap()
 }

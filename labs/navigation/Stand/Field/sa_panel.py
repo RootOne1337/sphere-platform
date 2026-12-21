@@ -7,6 +7,8 @@ def result(short):
 
 def movies():
     clips=[
+        ('O05','По координатам через три точки','sa-delivery.webm',result('delivery-a')['video'],
+         'Офлайн-движок · Первое лицо. Старт среди девяти мест, выбор стоянки у цели, 181 м на скутере и пеший финиш. До цели 63 см. Геометрия проезда проверялась по двум обследованным дорогам.'),
         ('O04','Левый поворот в городе','sa-city.webm',result('mix-i')['video'],
          'Офлайн-движок · Первое лицо. Старт из восьми мест, скутер, левый поворот, переход на правую полосу и пеший финиш. На выходе из поворота минимальный расчётный зазор до центра разметки составил 24 см.'),
         ('O03','Два пеших участка и скутер','sa-transfer.webm',result('mix-d')['video'],
@@ -63,11 +65,62 @@ def trajectory(r,name,title):
     write(reduced,dict(source=digest(p),summary=r,view=view))
     return view
 
+def delivery_view(name,title):
+    p=NATIVE/f'{name}.json'
+    reduced=RUNS/f'{name}-observed.json'
+    r=result(name)
+    if not p.exists():
+        cache=read(reduced)
+        if cache['summary']!=r:raise ValueError('Missing source or changed delivery')
+        return dict(cache['view'],title=title)
+    if digest(p)!=r['trace']:raise ValueError('Delivery journal changed')
+    record=read(p)
+    g=np.array([v for v in record['skeleton']if v[0]>=0])
+    t=g[:,0];pts=g[:,2:4]
+    mode=np.select([t<record['mount'],t<record['transition'],t<record['dismount'],t<record['depart']],[0,1,2,3],default=4)
+    d=np.r_[0.,np.linalg.norm(np.diff(pts,axis=0),axis=1)]
+    d[(mode==1)|(mode==3)]=0.
+    distance=np.cumsum(d)
+    from scipy.ndimage import gaussian_filter1d
+    velocity=gaussian_filter1d(d,3.)/np.maximum(.001,gaussian_filter1d(np.gradient(t),3.))
+    velocity[(mode==1)|(mode==3)]=0.
+    rows=record['foot']+record['rows']+record['tail']
+    stamps=np.array([row['t']for row in rows]);passed=np.array([row['accepted']for row in rows])
+    pos=np.array([row.get('eye',row.get('pose'))[:2]for row in rows])
+    actual=np.column_stack([np.interp(stamps,t,axis)for axis in g[:,2:4].T])
+    mask=np.array(['eye'in row for row in rows])
+    actual[mask]=np.column_stack([np.interp(stamps[mask],t,axis)for axis in g[:,13:15].T])
+    error=np.linalg.norm(pos-actual,axis=1)
+    times=[q['second']for q in r['visits']]
+    if r['arrived']:times.append(t[-1])
+    markers=np.minimum(len(t)-1,np.searchsorted(t,times))
+    ix=np.unique(np.r_[markers,np.round(np.linspace(0,len(t)-1,min(len(t),1120))).astype(int)])
+    j=np.maximum(0,np.searchsorted(stamps,t[ix],side='right')-1)
+    ok=passed[j]&(t[ix]-stamps[j]<.21)&(stamps[j]<=t[ix])&(g[ix,12]>0)&(mode[ix]%2==0)
+    path=np.rint(np.c_[t[ix]*10,pts[ix]*10,distance[ix]*10,velocity[ix]*100,np.degrees(g[ix,9]),
+                       error[j]*1000,ok,j+1,mode[ix]]).astype(int)
+    a=r['setup'];seed=r['seed'];bike=r['bike']
+    met=r['approach']['ground']['metres']+bike['travel']+r['departure']['ground']['metres']
+    view=dict(name=name,title=title,kind='engine',transfer=True,metres=scale(met),duration=r['duration'],
+              first=r['timeToFix'],plan=a['planning'],status='arrived'if r['arrived']else 'stopped',
+              preset={1:'day',4:'twilight',8:'night',9:'fog'}.get(r['conditions'][0][4],'mobile-slot'),preload=seed['load'],
+              sceneLoad=a['window']['prepare'],expected=len(r['requested']),matched=int(passed.sum()),images=len(rows),
+              p95=scale(np.quantile(error[passed],.95)),maximum=scale(error[passed].max()),
+              rate=round(len(rows)/max(.1,r['duration']-(record['transition']-record['mount'])-(record['depart']-record['dismount'])),1),
+              worstStop=max([u['distance']for u in r['visits']]+[r['departure']['finish']]),stops=np.searchsorted(ix,markers).tolist(),
+              path=path.tolist(),health=[r['health'],r['health']],mode=r['mode'],planned=a['approach']+bike['planned']+a['departure'],
+              ready=r['commandToMove'],places=seed['places'],drive=bike['travel'],unmarked=r['audit']['centrePaint']['none'],
+              target=r['departure']['finish'],side=bike['crossTrack']['p95'])
+    write(reduced,dict(source=r['trace'],summary=r,view=view))
+    return view
+
 def panel():
     examples=[('journey-i','Девять целей · вечер и ночь'),('journey-f','Пять целей · туман'),('journey-e','Туман · остановка на мосту'),
               ('journey-h','Без каталога · закат'),('journey-d','До исправления · город'),
               ('journey-c','До исправления · за городом')]
     runs=[trajectory(result(n),n,title)for n,title in examples if (RESULTS/f'summary-sa-{n}.json').exists()]
+    mixed=[('delivery-c','Запад · 5 точек и пеший финиш'),('delivery-a','Город · 3 точки и пеший финиш')]
+    runs=[delivery_view(n,title)for n,title in mixed]+runs
     for r,time_ in zip(result('layered')['runs'],('день','туман','ночь')):
         runs.append(trajectory(r,r['id'],f'Два поворота · {time_}'))
     for item in runs:
