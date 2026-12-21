@@ -104,9 +104,10 @@ def ride_start(back=.45,side=1.6):
     data['legs'][0].update(path=[point,bike],length=math.dist(point,bike))
     return data
 
-def scenario(name,route,hour=12,weather=1,driver=None):
+def scenario(name,route,hour=12,weather=1,driver=None,*,traffic_test=False):
     if not re.fullmatch('[a-z0-9-]+',name)or hour not in range(24)or weather not in range(20):raise ValueError('Bad fixture')
     config=dict(route=route,hour=hour,weather=weather,driver=driver)
+    if traffic_test:config.update(environment='navigation-course-v1')
     key=hashlib.sha256(json.dumps(config,sort_keys=True).encode()).hexdigest()[:14]
     path=NATIVE/(name+'-'+key)
     if not (path/'checked.json').exists():
@@ -115,6 +116,10 @@ def scenario(name,route,hour=12,weather=1,driver=None):
         s=(path/'main.sc').read_text('ascii')
         s=re.sub(r'SET_TIME_OF_DAY \d+ \d+',f'SET_TIME_OF_DAY {hour} 0',s)
         s=re.sub(r'FORCE_WEATHER_NOW \d+',f'FORCE_WEATHER_NOW {weather}',s)
+        if traffic_test:
+            # Offline course only. The original campaign's locked region must not spawn police.
+            if s.count('SET_PLAYER_CONTROL player 1')!=1:raise ValueError('Different course initialisation')
+            s=s.replace('SET_PLAYER_CONTROL player 1','SET_MAX_WANTED_LEVEL 0\nSET_PLAYER_CONTROL player 1')
         if driver is not None:
             dy,dz,pitch=driver
             if not (-.5<=dy<.55 and .65<=dz<=1.5 and -33<=pitch<=10):raise ValueError('Invalid rider lens')
@@ -127,8 +132,9 @@ def scenario(name,route,hour=12,weather=1,driver=None):
             subprocess.run([str(COMPILER),*args],cwd=path,check=True)
         ir=(path/'main.ir2').read_text('utf8')
         if any(q in ir for q in ('SET_CHAR_COORDINATES','SET_CAR_COORDINATES','WARP_CHAR','SET_FIXED_CAMERA_POSITION','SET_CAR_FORWARD_SPEED','SET_CHAR_VELOCITY')):raise ValueError('Forbidden actor override')
+        if ir.count('SET_MAX_WANTED_LEVEL')!=int(traffic_test) or 'SET_CHAR_HEALTH'in ir:raise ValueError('Invalid course profile')
         if ir.count('ATTACH_CAMERA_TO_CHAR')!=2 or ir.count('ATTACH_CAMERA_TO_VEHICLE')!=1:raise ValueError('Bad camera binding')
-        write(path/'checked.json',dict(route=digest(data),hour=hour,weather=weather,driver=driver,
+        write(path/'checked.json',dict(route=digest(data),hour=hour,weather=weather,driver=driver,courseOnly=traffic_test,
               files={n:digest(path/n)for n in ('main.sc','main.scm','script.img','main.ir2')}))
     audit=read(path/'checked.json')
     for fname,value in audit['files'].items():
