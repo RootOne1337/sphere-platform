@@ -28,22 +28,26 @@ class Enhanced(Live):
         self.init=scale(time.perf_counter()-started)
         self.deviceBytes+=self.vertical.bytes
 
-def collect(bank,sw,k=140):
+def collect(bank,sw,k=140,*,stop=None):
     tick=time.perf_counter()
     first,record,extra=global_pool(bank,sw)
+    if stop is not None and stop.is_set():return None
     for name,catalog in [('htint',bank.detail),('nedges',bank.neutral)]:
         raw=catalog.evaluate(extra[name[1:]])*catalog.factor
         record[name]=selected(catalog.eyes,raw,catalog.heading,k)
     roof=bank.roof.evaluate(sw,k)
     base=pools(record,roof,k);record.update(roof)
     ready=time.perf_counter()
+    if stop is not None and stop.is_set():return None
     raw,dirs=bank.vertical.search(sw)
     record['slope']=selected(bank.vertical.eyes,raw,dirs,1100)
     record['scaled']=selected(bank.vertical.eyes,raw*bank.vertical.factor,dirs,300)
     # Reserve room for rare appearance hypotheses.
     pts=unique(np.vstack([base,record['slope'][:640],record['scaled']]),2150)
     indexed=time.perf_counter()
+    if stop is not None and stop.is_set():return None
     result,delay,samples=bank.map.locate(pts,sw,return_samples=True)
+    if stop is not None and stop.is_set():return None
     candidates=cull(result,bank.per_channel)
     stages,times=bank.warp.solve(candidates,sw,extra=True,samples=samples,beam=bank.beam)
     bundle={**record,**result,'coarse':pts,'seeds':candidates,**{f'iter{i}':r for i,r in enumerate(stages)}}
