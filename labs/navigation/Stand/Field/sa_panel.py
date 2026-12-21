@@ -7,6 +7,8 @@ def result(short):
 
 def movies():
     clips=[
+        ('O06','Семь точек в тумане','sa-city-fog.webm',result('city-fog-media'),
+         'Офлайн-движок · Первое лицо. Подход к скутеру, 1 210 м езды и пеший финиш. Три остановки для повторной привязки. Все семь точек пройдены, до цели 75 см. Старт из девяти мест. Туман задан на стенде.'),
         ('O05','По координатам через три точки','sa-delivery.webm',result('delivery-a')['video'],
          'Офлайн-движок · Первое лицо. Старт среди девяти мест, выбор стоянки у цели, 181 м на скутере и пеший финиш. До цели 63 см. Геометрия проезда проверялась по двум обследованным дорогам.'),
         ('O04','Левый поворот в городе','sa-city.webm',result('mix-i')['video'],
@@ -119,7 +121,7 @@ def panel():
               ('journey-h','Без каталога · закат'),('journey-d','До исправления · город'),
               ('journey-c','До исправления · за городом')]
     runs=[trajectory(result(n),n,title)for n,title in examples if (RESULTS/f'summary-sa-{n}.json').exists()]
-    mixed=[('delivery-i','Город · 7 точек и пеший финиш'),('delivery-c','Запад · 5 точек и пеший финиш'),('delivery-a','Город · 3 точки и пеший финиш')]
+    mixed=[('delivery-l','Туман · 7 точек и пеший финиш'),('delivery-i','Город · 7 точек и пеший финиш'),('delivery-c','Запад · 5 точек и пеший финиш'),('delivery-a','Город · 3 точки и пеший финиш')]
     runs=[delivery_view(n,title)for n,title in mixed]+runs
     for r,time_ in zip(result('layered')['runs'],('день','туман','ночь')):
         runs.append(trajectory(r,r['id'],f'Два поворота · {time_}'))

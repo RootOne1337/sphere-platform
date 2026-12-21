@@ -1,0 +1,18 @@
+{
+  "width": 1920,
+  "height": 1080,
+  "frames": 5605,
+  "duration": 237.635,
+  "worstGapMs": 97.0,
+  "bytes": 279764150,
+  "sha256": "aea6de9a6636a86d350682f7dfe8b9095853bb155d8b138c1063432381d7a2f0",
+  "original": "a51290f15910b3d97bf9d68572ebd7b57ae0709fea2260007da77b663ee71d4e",
+  "packets": "8d8ba4dad9927915a4eee7f909b53a19d67ab470b9199fe8efeff5e763cbb034",
+  "browserSeeking": [
+    4,
+    124,
+    196,
+    232
+  ],
+  "description": "MediaRecorder packets and every presentation timestamp compared in order. Remuxed an index and duration. No transcoding."
+}

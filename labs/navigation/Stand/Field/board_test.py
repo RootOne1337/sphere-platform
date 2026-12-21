@@ -34,6 +34,11 @@ def test(preview=False):
                     media.evaluate('v=>v.play()')
                     page.wait_for_function('document.querySelector("#film").currentTime>.08')
                     media.evaluate('v=>v.pause()')
+                    if allowed[i]['label']=='O06':
+                        assert 237.<media.evaluate('v=>v.duration')<238.
+                        for moment in (232.,4.,124.,196.):
+                            media.evaluate('(v,t)=>v.currentTime=t',moment)
+                            page.wait_for_function('t=>{const v=document.querySelector("#film");return !v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-t)<.1}',arg=moment)
             assert page.locator('#districtCells button').count()==24
             page.locator('#districtCells button[value="district-09"]').click()
             assert '11,21' in page.locator('#siteDetail').inner_text()
