@@ -6,6 +6,10 @@ from pathlib import Path
 def check():
     for phrase, target in [
         ('погода в игре','008-weather'),
+        ('завалилась камера','038-android-tracking'),
+        ('почему всё черное','037-range'),
+        ('возврат по той же улице','039-ascent'),
+        ('повторный проезд','036-returns'),
         ('где дёргался скутер','024-steering'),
         ('распознавание андроид','022-openings'),
         ('как ехал на подъёме','030-grades'),

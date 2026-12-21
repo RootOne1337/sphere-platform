@@ -6,6 +6,10 @@ DB=TEMP/'catalog.sqlite'
 PRIVATE=re.compile(r'(?i)credential|private|secret|password|token|keychain|cookie|login|account|\.env|\.ssh|apikey|auth[._-]|sessionstorage|profile[-_]|tuna|\.pem$')
 SKIP={'.git','.svn','__pycache__','.venv','node_modules','site-packages','vendor','venv','.gradle','.idea','browser','runtime','cache2'}
 WORDS=[
+ ('завал крен накрен падени упал опрокин','roll tilt fallen sideways'),
+ ('чёрн черн пустой пустые погас','black blank blackout exposure'),
+ ('потер отвал оборвал прервал пропус удержан восстанов пропал разрыв','lost gap relock reacquisition interruption recovery'),
+ ('возврат обратн назад повторн','return inbound repeat revisit'),
  ('игр блэк блэкр блэк раш blackrush','game blackrussia black-russia client android'),
  ('скутер мопед моторол мотоцикл скут водител','scooter moped bike rider ride'),
  ('езда езди ехал ехать поех проех заезд поездк проезд веден едет ехав','ride drive trip driving travel'),
@@ -145,7 +149,7 @@ def query(q,priority=None,phase=None,since=None,limit=12,*,notes=None):
  try:
   parts=[];preferred=set()
   for word in re.findall(r'[^\W_]+',q.lower(),re.UNICODE)[:12]:
-   if word in ('на','мы','по','что','где','как','был','была','были','при','для','из','под','мне','найди','про','это','в','и','у','с','во','все','было','почему','когда','который','там','этом','какие','покажи','нас','наш','о','ли','со','после','до','не'):continue
+   if word in ('на','мы','по','что','где','как','был','была','были','при','для','из','под','мне','найди','про','это','в','и','у','с','во','все','всё','было','почему','когда','который','там','этом','какие','покажи','нас','наш','о','ли','со','после','до','не'):continue
    terms=[word];direct=word
    for ru,en in WORDS:
     matches=[p for p in ru.split() if word.startswith(p)]
