@@ -39,14 +39,20 @@ def distinctive(bands):
 def stable(scene,frame,field,eye,h):
     p=eye.copy()
     az=h
-    for w in (416,480):
+    # The estimator operates on the full seated view here. One low
+    # resolution fit can lose a narrow object to resampling. Keep two
+    # independent resolutions and reject contradictory strong geometry.
+    votes=0
+    for w in (480,576,640):
         item=alignment(scene,frame,p,az,TILT,w,field=field)
-        if not valid(item,True)or item['sectors']<3:return
+        if not valid(item,True)or item['sectors']<3:continue
         correction=np.asarray(item['shift'])
-        if np.linalg.norm(correction[:3])>.095 or abs(correction[3])>.014 or abs(correction[4])>.012:return
+        limit=.155 if not votes else .075
+        if np.linalg.norm(correction[:3])>limit or abs(correction[3])>.014 or abs(correction[4])>.012:return
         p+=correction[:3]
         az=angle(az+correction[3])
-    return p,az
+        votes+=1
+    if votes>=2 and xy(p,eye)<.17:return p,az
 
 
 def competing(scene,frame,field,p,h):

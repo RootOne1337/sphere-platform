@@ -38,7 +38,7 @@ def study_shapes():
                     wrong=sum(q.get('ok')is False for q in answers),denied=sum('ok'not in q for q in answers))
         groups[tag]=dict(counts=counts,sources=sources)
         print('TEST',tag,counts,flush=True)
-    save('sa-stops-shapes',dict(groups=groups,method=digest(SOURCE/'sa_road_shapes.py'),
+    save('sa-stops-shapes-wide',dict(groups=groups,method=digest(SOURCE/'sa_road_shapes.py'),
         limits='Known stops from earlier offline rides. Ground truth only after the archived pose hypotheses were tested. A live restart additionally needs another view and a check of the next metres.'))
 
 

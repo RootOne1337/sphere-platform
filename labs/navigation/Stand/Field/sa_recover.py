@@ -97,7 +97,7 @@ def relock(page,cam,v,line,s,held,origin,changes,trace,archive):
         rec.update(state='candidate',eye=pos.tolist(),heading=scale(h),score=proof.copy())
         reproved=False
         if hasattr(getattr(v,'strips',None),'advance')and getattr(cam,'observed',None) is not None:
-            from Field.sa_road_joint import confirm
+            from Field.sa_road_shapes import confirm
             approved,audit=confirm(v.scene,cam.observed,pos,h,v.eye,v.yaw)
             rec.update(streetscape=audit)
             if not approved:
@@ -105,6 +105,7 @@ def relock(page,cam,v,line,s,held,origin,changes,trace,archive):
                 continue
             pos,h=approved
             reproved=audit['state']=='corrected'
+            if audit['state']=='shape':proof['periphery']=True
             proof.update(streetscape=audit['state'],shift=scale(xy(pos,v.eye)))
             rec.update(eye=pos.tolist(),heading=scale(h))
         # The second observation independently verifies direction and rest before a restart.

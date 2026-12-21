@@ -1,0 +1,1192 @@
+{
+  "groups": {
+    "development": {
+      "counts": {
+        "total": 6,
+        "before": 4,
+        "passed": 4,
+        "wrong": 0,
+        "denied": 2
+      },
+      "sources": {
+        "horizon": {
+          "source": "fae7615878ecd3c64e440e307f9fc6162ec78b8678afe5d9dcd301c12e0a8d8f",
+          "offset": 0.0287,
+          "expected": 1,
+          "frames": 1,
+          "answers": [
+            {
+              "name": "delivery-horizon",
+              "at": 55.9887,
+              "candidate": [
+                -1764.624520169361,
+                -1176.192333910785,
+                54.19924994416079
+              ],
+              "estimated": [
+                -1764.620449464121,
+                -1176.1904563031367,
+                54.205721001289696
+              ],
+              "heading": 2.1833,
+              "controller": "unconfirmed streetscape",
+              "state": "anchored",
+              "tests": 37,
+              "alternatives": [
+                {
+                  "high": 0.5669,
+                  "low": 0.6823,
+                  "support": [
+                    5671,
+                    6311
+                  ],
+                  "inliers": 363,
+                  "ratio": 0.919,
+                  "residual": 0.1664,
+                  "total": 1.2492,
+                  "shift": -0.0008,
+                  "coast": 2.6599,
+                  "forward": 2.6574,
+                  "angle": 0.0542
+                }
+              ],
+              "seconds": 0.842,
+              "referenceLag": 0.1301,
+              "before": 0.0042,
+              "error": 0.0003,
+              "degrees": 0.0256,
+              "ok": true,
+              "baseline": "anchored"
+            }
+          ]
+        },
+        "fargo": {
+          "source": "afa89f431f7c5ce637175552be41c2f263a8133278e7806b88f7d85f5c91a50b",
+          "offset": 0.0638,
+          "expected": 5,
+          "frames": 5,
+          "answers": [
+            {
+              "name": "delivery-fargo",
+              "at": 16.0578,
+              "candidate": [
+                -1555.8339345091895,
+                -1333.0757493670214,
+                60.36893152680627
+              ],
+              "estimated": [
+                -1559.9878754394063,
+                -1331.0263200904817,
+                60.32229659028283
+              ],
+              "heading": 2.697,
+              "controller": "recovered",
+              "state": "corrected",
+              "tests": 34,
+              "alternatives": [
+                {
+                  "high": 0.4629,
+                  "low": 0.5719,
+                  "support": [
+                    1555,
+                    6043
+                  ],
+                  "inliers": 311,
+                  "ratio": 0.8911,
+                  "residual": 0.1783,
+                  "total": 1.0348,
+                  "shift": -0.0021,
+                  "coast": 1.603,
+                  "forward": 1.5937,
+                  "angle": 0.0148
+                },
+                {
+                  "high": 0.7534,
+                  "low": 0.6534,
+                  "support": [
+                    1706,
+                    6020
+                  ],
+                  "inliers": 370,
+                  "ratio": 0.9415,
+                  "residual": 0.1572,
+                  "total": 1.4068,
+                  "shift": 4.6311,
+                  "coast": 6.2296,
+                  "forward": 6.2279,
+                  "angle": 0.0103
+                },
+                {
+                  "high": 0.5221,
+                  "low": 0.591,
+                  "support": [
+                    1786,
+                    5986
+                  ],
+                  "inliers": 311,
+                  "ratio": 0.8687,
+                  "residual": 0.1595,
+                  "total": 1.1131,
+                  "shift": 9.2594,
+                  "coast": 10.8581,
+                  "forward": 10.8576,
+                  "angle": 0.0047
+                }
+              ],
+              "seconds": 0.9015,
+              "referenceLag": 0.1224,
+              "before": 4.6345,
+              "error": 0.0055,
+              "degrees": 0.0089,
+              "ok": true,
+              "baseline": "corrected"
+            },
+            {
+              "name": "delivery-fargo",
+              "at": 26.7448,
+              "candidate": [
+                -1611.0419319376535,
+                -1304.5122792725624,
+                59.58654999606504
+              ],
+              "estimated": [
+                -1615.0332588979443,
+                -1302.1500348510415,
+                59.51464919040098
+              ],
+              "heading": 2.6157,
+              "controller": "recovered",
+              "state": "corrected",
+              "tests": 33,
+              "alternatives": [
+                {
+                  "high": 0.6197,
+                  "low": 0.5603,
+                  "support": [
+                    1668,
+                    6347
+                  ],
+                  "inliers": 283,
+                  "ratio": 0.8927,
+                  "residual": 0.162,
+                  "total": 1.18,
+                  "shift": 0.0035,
+                  "coast": 0.9839,
+                  "forward": 0.9785,
+                  "angle": 0.0004
+                },
+                {
+                  "high": 0.7882,
+                  "low": 0.6527,
+                  "support": [
+                    1766,
+                    6401
+                  ],
+                  "inliers": 305,
+                  "ratio": 0.9077,
+                  "residual": 0.1449,
+                  "total": 1.4409,
+                  "shift": 4.6373,
+                  "coast": 5.6123,
+                  "forward": 5.6123,
+                  "angle": 0.0086
+                },
+                {
+                  "high": 0.5452,
+                  "low": 0.5495,
+                  "support": [
+                    2191,
+                    6526
+                  ],
+                  "inliers": 273,
+                  "ratio": 0.8835,
+                  "residual": 0.1532,
+                  "total": 1.0946,
+                  "shift": 9.2837,
+                  "coast": 10.2595,
+                  "forward": 10.2587,
+                  "angle": 0.0144
+                }
+              ],
+              "seconds": 1.0331,
+              "referenceLag": 0.1408,
+              "before": 4.6391,
+              "error": 0.0135,
+              "degrees": 0.0387,
+              "ok": true,
+              "baseline": "corrected"
+            },
+            {
+              "name": "delivery-fargo",
+              "at": 44.7648,
+              "candidate": [
+                -1699.034888537012,
+                -1240.3737030726866,
+                57.28727782592773
+              ],
+              "estimated": [
+                -1702.5520382988025,
+                -1237.3510816820806,
+                57.14917538452148
+              ],
+              "heading": 2.3849,
+              "controller": "recovered",
+              "state": "corrected",
+              "tests": 36,
+              "alternatives": [
+                {
+                  "high": 0.7079,
+                  "low": 0.5735,
+                  "support": [
+                    1929,
+                    5955
+                  ],
+                  "inliers": 292,
+                  "ratio": 0.9068,
+                  "residual": 0.2075,
+                  "total": 1.2814,
+                  "shift": -0.0085,
+                  "coast": 2.1604,
+                  "forward": 2.1568,
+                  "angle": 0.0052
+                },
+                {
+                  "high": 0.7554,
+                  "low": 0.6813,
+                  "support": [
+                    1894,
+                    5849
+                  ],
+                  "inliers": 305,
+                  "ratio": 0.9443,
+                  "residual": 0.1626,
+                  "total": 1.4367,
+                  "shift": 4.634,
+                  "coast": 6.8052,
+                  "forward": 6.7982,
+                  "angle": 0.001
+                }
+              ],
+              "seconds": 0.9612,
+              "referenceLag": 0.1598,
+              "before": 4.6385,
+              "error": 0.0296,
+              "degrees": 0.0382,
+              "ok": true,
+              "baseline": "corrected"
+            },
+            {
+              "name": "delivery-fargo",
+              "at": 144.8198,
+              "candidate": [
+                -2008.250303771283,
+                -735.7514748949487,
+                42.003502441619304
+              ],
+              "estimated": null,
+              "heading": null,
+              "controller": "recovered",
+              "state": "outside",
+              "tests": 31,
+              "alternatives": [
+                {
+                  "high": 0.1411,
+                  "low": 0.4321,
+                  "support": [
+                    1412,
+                    7867
+                  ],
+                  "inliers": 186,
+                  "ratio": 0.7561,
+                  "residual": 0.3515,
+                  "total": 0.5731,
+                  "shift": -0.0049,
+                  "coast": 0.3395,
+                  "forward": -0.1876,
+                  "angle": 0.0851
+                },
+                {
+                  "high": 0.1692,
+                  "low": 0.5101,
+                  "support": [
+                    2112,
+                    7932
+                  ],
+                  "inliers": 206,
+                  "ratio": 0.7923,
+                  "residual": 0.2229,
+                  "total": 0.6794,
+                  "shift": 4.6348,
+                  "coast": 4.4395,
+                  "forward": 4.439,
+                  "angle": 0.0856
+                },
+                {
+                  "high": 0.7729,
+                  "low": 0.5267,
+                  "support": [
+                    2318,
+                    7947
+                  ],
+                  "inliers": 288,
+                  "ratio": 0.8944,
+                  "residual": 0.179,
+                  "total": 1.2996,
+                  "shift": 9.2754,
+                  "coast": 9.0763,
+                  "forward": 9.0668,
+                  "angle": 0.0882
+                }
+              ],
+              "seconds": 1.0513,
+              "referenceLag": 0.1567,
+              "before": 9.2789,
+              "baseline": "outside"
+            },
+            {
+              "name": "delivery-fargo",
+              "at": 170.2618,
+              "candidate": [
+                -2058.4582,
+                -621.875,
+                41.8049
+              ],
+              "estimated": null,
+              "heading": null,
+              "controller": "unmatched",
+              "state": "insufficient",
+              "tests": 30,
+              "alternatives": [],
+              "seconds": 0.7101,
+              "referenceLag": 0.096,
+              "before": 12.5913,
+              "baseline": "insufficient"
+            }
+          ]
+        }
+      }
+    },
+    "check": {
+      "counts": {
+        "total": 10,
+        "before": 5,
+        "passed": 10,
+        "wrong": 0,
+        "denied": 0
+      },
+      "sources": {
+        "af": {
+          "source": "c40cde96ca244643a5b47b578cf7ef05f73072e773d0d5acb548e111c9743076",
+          "offset": 2.1551,
+          "expected": 1,
+          "frames": 1,
+          "answers": [
+            {
+              "name": "delivery-af",
+              "at": 334.8561,
+              "candidate": [
+                -2658.230924138416,
+                847.8672767458927,
+                15.593064618064533
+              ],
+              "estimated": [
+                -2658.253224138416,
+                847.8756767458926,
+                15.591164618064534
+              ],
+              "heading": 1.343,
+              "controller": "recovered",
+              "state": "shape",
+              "tests": 41,
+              "alternatives": [],
+              "seconds": 1.9084,
+              "edges": [
+                {
+                  "points": 74,
+                  "hits": 38,
+                  "gap": 0.3787
+                },
+                {
+                  "points": 704,
+                  "hits": 334,
+                  "gap": 0.3584
+                }
+              ],
+              "wide": "unique",
+              "previous": "insufficient",
+              "referenceLag": 0.0037,
+              "before": 0.0308,
+              "error": 0.007,
+              "degrees": 0.0175,
+              "ok": true,
+              "baseline": "insufficient"
+            }
+          ]
+        },
+        "aj": {
+          "source": "e62fd1af0c206d64ca9af3f4be4e648083771f044aa7055977230db086d82bd0",
+          "offset": 2.1414,
+          "expected": 4,
+          "frames": 4,
+          "answers": [
+            {
+              "name": "delivery-aj",
+              "at": 127.4324,
+              "candidate": [
+                -2210.5630796236883,
+                2274.4926289467844,
+                33.1963842590332
+              ],
+              "estimated": [
+                -2210.585578356346,
+                2274.4980823597857,
+                33.19314696655273
+              ],
+              "heading": 1.4638,
+              "controller": "recovered",
+              "state": "anchored",
+              "tests": 40,
+              "alternatives": [
+                {
+                  "high": 0.5173,
+                  "low": 0.6875,
+                  "support": [
+                    28853,
+                    2759
+                  ],
+                  "inliers": 495,
+                  "ratio": 0.9763,
+                  "residual": 0.1591,
+                  "total": 1.2048,
+                  "shift": 0.003,
+                  "coast": 3.6097,
+                  "forward": 3.6072,
+                  "angle": 0.0833
+                }
+              ],
+              "seconds": 0.6893,
+              "referenceLag": 0.1358,
+              "before": 0.009,
+              "error": 0.0144,
+              "degrees": 0.0074,
+              "ok": true,
+              "baseline": "anchored"
+            },
+            {
+              "name": "delivery-aj",
+              "at": 146.2714,
+              "candidate": [
+                -2205.3113780672393,
+                2382.734304126348,
+                53.29862103881836
+              ],
+              "estimated": [
+                -2205.3351118002233,
+                2382.736650127335,
+                53.29341127929688
+              ],
+              "heading": 1.5287,
+              "controller": "recovered",
+              "state": "anchored",
+              "tests": 38,
+              "alternatives": [
+                {
+                  "high": 0.6153,
+                  "low": 0.6365,
+                  "support": [
+                    22461,
+                    2580
+                  ],
+                  "inliers": 470,
+                  "ratio": 0.9751,
+                  "residual": 0.1858,
+                  "total": 1.2518,
+                  "shift": 0.0014,
+                  "coast": 2.9875,
+                  "forward": 2.9853,
+                  "angle": 0.0005
+                }
+              ],
+              "seconds": 0.6016,
+              "referenceLag": 0.1775,
+              "before": 0.0011,
+              "error": 0.0249,
+              "degrees": 0.0025,
+              "ok": true,
+              "baseline": "anchored"
+            },
+            {
+              "name": "delivery-aj",
+              "at": 439.5594,
+              "candidate": [
+                -2866.9772180291957,
+                2737.6786456938994,
+                9.9702
+              ],
+              "estimated": [
+                -2866.9663180291955,
+                2737.6675456938992,
+                9.9706
+              ],
+              "heading": -2.5344,
+              "controller": "recovered",
+              "state": "shape",
+              "tests": 34,
+              "alternatives": [
+                {
+                  "high": 0.0674,
+                  "low": 0.53,
+                  "support": [
+                    3595,
+                    8270
+                  ],
+                  "inliers": 117,
+                  "ratio": 0.8357,
+                  "residual": 0.1892,
+                  "total": 0.5973,
+                  "shift": -0.0026,
+                  "coast": 1.3231,
+                  "forward": 1.3179,
+                  "angle": 0.0019
+                }
+              ],
+              "seconds": 1.6154,
+              "edges": [
+                {
+                  "points": 265,
+                  "hits": 52,
+                  "gap": 0.1143
+                },
+                {
+                  "points": 604,
+                  "hits": 303,
+                  "gap": 0.3493
+                }
+              ],
+              "wide": "unique",
+              "previous": "weak",
+              "referenceLag": 0.1195,
+              "before": 0.0033,
+              "error": 0.0131,
+              "degrees": 0.0182,
+              "ok": true,
+              "baseline": "weak"
+            },
+            {
+              "name": "delivery-aj",
+              "at": 486.5404,
+              "candidate": [
+                -2901.33566289495,
+                2584.2695799526496,
+                9.987074411010742
+              ],
+              "estimated": [
+                -2901.36716289495,
+                2584.26407995265,
+                9.985874411010741
+              ],
+              "heading": 2.4146,
+              "controller": "recovered",
+              "state": "shape",
+              "tests": 34,
+              "alternatives": [
+                {
+                  "high": -0.2292,
+                  "low": 0.48,
+                  "support": [
+                    961,
+                    8241
+                  ],
+                  "inliers": 248,
+                  "ratio": 0.8732,
+                  "residual": 0.2872,
+                  "total": 0.2508,
+                  "shift": 0.0208,
+                  "coast": 1.5576,
+                  "forward": 1.5573,
+                  "angle": 0.0507
+                }
+              ],
+              "seconds": 1.5027,
+              "edges": [
+                {
+                  "points": 125,
+                  "hits": 49,
+                  "gap": 0.2178
+                },
+                {
+                  "points": 633,
+                  "hits": 210,
+                  "gap": 0.2334
+                }
+              ],
+              "wide": "unique",
+              "previous": "weak",
+              "referenceLag": 0.0616,
+              "before": 0.0276,
+              "error": 0.0112,
+              "degrees": 0.0041,
+              "ok": true,
+              "baseline": "weak"
+            }
+          ]
+        },
+        "al": {
+          "source": "809fe0d02d062b9c6920234ed64c679ef6caa63974795822d31c6bbd47a245a9",
+          "offset": 2.1613,
+          "expected": 2,
+          "frames": 2,
+          "answers": [
+            {
+              "name": "delivery-al",
+              "at": 143.0393,
+              "candidate": [
+                -2331.0218605050313,
+                292.46495131422404,
+                24.72970617689256
+              ],
+              "estimated": [
+                -2331.0164339930816,
+                292.43038475094346,
+                24.721667218152323
+              ],
+              "heading": -2.9513,
+              "controller": "recovered",
+              "state": "anchored",
+              "tests": 36,
+              "alternatives": [
+                {
+                  "high": 0.5826,
+                  "low": 0.6465,
+                  "support": [
+                    2113,
+                    6115
+                  ],
+                  "inliers": 286,
+                  "ratio": 0.8938,
+                  "residual": 0.1245,
+                  "total": 1.2292,
+                  "shift": 0.0012,
+                  "coast": 2.1509,
+                  "forward": 2.0879,
+                  "angle": 0.273
+                }
+              ],
+              "seconds": 0.7295,
+              "referenceLag": 0.0902,
+              "before": 0.0243,
+              "error": 0.0109,
+              "degrees": 0.0019,
+              "ok": true,
+              "baseline": "anchored"
+            },
+            {
+              "name": "delivery-al",
+              "at": 218.3333,
+              "candidate": [
+                -2663.711911865245,
+                388.9831630690505,
+                21.3982197845459
+              ],
+              "estimated": [
+                -2663.713111865245,
+                388.9837630690505,
+                21.3980197845459
+              ],
+              "heading": 1.4397,
+              "controller": "recovered",
+              "state": "shape",
+              "tests": 41,
+              "alternatives": [],
+              "seconds": 1.8005,
+              "edges": [
+                {
+                  "points": 142,
+                  "hits": 99,
+                  "gap": 0.585
+                },
+                {
+                  "points": 1146,
+                  "hits": 544,
+                  "gap": 0.3364
+                }
+              ],
+              "wide": "unique",
+              "previous": "insufficient",
+              "referenceLag": 0.0629,
+              "before": 0.001,
+              "error": 0.0023,
+              "degrees": 0.0024,
+              "ok": true,
+              "baseline": "insufficient"
+            }
+          ]
+        },
+        "l": {
+          "source": "e84dc92588c1c7f9be9af9c6cd45e73bdf9f0fa366820a452488ee01e2c61bc3",
+          "offset": 2.1204,
+          "expected": 3,
+          "frames": 3,
+          "answers": [
+            {
+              "name": "delivery-l",
+              "at": 16.7164,
+              "candidate": [
+                -1352.4791179102904,
+                2536.5287114112884,
+                10.096400000000001
+              ],
+              "estimated": [
+                -1352.5057179102905,
+                2536.5498114112884,
+                10.096300000000001
+              ],
+              "heading": 0.5703,
+              "controller": "recovered",
+              "state": "anchored",
+              "tests": 39,
+              "alternatives": [
+                {
+                  "high": 0.3903,
+                  "low": 0.4322,
+                  "support": [
+                    2766,
+                    8248
+                  ],
+                  "inliers": 234,
+                  "ratio": 0.8864,
+                  "residual": 0.1621,
+                  "total": 0.8224,
+                  "shift": -0.011,
+                  "coast": 3.263,
+                  "forward": 3.2516,
+                  "angle": 0.0739
+                }
+              ],
+              "seconds": 0.8283,
+              "referenceLag": 0.1725,
+              "before": 0.0064,
+              "error": 0.0393,
+              "degrees": 0.0136,
+              "ok": true,
+              "baseline": "anchored"
+            },
+            {
+              "name": "delivery-l",
+              "at": 21.6214,
+              "candidate": [
+                -1347.6762482951524,
+                2547.2663010527394,
+                10.1051
+              ],
+              "estimated": [
+                -1347.7560482951524,
+                2547.3507010527396,
+                10.1078
+              ],
+              "heading": 2.2126,
+              "controller": "recovered",
+              "state": "shape",
+              "tests": 38,
+              "alternatives": [
+                {
+                  "high": 0.4201,
+                  "low": 0.5593,
+                  "support": [
+                    13336,
+                    8356
+                  ],
+                  "inliers": 270,
+                  "ratio": 0.871,
+                  "residual": 0.2717,
+                  "total": 0.9793,
+                  "shift": 0.1137,
+                  "coast": 3.1638,
+                  "forward": 2.8005,
+                  "angle": 0.6107
+                }
+              ],
+              "seconds": 1.7318,
+              "edges": [
+                {
+                  "points": 468,
+                  "hits": 219,
+                  "gap": 0.3188
+                },
+                {
+                  "points": 311,
+                  "hits": 231,
+                  "gap": 0.4839
+                }
+              ],
+              "wide": "unique",
+              "previous": "outside",
+              "referenceLag": 0.036,
+              "before": 0.0658,
+              "error": 0.0504,
+              "degrees": 0.004,
+              "ok": true,
+              "baseline": "outside"
+            },
+            {
+              "name": "delivery-l",
+              "at": 163.0544,
+              "candidate": [
+                -1828.7425138939684,
+                2934.828619501114,
+                27.302807978165347
+              ],
+              "estimated": [
+                -1828.7367069474958,
+                2934.8169236719873,
+                27.300927390396794
+              ],
+              "heading": -2.7797,
+              "controller": "recovered",
+              "state": "anchored",
+              "tests": 35,
+              "alternatives": [
+                {
+                  "high": 0.5622,
+                  "low": 0.59,
+                  "support": [
+                    8615,
+                    7381
+                  ],
+                  "inliers": 221,
+                  "ratio": 0.7809,
+                  "residual": 0.2312,
+                  "total": 1.1522,
+                  "shift": -0.0013,
+                  "coast": 1.6144,
+                  "forward": 1.6099,
+                  "angle": 0.0014
+                }
+              ],
+              "seconds": 0.8989,
+              "referenceLag": 0.0026,
+              "before": 0.0056,
+              "error": 0.0077,
+              "degrees": 0.0107,
+              "ok": true,
+              "baseline": "anchored"
+            }
+          ]
+        }
+      }
+    },
+    "difficult": {
+      "counts": {
+        "total": 4,
+        "before": 4,
+        "passed": 4,
+        "wrong": 0,
+        "denied": 0
+      },
+      "sources": {
+        "ac": {
+          "source": "3bb49c7723fe9fb6b1cb3172c85493d809d45b70dbc82489e53f036687cf1768",
+          "offset": 2.1554,
+          "expected": 3,
+          "frames": 3,
+          "answers": [
+            {
+              "name": "delivery-ac",
+              "at": 106.4834,
+              "candidate": [
+                -2081.74717019226,
+                -117.47323936454187,
+                27.55174702046403
+              ],
+              "estimated": [
+                -2081.77167019226,
+                -117.47313936454186,
+                27.546247020464033
+              ],
+              "heading": 1.3789,
+              "controller": "recovered",
+              "state": "anchored",
+              "tests": 35,
+              "alternatives": [
+                {
+                  "high": 0.6518,
+                  "low": 0.5195,
+                  "support": [
+                    2499,
+                    4872
+                  ],
+                  "inliers": 280,
+                  "ratio": 0.8833,
+                  "residual": 0.1239,
+                  "total": 1.1712,
+                  "shift": -0.0045,
+                  "coast": 1.6302,
+                  "forward": 1.6233,
+                  "angle": 0.0391
+                },
+                {
+                  "high": 0.2865,
+                  "low": 0.4319,
+                  "support": [
+                    2855,
+                    5038
+                  ],
+                  "inliers": 255,
+                  "ratio": 0.7774,
+                  "residual": 0.2459,
+                  "total": 0.7185,
+                  "shift": 5.124,
+                  "coast": 6.7578,
+                  "forward": 6.7561,
+                  "angle": 0.0446
+                }
+              ],
+              "seconds": 0.9573,
+              "referenceLag": 0.1281,
+              "before": 0.011,
+              "error": 0.0136,
+              "degrees": 0.0078,
+              "ok": true,
+              "baseline": "anchored"
+            },
+            {
+              "name": "delivery-ac",
+              "at": 189.0234,
+              "candidate": [
+                -2288.5248007755686,
+                289.61050389459103,
+                23.53461336870051
+              ],
+              "estimated": [
+                -2288.5269007755687,
+                289.609003894591,
+                23.535313368700503
+              ],
+              "heading": 2.8629,
+              "controller": "recovered",
+              "state": "anchored",
+              "tests": 37,
+              "alternatives": [
+                {
+                  "high": 0.4513,
+                  "low": 0.5214,
+                  "support": [
+                    4462,
+                    5076
+                  ],
+                  "inliers": 375,
+                  "ratio": 0.9282,
+                  "residual": 0.1422,
+                  "total": 0.9726,
+                  "shift": 0.0016,
+                  "coast": 2.533,
+                  "forward": 2.5309,
+                  "angle": 0.0613
+                }
+              ],
+              "seconds": 0.7576,
+              "referenceLag": 0.0583,
+              "before": 0.0021,
+              "error": 0.0012,
+              "degrees": 0.0193,
+              "ok": true,
+              "baseline": "anchored"
+            },
+            {
+              "name": "delivery-ac",
+              "at": 269.6434,
+              "candidate": [
+                -2663.83641233042,
+                379.33679708397653,
+                21.463500000000003
+              ],
+              "estimated": [
+                -2663.857750852314,
+                379.3370022784747,
+                21.4631
+              ],
+              "heading": 1.5648,
+              "controller": "recovered",
+              "state": "anchored",
+              "tests": 37,
+              "alternatives": [
+                {
+                  "high": 0.591,
+                  "low": 0.1559,
+                  "support": [
+                    775,
+                    7228
+                  ],
+                  "inliers": 233,
+                  "ratio": 0.8535,
+                  "residual": 0.3112,
+                  "total": 0.7469,
+                  "shift": -2.3287,
+                  "coast": 0.3839,
+                  "forward": 0.3694,
+                  "angle": 0.0022
+                },
+                {
+                  "high": 0.6642,
+                  "low": 0.4314,
+                  "support": [
+                    894,
+                    7164
+                  ],
+                  "inliers": 340,
+                  "ratio": 0.9091,
+                  "residual": 0.1245,
+                  "total": 1.0956,
+                  "shift": 0.0001,
+                  "coast": 2.7005,
+                  "forward": 2.6982,
+                  "angle": 0.002
+                },
+                {
+                  "high": 0.3949,
+                  "low": 0.2544,
+                  "support": [
+                    960,
+                    7180
+                  ],
+                  "inliers": 231,
+                  "ratio": 0.8309,
+                  "residual": 0.3018,
+                  "total": 0.6494,
+                  "shift": 2.3326,
+                  "coast": 5.0322,
+                  "forward": 5.0307,
+                  "angle": 0.0016
+                },
+                {
+                  "high": 0.0397,
+                  "low": 0.3873,
+                  "support": [
+                    1064,
+                    7234
+                  ],
+                  "inliers": 342,
+                  "ratio": 0.9243,
+                  "residual": 0.3138,
+                  "total": 0.427,
+                  "shift": 4.6555,
+                  "coast": 7.3547,
+                  "forward": 7.3536,
+                  "angle": 0.0023
+                },
+                {
+                  "high": -0.0623,
+                  "low": 0.1636,
+                  "support": [
+                    1163,
+                    7393
+                  ],
+                  "inliers": 246,
+                  "ratio": 0.8283,
+                  "residual": 0.2905,
+                  "total": 0.1013,
+                  "shift": 6.9739,
+                  "coast": 9.6731,
+                  "forward": 9.672,
+                  "angle": 0.0024
+                }
+              ],
+              "seconds": 0.9928,
+              "referenceLag": 0.1666,
+              "before": 0.0016,
+              "error": 0.0219,
+              "degrees": 0.0119,
+              "ok": true,
+              "baseline": "anchored"
+            }
+          ]
+        },
+        "ak": {
+          "source": "f83ba3b5f5fc5c0912d2decb35b7740537305e702639112cd653d68bebe05ca7",
+          "offset": 2.1424,
+          "expected": 1,
+          "frames": 1,
+          "answers": [
+            {
+              "name": "delivery-ak",
+              "at": 114.7634,
+              "candidate": [
+                -2412.1714852943337,
+                329.64584971320653,
+                14.260290458739695
+              ],
+              "estimated": [
+                -2412.1751682432264,
+                329.6726270204996,
+                14.255483671630321
+              ],
+              "heading": 0.2684,
+              "controller": "recovered",
+              "state": "anchored",
+              "tests": 39,
+              "alternatives": [
+                {
+                  "high": 0.1099,
+                  "low": 0.3179,
+                  "support": [
+                    7474,
+                    3196
+                  ],
+                  "inliers": 335,
+                  "ratio": 0.8272,
+                  "residual": 0.4314,
+                  "total": 0.4278,
+                  "shift": -5.1685,
+                  "coast": 1.8457,
+                  "forward": -1.8431,
+                  "angle": 0.0401
+                },
+                {
+                  "high": 0.1635,
+                  "low": 0.2844,
+                  "support": [
+                    7870,
+                    2986
+                  ],
+                  "inliers": 210,
+                  "ratio": 0.7317,
+                  "residual": 0.4711,
+                  "total": 0.4479,
+                  "shift": -2.5797,
+                  "coast": 0.7453,
+                  "forward": 0.7439,
+                  "angle": 0.0278
+                },
+                {
+                  "high": 0.7184,
+                  "low": 0.7655,
+                  "support": [
+                    8101,
+                    3005
+                  ],
+                  "inliers": 483,
+                  "ratio": 0.9641,
+                  "residual": 0.1576,
+                  "total": 1.4838,
+                  "shift": 0.0036,
+                  "coast": 3.3297,
+                  "forward": 3.3258,
+                  "angle": 0.0132
+                }
+              ],
+              "seconds": 0.9671,
+              "referenceLag": 0.0052,
+              "before": 0.0305,
+              "error": 0.0035,
+              "degrees": 0.0098,
+              "ok": true,
+              "baseline": "anchored"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "method": "dfe2945f29ddd4aba7d54b404dafba728b82855ce955835f423322306ee5b3e6",
+  "limits": "Known stops from earlier offline rides. Ground truth only after the archived pose hypotheses were tested. A live restart additionally needs another view and a check of the next metres."
+}
