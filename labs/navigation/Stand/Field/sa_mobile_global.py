@@ -98,8 +98,35 @@ def restore(item):
     sw.client=images
     return sw,cal
 
-def batch(scene,bank,init,tag,version):
+def locate(scene,bank,sw,cal,span):
     from Field.sa_arc_proof import seek
+    tick=time.perf_counter()
+    groups,fraction=query(bank,sw)
+    timing=scale(time.perf_counter()-tick)
+    refined=candidates(scene,sw,groups)
+    finish=scale(time.perf_counter()-tick)
+    record=dict(calibration=cal['seconds'],query=timing,rank=finish,
+                duration=span,coverage=fraction,leading=refined.tolist())
+    proof=seek(scene,sw,sw.client,refined[:3],budget=.85)
+    if not proof['accepted']:
+        from Field.sa_streetscan import trace
+        start=time.perf_counter()
+        strips=trace(scene,sw,groups,measure)
+        extra=time.perf_counter()-start
+        record.update(strips=np.asarray(strips).tolist(),stripSeconds=scale(extra),
+                      rank=scale(finish+extra))
+        second=np.vstack([strips,refined[3:]])if len(strips)else refined[3:]
+        more=seek(scene,sw,sw.client,second,budget=2.05)
+        for attempt in more['attempts']:
+            attempt['stage']='line'if attempt['rank']<=len(strips)else 'next'
+        more.update(attempts=proof['attempts']+more['attempts'],seen=proof['seen']+more['seen'],
+                    elapsed=scale(proof['elapsed']+more['elapsed']))
+        proof=more
+    record['proof']=proof
+    record['total']=scale(cal['seconds']+time.perf_counter()-tick+record['duration'])
+    return record,groups
+
+def batch(scene,bank,init,tag,version):
     if not all(re.fullmatch('[a-z0-9-]+',q)for q in (tag,version)):raise ValueError('Invalid id')
     src=CACHE/('mobile-sweep-'+tag+'.json')
     dest=CACHE/('mobile-answers-'+version+'.json')
@@ -109,32 +136,10 @@ def batch(scene,bank,init,tag,version):
     for item in data['cases']:
         if 'calibration'not in item:continue
         sw,cal=restore(item)
-        tick=time.perf_counter()
-        groups,fraction=query(bank,sw)
-        timing=scale(time.perf_counter()-tick)
-        refined=candidates(scene,sw,groups)
-        finish=scale(time.perf_counter()-tick)
-        record=dict(index=item['index'],calibration=cal['seconds'],query=timing,rank=finish,
-                    duration=item['origin']['span'],coverage=fraction,leading=refined.tolist())
-        proof=seek(scene,sw,sw.client,refined[:3],budget=.85)
-        if not proof['accepted']:
-            from Field.sa_streetscan import trace
-            start=time.perf_counter()
-            strips=trace(scene,sw,groups,measure)
-            extra=time.perf_counter()-start
-            record.update(strips=np.asarray(strips).tolist(),stripSeconds=scale(extra),
-                          rank=scale(finish+extra))
-            second=np.vstack([strips,refined[3:]])if len(strips)else refined[3:]
-            more=seek(scene,sw,sw.client,second,budget=2.05)
-            for attempt in more['attempts']:
-                attempt['stage']='line'if attempt['rank']<=len(strips)else 'next'
-            more.update(attempts=proof['attempts']+more['attempts'],seen=proof['seen']+more['seen'],
-                        elapsed=scale(proof['elapsed']+more['elapsed']))
-            proof=more
-        record['proof']=proof
-        record['total']=scale(cal['seconds']+time.perf_counter()-tick+record['duration'])
+        record,groups=locate(scene,bank,sw,cal,item['origin']['span'])
+        record['index']=item['index']
         records.append(record)
-        print(record['index'],timing,finish,fraction,np.round(refined[0,:5],3).tolist(),record['total'],record['proof']['fix'],flush=True)
+        print(record['index'],record['query'],record['rank'],record['coverage'],np.round(record['leading'][0][:5],3).tolist(),record['total'],record['proof']['fix'],flush=True)
         np.savez(CACHE/f"mobile-votes-{version}-{item['index']:02d}.npz",**groups)
     write(dest,dict(query=digest(src),version=version,init=init,records=records))
 

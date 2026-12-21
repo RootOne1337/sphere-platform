@@ -86,16 +86,16 @@ def inputs(idx,origin=0.,seconds=4.8,views=7):
     return [frames[v['i']]for v in take],dict(id=info['id'],sha256=info['sha256'],times=[v['t']for v in take],
               span=scale(take[-1]['t']-take[0]['t']),sampleIds=[v['i']for v in take])
 
-def clip_pose(scene,im,seed,h,pitch):
+def clip_pose(scene,im,seed,h,pitch,*,focal=204.5,cy=170.5):
     # For archived Android frames, align the optical axis with the ray caster, leaving the view unchanged.
     eye=np.array(seed,dtype=float);trace=[]
     stable=False
     start=time.perf_counter()
     for w in (256,336,400,480):
-        height=w*9//16;f=w*204.5/640
+        height=w*9//16;f=w*focal/640
         rgb,depth,rays=scene.view(eye,h,pitch,w=w,h=height,focal=f)
         g=gray(cv2.resize(im,(w,height),interpolation=cv2.INTER_AREA))
-        raw=cv2.warpAffine(g,np.float32([[1,0,-.1*w/640],[0,1,9*w/640]]),(w,height),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+        raw=cv2.warpAffine(g,np.float32([[1,0,-.1*w/640],[0,1,(179.5-cy)*w/640]]),(w,height),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
         pair=measure(cv2.cvtColor(rgb,cv2.COLOR_RGB2GRAY),expose(raw),depth,rays,h,pitch,w,f,0)
         if pair is None:break
         q=fit([pair],nearest=.85)
@@ -115,11 +115,12 @@ def credible(row):
             or z['spread']<.02 or z['sectors']<3):return False
     return bool(np.linalg.norm(z['shift'][:3])<=.060)
 
-def consensus(rows):
+def consensus(rows,*,heldout=False):
     # A sequence of repeated screenshots must never become three independent bearings.
     from itertools import combinations
     for size in range(len(rows),2,-1):
         for c in combinations(rows,size):
+            if heldout and not any(r.get('heldout')for r in c):continue
             sep=[abs(math.degrees(angle(u['az']-v['az'])))for u,v in combinations(c,2)]
             if min(sep)<12 or max(sep)<55:continue
             pts=np.array([r['eye']for r in c])

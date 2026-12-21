@@ -6,12 +6,29 @@ from Field.sa_separation import clear_body
 from Field.sa_twins import twins
 from concurrent.futures import ThreadPoolExecutor
 
+def bearings(angles):
+    # Reserve the middle of the observed arc for checking. Nearly identical
+    # images stay on the same side of the split.
+    a=np.unwrap(angles)
+    lo=int(a.argmin());hi=int(a.argmax())
+    inner=np.arange(len(a))
+    margin=math.radians(11.)
+    choices=inner[(a>a[lo]+margin)&(a<a[hi]-margin)]
+    if not len(choices):return []
+    centre=choices[np.argmin(abs(a[choices]-.5*(a[lo]+a[hi])))]
+    fit=[lo,hi]
+    while len(fit)<4:
+        nearest=np.min(abs(a[:,None]-a[fit+[centre]]),axis=1)
+        if nearest.max()<margin:break
+        fit.append(int(nearest.argmax()))
+    return sorted(fit)
+
 def approach(scene,sw,row):
     eye=row[:3].astype('d')
     h=angle(row[3]);q=sw.pitch
     a=sw.angles
-    order=np.argsort(np.unwrap(a))
-    ids=order[np.linspace(0,len(order)-1,min(4,len(order)-1)).round().astype(int)]
+    ids=bearings(a)
+    if len(ids)<2:return
     checks=[]
     for w in (192,288,400,480):
         check,_=level(scene,sw,eye,h,q,ids,w,robust=w<300)
@@ -36,11 +53,12 @@ def validate(scene,sw,raw,pose):
         error=scale(math.dist(trial['eye'],eye))
         turn=scale(math.degrees(abs(angle(trial['az']-az))))
         usable=credible(trial)and error<.19 and turn<1.6
-        return dict(frame=j,az=trial['az'],eye=trial['eye'],error=error,headingShift=turn,usable=usable,
+        separate=min(abs(angle(sw.angles[j]-sw.angles[k]))for k in pose['fit'])>=math.radians(11.)
+        return dict(frame=j,az=trial['az'],eye=trial['eye'],error=error,headingShift=turn,usable=usable,heldout=separate,
                     initial=j in pose['fit'],check=trial['trace'][-1]if trial['trace']else None)
     with ThreadPoolExecutor(max_workers=3)as workers:probes=list(workers.map(each,range(len(raw))))
     good=[r for r in probes if r['usable']]
-    result=consensus(good)
+    result=consensus(good,heldout=True)
     if wide and (not result or len(result['frames'])<4 or result['diameter']>.11):result=None
     # Require at least one successful view outside the bearings used for the central fit.
     if result and not any(not r['initial']and r['frame']in result['frames']for r in good):result=None
