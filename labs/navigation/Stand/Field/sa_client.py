@@ -135,7 +135,7 @@ def decide(bank,images,exclude=None):
     top=rank[0];place=top['place'];gap=top['score']-rank[1]['score']
     result=dict(group=place,score=top['score'],margin=scale(gap),
         rankSeconds=scale(time.perf_counter()-tic),fix=None)
-    rows=[]
+    rows=[];probes=[]
     if top['score']<.33 or gap<.06:result['reason']='weak-candidate'
     else:
         centre=bank.centres[place]
@@ -144,9 +144,29 @@ def decide(bank,images,exclude=None):
             step=clip_pose(scene,im,centre,az,tilt)
             rows.append(dict(frame=j,credible=credible(step),**step))
         result['fix']=consensus([r for r in rows if r['credible']])
+        # The strongest off-centre template can see past an occluder. Each frame gets at most
+        # one extra initialisation, no change to the quality tests and no extra vote.
+        if result['fix']is None and xy(centre,top['eye'])>.25:
+            pending=[r for r in rows if not r['credible']]
+            occupied=[r['az']for r in rows if r['credible']]
+            def diversity(row):
+                j=row['frame']
+                sep=min((abs(angle(top['angles'][j]-a))for a in occupied),default=2.)
+                return min(1.7,sep)+.20*top['scores'][j]
+            for _ in range(min(3,len(pending))):
+                row=max(pending,key=diversity)
+                pending.remove(row)
+                occupied.append(top['angles'][row['frame']])
+                j=row['frame']
+                step=clip_pose(scene,images[j],top['eye'],top['angles'][j],top['pitch'][j])
+                probes.append(dict(frame=j,credible=credible(step),**step))
+                if credible(step):
+                    row.update(retry=True,credible=True,**step)
+                    result['fix']=consensus([r for r in rows if r['credible']])
+                    if result['fix']:break
         result['reason']='consistent'if result['fix']else'insufficient-independent-views'
-    result.update(valid=sum(r['credible']for r in rows),seconds=scale(time.perf_counter()-tic))
-    return result,rows
+    result.update(retries=len(probes),valid=sum(r['credible']for r in rows),seconds=scale(time.perf_counter()-tic))
+    return result,dict(rows=rows,probes=probes)
 
 SELECTED=[(2,32.66,0),(3,4.62,1),(7,40.36,1),(16,4.68,2),(19,6.622,2),
           (1,5.384,None),(6,6.90,None),(14,8.22,None)]
@@ -165,7 +185,7 @@ def experiment(name,selection):
         e2e=scale(result['seconds']+info['span'])
         decisions.append(dict(**info,readAndHash=scale(decode),decision=result,
                 observationAndCompute=e2e,removed=exclude,without=minus))
-        samples.append(dict(id=info['id'],rows=rows))
+        samples.append(dict(id=info['id'],**rows))
         print(i,result['score'],result['margin'],result['group'],result['valid'],result['fix'],e2e,
              minus['reason']if minus else '-',flush=True)
     write(raw,samples)
