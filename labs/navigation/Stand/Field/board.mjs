@@ -57,7 +57,7 @@ function playlist(){
   segment('playlist',movie)
 }
 const m=report.missions;
-for(const [v,k]of [[num(m.distance/1000,2)+' км','Три новых прохода'],[num(m.stops)+' / '+m.stops,'Посещено точек'],[num(m.matched),'Сверок по изображению'],[num(m.ready.min,2)+'–'+num(m.ready.max,2)+' с','От кадров до плана']]){
+for(const [v,k]of [[num(m.distance/1000,2)+' км','Пеших маршрутов — '+m.ids.length],[num(m.stops)+' / '+m.planned,'Посещено точек'],[num(m.matched),'Сверок по изображению'],[num(m.ready.min,2)+'–'+num(m.ready.max,2)+' с','От начала съёмки до плана']]){
   const el=make('div',$('walking'));make('b',el,v);make('span',el,k)
 }
 for(const [title,body]of [
@@ -149,8 +149,10 @@ function chooseRoute(name,at=0){
   set($('sceneType'),weather[route.preset]+' · '+(route.kind==='walk'?'Пешком':'Скутер')+' · '+route.rate+' Гц');
   set($('finish'),route.status==='arrived'?'Финиш':'Остановка');
   $('range').innerHTML=num(route.metres,1)+' <em>м</em>';
-  const items=[['Точки маршрута',route.stops.length+' / '+route.stops.length],['Старт с обзором',num(route.first,2)+' с']];
+  const items=[['Точки маршрута',route.stops.length+' / '+route.expected],['Старт с обзором',num(route.first,2)+' с']];
   if(route.plan)items.push(['Построение пути',num(route.plan,2)+' с']);
+  items.push(['Загрузка индекса',num(route.preload,2)+' с'],['Подготовка сцены',num(route.sceneLoad,2)+' с']);
+  if(route.untyped>0)items.push(['Покрытие без метки',num(route.untyped,2)+' м']);
   items.push(['Сверки',num(route.matched)+' / '+num(route.images)],['Ошибка на 95% шагов','до '+num(route.p95*100,1)+' см'],['Отклонение от целей','до '+num(route.worstStop*100,1)+' см']);
   facts($('routeFacts'),items);
   $('stops').replaceChildren();route.stops.forEach((s,i)=>{

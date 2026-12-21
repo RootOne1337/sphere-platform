@@ -7,10 +7,11 @@ from Field.scorecard import success
 from Field import *
 import base64,zlib
 
-FRESH=['live-block-1-10-day','live-block-14-4-night','live-block-22-3-day']
+FRESH=['live-block-1-10-day','live-block-14-4-night','live-block-22-3-day','live-block-2-6-fog']
 EXTRA=['lane-outer-city-fog','depth-outer-long-day','proof-dock-1-fog']
 MOVIES=['lanes','sight','drive','country','right','walk','corner']
 TITLES={
+ 'live-block-2-6-fog':'Обход в тумане',
  'live-block-1-10-day':'Жилой квартал','live-block-14-4-night':'Западный район','live-block-22-3-day':'Открытая тропа',
  'lane-outer-city-fog':'Перестроение в тумане','depth-outer-long-day':'Крайняя правая полоса',
  'proof-dock-1-fog':'Та же дорога по старой линии','visual-city-day':'Квартал с возвратом','visual-city-mixed':'Квартал с пропусками',
@@ -30,7 +31,8 @@ def dossier():
     d=dict(revision=REV,version='0.5.0',runs=summaries,media=videos,missions=dict(
         ids=[a['id']for a in live],distance=scale(sum(s['metres']for s in live)),rays=sum(s['footing']['rays']for s in live),
         steps=sum(s['tickCount']for s in live),observations=sum(s['images']for s in live),matched=sum(s['matched']for s in live),
-        stops=sum(s['visited']for s in live),ready=stats([s['coldToPlan']for s in live])))
+        stops=sum(s['visited']for s in live),planned=sum(s['stops']for s in live),
+        ready=stats([s['coldToPlan']for s in live])))
     save('field',d)
     return d
 
@@ -48,6 +50,8 @@ def track(item):
                np.rint(sub[:,5]*100),np.rint(np.degrees(sub[:,4])),np.rint(a[k,6]*1000),a[k,1],k+1].astype(int)
     return dict(name=name,title=item['title'],kind=item['kind'],metres=item['metres'],duration=item['duration'],
                 first=item['cold']['total'],plan=item.get('planner'),status=item['result'],preset=item['preset'],
+                preload=item['cold']['index'],sceneLoad=item['firstLoad'],expected=item['stops'],
+                untyped=(item.get('material')or{}).get('untyped',0),
                 matched=item['matched'],images=item['images'],p95=item['errXY']['p95'],maximum=item['errXY']['max'],
                 maxSpeed=item['maxSpeed'],rate=item['feedbackHz'],holds=item['holds'],worstStop=item['stopError'],
                 stops=np.searchsorted(samples,stops).tolist(),path=path.tolist())

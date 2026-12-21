@@ -231,6 +231,83 @@
       "title": "Открытая тропа"
     },
     {
+      "id": "live-block-2-6-fog",
+      "result": "arrived",
+      "route": "block-2-6",
+      "preset": "fog",
+      "seed": 7302,
+      "camera": "Camera",
+      "cold": {
+        "accepted": true,
+        "capture": 1.3184,
+        "fix": 2.8918,
+        "index": 5.7559,
+        "total": 4.2102,
+        "candidates": 1
+      },
+      "trace": "219c85d938aea70c2d92d05516f6a430b7f4935b823ae9ca8ce912010066d420",
+      "kind": "walk",
+      "duration": 934.6333,
+      "metres": 1383.3829,
+      "tickCount": 28040,
+      "stops": 6,
+      "visited": 6,
+      "stopError": 0.0893,
+      "farthest": 459.0345,
+      "endpoint": 459.0345,
+      "maxSpeed": 1.632,
+      "finalSpeed": 0.0,
+      "observationHash": "bae9543bed0575cd39de7a512f7fed6ffed4f331abf868206db3573f08ea27e6",
+      "feedbackHz": 3,
+      "images": 2804,
+      "matched": 2804,
+      "holds": 0,
+      "p95Frame": 0.032,
+      "worstFrame": 0.6719,
+      "late": 2,
+      "errXY": {
+        "min": 0.0,
+        "p50": 0.0041,
+        "p90": 0.0108,
+        "p95": 0.0126,
+        "p99": 0.0151,
+        "max": 0.0196
+      },
+      "errYaw": {
+        "min": 0.0,
+        "p50": 0.0109,
+        "p90": 0.0292,
+        "p95": 0.039,
+        "p99": 0.0602,
+        "max": 0.0839
+      },
+      "errZ": {
+        "min": 0.0,
+        "p50": 0.0007,
+        "p90": 0.002,
+        "p95": 0.0025,
+        "p99": 0.0036,
+        "max": 0.0164
+      },
+      "firstLoad": 9.3949,
+      "groundTruthInController": false,
+      "footing": {
+        "rays": 84120,
+        "missingRays": 0,
+        "highSteps": 0,
+        "gapLength": 0.0
+      },
+      "material": {
+        "pavement": 1382.16,
+        "untyped": 1.2
+      },
+      "crossingFaults": null,
+      "planner": 3.973,
+      "coldToPlan": 8.1832,
+      "atlasArrival": true,
+      "title": "Обход в тумане"
+    },
+    {
       "id": "lane-outer-city-fog",
       "result": "arrived",
       "route": "outer-city",
@@ -1352,20 +1429,22 @@
     "ids": [
       "live-block-1-10-day",
       "live-block-14-4-night",
-      "live-block-22-3-day"
+      "live-block-22-3-day",
+      "live-block-2-6-fog"
     ],
-    "distance": 3581.6623,
-    "rays": 208062,
-    "steps": 69354,
-    "observations": 6937,
-    "matched": 6937,
-    "stops": 17,
+    "distance": 4965.0452,
+    "rays": 292182,
+    "steps": 97394,
+    "observations": 9741,
+    "matched": 9741,
+    "stops": 23,
+    "planned": 23,
     "ready": {
       "min": 6.4788,
-      "p50": 7.6777,
-      "p90": 9.3436,
-      "p95": 9.5519,
-      "p99": 9.7185,
+      "p50": 7.9304,
+      "p90": 9.287,
+      "p95": 9.5236,
+      "p99": 9.7128,
       "max": 9.7601
     }
   }
