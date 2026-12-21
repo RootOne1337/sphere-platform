@@ -107,6 +107,10 @@ def _ride(page,cam,v,line,name,rows,origin,changes,limit_s):
                     row['recovered']=log;recovery.append(s)
                     last=free=time.perf_counter();progress=s;stopped=None
                     print('restored',log,flush=True)
+                    if log.get('terminal'):
+                        # No throttle here. The transfer controller still takes
+                        # another standstill image before allowing a dismount.
+                        return 'arrived'
                     continue
                 if v.fail>=2:
                     from Field.sa_recover import needs_brake

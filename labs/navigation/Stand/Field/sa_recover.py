@@ -14,6 +14,14 @@ def restart(line,pos,h,s):
         distance<=2.15 and max(abs(x) for x in off[1:])<1.90 and
         samples[-1][1]-samples[0][1]>min(1.40,.75*(line.total-s))))
 
+def end_stop(line,pos,h,s,progress,elapsed,correction):
+    """A confirmed stop at the destination must not request another throttle pulse."""
+    if s<line.total-5.8 or line.total-progress>.92:return False
+    if elapsed<.15 or correction/elapsed>.32:return False
+    contact=pos-.16*bearing(h)
+    if xy(contact,line.at(line.total))>1.05:return False
+    return bool(abs(angle(h-line.heading(line.total,2.4)))<.48)
+
 def estimate(scene,frame,eye,last_yaw,hint,travel,*,budget=.92,line=None,s=0.,full=None,rest=False):
     start=time.perf_counter();tests=0;best=None
     midpoint=last_yaw+(.96 if rest else .5)*angle(hint-last_yaw)
@@ -111,8 +119,9 @@ def relock(page,cam,v,line,s,held,origin,changes,trace,archive):
         distance,progress,lateral=line.project(pos-.16*bearing(h),near=s,back=2.,ahead=6.)
         rec.update(state='checked',offset=scale(distance),course=scale(abs(angle(h-line.heading(progress,3.)))))
         if distance>2.15 or abs(angle(h-line.heading(progress,3.)))>1.06:return
+        reached=end_stop(line,pos,h,s,progress,u-t,float(np.linalg.norm(r['shift'][:3])))
         rec['runout']=restart(line,pos,h,progress)
-        if not rec['runout']['safe']:
+        if not reached and not rec['runout']['safe']:
             rec['state']='unsafe restart'
             return
         was_wide=v.prefer_wide
@@ -123,5 +132,6 @@ def relock(page,cam,v,line,s,held,origin,changes,trace,archive):
                      lateral=scale(lateral),interval=scale(u-t))
         rec.update(state='recovered')
         proof['parking']=bool(parking)
+        proof['terminal']=reached
         buttons(page,[],held,origin,changes)
         archive.clear();return proof
