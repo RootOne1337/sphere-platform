@@ -3,7 +3,7 @@ import re
 from Field import *
 from Field.sa_session import NATIVE
 from Field.sa_roads import audit,road_nav,Axis
-from Field.sa_checks import lateral
+from Field.sa_passage import Passage
 from Field.arc import Arc
 from scipy.ndimage import gaussian_filter1d
 
@@ -37,7 +37,8 @@ def motion(x):
 def bends(raw,x,graph):
     with road_nav()as nav:road,_=audit(raw,nav)
     ref=Arc(road['road'])
-    _,along=lateral(Axis(ref),x[:,2:4])
+    axis=Axis(ref)
+    _,along=Passage(axis,x[:,2:4])(axis,x[:,2:4])
     tr=graph['observedTurns']
     if not tr:return []
     centres=np.array([q['m']for q in tr])
