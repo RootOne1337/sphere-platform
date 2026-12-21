@@ -1,0 +1,471 @@
+{
+  "seed": 74102251,
+  "threshold": 0.25,
+  "rows": [
+    {
+      "id": "new-k01",
+      "sector": "k01",
+      "weather": "day",
+      "models": 1210,
+      "capture": 25.844,
+      "nearest": 21.37,
+      "accepted": false,
+      "seconds": 4.3916,
+      "fixes": 0,
+      "reason": "no_unambiguous_seed",
+      "checks": [],
+      "evidence": {
+        "id": "new-k01",
+        "seed": 0,
+        "mode": "day",
+        "pitch": -0.04,
+        "area": "k01",
+        "rotation": -1.9181179397513888,
+        "pos": [
+          502.975816071362,
+          791.1793365743268,
+          12.8
+        ],
+        "yaw": -1.9181179397513888,
+        "models": 1210,
+        "size": [
+          1920,
+          1080
+        ],
+        "radius": 960,
+        "hashes": [
+          "80027c9e6c79ba08ea6ceada53594ad96169223bb19f650939aca8e8da553b17",
+          "3b15d5144e1a5ffbe7f27f99746ade602a9ed941168a40f61009a03a4ca84f9d",
+          "efd5a6ead1b6f42f874f7cd57ac257d9f7b2def9b9e46bc4cc6d394ab0411cd8",
+          "f4334d3da2229f3910dfe3cd4ff75b7675540c1aacc40f80d44cdd20d5072f01",
+          "9c45a59d85d1144fab3585d6220c88975fa9ac81dae2a2993e619b42e4ab7c0c",
+          "5563fc74995b462a17da78a1b55f9eab7d32d184b9651df07ea88684899fe685",
+          "07af160d8009b6a7b74f568267f6a883ca737367fe84215e634f423f36b8df65",
+          "4aca9b254aa64222b716dbabbc64f11648cb0c066e80f24a14ccc304e3b541d7"
+        ],
+        "captureSec": 25.844,
+        "startSource": "sampled-pavement"
+      }
+    },
+    {
+      "id": "new-k03",
+      "sector": "k03",
+      "weather": "night",
+      "models": 1252,
+      "capture": 10.563,
+      "nearest": 38.2,
+      "accepted": false,
+      "seconds": 3.743,
+      "fixes": 0,
+      "reason": "no_unambiguous_seed",
+      "checks": [],
+      "evidence": {
+        "id": "new-k03",
+        "seed": 0,
+        "mode": "night",
+        "pitch": -0.04,
+        "area": "k03",
+        "rotation": 0.3695641946434751,
+        "pos": [
+          -2322.6234478145793,
+          -153.17131604882874,
+          27.05
+        ],
+        "yaw": 0.3695641946434751,
+        "models": 1252,
+        "size": [
+          1920,
+          1080
+        ],
+        "radius": 960,
+        "hashes": [
+          "26a4cc546cdd97fbdc3620012324f3adaefa43452c5a9810841e3edd4df2e9d9",
+          "3d1aa687568cb6c1cff9c3118c6771c6462bf3ba7aeda8e3d10a28314afdefed",
+          "f53beb6783cc30e10cf06c38f29942416ebb387d1f8fcc6f6da33c9bb7310d79",
+          "4c920ed1ca4892f719c2f6dca303a469e0edd1fb53f0dd156c5e61714be1e52c",
+          "b28ff2ae3e5a23aafe0a4cfa79a091d8ce23aa765d3f95fe26276235b074e1b3",
+          "ce5423d17223c3e703868ee579cb4050ab67255d5eadeaa9fdcca910f40d51ff",
+          "b4ccc0f96647dfaa66f120d2d67de16b560264d0e37a3a776658934bc1c836b6",
+          "1c9747ec7a6308552ba4b8f5d3fb1291b24771b0cde5f2c4b0e6262012607c87"
+        ],
+        "captureSec": 10.563,
+        "startSource": "sampled-pavement"
+      }
+    },
+    {
+      "id": "new-k04",
+      "sector": "k04",
+      "weather": "fog",
+      "models": 1068,
+      "capture": 6.48,
+      "nearest": 6.09,
+      "accepted": false,
+      "seconds": 9.9764,
+      "fixes": 0,
+      "reason": "render_disagrees",
+      "checks": [],
+      "evidence": {
+        "id": "new-k04",
+        "seed": 0,
+        "mode": "fog",
+        "pitch": -0.04,
+        "area": "k04",
+        "rotation": -0.60377656598149,
+        "pos": [
+          -2742.013782062319,
+          1055.5679631004136,
+          10.3
+        ],
+        "yaw": -0.60377656598149,
+        "models": 1068,
+        "size": [
+          1920,
+          1080
+        ],
+        "radius": 960,
+        "hashes": [
+          "2cb2c89c0c97f07740d45d205e50f32ed73505162130f7d60decc9c6c91ef099",
+          "70c9a95dab42cc868bf512dae351cb08be9bda8a5faf5aa3776b9c64340ac3ac",
+          "2befc2ccd7a6167adeb3b0cec3bdcbf9e5cd14cd501f32e2a6ba1b10d49bd013",
+          "f7f7d9fb43ccc81ddf5e57842a952b27a0af8d28fff03888d4865a2803cdc5bb",
+          "d4c046c43ac5e2311a556405c8c1ca0d5838f042db1973affdf2fa27ef0f4e1a",
+          "3a35f5d7568a16a85ecfec20a229973d2baf18a0dea9f8c91e6a12b078b4ce3b",
+          "9ebdd9a892c153bcab76cae52426bf29435b85f0a58e78a3d821d827e1f03826",
+          "eb0a7a4a3ce6c9996b6fd350d90de1a5aecfd0c56f9d09ba67028d8bb5796022"
+        ],
+        "captureSec": 6.48,
+        "startSource": "sampled-pavement"
+      }
+    },
+    {
+      "id": "new-k05",
+      "sector": "k05",
+      "weather": "mobile-slot",
+      "models": 867,
+      "capture": 8.245,
+      "nearest": 30.41,
+      "accepted": false,
+      "seconds": 3.2563,
+      "fixes": 0,
+      "reason": "no_unambiguous_seed",
+      "checks": [],
+      "evidence": {
+        "id": "new-k05",
+        "seed": 0,
+        "mode": "mobile-slot",
+        "pitch": -0.04,
+        "area": "k05",
+        "rotation": -1.1756242001875827,
+        "pos": [
+          -397.5,
+          2663.5,
+          22.55
+        ],
+        "yaw": -1.1756242001875827,
+        "models": 867,
+        "size": [
+          1920,
+          1080
+        ],
+        "radius": 960,
+        "hashes": [
+          "cdaecf5fad113039d99732ee2eb1d38ae7b5d75a6658e01ad9272a90a00c5f6e",
+          "74a010391dfb5863d37ae1be351a02d214eaf8b76fb23a69d9e960e3907c6044",
+          "482925b061a9591203ec54cff49ff04d5e1d3fca4627bd8560d06c9ba983d6fd",
+          "fe84c59e2086b1381e337fc355e856c4d4322a63c55dde3355331801d4022580",
+          "84a6dc1544cab87a391c5932e04283f4d1f8acb3c18f62ac5cc17a9a5c0c0237",
+          "42eb08f1f9822d42dd7955801a35fec2851b88a39b2b232f235afc514333ffde",
+          "b954800d92fbb057c208d40073677bc219537926e5b603db9d09d0fea5f32e1e",
+          "1cf20aa884d55e253c0d5d94f9657d1b4968b9ba3b8770795debd84807d1b960"
+        ],
+        "captureSec": 8.245,
+        "startSource": "walk-grid-pavement"
+      }
+    },
+    {
+      "id": "new-k06",
+      "sector": "k06",
+      "weather": "day",
+      "models": 1322,
+      "capture": 7.06,
+      "nearest": 40.27,
+      "accepted": false,
+      "seconds": 4.4338,
+      "fixes": 0,
+      "reason": "no_unambiguous_seed",
+      "checks": [],
+      "evidence": {
+        "id": "new-k06",
+        "seed": 0,
+        "mode": "day",
+        "pitch": -0.04,
+        "area": "k06",
+        "rotation": 0.8412318170633846,
+        "pos": [
+          -1699.9204237824201,
+          -2541.859701471145,
+          15.175
+        ],
+        "yaw": 0.8412318170633846,
+        "models": 1322,
+        "size": [
+          1920,
+          1080
+        ],
+        "radius": 960,
+        "hashes": [
+          "f6f81a63afca48b996aa873afb08e43a2fa7adf7f93b839c79e763a8e84d24c2",
+          "ed26dae742c2cb0b34bfdbc03b230e0246a0facd58541fbda28d6c66da63c3de",
+          "4bb80b40b03dcccc41432e4bfddbd2c8f67b1f19d86f96bfbf775aa9f861df9e",
+          "cccc97c4d9850d339f516d775003ad7e3c9e0808ba9d03ae6713c78a16420e77",
+          "94a687e16bf99a707577fa12cf7e1fee01e7d71fe3b747aee54c8f6843e9a0af",
+          "ac12b0e23002926f06dfcbb783f1d4a4157e1316259c847e60697760e05f4f3c",
+          "a26afdb47755bb14ead6690b8210f10547733e1acc874886695d403b6ae1b418",
+          "fd2c31a75a226a2815536c04959e43da48f102ce443abf3a3a304d492de57d64"
+        ],
+        "captureSec": 7.06,
+        "startSource": "sampled-pavement"
+      }
+    },
+    {
+      "id": "new-r01",
+      "sector": "r01",
+      "weather": "night",
+      "models": 780,
+      "capture": 8.953,
+      "nearest": 6.11,
+      "accepted": false,
+      "seconds": 3.8248,
+      "fixes": 0,
+      "reason": "no_unambiguous_seed",
+      "checks": [],
+      "evidence": {
+        "id": "new-r01",
+        "seed": 0,
+        "mode": "night",
+        "pitch": -0.04,
+        "area": "r01",
+        "rotation": -0.2868000773717023,
+        "pos": [
+          -2929.211223479365,
+          2511.47490302815,
+          10.17240219116211
+        ],
+        "yaw": -0.2868000773717023,
+        "models": 780,
+        "size": [
+          1920,
+          1080
+        ],
+        "radius": 960,
+        "hashes": [
+          "636b13657e2b36c8279d1599c40f9699c99d739453d6c9ff05475429eaa863f9",
+          "3d2ae3d6d534c14f453ed2c89b6da7401f2528bbd532c78793648a6a693916a1",
+          "eb8833794238afe0177184cafd43e1f74174fa3011c5fa5d0ce0acd238038a89",
+          "3b874637df268909b55f33a51a2a6b2a9be66f04f43d4d297432d767e83e1c49",
+          "7b71a231f6305a75a090d491e5871bb999c5ac625ac8ec603af27d26d965a3a2",
+          "966c769b617302134dd8d138be95befc3c7e1b16350a515c49108292815a47ba",
+          "7fbee74916aaad107e59123a07b66577e2f4b08418d34c83a74d2b50ecd95dfd",
+          "06314222c1b8f76deb70eb306b38806468a8fd0fad79df48ca34a989344fe78e"
+        ],
+        "captureSec": 8.953,
+        "startSource": "sampled-pavement"
+      }
+    },
+    {
+      "id": "new-r02",
+      "sector": "r02",
+      "weather": "fog",
+      "models": 999,
+      "capture": 7.051,
+      "nearest": 8.76,
+      "accepted": true,
+      "seconds": 6.6603,
+      "fixes": 3,
+      "reason": "accepted",
+      "err": 0.0005,
+      "angle": 0.012,
+      "correct": true,
+      "fast": true,
+      "checks": [
+        [
+          0.5307,
+          0.6146,
+          0.6412,
+          0.6437,
+          0.5848,
+          0.6084,
+          0.6209,
+          0.5894
+        ]
+      ],
+      "evidence": {
+        "id": "new-r02",
+        "seed": 0,
+        "mode": "fog",
+        "pitch": -0.04,
+        "area": "r02",
+        "rotation": 0.07858819028172848,
+        "pos": [
+          2624.3016330999894,
+          -2379.488964438775,
+          22.55
+        ],
+        "yaw": 0.07858819028172848,
+        "models": 999,
+        "size": [
+          1920,
+          1080
+        ],
+        "radius": 960,
+        "hashes": [
+          "795811bdd2da7454d0c2c4083f77854cfa16b901ed38f49708dd390db77d35fb",
+          "0d8ad4c178af7bd5a06d6ae6135b82e282944613dc72d00d8fa0991267442e65",
+          "ef4ce7e2ca483a21e14c703c6054d6957de88d2e915be8c32cdf8747cbc871cf",
+          "98b75f09cc1938b48533cc7df079c202864e83ac5afef11d9f34439b877f3f99",
+          "9087bcdfac3fc6d51b7dca8cdcce21c7544c85cb209d150ae215c105115115cf",
+          "742b2bca4e3231eff5fc4d0a627a73d731c806cd5d9299d59941574dd0092a24",
+          "ce7afd17adf28e85d75ccaf84e4423a1d07f14b0592392dd29c1682262750f07",
+          "86a19db9811a1f869c6b4e176aa0d0759438b9516ad78bcc009df856d7a7e0f2"
+        ],
+        "captureSec": 7.051,
+        "startSource": "sampled-pavement"
+      }
+    },
+    {
+      "id": "new-r03",
+      "sector": "r03",
+      "weather": "mobile-slot",
+      "models": 1156,
+      "capture": 14.268,
+      "nearest": 8.66,
+      "accepted": false,
+      "seconds": 7.2617,
+      "fixes": 0,
+      "reason": "render_disagrees",
+      "checks": [],
+      "evidence": {
+        "id": "new-r03",
+        "seed": 0,
+        "mode": "mobile-slot",
+        "pitch": -0.04,
+        "area": "r03",
+        "rotation": -0.20542479738865538,
+        "pos": [
+          -2752.596640621028,
+          1743.8297034060436,
+          11.8
+        ],
+        "yaw": -0.20542479738865538,
+        "models": 1156,
+        "size": [
+          1920,
+          1080
+        ],
+        "radius": 960,
+        "hashes": [
+          "e650df84cd7821ef668bfa0685f43668ff0253dba81ea2e2495b098f9e7b36a7",
+          "5da070966cd9f9d697a55909648dba1e5f2a4d57f8f53e4179e2f4e47e7f752e",
+          "8f2a278fc9e084709eda083cf70bb4be86d3df38c6260796925fa04646a84832",
+          "5ff20c912200cbe319292fba5164f7cf1b8d09356ecd74f983b53800c545e531",
+          "253ff395b13a88fd3eed707a5f6ecd6694c5c989bcc4a17a2baa670c67e04a58",
+          "7f49f1ecb82e55ac4a2f0b7b7b9ec908fcd8e963f97f421f84243c95e14a73d3",
+          "2b671757e3c6613c8f8bd8e555727d0156d0d1c91b48eab44dc518dd6c25f29f",
+          "37e1ce7335dffc79cc98ec493264cfccef6f3ce52e773f00a3d8a8d9ffbfa589"
+        ],
+        "captureSec": 14.268,
+        "startSource": "sampled-pavement"
+      }
+    },
+    {
+      "id": "new-r04",
+      "sector": "r04",
+      "weather": "day",
+      "models": 1419,
+      "capture": 5.184,
+      "nearest": 5.98,
+      "accepted": false,
+      "seconds": 6.0082,
+      "fixes": 0,
+      "reason": "render_disagrees",
+      "checks": [],
+      "evidence": {
+        "id": "new-r04",
+        "seed": 0,
+        "mode": "day",
+        "pitch": -0.04,
+        "area": "r04",
+        "rotation": -1.3874873934120868,
+        "pos": [
+          -2299.575563161793,
+          1318.3372125846267,
+          10.425
+        ],
+        "yaw": -1.3874873934120868,
+        "models": 1419,
+        "size": [
+          1920,
+          1080
+        ],
+        "radius": 960,
+        "hashes": [
+          "e191ffa1ad56987a991ad993c07f1fa82fc4b74d0863e3f603606a225d7acb86",
+          "33d542da6da4e0e0ef8a7eb57fd3719d254ff9a2c88a66e2d562af7f31f81ed2",
+          "5f5fa6525bddd42fd326b0130ed314a476c55c59fc8918fa64c3c125895cf36f",
+          "390b792d9c57eb26c602d908dcc114f29ddc2100ee32e1c327153a88c9895e7e",
+          "7fd722a3ee6487b15b8649940bf43d012ac4d982f147bbb0221681f4fea3e246",
+          "1c5fbe5e7ac0ac406e55cbc021c9c25f9675757a730e14fcf1d9f66097862131",
+          "875ea2e64fe09611e2b53e42d9decf1db9262908e1a03c66f0ce5c8251fd884b",
+          "20534af437ad5c321a12a129ab755cc3e5eaf402ba78458b9ecc55ad23ebf77b"
+        ],
+        "captureSec": 5.184,
+        "startSource": "sampled-pavement"
+      }
+    },
+    {
+      "id": "new-k08",
+      "sector": "k08",
+      "weather": "night",
+      "models": 1084,
+      "capture": 8.124,
+      "nearest": 7.18,
+      "accepted": false,
+      "seconds": 7.5462,
+      "fixes": 0,
+      "reason": "render_disagrees",
+      "checks": [],
+      "evidence": {
+        "id": "new-k08",
+        "seed": 0,
+        "mode": "night",
+        "pitch": -0.04,
+        "area": "k08",
+        "rotation": -1.9258198560727295,
+        "pos": [
+          2434.3178907048236,
+          -2324.3360144415633,
+          22.55
+        ],
+        "yaw": -1.9258198560727295,
+        "models": 1084,
+        "size": [
+          1920,
+          1080
+        ],
+        "radius": 960,
+        "hashes": [
+          "382b744ca85a83efc3eca6e61a8eb61950696f9b8be874574b9ed28b69f9fc3b",
+          "c3ae88267f3e970975f1cf138dcbba05dd5d02d83feef23f175a14a723294163",
+          "32e2fb0c6879f07d7f6aa698296062bcf0670b0c923bea035ddf219c6842d6ce",
+          "53f5fb0313b31d14a18dafe82db8846341fa99c428ae5375add1565d13d0b635",
+          "5b32bcd33737698f676007192e6647150583f0994becf80850e35ed4875e0b93",
+          "1e354a350dbc3484a9ab64b81b5cb40c17da5135cc3af0565f9d7fb3f7ff04d6",
+          "e551f2b017342986cc4ea07ac7ce5f6cbd68084494e842ee7ab3760d660abc9f",
+          "b217295099f792bcb5a46ba6d50dde2cc9abf5181a1e49a5ec88d6c068313cad"
+        ],
+        "captureSec": 8.124,
+        "startSource": "sampled-pavement"
+      }
+    }
+  ]
+}

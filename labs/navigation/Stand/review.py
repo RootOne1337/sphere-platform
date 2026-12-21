@@ -10,7 +10,8 @@ def audit(r):
   index=event+1
   waypoints.append(round(trace[event]['t'],3))
  finished=r['result']=='arrived' and len(waypoints)==len(r['stops']) and r['distance']>1.5
- return dict(**{k:r[k] for k in ('area','weather','result','total','positions','planned','distance','firstExactSec','firstMovementSec','goalErrorM','worst','stops','counts')},passed=waypoints,finished=finished)
+ r={**r,'largestGap':max((round(y['t']-x['t'],3) for x,y in zip(trace,trace[1:])),default=None)}
+ return dict(**{k:r[k] for k in ('area','weather','result','total','positions','planned','distance','firstExactSec','firstMovementSec','goalErrorM','worst','stops','counts','largestGap')},passed=waypoints,finished=finished)
 def stats(rows):
  good=[z for z in rows if z.get('correct')]
  timings=sorted(r['seconds'] for r in good)
@@ -34,6 +35,9 @@ def summarize():
   for kind in ('video','archive'):
    w=[win for r in rows if r['kind']==kind for win in r['windows']]
    data[key][kind]=dict(sources=sum(r['kind']==kind for r in rows),frames=sum(x['frames'] for x in w),windows=len(w),tested=sum(x['frames']>=4 for x in w),consensus=sum(x['accepted'] for x in w))
+ if (RES/'summary-fresh.json').exists():
+  extra=read(RES/'summary-fresh.json')['rows']
+  if len(extra)==10:data['prospective']=stats(extra)
  return data
 if __name__=='__main__':
  data=summarize()
