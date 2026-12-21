@@ -16,7 +16,7 @@ def checked(value):
     if walk:
         if set(value)-{'name','mode','spawn','hour','weather','go','video'}or not {'spawn','go'}<=set(value):
             raise ValueError('Walking requires a spawn and ordered coordinates')
-    elif (value.get('mode','scooter')!='scooter'or 'site'not in value or
+    elif (value.get('mode','scooter')not in ('scooter','auto')or 'site'not in value or
           set(value)-{'name','site','hour','weather','go','registered','video','mode'}):
         raise ValueError('Unexpected command field')
     key=value['name']
@@ -43,7 +43,7 @@ def checked(value):
     for goal in goals:
         if not isinstance(goal,list)or len(goal)!=3 or not all(type(a)in (float,int)and abs(a)<10000. and math.isfinite(a) for a in goal):
             raise ValueError('Expected finite [x,y,z] points')
-    scene=dict(spawn=spawn)if walk else dict(zone=site)
+    scene=dict(spawn=spawn)if walk else dict(zone=site,automatic=value.get('mode')=='auto')
     return dict(name=key,hour=hour,weather=weather,goals=goals,video=value.get('video',False),**scene)
 
 
@@ -78,17 +78,21 @@ def run(group,items,drive=False):
             start=time.perf_counter()
             foot='spawn'in job
             desc=dict(name=name,mode='walk'if foot else'scooter',site=job.get('zone'),hour=job['hour'],weather=job['weather'],arrived=False,planned=False)
+            if job.get('automatic'):desc.update(mode='auto',automatic=True)
             try:
                 if shutil.disk_usage(HOME).free<(8 if job['video']else 3)*2**30:
                     raise ValueError('Insufficient free space on the lab drive')
                 if foot:
                     from Field.sa_walk_command import walk
                     row=walk(**job,resources=resources,prepare_only=not drive)
-                    if drive:desc.update(verifiedPavement=row['verifiedPavement'])
                 else:
                     row=delivery(**job,world=True,network=True,crossings=True,damped=True,strips=True,
                                  compact=True,resources=resources,prepare_only=not drive,exterior=True,paced=True)
+                if job.get('automatic'):
+                    decision=row['seed']['choice']
+                    desc.update(mode=decision['chosen'],choice=decision)
                 if drive:
+                    if desc['mode']=='walk':desc.update(verifiedPavement=row['verifiedPavement'])
                     desc.update(arrived=row['arrived'],planned=True,reason=row['reason'],visits=len(row['visits']),
                                 fix=row['timeToFix'],ready=row['seed']['prepared'],first=row['commandToMove'],
                                 error=row['initialError'],report=digest(RESULTS/f'summary-sa-{name}.json'))

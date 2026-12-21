@@ -16,6 +16,13 @@ class Commands(unittest.TestCase):
         task=checked(dict(name='delivery-probe',site=1,go=[[1,2,-3]]))
         self.assertEqual(task['goals'],[[1,2,-3]])
 
+    def test_automatic(self):
+        raw=dict(name='delivery-automatic',site=15,go=[[12.,0.,3.]])
+        self.assertTrue(checked(dict(raw,mode='auto'))['automatic'])
+        self.assertFalse(checked(raw)['automatic'])
+        for mode in ('mount','walk','boat','AUTO'):
+            with self.assertRaises(ValueError):checked(dict(raw,mode=mode))
+
     def test_invalid_fixtures(self):
         row=dict(name='delivery-invalid',site=1,go=[[1,2,3]])
         for item in (dict(name='../trial'),dict(site=True),dict(site=50),dict(hour=-2),

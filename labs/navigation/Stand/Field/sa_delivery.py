@@ -51,7 +51,20 @@ def score_mission(name):
           result.get('departure',{}).get('finish'),result['commandToMove'],flush=True)
     return result
 
-def prepare_command(page,cam,bank,name,roads,nav,surface,vehicles,goals):
+def road_plan(roads,nav,surface,origin,vehicles,goals):
+    if hasattr(roads,'solve'):
+        path,line,meta=roads.solve(nav,surface,origin.tolist(),vehicles,goals)
+        from Field.sa_clearance import inspected
+        from Field.sa_relax import fallback as checked
+        from Field.sa_buffer import improve
+        inspected(roads,line,meta)
+        line=checked(roads,line,meta,goals[:-1])
+        line=improve(roads,line,meta,goals[:-1])
+        path['legs'][1].update(path=line.p,length=line.total)
+    else:path,line,meta=dispatch(nav,surface,roads,origin.tolist(),vehicles,goals)
+    return path,line,meta
+
+def prepare_command(page,cam,bank,name,roads,nav,surface,vehicles,goals,*,automatic=False):
     cam.get();tick=time.perf_counter()
     with ThreadPoolExecutor(max_workers=1)as loader:
         def start_loader():
@@ -63,28 +76,27 @@ def prepare_command(page,cam,bank,name,roads,nav,surface,vehicles,goals):
         foot,_,seed=found
         origin=foot.pos.copy()
         origin[2]-=1.56
-        if hasattr(roads,'solve'):
-            path,line,meta=roads.solve(nav,surface,origin.tolist(),vehicles,goals)
-            from Field.sa_clearance import inspected
-            from Field.sa_relax import fallback as checked
-            from Field.sa_buffer import improve
-            inspected(roads,line,meta)
-            line=checked(roads,line,meta,goals[:-1])
-            line=improve(roads,line,meta,goals[:-1])
-            path['legs'][1].update(path=line.p,length=line.total)
-        else:path,line,meta=dispatch(nav,surface,roads,origin.tolist(),vehicles,goals)
+        def scooter():return road_plan(roads,nav,surface,origin,vehicles,goals)
+        if automatic:
+            from Field.sa_choice import choose
+            from Field.sa_walk_plan import solve
+            def walk():return solve(nav,surface,origin.tolist(),goals,scene=bank.scene)
+            (path,line,meta),seed['choice']=choose(origin.tolist(),goals,vehicles,walk,scooter)
+        else:path,line,meta=scooter()
         if hasattr(bank,'scene'):
             if foot.scene is not bank.scene:raise ValueError('Different map references')
             foot.scene.corridor=dict(prefetched=False,wait=0.,reuse='resident world')
         else:foot.scene=select_region(pending,path)
     meta.update(window=foot.scene.corridor)
     seed['prepared']=scale(time.perf_counter()-tick)
+    if meta.get('mode')=='walk':
+        return foot,line,path,meta,seed
     print('chosen',meta['road'],meta['vehicleIndex'],meta['drop'],'ready',seed['prepared'],flush=True)
     return foot,line,path,meta,seed
 
 
-def live_command(page,cam,bank,name,roads,nav,surface,vehicles,goals,video):
-    foot,line,path,meta,seed=prepare_command(page,cam,bank,name,roads,nav,surface,vehicles,goals)
+def live_command(page,cam,name,vehicles,goals,video,prepared):
+    foot,line,path,meta,seed=prepared
     data,clock=traverse(page,cam,foot,line,path,name,video)
     data.update(name=name,label=meta['road'],start=meta['start'],path=line.p,seed=seed,goal=path['end'],meta=meta,
                 video=video,requested=goals,inventory=vehicles)
@@ -119,7 +131,8 @@ def navigation(*,world=True,network=True,metre=True,fast=True,crossings=True,spl
         yield bank,roads,nav,surface
 
 
-def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,metre=False,fast=False,crossings=False,damped=False,strips=False,split=False,adaptive=False,compact=False,*,resources=None,prepare_only=False,paced=False,exterior=False):
+def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,metre=False,fast=False,crossings=False,damped=False,strips=False,split=False,adaptive=False,compact=False,*,resources=None,prepare_only=False,paced=False,exterior=False,automatic=False):
+    if automatic and not (compact and crossings and exterior):raise ValueError('Automatic travel requires exterior routing with a resident map')
     if paced:damped=True
     if compact:
         if not (world and network):raise ValueError('Single map requires the road network')
@@ -160,10 +173,19 @@ def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,
             from Field import sa_strip_ncc
             sa_strip_ncc.preload()
             cam.strips=sa_strip_ncc
+        if prepare_only and video:raise ValueError('Preview cannot record a trip')
+        capture_setup=None
+        if video:
+            from Field.sa_capture_ready import prepare as prepare_capture
+            capture_setup=prepare_capture(page)
+        origin_time=time.perf_counter()
+        ready=prepare_command(page,cam,bank,name,roads,nav,surface,positions,goals,automatic=automatic)
+        foot,line,path,meta,seed=ready
+        if meta.get('mode')=='walk':
+            from Field.sa_walk_command import follow_walk
+            return follow_walk(page,cam,foot,bank,nav,surface,obs,name,hour,weather,video,goals,path['start'],
+                               line,path['marks'],meta['footpath'],seed,origin_time,prepare_only,capture_setup,{})
         if prepare_only:
-            if video:raise ValueError('Preview cannot record a trip')
-            origin_time=time.perf_counter()
-            foot,line,path,meta,seed=prepare_command(page,cam,bank,name,roads,nav,surface,positions,goals)
             seconds=scale(time.perf_counter()-origin_time)
             if exterior:seed['exterior']=digest(SOURCE/'sa_water_scope.py')
             # Camera-only result is frozen before reading the observer.
@@ -172,10 +194,7 @@ def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,
             return dict(name=name,seed=seed,wall=seconds,planned=scale(line.total),stops=len(goals)-1,
                         error=scale(xy(truth[2:4],path['start'])),requested=goals,approach=meta['approach'],
                         departure=meta['departure'],safety=meta['clearance'])
-        if video:
-            from Field.sa_capture_ready import prepare as prepare_capture
-            capture_setup=prepare_capture(page)
-        data,clock=live_command(page,cam,bank,name,roads,nav,surface,positions,goals,video)
+        data,clock=live_command(page,cam,name,positions,goals,video,ready)
         if exterior:data['seed']['exterior']=digest(SOURCE/'sa_water_scope.py')
         if video:data['seed'].update(captureSetup=capture_setup)
         if damped:data['seed'].update(response=cam.damping.sha)

@@ -81,25 +81,30 @@ def walk(name,spawn,goals,hour,weather,video,resources,*,prepare_only=False):
         start=foot.pos.copy()
         start[2]-=1.56
         line,marks,info=solve(nav,surface,start.tolist(),goals,scene=bank.scene)
-        service=WalkFeedback(line,marks[1:])
-        seed.update(exterior=digest(SOURCE/'sa_water_scope.py'),singleMap=bank.load)
-        if video:seed['captureSetup']=media
-        if prepare_only:
-            seed['prepared']=scale(time.perf_counter()-before)
-            return dict(name=name,mode='walk',seed=seed,wall=seed['prepared'],planned=scale(line.total),
-                stops=len(goals),requested=goals,walk=info,error=scale(xy(obs.skeleton[-1][2:4],start)))
-        rows=[];changes=[]
-        origin=time.perf_counter()
-        seed['prepared']=info['ready']=scale(origin-before)
-        print('walking',scale(line.total),'ready',seed['prepared'],flush=True)
-        with record(page,name if video else None):
-            reason=control(page,cam,foot,line.p,max(28.,24.+line.total*1.04),origin,changes,rows,None,service)
-            page.wait_for_timeout(630)
-        for q in rows:
-            for k,v in q.items():
-                if isinstance(v,np.generic):q[k]=v.item()
-        result=dict(reason=reason,elapsed=scale(time.perf_counter()-origin),mission=scenario_info,
-            light=[hour,weather],seed=seed,keys=changes,path=line.p,goals=goals,plan=info,video=video,prepare=bank.load,
-            tracker=service.summary(),rows=rows,status=status(page),**obs.export(origin))
-        write(NATIVE/(name+'.json'),result)
+        return follow_walk(page,cam,foot,bank,nav,surface,obs,name,hour,weather,video,goals,start,
+                           line,marks,info,seed,before,prepare_only,media if video else None,scenario_info)
+
+def follow_walk(page,cam,foot,bank,nav,surface,obs,name,hour,weather,video,goals,start,
+                line,marks,info,seed,before,prepare_only,media,scenario_info):
+    service=WalkFeedback(line,marks[1:])
+    seed.update(exterior=digest(SOURCE/'sa_water_scope.py'),singleMap=bank.load)
+    if video:seed['captureSetup']=media
+    if prepare_only:
+        seed['prepared']=scale(time.perf_counter()-before)
+        return dict(name=name,mode='walk',seed=seed,wall=seed['prepared'],planned=scale(line.total),
+            stops=len(goals),requested=goals,walk=info,error=scale(xy(obs.skeleton[-1][2:4],start)))
+    rows=[];changes=[]
+    origin=time.perf_counter()
+    seed['prepared']=info['ready']=scale(origin-before)
+    print('walking',scale(line.total),'ready',seed['prepared'],flush=True)
+    with record(page,name if video else None):
+        reason=control(page,cam,foot,line.p,max(28.,24.+line.total*1.04),origin,changes,rows,None,service)
+        page.wait_for_timeout(630)
+    for q in rows:
+        for k,v in q.items():
+            if isinstance(v,np.generic):q[k]=v.item()
+    result=dict(reason=reason,elapsed=scale(time.perf_counter()-origin),mission=scenario_info,
+        light=[hour,weather],seed=seed,keys=changes,path=line.p,goals=goals,plan=info,video=video,prepare=bank.load,
+        tracker=service.summary(),rows=rows,status=status(page),**obs.export(origin))
+    write(NATIVE/(name+'.json'),result)
     return assess_walk(name,result,surface)
