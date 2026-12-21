@@ -6,6 +6,8 @@ from Field.sa_ground import Terrain as Ground
 from Field import *
 from Field.anchors import features,candidates,observe,F,gray
 from concurrent.futures import ThreadPoolExecutor
+from functools import cached_property
+from Field.sa_overlap import bearings
 import cv2
 PITCH=math.atan2(-.144,7.)
 
@@ -125,11 +127,59 @@ def stitch(images,angles,count=8):
         frames.append(canvas)
     return frames,aims.view(Bearings)
 
+class LiveSweep:
+    """Only materialize sparse features if one of the refiners actually needs them."""
+    def __init__(self,frames,az):
+        self.images=frames;self.angles=az;self.pitch=PITCH;self.width=544
+    @cached_property
+    def features(self):
+        from Field.anchors import reference_views
+        return reference_views(self.images,self.angles,width=self.width)
+
+def project(images,angles,count=8):
+    # Every row of the perspective image is ordered by azimuth. Partition at angular bisectors.
+    h,w=360,640
+    x=(np.arange(w,dtype='f')[None,:]-(w-1)*.5)/F
+    y=(np.arange(h,dtype='f')[:,None]-(h-1)*.5)/F
+    c,s=math.cos(PITCH),math.sin(PITCH)
+    forward=c+s*y;up=s-c*y
+    sh,sw=images[0].shape[:2];f=native_f(sw)
+    aims=-np.arange(count)*math.tau/count
+    frames=[]
+    for aim in aims:
+        canvas=np.zeros((h,w,3),'u1')
+        best=sorted((angle(aim-p),i)for i,p in enumerate(angles)if abs(angle(aim-p))<1.6)
+        bounds=[np.zeros(h,'i')]
+        for (a,_),(b,_)in zip(best,best[1:]):
+            middle=float((a+b)*.5)
+            if abs(middle)>1.30:bounds.append(np.full(h,0 if middle<0 else w,'i'))
+            else:bounds.append(np.searchsorted(x[0],forward[:,0]*math.tan(middle)))
+        bounds.append(np.full(h,w,'i'))
+        for j,(d,k)in enumerate(best):
+            start,end=bounds[j:j+2]
+            left=int(start.min());right=int(end.max())
+            if left>=right:continue
+            local=x[:,left:right]
+            nearest=forward*math.cos(d)+local*math.sin(d)
+            z=(nearest*c+up*s).clip(.01)
+            u=(sw-1)*.5+f*(local*math.cos(d)-forward*math.sin(d))/z
+            v=(sh-1)*.5+f*(nearest*s-up*c)/z
+            q=cv2.remap(images[k],u,v,cv2.INTER_LINEAR)
+            cols=np.arange(left,right)
+            mask=(start[:,None]<=cols)&(cols<end[:,None])
+            np.copyto(canvas[:,left:right],q,where=mask[:,:,None])
+        frames.append(canvas)
+    return frames,aims.view(Bearings)
+
 def prepare(images,times):
     tic=time.perf_counter()
-    ids,headings,stats_=relative(images,times)
-    stitched,angles=stitch([images[i]for i in ids],headings)
-    sweep=observe(stitched,calibrated=(angles,PITCH))
+    try:ids,headings,stats_=bearings(images,times)
+    except ValueError as ex:
+        ids,headings,stats_=relative(images,times)
+        stats_.update(method='features',fallback=str(ex))
+    stitched,angles=project([images[i]for i in ids],headings)
+    sweep=LiveSweep(stitched,angles)
+    sweep.original=([images[i]for i in ids],headings)
     stats_.update(prepared=scale(time.perf_counter()-tic))
     return sweep,stats_
 

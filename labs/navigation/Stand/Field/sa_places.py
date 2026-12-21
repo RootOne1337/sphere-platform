@@ -10,7 +10,7 @@ import hashlib
 
 WIDTH=512
 LEVELS=np.linspace(.282,-.338,16).astype('f')
-VERSION='place-v2'
+VERSION='place-v4'
 SCHEMA='place-v1'
 def fixtures():
     """Seven laboratory positions, not claimed to be real game spawn points."""
@@ -82,10 +82,13 @@ class Places:
             before=time.perf_counter()
             scene=partial_scene(hit.eye)
             load=scale(time.perf_counter()-before)
-            result=refine(scene,hit,sweep.images,sweep.angles,sweep.pitch,maxiter=4)
+            if hasattr(sweep,'original'):
+                from Field.sa_optics import optimize
+                result=optimize(scene,hit,sweep)
+            else:result=refine(scene,hit,sweep.images,sweep.angles,sweep.pitch,maxiter=4)
             last=result['checks'][-1]
             area=agreement(scene,result,sweep)if trusted(last)else {}
-            ok=bool(trusted(last)and accepted_model(result,area))
+            ok=bool(result['accepted']and trusted(last)and accepted_model(result,area))
             attempts.append(dict(kind='places',test=result,context=area,accept=ok,load=load,
                                  initial=dict(eye=hit.eye,score=hit.score,heading=hit.heading)))
             if ok:pose={k:result[k]for k in ('eye','heading','pitch')}
@@ -93,7 +96,7 @@ class Places:
         return pose,scene,dict(accepted=bool(pose),fix=pose,attempts=attempts,rank=ranks,
                 elapsed=scale(time.perf_counter()-tic),votes=[h.score for h in pool[:3]],catalogue=self.places)
 
-def absent():
+def absent(series='places-negative-v4'):
     """For each recording, exclude the right anchor and verify that no alternate address is issued."""
     from Field.sa_benchmark import FIRST
     import copy
@@ -110,7 +113,7 @@ def absent():
         response=p.locate(sweep)[2]
         item=dict(id=name,accepted=response['accepted'],elapsed=response['elapsed'],votes=response['votes'],checked=len(response['attempts']))
         report.append(item)
-    save('sa-places-negative',dict(defined='Six locations, correct anchor held out of each of the seven tests',results=report,errors=sum(x['accepted']for x in report)))
+    save('sa-'+series,dict(defined='Six locations, correct anchor held out of each of the seven tests',results=report,errors=sum(x['accepted']for x in report)))
 
 if __name__=='__main__':
     from Field.sa_benchmark import FIRST,replay,summarize
@@ -121,4 +124,4 @@ if __name__=='__main__':
         r=read(NATIVE/f'{name}-{VERSION}.json')['response']
         print(name,r['votes'],flush=True)
     summarize(VERSION)
-    if not (RESULTS/'summary-sa-places-negative.json').exists():absent()
+    if not (RESULTS/'summary-sa-places-negative-v4.json').exists():absent()

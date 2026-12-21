@@ -1,0 +1,266 @@
+{
+  "development": true,
+  "tests": [
+    {
+      "id": "yard",
+      "links": 42,
+      "frames": 22,
+      "gap": 26.3508,
+      "before": 0.2073,
+      "after": 0.0333,
+      "mean": 2.441e-05,
+      "changedAbove2": 1.99e-06,
+      "variants": {
+        "place-v2": {
+          "prepared": 0.787,
+          "reported": true,
+          "accuracy": true,
+          "xy": 0.0019,
+          "heading": 0.0483,
+          "time": 6.6824
+        },
+        "place-v3": {
+          "prepared": 0.1581,
+          "reported": true,
+          "accuracy": true,
+          "xy": 0.0118,
+          "heading": 0.0548,
+          "time": 6.7118
+        },
+        "place-v4": {
+          "prepared": 0.1501,
+          "reported": true,
+          "accuracy": true,
+          "xy": 0.0108,
+          "heading": 0.0663,
+          "time": 5.7792
+        }
+      }
+    },
+    {
+      "id": "town",
+      "links": 43,
+      "frames": 22,
+      "gap": 26.4783,
+      "before": 0.1823,
+      "after": 0.0457,
+      "mean": 0.0,
+      "changedAbove2": 0.0,
+      "variants": {
+        "place-v2": {
+          "prepared": 0.6798,
+          "reported": true,
+          "accuracy": true,
+          "xy": 0.0117,
+          "heading": 0.0016,
+          "time": 6.0237
+        },
+        "place-v3": {
+          "prepared": 0.1711,
+          "reported": false,
+          "accuracy": false,
+          "xy": null,
+          "heading": null,
+          "time": 5.9362
+        },
+        "place-v4": {
+          "prepared": 0.1672,
+          "reported": true,
+          "accuracy": true,
+          "xy": 0.0016,
+          "heading": 0.0646,
+          "time": 5.3826
+        }
+      }
+    },
+    {
+      "id": "central",
+      "links": 42,
+      "frames": 22,
+      "gap": 26.3996,
+      "before": 0.1694,
+      "after": 0.0457,
+      "mean": 5.79e-06,
+      "changedAbove2": 7.2e-07,
+      "variants": {
+        "place-v2": {
+          "prepared": 0.705,
+          "reported": true,
+          "accuracy": true,
+          "xy": 0.0055,
+          "heading": 0.0286,
+          "time": 5.9301
+        },
+        "place-v3": {
+          "prepared": 0.1508,
+          "reported": true,
+          "accuracy": true,
+          "xy": 0.0115,
+          "heading": 0.0458,
+          "time": 5.8613
+        },
+        "place-v4": {
+          "prepared": 0.1614,
+          "reported": true,
+          "accuracy": true,
+          "xy": 0.0096,
+          "heading": 0.0458,
+          "time": 5.2613
+        }
+      }
+    },
+    {
+      "id": "outskirts",
+      "links": 40,
+      "frames": 22,
+      "gap": 26.3467,
+      "before": 0.1817,
+      "after": 0.0458,
+      "mean": 1.393e-05,
+      "changedAbove2": 1.99e-06,
+      "variants": {
+        "place-v2": {
+          "prepared": 0.696,
+          "reported": true,
+          "accuracy": true,
+          "xy": 0.008,
+          "heading": 0.0115,
+          "time": 5.5376
+        },
+        "place-v3": {
+          "prepared": 0.1489,
+          "reported": false,
+          "accuracy": false,
+          "xy": null,
+          "heading": null,
+          "time": 5.2944
+        },
+        "place-v4": {
+          "prepared": 0.1477,
+          "reported": true,
+          "accuracy": true,
+          "xy": 0.0131,
+          "heading": 0.0,
+          "time": 4.8199
+        }
+      }
+    },
+    {
+      "id": "north",
+      "links": 38,
+      "frames": 21,
+      "gap": 38.7342,
+      "before": 0.1825,
+      "after": 0.0489,
+      "mean": 1.27e-06,
+      "changedAbove2": 0.0,
+      "variants": {
+        "place-v2": {
+          "prepared": 0.687,
+          "reported": true,
+          "accuracy": true,
+          "xy": 0.0001,
+          "heading": 0.0178,
+          "time": 5.8059
+        },
+        "place-v3": {
+          "prepared": 0.1472,
+          "reported": true,
+          "accuracy": true,
+          "xy": 0.0024,
+          "heading": 0.0223,
+          "time": 5.7162
+        },
+        "place-v4": {
+          "prepared": 0.1457,
+          "reported": true,
+          "accuracy": true,
+          "xy": 0.004,
+          "heading": 0.0337,
+          "time": 5.1188
+        }
+      }
+    },
+    {
+      "id": "rural",
+      "links": 42,
+      "frames": 22,
+      "gap": 26.3577,
+      "before": 0.1863,
+      "after": 0.0537,
+      "mean": 1.302e-05,
+      "changedAbove2": 0.0,
+      "variants": {
+        "place-v2": {
+          "prepared": 0.7564,
+          "reported": true,
+          "accuracy": true,
+          "xy": 0.0113,
+          "heading": 0.0322,
+          "time": 5.9486
+        },
+        "place-v3": {
+          "prepared": 0.1611,
+          "reported": true,
+          "accuracy": true,
+          "xy": 0.0097,
+          "heading": 0.0379,
+          "time": 5.7842
+        },
+        "place-v4": {
+          "prepared": 0.1629,
+          "reported": true,
+          "accuracy": true,
+          "xy": 0.0087,
+          "heading": 0.0322,
+          "time": 4.9131
+        }
+      }
+    },
+    {
+      "id": "center4",
+      "links": 39,
+      "frames": 22,
+      "gap": 29.9657,
+      "before": 0.2057,
+      "after": 0.0496,
+      "mean": 8.5e-06,
+      "changedAbove2": 3.6e-07,
+      "variants": {
+        "place-v2": {
+          "prepared": 0.7203,
+          "reported": true,
+          "accuracy": true,
+          "xy": 0.0057,
+          "heading": 0.0225,
+          "time": 5.9832
+        },
+        "place-v3": {
+          "prepared": 0.1554,
+          "reported": true,
+          "accuracy": true,
+          "xy": 0.0046,
+          "heading": 0.0225,
+          "time": 5.9059
+        },
+        "place-v4": {
+          "prepared": 0.1562,
+          "reported": true,
+          "accuracy": true,
+          "xy": 0.0057,
+          "heading": 0.0168,
+          "time": 5.3947
+        }
+      }
+    }
+  ],
+  "rejected": {
+    "blank": "No common bearings",
+    "frozen": "Disconnected sweep",
+    "first": "Disconnected sweep",
+    "time": "Invalid look-around sequence",
+    "partial": "Sweep underconstrained 12 frames, 25 links, gap 182.6",
+    "shuffled": "Disconnected sweep"
+  },
+  "limits": "Fixed raw inputs, repeated development. Projector compared at the same measured angles. V2 and V4 replays on the same host under different background loads."
+}
