@@ -1,0 +1,191 @@
+{
+  "batch": "weather",
+  "inputs": "visual stream plus a supplied route, 896x504 samples from a 1920x1080 canvas",
+  "limits": "Known course, one initial image, physical offline engine. No blind global or live Android guarantee. Camera and observer time aligned by host timestamps.",
+  "count": 3,
+  "finished": 3,
+  "good": 2588,
+  "samples": 2588,
+  "runs": [
+    {
+      "light": [
+        12,
+        1
+      ],
+      "arrived": true,
+      "reason": "arrived",
+      "routeMetres": 105.3756,
+      "goalDistance": 0.8798,
+      "travelMetres": 104.4887,
+      "duration": 68.2306,
+      "mounted": true,
+      "observations": 1766,
+      "initialError": 0.0115,
+      "indexSeconds": 0.0637,
+      "firstImageSeconds": 2.7909,
+      "inliers": 51,
+      "landmarks": 703583,
+      "good": 864,
+      "samples": 864,
+      "trackError": {
+        "min": 0.0027,
+        "p50": 0.0369,
+        "p90": 0.0559,
+        "p95": 0.0609,
+        "p99": 0.0838,
+        "max": 0.132
+      },
+      "lateral": {
+        "min": 0.0001,
+        "p50": 0.1266,
+        "p90": 0.3422,
+        "p95": 0.3961,
+        "p99": 0.4705,
+        "max": 0.5109
+      },
+      "gap": {
+        "min": 0.0154,
+        "p50": 0.0828,
+        "p90": 0.1007,
+        "p95": 0.1164,
+        "p99": 0.1332,
+        "max": 0.1831
+      },
+      "processing": {
+        "min": 0.0145,
+        "p50": 0.0193,
+        "p90": 0.0241,
+        "p95": 0.0261,
+        "p99": 0.029,
+        "max": 0.1179
+      },
+      "wide": 2,
+      "reinit": 0,
+      "recoveries": 0,
+      "keys": 58,
+      "starts": 1,
+      "id": "pilot-d-12-1",
+      "trace": "eed1cce1e49b0a00189d10b0e8df000f9ac548dd8d8e3ba6b2a3fe3d403faeaf"
+    },
+    {
+      "light": [
+        8,
+        9
+      ],
+      "arrived": true,
+      "reason": "arrived",
+      "routeMetres": 105.3756,
+      "goalDistance": 0.9246,
+      "travelMetres": 104.197,
+      "duration": 68.0777,
+      "mounted": true,
+      "observations": 1762,
+      "initialError": 0.0064,
+      "indexSeconds": 0.0675,
+      "firstImageSeconds": 2.752,
+      "inliers": 41,
+      "landmarks": 703583,
+      "good": 861,
+      "samples": 861,
+      "trackError": {
+        "min": 0.0006,
+        "p50": 0.0348,
+        "p90": 0.0534,
+        "p95": 0.0588,
+        "p99": 0.0845,
+        "max": 0.2018
+      },
+      "lateral": {
+        "min": 0.0003,
+        "p50": 0.1136,
+        "p90": 0.3474,
+        "p95": 0.395,
+        "p99": 0.4465,
+        "max": 0.4949
+      },
+      "gap": {
+        "min": 0.0168,
+        "p50": 0.0828,
+        "p90": 0.1157,
+        "p95": 0.1173,
+        "p99": 0.1343,
+        "max": 0.1835
+      },
+      "processing": {
+        "min": 0.0147,
+        "p50": 0.0197,
+        "p90": 0.0251,
+        "p95": 0.0271,
+        "p99": 0.0315,
+        "max": 0.1802
+      },
+      "wide": 4,
+      "reinit": 0,
+      "recoveries": 0,
+      "keys": 48,
+      "starts": 1,
+      "id": "pilot-d-8-9",
+      "trace": "0e16c7b3dfe1c22d1b6afb8cbe70f65379af70404b8aa66d0e6bf4d230edcf5c"
+    },
+    {
+      "light": [
+        22,
+        8
+      ],
+      "arrived": true,
+      "reason": "arrived",
+      "routeMetres": 105.3756,
+      "goalDistance": 1.0303,
+      "travelMetres": 104.3308,
+      "duration": 68.2343,
+      "mounted": true,
+      "observations": 1762,
+      "initialError": 0.0121,
+      "indexSeconds": 0.0744,
+      "firstImageSeconds": 2.6576,
+      "inliers": 48,
+      "landmarks": 703583,
+      "good": 863,
+      "samples": 863,
+      "trackError": {
+        "min": 0.0021,
+        "p50": 0.0331,
+        "p90": 0.0552,
+        "p95": 0.0652,
+        "p99": 0.0945,
+        "max": 0.1931
+      },
+      "lateral": {
+        "min": 0.0001,
+        "p50": 0.1274,
+        "p90": 0.3011,
+        "p95": 0.3319,
+        "p99": 0.3977,
+        "max": 0.4418
+      },
+      "gap": {
+        "min": 0.0153,
+        "p50": 0.0828,
+        "p90": 0.1003,
+        "p95": 0.1155,
+        "p99": 0.1337,
+        "max": 0.1663
+      },
+      "processing": {
+        "min": 0.015,
+        "p50": 0.02,
+        "p90": 0.0246,
+        "p95": 0.0266,
+        "p99": 0.0458,
+        "max": 0.1453
+      },
+      "wide": 3,
+      "reinit": 0,
+      "recoveries": 0,
+      "keys": 68,
+      "starts": 1,
+      "id": "pilot-d-22-8",
+      "trace": "6497e143ab7a503d54dc02cddc3807cad70297c48e3cec80ba688f31d3138f20"
+    }
+  ]
+}
