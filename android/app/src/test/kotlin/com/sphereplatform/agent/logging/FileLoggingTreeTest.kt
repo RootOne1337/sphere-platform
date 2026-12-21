@@ -60,7 +60,7 @@ class FileLoggingTreeTest {
     fun `rotation includes the new file in the five file quota`() {
         stopWriter()
         val old = (1..5).map { fixture("quota-$it", "old-$it\n", it.toLong()) }
-        old.last().writeBytes(ByteArray(2 * 1024 * 1024) { 'x'.code.toByte() })
+        old.last().writeBytes(ByteArray(512 * 1024) { 'x'.code.toByte() })
         current(old.last())
         write("AFTER_ROTATION\n")
         assertEquals(5, tree.getLogFiles().size)
@@ -71,11 +71,11 @@ class FileLoggingTreeTest {
     @Test
     fun `UTF-8 append rotates before exceeding the byte limit`() {
         stopWriter()
-        val active = fixture("nearly-full", "x".repeat(2 * 1024 * 1024 - 4))
+        val active = fixture("nearly-full", "x".repeat(512 * 1024 - 4))
         current(active)
         write("Я🚗NEWEST\n")
-        assertTrue(tree.getLogFiles().all { it.length() <= 2 * 1024 * 1024 })
-        assertEquals((2 * 1024 * 1024 - 4).toLong(), active.length())
+        assertTrue(tree.getLogFiles().all { it.length() <= 512 * 1024 })
+        assertEquals((512 * 1024 - 4).toLong(), active.length())
         assertTrue(tree.readRecentLogs().endsWith("Я🚗NEWEST\n"))
     }
 
@@ -86,7 +86,7 @@ class FileLoggingTreeTest {
         repeat(8) { index ->
             val active = FileLoggingTree::class.java.getDeclaredField("currentFile")
                 .apply { isAccessible = true }.get(tree) as File
-            active.writeBytes(ByteArray(2 * 1024 * 1024) { 'x'.code.toByte() })
+            active.writeBytes(ByteArray(512 * 1024) { 'x'.code.toByte() })
             write("rotation-$index\n")
             val next = FileLoggingTree::class.java.getDeclaredField("currentFile")
                 .apply { isAccessible = true }.get(tree) as File
@@ -121,7 +121,7 @@ class FileLoggingTreeTest {
         tree.getLogFiles().forEach { assertTrue(it.delete()) }
         fixture("oversized", "Я漢🚗".repeat(300000) + "LAST_INCIDENT\n")
         tree = FileLoggingTree(context)
-        assertTrue(tree.getLogFiles().all { it.length() <= 2 * 1024 * 1024 })
+        assertTrue(tree.getLogFiles().all { it.length() <= 512 * 1024 })
         assertTrue(tree.readRecentLogs().endsWith("LAST_INCIDENT\n"))
         assertFalse(tree.readRecentLogs().contains('\uFFFD'))
     }
@@ -140,17 +140,26 @@ class FileLoggingTreeTest {
     }
 
     @Test
-    fun `blocked writer retains newest evidence within a four MiB queue budget`() {
+    fun `blocked writer retains newest evidence within a one MiB queue budget`() {
         stopWriter()
         repeat(1000) { tree.i("queued-$it " + "Я🚗".repeat(4000)) }
         val queue = FileLoggingTree::class.java.getDeclaredField("queue")
             .apply { isAccessible = true }.get(tree) as java.util.concurrent.LinkedBlockingQueue<*>
         val entries = queue.toList().map { it as ByteArray }
-        assertEquals(256, entries.size)
-        assertTrue(entries.sumOf { it.size } <= 4 * 1024 * 1024)
+        assertEquals(64, entries.size)
+        assertTrue(entries.sumOf { it.size } <= 1024 * 1024)
         assertTrue(entries.last().toString(Charsets.UTF_8).contains("queued-999"))
         assertFalse(entries.first().toString(Charsets.UTF_8).contains("queued-0 "))
-        assertEquals(744L, tree.getDroppedEntryCount())
+        assertEquals(936L, tree.getDroppedEntryCount())
+    }
+
+    @Test
+    fun `small entries can use all slots without reserving the maximum trace size`() {
+        stopWriter()
+        repeat(256) { tree.i("event-$it") }
+        assertEquals(0L, tree.getDroppedEntryCount())
+        tree.i("event-256")
+        assertEquals(1L, tree.getDroppedEntryCount())
     }
 
     @Test

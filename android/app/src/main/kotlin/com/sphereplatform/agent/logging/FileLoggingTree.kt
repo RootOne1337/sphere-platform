@@ -23,7 +23,7 @@ import javax.inject.Singleton
  *
  * Архитектура:
  *  - Non-blocking: записи помещаются в LinkedBlockingQueue и пишутся daemon-потоком
- *  - Ротация: MAX_FILE_SIZE(2 MB) → переключается на следующий файл, хранит MAX_FILE_COUNT(5)
+ *  - До пяти файлов по 512 КиБ. Отдельно сохраняется история подключений.
  *  - Формат: "2026-02-23T10:15:30.123 D/Tag: message\n"
  *  - Доступ: readRecentLogs(maxBytes) для LogUploadWorker
  *
@@ -35,10 +35,11 @@ class FileLoggingTree @Inject constructor(
 ) : Timber.Tree() {
 
     companion object {
-        private const val MAX_FILE_SIZE = 2 * 1024 * 1024L   // 2 MB
+        internal const val MAX_FILE_SIZE = 512 * 1024L
         private const val MAX_FILE_COUNT = 5
         // Count AND bytes are bounded: at most 4 MiB of encoded queued payload.
         private const val MAX_QUEUE_SIZE = 256
+        private const val MAX_QUEUE_BYTES = 1024 * 1024
         private const val MAX_ENTRY_BYTES = 16 * 1024
         private const val TRUNCATED_ENTRY = "\n[log entry truncated]\n"
         private const val MAX_READ_BYTES = 256 * 1024
@@ -65,12 +66,16 @@ class FileLoggingTree @Inject constructor(
         SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS", Locale.US)
     }
     private val queue = LinkedBlockingQueue<ByteArray>(MAX_QUEUE_SIZE)
+    private var queuedBytes = 0
     @Volatile private var droppedEntries = 0L
+    @Volatile private var writeErrors = 0L
     private var fileSequence = 0L
+    private var pruneRequired = true
     private val fileOrder = compareBy<File> { it.lastModified() }.thenBy { it.name }
 
     @Volatile private var currentFile: File = runCatching { resolveCurrentFile() }.getOrElse {
         // Logging must not prevent app startup on a full/unwritable filesystem.
+        writeErrors++
         System.err.println("FileLoggingTree startup error: ${it.javaClass.simpleName}")
         File(logDir, "$LOG_PREFIX${UUID.randomUUID()}$LOG_EXT")
     }
@@ -79,12 +84,14 @@ class FileLoggingTree @Inject constructor(
         while (!Thread.currentThread().isInterrupted) {
             try {
                 val entry = queue.take()
+                synchronized(queue) { queuedBytes -= entry.size }
                 writeEntry(entry)
             } catch (_: InterruptedException) {
                 Thread.currentThread().interrupt()
             } catch (e: Exception) {
                 // If writing fails (disk full, etc.) just drop the entry silently
-                System.err.println("FileLoggingTree write error: ${e.message}")
+                writeErrors++
+                if (writeErrors == 1L) System.err.println("FileLoggingTree write error: ${e.javaClass.simpleName}")
             }
         }
     }, "sphere-log-writer").also {
@@ -112,15 +119,24 @@ class FileLoggingTree @Inject constructor(
         // Never wait for disk I/O. Prefer the newest diagnostic evidence on
         // overflow; serializing producers prevents their eviction/offers racing.
         synchronized(queue) {
-            if (!queue.offer(encoded)) {
-                if (queue.poll() != null) droppedEntries++
-                queue.offer(encoded)
+            // Count retained payload bytes separately from slots. Small lifecycle
+            // records still fit during bursts of hundreds of routine messages.
+            while (queuedBytes + encoded.size > MAX_QUEUE_BYTES || queue.remainingCapacity() == 0) {
+                val old = queue.poll() ?: break
+                queuedBytes -= old.size
+                droppedEntries++
             }
+            if (queue.offer(encoded)) queuedBytes += encoded.size else droppedEntries++
         }
     }
 
     /** Overflow is observable; a saturated logger is not a lossless event journal. */
     fun getDroppedEntryCount(): Long = droppedEntries
+    internal fun writeErrorCount(): Long = writeErrors
+
+    /** File metadata only, requested when the owner opens diagnostics. */
+    internal fun bytesOnDisk(): Long =
+        logFiles().sumOf { it.length() } + wsLifecycleFile.length() + CrashHandler.crashLogFile(context).length()
 
     /** UTF-8 byte budget across all files, capped at 256 KiB; newest content last. */
     @Synchronized
@@ -204,7 +220,7 @@ class FileLoggingTree @Inject constructor(
         if (text.contains("ws_lifecycle ")) appendWebSocketLifecycleEntry(text)
         // Retry failed pruning before allocating another file. Files that cannot
         // be removed must not turn a disk error into unbounded new-file creation.
-        pruneOldFiles(currentFile)
+        if (pruneRequired) pruneOldFiles(currentFile)
         if (!currentFile.isFile || currentFile.length() + entry.size > MAX_FILE_SIZE) {
             rotate()
         }
@@ -227,7 +243,7 @@ class FileLoggingTree @Inject constructor(
             .onUnmappableCharacter(CodingErrorAction.IGNORE)
             .decode(ByteBuffer.wrap(bytes, 0, count)).toString()
 
-    private class BoundedLogWriter(private val limit: Int) : Writer() {
+    internal class BoundedLogWriter(private val limit: Int) : Writer() {
         private val buffer = StringBuilder()
         var truncated = false
             private set
@@ -289,12 +305,14 @@ class FileLoggingTree @Inject constructor(
     }
 
     private fun pruneOldFiles(active: File) {
+        pruneRequired = true
         val files = logFiles().sortedWith(fileOrder)
         if (files.size > MAX_FILE_COUNT) {
             files.filter { it != active }.take(files.size - MAX_FILE_COUNT).forEach {
                 if (!it.delete() && it.exists()) throw IOException("Cannot prune owned log file")
             }
         }
+        pruneRequired = false
     }
 
     private fun logFiles(): List<File> =

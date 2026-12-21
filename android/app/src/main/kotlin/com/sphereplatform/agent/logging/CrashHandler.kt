@@ -3,7 +3,7 @@ package com.sphereplatform.agent.logging
 import android.content.Context
 import java.io.File
 import java.io.PrintWriter
-import java.io.StringWriter
+import java.io.RandomAccessFile
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -56,25 +56,38 @@ object CrashHandler {
                 "yyyy-MM-dd'T'HH:mm:ss.SSS",
                 Locale.US,
             ).format(Date())
-            val sw = StringWriter()
+            val sw = FileLoggingTree.BoundedLogWriter(48 * 1024)
             throwable.printStackTrace(PrintWriter(sw))
 
             val entry = buildString {
-                append("=== CRASH $timestamp thread=${thread.name} ===\n")
-                append(sw.toString())
+                append("=== CRASH $timestamp thread=${thread.name.take(128)} ===\n")
+                append(sw.text)
+                if (sw.truncated) append("\n[trace truncated]")
                 append("\n\n")
             }
 
-            // Обрезаем файл если превышает лимит
-            if (crashFile.exists() && crashFile.length() > MAX_FILE_SIZE) {
-                val tail = crashFile.readText().takeLast(MAX_FILE_SIZE.toInt() / 2)
-                crashFile.writeText(tail)
-            }
-
-            crashFile.appendText(entry)
+            appendCrash(crashFile, entry.toByteArray(Charsets.UTF_8))
         } catch (_: Exception) {
             // Если даже запись крашлога не удалась — ничего не делаем,
             // нельзя бросать исключение из UncaughtExceptionHandler.
+        }
+    }
+
+    internal fun appendCrash(file: File, entry: ByteArray) {
+        require(entry.size <= MAX_FILE_SIZE)
+        RandomAccessFile(file, "rw").use { stream ->
+            if (stream.length() + entry.size > MAX_FILE_SIZE) {
+                val tail = ByteArray((MAX_FILE_SIZE - entry.size).toInt())
+                stream.seek(stream.length() - tail.size)
+                stream.readFully(tail)
+                // Preserve whole lines of the most recent trace even at UTF-8 boundaries.
+                val offset = tail.indexOf(10.toByte()).let { if (it < 0) tail.size else it + 1 }
+                stream.seek(0)
+                stream.write(tail, offset, tail.size - offset)
+                stream.setLength(stream.filePointer)
+            }
+            stream.seek(stream.length())
+            stream.write(entry)
         }
     }
 }
