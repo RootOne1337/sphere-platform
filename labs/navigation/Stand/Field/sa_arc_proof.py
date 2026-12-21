@@ -1,0 +1,65 @@
+"""Independent multiview test on raw Android observations. No motion is authorized by this replay."""
+from Field import *
+from Field.sa_geometry import level
+from Field.sa_client import credible,consensus,clip_pose
+from Field.sa_separation import clear_body
+from Field.sa_twins import twins
+from concurrent.futures import ThreadPoolExecutor
+
+def approach(scene,sw,row):
+    eye=row[:3].astype('d')
+    h=angle(row[3]);q=sw.pitch
+    a=sw.angles
+    order=np.argsort(np.unwrap(a))
+    ids=order[np.linspace(0,len(order)-1,min(4,len(order)-1)).round().astype(int)]
+    checks=[]
+    for w in (192,288,400,480):
+        check,_=level(scene,sw,eye,h,q,ids,w,robust=w<300)
+        if not check or check['views']<2 or check['inliers']<24 or check['ratio']<.10:return
+        checks.append(check)
+        delta=np.array(check['shift'])
+        if np.linalg.norm(delta[:3])>1.45 or abs(delta[2])>.37 or abs(delta[3])>.116 or abs(delta[4])>.078:return
+        eye+=delta[:3];h=angle(h+delta[3]);q+=delta[4]
+    return dict(eye=eye.tolist(),az=h,pitch=q,checks=checks,fit=list(map(int,ids)))
+
+def validate(scene,sw,raw,pose):
+    r=pose['checks'][-1]
+    if not r['accepted']or r['ratio']<.48 or r['residual']>.7 or r['inliers']<170:return
+    if not clear_body(dict(test=pose)):return
+    eye=pose['eye'];h=pose['az']
+    def each(j):
+        az=h+sw.angles[j]
+        pitch=pose['pitch']+float(sw.pitchByFrame[j])-sw.pitch
+        trial=clip_pose(scene,raw[j],eye,az,pitch)
+        error=scale(math.dist(trial['eye'],eye))
+        turn=scale(math.degrees(abs(angle(trial['az']-az))))
+        usable=credible(trial)and error<.19 and turn<1.6
+        return dict(frame=j,az=trial['az'],eye=trial['eye'],error=error,headingShift=turn,usable=usable,
+                    initial=j in pose['fit'],check=trial['trace'][-1]if trial['trace']else None)
+    with ThreadPoolExecutor(max_workers=3)as workers:probes=list(workers.map(each,range(len(raw))))
+    good=[r for r in probes if r['usable']]
+    result=consensus(good)
+    # Require at least one successful view outside the bearings used for the central fit.
+    if not any(not r['initial']for r in good):result=None
+    pose.update(probes=probes,agreement=result)
+    return result
+
+def seek(scene,sw,raw,leaders,budget=2.3):
+    start=time.perf_counter()
+    attempts=[];count=0;fix=None
+    for i,row in enumerate(leaders[:20]):
+        if time.perf_counter()-start>budget-.38:break
+        count+=1
+        pose=approach(scene,sw,row)
+        if not pose:continue
+        pose.update(rank=i+1)
+        attempts.append(pose)
+        test=validate(scene,sw,raw,pose)
+        if not test:continue
+        # A repeated neighbourhood requires a separate, discriminative object test.
+        others=twins().infer(pose['eye'],pose['az'])
+        if others:
+            pose['otherDistricts']=len(others)
+            continue
+        fix=test;break
+    return dict(accepted=bool(fix),fix=fix,attempts=attempts,seen=count,elapsed=scale(time.perf_counter()-start))

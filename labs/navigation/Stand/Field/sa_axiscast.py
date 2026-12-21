@@ -57,6 +57,9 @@ def score_all(colors,dist,reference,latitude,span):
                     d=dist[k,i,j]
                     if d<1.26 or d>144.:continue
                     y=(j-offset+n)%n
+                    # A partial camera sweep marks unobserved pixels with a negative input.
+                    # Skip their neighbours too because the finite differences use four rays.
+                    if reference[i,y,0]<0 or reference[i-1,y,0]<0 or reference[i+1,y,0]<0 or reference[i,(y+1)%n,0]<0 or reference[i,(y-1+n)%n,0]<0:continue
                     # Never treat the reference's solid background as a sky match.
                     w=1. if d>6 else .45
                     if latitude[i]<-.33:w*=.6
