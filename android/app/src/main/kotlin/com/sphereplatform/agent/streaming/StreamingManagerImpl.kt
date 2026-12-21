@@ -6,6 +6,7 @@ import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.media.ImageReader
 import android.media.projection.MediaProjection
+import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import com.sphereplatform.agent.BuildConfig
@@ -41,6 +42,8 @@ class StreamingManagerImpl @Inject constructor(
     private var adaptiveBitrate: AdaptiveBitrateController? = null
     private var virtualDisplayManager: VirtualDisplayManager? = null
     private var imageReader: ImageReader? = null
+    private val detachedReader = DetachedReaderSlot()
+    internal var reusePieReader = DetachedReaderSlot.supported(Build.VERSION.SDK_INT, Build.SUPPORTED_ABIS)
     private var imageReaderThread: HandlerThread? = null
     private var imageReaderHandler: Handler? = null
     private var gpuBridge: SurfaceTextureEncoderBridge? = null
@@ -144,12 +147,13 @@ class StreamingManagerImpl @Inject constructor(
             stopInternal()
             throw failure
         }
-        // Retire the entire old capture epoch, including the input mapper, queued
-        // frames, graphics resources and encoder. Only the detached display survives.
+        // Retire the input mapper, queued frames and encoder. Only the detached
+        // display and, on Android 9 x86, its drained reader can survive this pause.
         virtualDisplayManager = null
         try {
-            stopInternal()
+            stopInternal(if (reusePieReader) display else null)
         } catch (failure: Exception) {
+            detachedReader.clear()
             runCatching { display.release() }
             throw failure
         }
@@ -355,10 +359,8 @@ class StreamingManagerImpl @Inject constructor(
         // ImageReader sits between VirtualDisplay (AUTO_MIRROR) and the H264 encoder surface.
         // This avoids the GraphicBufferSource acquireBuffer err=-38 crash on LDPlayer x86:
         // VirtualDisplay → ImageReader (CPU-accessible) → lockCanvas → encoderSurface
-        val ir = ImageReader.newInstance(
-            captureConfig.width, captureConfig.height,
-            PixelFormat.RGBA_8888, 2,
-        )
+        val reused = detachedReader.take(retainedDisplay, captureConfig.width, captureConfig.height)
+        val ir = reused ?: ImageReader.newInstance(captureConfig.width, captureConfig.height, PixelFormat.RGBA_8888, 2)
         imageReader = ir
 
         val thread = HandlerThread("sphere-imagereader").also { it.start() }
@@ -509,7 +511,11 @@ class StreamingManagerImpl @Inject constructor(
         virtualDisplayManager = vdm
         // Mark capture active before creating the display: its first frame can
         // arrive from the ImageReader callback before createDisplay returns.
-        streaming = true
+        synchronized(frameLock) {
+            // Drop anything queued during the settling interval before allowing a new viewer.
+            if (reused != null) ir.acquireLatestImage()?.close()
+            streaming = true
+        }
         try {
             // Pass ImageReader surface — keeps AUTO_MIRROR buffer path decoupled from OMX encoder
             if (retainedDisplay == null) vdm.createDisplay(captureConfig, ir.surface)
@@ -839,7 +845,7 @@ class StreamingManagerImpl @Inject constructor(
     // Internal helpers
     // -------------------------------------------------------------------------
 
-    private fun stopInternal() {
+    private fun stopInternal(detachedDisplay: VirtualDisplayManager? = null) {
         displayListener?.let { listener ->
             listener.close()
             runCatching { (context.getSystemService(Context.DISPLAY_SERVICE) as? android.hardware.display.DisplayManager)?.unregisterDisplayListener(listener) }
@@ -865,12 +871,14 @@ class StreamingManagerImpl @Inject constructor(
         synchronized(frameLock) {
             captureSession = null
             imageReaderHandler?.removeCallbacksAndMessages(null)
-            try { imageReader?.setOnImageAvailableListener(null, null) } catch (e: Exception) {
+            val owner = try {
+                imageReader?.setOnImageAvailableListener(null, null)
+                detachedDisplay
+            } catch (e: Exception) {
                 Timber.w(e, "StreamingManagerImpl: imageReader listener removal error")
+                null
             }
-            try { imageReader?.close() } catch (e: Exception) {
-                Timber.w(e, "StreamingManagerImpl: imageReader close error")
-            }
+            detachedReader.retire(imageReader, owner)
             try { cachedBitmap?.recycle() } catch (_: Exception) {}
             cachedBitmap = null
             cachedBitmapWidth = 0

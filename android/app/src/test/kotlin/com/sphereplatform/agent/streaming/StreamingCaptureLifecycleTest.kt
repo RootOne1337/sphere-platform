@@ -71,6 +71,7 @@ class StreamingCaptureLifecycleTest {
         manager.gpuPlanarInputEnabled = false
         manager.planarInputEnabled = false
         manager.qualityProfilesEnabled = false
+        manager.reusePieReader = false
         every { anyConstructed<H264Encoder>().adjustFrameRate(any()) } just Runs
         every { anyConstructed<H264Encoder>().frameIntervalMs } returns 34L
         every { anyConstructed<H264Encoder>().frameIntervalNs } returns 33_333_334L
@@ -114,6 +115,39 @@ class StreamingCaptureLifecycleTest {
         manager.stop()
         verify(exactly = 1) { anyConstructed<VirtualDisplayManager>().release() }
         assertThrows(IllegalStateException::class.java) { manager.resumeDelivery() }
+    }
+
+    @Test fun pieReusesOnlyTheEmptyReaderAndReleasesItOnFinalStop() {
+        manager.reusePieReader = true
+        every { anyConstructed<VirtualDisplayManager>().detachSurface() } just Runs
+        every { anyConstructed<VirtualDisplayManager>().reconfigureDisplay(any(), any()) } returns mockk(relaxed = true)
+        manager.displayGeometry = { CaptureDisplayGeometry(960, 540, 0, 240) }
+        every { reader.width } returns 1280
+        every { reader.height } returns 720
+        every { reader.imageFormat } returns android.graphics.PixelFormat.RGBA_8888
+        every { reader.surface } returns mockk<Surface> { every { isValid } returns true }
+        manager.prepareStandby(projection)
+        repeat(3) {
+            manager.resumeDelivery()
+            assertNotNull(manager.getInputSession())
+            manager.pauseDelivery()
+            assertNull(manager.getInputSession())
+            assertFalse(manager.isActive())
+        }
+        assertEquals(3, listeners.size)
+        verify(exactly = 1) { ImageReader.newInstance(any(), any(), any(), any()) }
+        verify(exactly = 3) { anyConstructed<H264Encoder>().stop() }
+        verify(exactly = 3) { anyConstructed<VirtualDisplayManager>().detachSurface() }
+        verify(exactly = 7) { image.close() }
+        verify(exactly = 5) { reader.discardFreeBuffers() }
+        verify(exactly = 0) { reader.close() }
+        listeners.forEach { it.onImageAvailable(reader) }
+        verify(exactly = 7) { reader.acquireLatestImage() }
+        verify(exactly = 0) { encoderSurface.lockCanvas(null) }
+        manager.stop()
+        manager.stop()
+        verify(exactly = 1) { reader.close() }
+        verify(exactly = 1) { anyConstructed<VirtualDisplayManager>().release() }
     }
 
     @Test fun revokedDisplayEndsStandbyInsteadOfCreatingAnotherProjection() {
