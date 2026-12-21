@@ -67,3 +67,37 @@ def separated(scene,sw,result):
     if not q or not q['accepted']or q['views']<3 or q['inliers']<600 or q['ratio']<.87 or q['residual']>.40:return
     if np.linalg.norm(q['shift'][:3])>.022 or abs(q['shift'][3])>.006:return
     result.update(accept=True,distinct='unused bearings')
+def repeat_check(scene,sw,out):
+    """With a sparse skyline require new views AND an explicit test against repeated paving.
+    Every comparison uses the full map independent of any proposed destination.
+    """
+    if out['accept']or not out['hold']:return
+    hold=out['hold'];area=out['context'];pose=out['test']
+    m=hold['check']
+    if not m['accepted']or m['views']<5 or m['ratio']<.92 or m['residual']>.53:return
+    if np.linalg.norm(m['shift'][:3])>.014 or abs(m['shift'][3])>.004:return
+    def good(k,n,ratio,spread,error):
+        p=hold[k]
+        return p['agree']>=n and p['ratio']>=ratio and p['spread']>=spread and p['median']<=error
+    if not good('all',2400,.92,10,.56) or not good('near',1850,.95,9,.56):return
+    if area['total']<.52 or area['strong']<10 or area['positive']<14:return
+    long_range=good('above',110,.90,5,.59)and good('far',90,.9,4,.60)
+    few=good('above',26,.82,2,.73)and good('far',24,.81,2,.78)and area['total']>.67
+    if not (long_range or few):return
+    left=set(range(len(sw.original[0])))-set(indices(sw))-set(indices(sw,phase=.5))-set(hold['views'])
+    if len(left)<3:return
+    q,_=level(scene,sw,np.array(pose['eye']),pose['heading'],pose['pitch'],sorted(left),544)
+    out['confirm']=q
+    if not trusted(q) or q['ratio']<.91 or q['inliers']<975 or q['sectors']<8 or q['views']<3:return
+    if np.linalg.norm(q['shift'][:3])>.014 or abs(q['shift'][3])>.004:return
+    from Field.periods import shifts,axis_shifts
+    opts=axis_shifts(scene,pose['eye'],step=.5)+shifts(scene,pose['eye'])
+    if len(opts)<24:return
+    rows=np.array([[*e,pose['heading'],0.,0.]for e in [pose['eye']]+[a[0]for a in opts]],'f')
+    v,e,ids=order_set(scene,sw,rows,384,FINE,2)
+    if ids[0]!=0:return
+    gaps=e[0]-e[1:].max(0)
+    out['alternate']=dict(options=len(opts),score=e[0].tolist(),gaps=gaps.tolist())
+    if e[0,0]<.31 or e[0,5]<.145 or min(gaps[0],gaps[2],gaps[3])<.067:return
+    if gaps[5]<-.035:return
+    out.update(accept=True,distinct='displaced terrain and independent views')

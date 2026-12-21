@@ -28,6 +28,7 @@ def wrong(scene,sw,name,r):
         base=attempt['accept']
         separated(scene,sw,attempt)
         longitudinal(scene,sw,attempt)
+        repeat_check(scene,sw,attempt)
         pose=attempt['test']
         dx=scale(xy(pose['eye'],origin))
         dh=scale(math.degrees(abs(angle(pose['heading']-yaw))))

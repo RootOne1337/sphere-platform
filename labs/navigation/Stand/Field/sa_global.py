@@ -4,7 +4,7 @@ Measurement, map index and camera calibration are the only inputs at inference.
 from Field.sa_basin import *
 from Field.sa_material_pose import Patch,SurfaceSearch
 from Field.periods import axis_shifts,network_segments
-from Field.sa_lighting import prepare_maps,proposals,angular,choose,separated
+from Field.sa_lighting import prepare_maps,proposals,angular,choose,separated,repeat_check
 from concurrent.futures import ThreadPoolExecutor
 
 def longitudinal(scene,sw,out):
@@ -75,6 +75,7 @@ def search(bank,sw,budget=5.56):
             result['kind']=name
             separated(scene,sw,result)
             longitudinal(scene,sw,result)
+            repeat_check(scene,sw,result)
             attempts.append(result)
             if result['accept']:
                 fix={k:result['test'][k] for k in ('eye','heading','pitch')}
