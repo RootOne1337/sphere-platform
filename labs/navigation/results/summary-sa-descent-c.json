@@ -1,0 +1,61 @@
+{
+  "tag": "descent-c",
+  "source": "delivery-ag",
+  "start": 1484.0,
+  "planned": 355.9287,
+  "reason": "unsafe restart",
+  "seated": true,
+  "metres": 354.65,
+  "end": 0.7699,
+  "furthest": 355.9287,
+  "crossTrack": {
+    "min": 0.0,
+    "p50": 0.0857,
+    "p90": 0.4455,
+    "p95": 0.7636,
+    "p99": 0.91,
+    "max": 1.239
+  },
+  "hour": 19,
+  "weather": 4,
+  "visual": {
+    "valid": 866,
+    "samples": 878,
+    "error": {
+      "min": 0.0008,
+      "p50": 0.0358,
+      "p90": 0.1157,
+      "p95": 0.1703,
+      "p99": 0.2783,
+      "max": 0.6434
+    },
+    "heading": {
+      "min": 0.0,
+      "p50": 0.0628,
+      "p90": 0.2845,
+      "p95": 0.5256,
+      "p99": 1.255,
+      "max": 3.5056
+    },
+    "longestMiss": 5,
+    "gaps": {
+      "min": 0.0162,
+      "p50": 0.0829,
+      "p90": 0.1001,
+      "p95": 0.1156,
+      "p99": 0.1331,
+      "max": 2.1165
+    },
+    "processing": {
+      "min": 0.0146,
+      "p50": 0.0277,
+      "p90": 0.0322,
+      "p95": 0.0398,
+      "p99": 0.0671,
+      "max": 0.0847
+    }
+  },
+  "strips": 718,
+  "recoveries": 1,
+  "scope": "Known parking site, timed keys and camera only. No global localization, mounting or dismounting credit."
+}

@@ -22,10 +22,15 @@ def estimate(scene,frame,eye,last_yaw,hint,travel,*,budget=.92,line=None,s=0.,fu
     distance=[]
     for d in (step,step+.72,.45*step,0.,step+1.55,4.2,2.1,3.35,5.):
         if all(abs(d-q)>.32 for q in distance):distance.append(d)
-    alternatives=[]
+    alternatives=[];origins=[]
     for d in distance:
         first=eye+d*bearing(midpoint)
         if line is not None:first[2]=line.at(s+d)[2]+1.55
+        origins.append(first)
+    if line is not None:
+        from Field.sa_carriage import parked
+        origins=parked(scene,origins,midpoint)
+    for d,first in zip(distance,origins):
         headings=cylinder(scene,frame,first,hint,TILT,span=115)
         for h,c in headings[:2]+[(hint,.10),(midpoint,.071),(last_yaw,.06)]:
             if abs(angle(h-last_yaw))>1.47 or c<.045:continue

@@ -91,9 +91,15 @@ class Rider:
         wide=False
         best=None
         used=False
+        measured=None
+        if self.strips is not None and dt<.30 and self.slope<-.035:
+            from Field.sa_carriage import downhill
+            measured=downhill(self.scene,self.eye,p,h,self.slope)
+        prediction=p if measured is None else measured
+        height=prediction[2]if measured is not None else None
         def surface():
-            origin=p
-            if abs(self.slope)>=.065:
+            origin=prediction
+            if measured is None and abs(self.slope)>=.065:
                 origin=self.strips.grade_seed(self.scene,self.eye,p,self.slope)
                 if origin is None:return
             item=self.strips.estimate(self.scene,periphery[0],origin,h,periphery[1],grade=self.slope)
@@ -108,10 +114,10 @@ class Rider:
         if available and self.strips.dark(periphery[0]):
             used=True
             best=surface()
-        if best is None:best=match(p,h)
+        if best is None:best=match(prediction,h,altitude=height)
         if best is None and periphery is not None and time.perf_counter()-start<.054:
             peripheral=not peripheral
-            best=match(p,h)
+            best=match(prediction,h,altitude=height)
         incline=False
         if best is None and dt<.30 and abs(self.slope)>.08 and time.perf_counter()-start<.066:
             # Infer vertical motion exclusively from recent visually accepted eye positions.
@@ -156,6 +162,7 @@ class Rider:
         self.last=dict(t=scale(t),accepted=bool(best),eye=[*map(scale,self.eye)],yaw=scale(self.yaw),
             pitch=scale(self.pitch),speed=scale(self.speed),turn=scale(self.rot),fail=self.fail,wide=wide,incline=incline,slope=scale(self.slope),periphery=peripheral,flow=scale(movement),
             inliers=r['inliers']if r else 0,ratio=r['ratio']if r else 0,processing=scale(time.perf_counter()-start))
+        if measured is not None:self.last['terrainStep']=scale(measured[2]-p[2])
         if r and 'strip' in r:self.last.update(strip=r['strip'])
         return bool(best)
 
