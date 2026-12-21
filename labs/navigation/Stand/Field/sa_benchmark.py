@@ -22,18 +22,20 @@ def grade(name,version):
     truth=read(NATIVE/f'{name}-truth.json')
     if digest(NATIVE/f'{name}-ring.npz')!=truth['source']:raise ValueError('Different input')
     q=next(s for s in truth['skeleton']if s[0]>=0)
-    if not q[12]:raise ValueError('No attached camera')
+    if not q[12]and trace['response']['fix']:raise ValueError('Accepted result without an attached camera')
     xyz=q[13:16];yaw=math.atan2(q[17],q[16])
     res=trace['response'];pos=res['fix'];total=scale(trace['time']+truth['seconds'])
     item=dict(id=name,packet=truth['source'],decision=digest(decision),scan=truth['seconds'],processing=trace['time'],combined=total,
               accepted=bool(pos),calibration=trace['preparation']['coverageGap'],bridged=trace['preparation'].get('bridged',0),
-              attempts=len(res['attempts']),accurate=False,onTime=False)
+              attempts=len(res['attempts']),accurate=False,onTime=False,driveQuality=False)
+    if not q[12]:item['captureFailure']='No attached camera'
     if pos:
         metres=xy(pos['eye'],xyz)
         deg=math.degrees(abs(angle(pos['heading']-yaw)))
         last=res['attempts'][-1]['test']['checks'][-1]
         ok=bool(metres<=2 and deg<=5)
         item.update(error=scale(metres),vertical=scale(abs(pos['eye'][2]-xyz[2])),degrees=scale(deg),
+                    driveQuality=bool(last['ratio']>=.86 and last['residual']<=.40),
                     ratio=last['ratio'],residual=last['residual'],inliers=last['inliers'],accurate=ok,onTime=ok and total<=10.)
     return item
 
@@ -42,6 +44,8 @@ def summarize(version,names=FIRST):
     summary=dict(version=version,packets=len(group),resolved=sum(p['accurate']for p in group),
         onTime=sum(p['onTime']for p in group),wrong=sum(p['accepted']and not p['accurate']for p in group),
         rejected=sum(not p['accepted']for p in group),trials=group,
+        captureFailures=sum('captureFailure'in p for p in group),
+        timelyAtDriveQuality=sum(p['onTime']and p['driveQuality']for p in group),
         limits='Diagnostic replay. Warm map. Sum of actual camera scan and later replay including frame decoding. XY <= 2 m and heading <= 5 deg. No Android or navigation claim.')
     save('sa-global'if version=='world1'else 'sa-global-'+version,summary)
     print(version,summary['resolved'],summary['wrong'],summary['onTime'])
