@@ -1,0 +1,197 @@
+{
+  "index": {
+    "map": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+    "source": "ace3d8807fbbb9bf13c4736a0504e7b1859d155b9d0f9549c578dc7617ba8afd",
+    "boxes": "f985f4b206192969313e44966c8fe8a58460e6901a043c30664d2cb565f26986",
+    "pairs": 6267,
+    "triangles": 503952,
+    "slabs": 7640,
+    "matched": 119,
+    "bytes": 52224,
+    "sha": "62a20da7ade09365394c766581c0c791c050ef69384392f9d51c2875284be654"
+  },
+  "rows": [
+    {
+      "start": [
+        132,
+        182
+      ],
+      "end": [
+        148,
+        49
+      ],
+      "count": 751,
+      "previous": 30,
+      "added": 715,
+      "unsupported": 6,
+      "offBridge": 0,
+      "models": {
+        "b020557": 182,
+        "b020558": 166,
+        "b020559": 200,
+        "b020560": 167
+      },
+      "maximumBoxResidual": 0.0,
+      "offset": 2.48
+    },
+    {
+      "start": [
+        132,
+        182
+      ],
+      "end": [
+        148,
+        49
+      ],
+      "count": 751,
+      "previous": 2,
+      "added": 16,
+      "unsupported": 733,
+      "offBridge": 0,
+      "models": {
+        "b020557": 16
+      },
+      "maximumBoxResidual": 0.0,
+      "offset": 7.65
+    },
+    {
+      "start": [
+        148,
+        49
+      ],
+      "end": [
+        132,
+        182
+      ],
+      "count": 751,
+      "previous": 30,
+      "added": 715,
+      "unsupported": 6,
+      "offBridge": 0,
+      "models": {
+        "b020560": 167,
+        "b020559": 200,
+        "b020558": 166,
+        "b020557": 182
+      },
+      "maximumBoxResidual": 0.0,
+      "offset": 2.48
+    },
+    {
+      "start": [
+        148,
+        49
+      ],
+      "end": [
+        132,
+        182
+      ],
+      "count": 751,
+      "previous": 30,
+      "added": 716,
+      "unsupported": 5,
+      "offBridge": 0,
+      "models": {
+        "b020560": 167,
+        "b020559": 200,
+        "b020558": 166,
+        "b020557": 183
+      },
+      "maximumBoxResidual": 0.0,
+      "offset": 7.65
+    },
+    {
+      "start": [
+        107,
+        118
+      ],
+      "end": [
+        107,
+        128
+      ],
+      "count": 586,
+      "previous": 0,
+      "added": 582,
+      "unsupported": 4,
+      "offBridge": 0,
+      "models": {
+        "b030140": 63,
+        "b030142": 174,
+        "b030139": 175,
+        "b030143": 170
+      },
+      "maximumBoxResidual": 3.552713678800501e-15,
+      "offset": 2.48
+    },
+    {
+      "start": [
+        107,
+        118
+      ],
+      "end": [
+        107,
+        128
+      ],
+      "count": 586,
+      "previous": 0,
+      "added": 582,
+      "unsupported": 4,
+      "offBridge": 0,
+      "models": {
+        "b030140": 63,
+        "b030142": 174,
+        "b030139": 175,
+        "b030143": 170
+      },
+      "maximumBoxResidual": 3.552713678800501e-15,
+      "offset": 7.65
+    },
+    {
+      "start": [
+        107,
+        128
+      ],
+      "end": [
+        107,
+        118
+      ],
+      "count": 586,
+      "previous": 0,
+      "added": 582,
+      "unsupported": 4,
+      "offBridge": 0,
+      "models": {
+        "b030143": 170,
+        "b030139": 175,
+        "b030142": 174,
+        "b030140": 63
+      },
+      "maximumBoxResidual": 3.552713678800501e-15,
+      "offset": 2.48
+    },
+    {
+      "start": [
+        107,
+        128
+      ],
+      "end": [
+        107,
+        118
+      ],
+      "count": 586,
+      "previous": 0,
+      "added": 582,
+      "unsupported": 4,
+      "offBridge": 0,
+      "models": {
+        "b030143": 170,
+        "b030139": 175,
+        "b030142": 174,
+        "b030140": 63
+      },
+      "maximumBoxResidual": 3.552713678800501e-15,
+      "offset": 7.65
+    }
+  ],
+  "limits": "2 surveyed bridges, both directions, 2 offsets. Deck validation against textured roads and COL3 box coordinates only. Outer lane existence, approach geometry, runtime traction and physical completion require further tests."
+}
