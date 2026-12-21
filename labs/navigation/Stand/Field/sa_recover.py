@@ -97,7 +97,7 @@ def relock(page,cam,v,line,s,held,origin,changes,trace,archive):
         rec.update(state='candidate',eye=pos.tolist(),heading=scale(h),score=proof.copy())
         reproved=False
         if hasattr(getattr(v,'strips',None),'advance')and getattr(cam,'observed',None) is not None:
-            from Field.sa_road_witness import confirm
+            from Field.sa_road_joint import confirm
             approved,audit=confirm(v.scene,cam.observed,pos,h,v.eye,v.yaw)
             rec.update(streetscape=audit)
             if not approved:
