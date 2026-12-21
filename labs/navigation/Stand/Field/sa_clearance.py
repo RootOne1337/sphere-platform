@@ -1,7 +1,7 @@
 """Check a plan against the local mesh and paint, including nine points on the scooter."""
 from Field import *
 from Field.outer import inspect as paint_inspection,Axis
-from Field.lanes import level
+from Field.sa_checks import lateral as batch_lateral,supported
 from Field.scooter import BIKE,HALF
 
 def shape(network,ride,meta):
@@ -19,14 +19,12 @@ def shape(network,ride,meta):
     side=np.c_[np.sin(h),-np.cos(h),np.zeros(n)]
     def test(f,lat):
         p=positions+along*f+side*lat
-        r=[axis.audit(p[j:j+400,:2])for j in range(0,n,400)]
-        lateral=np.concatenate([q[0]for q in r])
-        s=np.concatenate([q[1]for q in r])
+        lateral,s=batch_lateral(axis,p)
         u=survey['s']
         ix=np.clip(np.rint((s-u[0])/(u[1]-u[0])).astype(int),0,len(u)-1)
         cover=survey['centerKnown'][ix]
         space=np.where(cover,lateral-survey['axis'][ix],np.inf)
-        support=np.array([level(network.mesh,r)is not None for r in p])
+        support=supported(network.mesh,p)
         return lateral,space,cover,support
     evidence=[test(f,lat)for f in (-BIKE['size'][1]/2,0.,BIKE['size'][1]/2)for lat in (-HALF,0.,HALF)]
     lat,p,known,road=[np.stack([item[i]for item in evidence])for i in range(4)]

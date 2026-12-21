@@ -2,6 +2,7 @@
 from Field.arc import Arc
 from Field import *
 from Field.sa_clearance import shape,passes,Axis
+from Field.sa_checks import lateral
 from Field.sa_solids import volumes
 from scipy.ndimage import maximum_filter1d,gaussian_filter1d
 
@@ -9,8 +10,7 @@ def stations(streets,line,meta):
     nodes=[tuple(k)for k in meta['axis']['nodes']]
     ref,survey,_=streets.paint.trace(nodes,streets.v,streets.mesh)
     axis=Axis(ref);p=np.asarray(line.samples(.35))
-    rows=[axis.audit(p[j:j+500,:2])for j in range(0,len(p),500)]
-    lat=np.concatenate([q[0]for q in rows]);s=np.concatenate([q[1]for q in rows])
+    lat,s=lateral(axis,p)
     u=survey['s'];ix=np.clip(np.rint((s-u[0])/(u[1]-u[0])).astype(int),0,len(u)-1)
     known=survey['centerKnown'][ix]
     clearance=np.where(known,lat-np.maximum(0.,survey['axis'][ix]),lat)
