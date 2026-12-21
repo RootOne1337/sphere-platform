@@ -1,7 +1,7 @@
 """Report app/service state on explicitly selected, already connected local emulators.
 
 No connect, install, screenshots, logcat, app launches, privilege requests or changes.
-Only service presence is observed. Use the site to confirm a live connection or video.
+Observe service and virtual display state. Use the site to confirm delivery to a viewer.
 """
 
 from __future__ import annotations
@@ -22,7 +22,15 @@ READ_STATE = (
     "getprop ro.build.version.sdk; "
     f"dumpsys package {PACKAGE} | grep -E 'versionCode=|POST_NOTIFICATIONS:|Unable to find package'; "
     "echo SPHERE_SERVICES; "
-    f"dumpsys activity services {PACKAGE} | grep -E 'ServiceRecord|isForeground=|ACTIVITY MANAGER SERVICES'; "
+    f"services=$(dumpsys activity services {PACKAGE} | "
+    "grep -E 'ServiceRecord|isForeground=|ACTIVITY MANAGER SERVICES'); "
+    "printf '%s\\n' \"$services\"; "
+    # Avoid an additional dumpsys on devices without a screen session. Filter the
+    # display name and its owner on the device. Never export other display details.
+    f'case "$services" in *{PROJECTION}*) '
+    "echo SPHERE_DISPLAY; "
+    "dumpsys display | grep -F 'DisplayDeviceInfo{\"SphereCapture\":' | "
+    f"grep -F 'owner {PACKAGE} ' | grep -Eo 'state (ON|OFF)[, }}]';; esac; "
     "echo SPHERE_END"
 )
 
@@ -77,17 +85,26 @@ def parse_state(text: str) -> dict:
     )
     if "ACTIVITY MANAGER SERVICES" not in body and "ServiceRecord{" not in body:
         return {**row, "state": "unknown"}
+    body, _, display = body.partition("SPHERE_DISPLAY")
     foreground = set()
     for block in body.split("ServiceRecord{")[1:]:
         component = block.split("}", 1)[0].split()
         if not component or not re.search(r"\bisForeground=true\b", block):
             continue
-        if component[-1].startswith(PACKAGE + "/"):
-            foreground.add(component[-1].split("/", 1)[1])
+        # Newer releases append a client field (c:...) after the component.
+        # Read the service itself, never a package mentioned by the client.
+        name = next((token for token in component if "/" in token), "")
+        if name.startswith(PACKAGE + "/"):
+            foreground.add(name.split("/", 1)[1])
     row["agent_service"] = SERVICE in foreground
     row["screen_service"] = PROJECTION in foreground
     if row["screen_service"]:
         state = "screen_session"
+        # Display power is a local observation, not a frame or network receipt.
+        # Unrecognized vendor formats and overlapping records stay inconclusive.
+        lines = [line.strip() for line in display.splitlines() if line.strip()]
+        match = re.fullmatch(r"state (ON|OFF)[, }]?", lines[0]) if len(lines) == 2 else None
+        row["display_state"] = match[1] if match and lines[1] == "SPHERE_END" else "unknown"
     elif not row["agent_service"]:
         state = "no_foreground_agent"
     elif row["notification_permission"] == "denied":
@@ -114,6 +131,7 @@ def survey(adb: Path, serials: list[str], workers: int = 3) -> dict:
     return {
         "package": PACKAGE,
         "counts": dict(Counter(x["state"] for x in rows)),
+        "display_counts": dict(Counter(x["display_state"] for x in rows if "display_state" in x)),
         "emulators": rows,
     }
 

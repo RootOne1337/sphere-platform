@@ -71,6 +71,51 @@ def test_truncated_or_absent_and_unrelated_services():
     assert status.parse_state(unrelated)["state"] == "no_foreground_agent"
 
 
+@pytest.mark.parametrize(
+    ("lines", "expected"),
+    [
+        ("state ON,", "ON"),
+        ("state OFF,", "OFF"),
+        ("state ON}", "ON"),
+        ("state DOZE,", "unknown"),
+        ("", "unknown"),
+        ("state ON,\nstate OFF,", "unknown"),
+        ("value=private\nstate OFF,", "unknown"),
+    ],
+)
+def test_virtual_display_status_is_separate_from_viewer_delivery(lines, expected):
+    sample = dump(screen=True).replace("SPHERE_END", f"SPHERE_DISPLAY\n{lines}\nSPHERE_END")
+    row = status.parse_state(sample)
+    assert row["display_state"] == expected
+    assert row["state"] == "screen_session"
+    assert "private" not in str(row) and "streaming" not in row
+    without_projection = sample.replace(status.PROJECTION, "another.Component")
+    assert "display_state" not in status.parse_state(without_projection)
+
+
+def test_fleet_counts_display_power_only_when_the_screen_service_is_present():
+    def power(name):
+        return dump(screen=True).replace("SPHERE_END", f"SPHERE_DISPLAY\nstate {name},\nSPHERE_END")
+
+    states = [power("ON"), power("OFF"), dump(screen=True), dump()]
+    with patch.object(status, "invoke", side_effect=states):
+        result = status.survey(Path("adb"), [f"emulator-{5554 + 2 * i}" for i in range(4)], 1)
+    assert result["counts"] == {"screen_session": 3, "no_screen_session": 1}
+    assert result["display_counts"] == {"ON": 1, "OFF": 1, "unknown": 1}
+    assert "owner " + status.PACKAGE + " " in status.READ_STATE
+    assert 'DisplayDeviceInfo{"SphereCapture":' in status.READ_STATE
+
+
+def test_android_16_client_field_follows_the_service_component():
+    sample = dump(api=36, screen=True).replace("}", " c:" + status.PACKAGE + "}")
+    sample = sample.replace("SPHERE_END", "SPHERE_DISPLAY\nstate ON,\nSPHERE_END")
+    row = status.parse_state(sample)
+    assert row["agent_service"] and row["screen_service"] and row["display_state"] == "ON"
+    other = "unrelated.package/other.Component c:" + status.PACKAGE + "/"
+    client_only = sample.replace(status.PACKAGE + "/", other)
+    assert status.parse_state(client_only)["state"] == "no_foreground_agent"
+
+
 def test_timeout_is_redacted_and_does_not_cancel_next_inspection():
     error = subprocess.TimeoutExpired("sensitive-stderr", 5)
     with patch.object(status, "invoke", side_effect=[error, dump()]) as call:
