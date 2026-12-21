@@ -57,6 +57,16 @@ def peak(a,b,expected,tol=.202,resolution=S):
     return diff,float(top*top*votes)
 
 def bearings(images,times,field=70.,pitch=math.atan2(-.144,7.)):
+    try:return _bearings(images,times,field,pitch)
+    except ValueError as ex:
+        if field<110 or not str(ex).startswith(('Weak overlap','Unstable angular overlaps')):raise
+        # The character can still be stationary for the first two packets. Promote
+        # more distant, overlapping bearings only when they pass the same image tests.
+        ids,angles,report=_bearings(images,times,field,pitch,extended=True)
+        report.update(method='wide cylinder overlap',initialFailure=str(ex))
+        return ids,angles,report
+
+def _bearings(images,times,field,pitch,extended=False):
     tic=time.perf_counter()
     if len(images)!=len(times) or not 8<=len(images)<=48 or not np.isfinite(times).all() or np.any(np.diff(times)<=0):
         raise ValueError('Bad timestamps')
@@ -67,8 +77,8 @@ def bearings(images,times,field=70.,pitch=math.atan2(-.144,7.)):
     for i in range(n):
         for j in range(i+1,n):
             expected=-(times[j]-times[i])*math.tau/3.55
-            if abs(angle(expected))>.78:continue
-            p=peak(views[i],views[j],expected,.28,304)if field>=110 else peak(views[i],views[j],expected)
+            if abs(angle(expected))>(1.32 if extended else .78):continue
+            p=peak(views[i],views[j],expected,.46 if extended and not i else .28,304)if field>=110 else peak(views[i],views[j],expected)
             if p:edges.append((i,j,*p))
     connected={0}
     for _ in images:
