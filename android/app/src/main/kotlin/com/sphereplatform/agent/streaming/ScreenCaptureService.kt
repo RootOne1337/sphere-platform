@@ -1,5 +1,6 @@
 package com.sphereplatform.agent.streaming
 
+import com.sphereplatform.agent.service.AgentHealth
 import android.app.Activity
 import android.app.Notification
 import android.app.NotificationChannel
@@ -8,7 +9,9 @@ import android.app.Service
 import android.content.Intent
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
+import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import com.sphereplatform.agent.R
 import dagger.hilt.android.AndroidEntryPoint
 import timber.log.Timber
@@ -34,6 +37,7 @@ class ScreenCaptureService : Service() {
         private const val CHANNEL_ID = "screen_capture"
     }
 
+    @Inject lateinit var health: AgentHealth
     @Inject lateinit var streamingManager: StreamingManager
 
     private var mediaProjection: MediaProjection? = null
@@ -63,31 +67,50 @@ class ScreenCaptureService : Service() {
             return
         }
 
-        startForeground(NOTIFICATION_ID, buildNotification())
-
         val resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, Activity.RESULT_CANCELED)
         val resultData = intent.getParcelableExtra<Intent>(EXTRA_RESULT_DATA)
-        if (resultData == null) {
+        if (resultCode != Activity.RESULT_OK || resultData == null) {
             Timber.e("ScreenCaptureService: missing result data, stopping")
             stopSelf()
             return
         }
-
-        mediaProjection = mediaProjectionManager
-            .getMediaProjection(resultCode, resultData)
-            .also { projection ->
-                projection.registerCallback(projectionCallback, null)
-                streamingManager.start(projection)
-            }
+        try {
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(),
+                if (Build.VERSION.SDK_INT >= 29) android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION else 0)
+            val projection = checkNotNull(mediaProjectionManager.getMediaProjection(resultCode, resultData))
+            mediaProjection = projection
+            projection.registerCallback(projectionCallback, null)
+            streamingManager.start(projection)
+            if (streamingManager.isActive()) health.mark(AgentHealth.Event.CAPTURE_ON)
+            else { health.mark(AgentHealth.Event.CAPTURE_FAILED); handleStop() }
+        } catch (error: RuntimeException) {
+            // The grant may already be revoked. Never retry a one-shot token.
+            health.mark(AgentHealth.Event.CAPTURE_FAILED)
+            Timber.w("Projection unavailable (%s)", error.javaClass.simpleName)
+            handleStop()
+        }
     }
 
     private fun handleStop() {
-        streamingManager.stop()
-        mediaProjection?.unregisterCallback(projectionCallback)
-        mediaProjection?.stop()
-        mediaProjection = null
-        stopForeground(STOP_FOREGROUND_REMOVE)
+        releaseProjection()
         stopSelf()
+    }
+
+    override fun onDestroy() {
+        releaseProjection()
+        super.onDestroy()
+    }
+
+    private fun releaseProjection() {
+        val projection = mediaProjection
+        mediaProjection = null
+        if (projection != null) {
+            if (streamingManager.isActive()) health.mark(AgentHealth.Event.CAPTURE_OFF)
+            runCatching { streamingManager.stop() }
+        }
+        runCatching { projection?.unregisterCallback(projectionCallback) }
+        runCatching { projection?.stop() }
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
     }
 
     // -------------------------------------------------------------------------
@@ -97,10 +120,7 @@ class ScreenCaptureService : Service() {
     private val projectionCallback = object : MediaProjection.Callback() {
         override fun onStop() {
             Timber.d("ScreenCaptureService: MediaProjection stopped by system")
-            streamingManager.stop()
-            mediaProjection = null
-            stopForeground(STOP_FOREGROUND_REMOVE)
-            stopSelf()
+            if (mediaProjection != null) handleStop()
         }
     }
 
@@ -109,18 +129,19 @@ class ScreenCaptureService : Service() {
     // -------------------------------------------------------------------------
 
     private fun buildNotification(): Notification {
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            "Screen Capture",
-            NotificationManager.IMPORTANCE_LOW,
-        )
-        getSystemService(NotificationManager::class.java)
-            .createNotificationChannel(channel)
+        if (Build.VERSION.SDK_INT >= 26) {
+            getSystemService(NotificationManager::class.java).createNotificationChannel(
+                NotificationChannel(CHANNEL_ID, getString(R.string.dashboard_capture_channel), NotificationManager.IMPORTANCE_LOW)
+            )
+        }
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_screen_share)
             .setContentTitle("Sphere Platform")
-            .setContentText("Screen sharing active")
+            .setContentText(getString(R.string.dashboard_capture_live))
+            .addAction(R.drawable.ic_screen_share, getString(R.string.dashboard_capture_stop), android.app.PendingIntent.getService(
+                this, 12, Intent(this, ScreenCaptureService::class.java).setAction(ACTION_STOP),
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE))
             .setOngoing(true)
             .build()
     }

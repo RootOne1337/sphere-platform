@@ -30,6 +30,7 @@ class CommandDeliveryTest {
     private val messages = mutableListOf<JsonObject>()
     private val callback = slot<((JsonObject) -> Unit)?>()
     private val connected = slot<(() -> Unit)?>()
+    private val consent = mockk<com.sphereplatform.agent.service.ConsentRequests>(relaxed = true)
     private val appContext = mockk<Context>(relaxed = true)
     private val updateCheckScheduler = mockk<UpdateCheckScheduler>(relaxed = true)
     private val disk = mutableMapOf<String, String?>()
@@ -67,7 +68,7 @@ class CommandDeliveryTest {
         return CommandDispatcher(ws, adb, dag, cache,
             mockk(relaxed = true), mockk(relaxed = true), authStore,
             otaService, mockk(relaxed = true), mockk(relaxed = true),
-            mockk(relaxed = true), scope, streamingManager, context, journal(), updateCheckScheduler)
+            mockk(relaxed = true), scope, streamingManager, context, journal(), updateCheckScheduler, consent = consent)
             .also { it.start() }
     }
 
@@ -303,13 +304,14 @@ class CommandDeliveryTest {
             runCurrent()
 
             verify(exactly = 0) { appContext.startActivity(any()) }
+            verify(exactly = 0) { consent.request(any()) }
         } finally {
             dispatcher.stop()
             unmockkConstructor(Intent::class)
         }
     }
 
-    @Test fun startStreamRequestsProjectionWhenCaptureIsNotActive() = runTest {
+    @Test fun startStreamRequestsLocalReviewWithoutLaunchingFromTheBackground() = runTest {
         mockIntentFlags()
         val streaming = mockk<StreamingManager>(relaxed = true)
         every { streaming.isActive() } returns false
@@ -319,7 +321,8 @@ class CommandDeliveryTest {
             callback.captured!!(buildJsonObject { put("type", "start_stream") })
             runCurrent()
 
-            verify(exactly = 1) { appContext.startActivity(any()) }
+            verify(exactly = 0) { appContext.startActivity(any()) }
+            verify(exactly = 1) { consent.request(com.sphereplatform.agent.service.ConsentRequests.Kind.SCREEN) }
         } finally {
             dispatcher.stop()
             unmockkConstructor(Intent::class)

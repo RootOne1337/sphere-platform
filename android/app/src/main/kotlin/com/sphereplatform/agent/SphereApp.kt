@@ -7,7 +7,6 @@ import androidx.work.Configuration
 import com.sphereplatform.agent.BuildConfig
 import com.sphereplatform.agent.logging.CrashHandler
 import com.sphereplatform.agent.logging.FileLoggingTree
-import com.sphereplatform.agent.root.RootAutoStart
 import com.sphereplatform.agent.service.ServiceWatchdog
 import com.sphereplatform.agent.service.BootRecoveryJobService
 import com.sphereplatform.agent.workers.KeepAliveWorker
@@ -56,10 +55,6 @@ class SphereApp : Application(), Configuration.Provider {
         // Persist this independent boot path BEFORE optional WorkManager setup.
         // A vendor may filter BOOT_COMPLETED, including WorkManager's receiver.
         BootRecoveryJobService.schedule(this)
-
-        // Optional package-scoped root recovery for owner-managed rooted devices.
-        // Standard Android boot/job recovery remains the normal lifecycle path.
-        Thread { RootAutoStart.configure(this) }.start()
 
         // Schedule background workers (KEEP policy — idempotent)
         LogUploadWorker.schedule(this)

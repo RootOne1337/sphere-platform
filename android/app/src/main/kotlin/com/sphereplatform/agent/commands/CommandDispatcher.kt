@@ -12,7 +12,10 @@ import com.sphereplatform.agent.ota.OtaUpdatePayload
 import com.sphereplatform.agent.ota.OtaUpdateService
 import com.sphereplatform.agent.providers.DeviceStatusProvider
 import com.sphereplatform.agent.store.AuthTokenStore
-import com.sphereplatform.agent.streaming.ScreenCaptureRequestActivity
+import com.sphereplatform.agent.service.AgentHealth
+import com.sphereplatform.agent.service.monotonicMs
+import com.sphereplatform.agent.service.ConsentRequests
+import com.sphereplatform.agent.service.ConsentRequests.Kind
 import com.sphereplatform.agent.streaming.ScreenCaptureService
 import com.sphereplatform.agent.streaming.StreamingManager
 import com.sphereplatform.agent.vpn.KillSwitchManager
@@ -65,6 +68,8 @@ class CommandDispatcher @Inject constructor(
     @ApplicationContext private val appContext: Context,
     private val commandJournal: CommandJournal,
     private val updateCheckScheduler: UpdateCheckScheduler,
+    private val health: AgentHealth = AgentHealth(),
+    private val consent: ConsentRequests = ConsentRequests(appContext),
     private val scopedVpnClient: com.sphereplatform.agent.vpn.AppScopedVpnClient = com.sphereplatform.agent.vpn.AppScopedVpnClient(appContext),
 ) {
     private companion object {
@@ -84,7 +89,7 @@ class CommandDispatcher @Inject constructor(
 
     // FIX AUDIT-2.5: Application-level heartbeat watchdog
     // Если сервер не шлёт ping >90с — WS, скорее всего, мёртв
-    @Volatile private var lastPingAt = System.currentTimeMillis()
+    @Volatile private var lastPingAt = monotonicMs()
     private val HEARTBEAT_TIMEOUT_MS = 90_000L // 90с (ping приходит каждые ~15-30с)
 
     /** FIX D1: Job heartbeat watchdog — отменяется в stop(). */
@@ -132,7 +137,7 @@ class CommandDispatcher @Inject constructor(
     fun start() {
         updateCheckQueuedForService.set(false)
         vpnStateJob?.cancel()
-        if (BuildConfig.APP_SCOPED_VPN_CANARY) vpnStateJob = scope.launch {
+        if (BuildConfig.APP_SCOPED_VPN_CANARY && android.os.Build.VERSION.SDK_INT >= 23) vpnStateJob = scope.launch {
             scopedVpnClient.snapshots.collect { snapshot ->
                 if (snapshot != null) wsClient.sendJson(buildJsonObject {
                     put("type", "app_vpn_status"); put("schema_version", 1)
@@ -159,16 +164,23 @@ class CommandDispatcher @Inject constructor(
 
         // При reconnect — отправляем накопленные результаты DAG и сбрасываем heartbeat
         wsClient.onConnected = {
+            health.mark(AgentHealth.Event.AUTHENTICATED)
             directProbe.invalidate()
             continuousInput?.invalidate()
             sharedInput?.invalidate()
-            lastPingAt = System.currentTimeMillis()
+            lastPingAt = monotonicMs()
             if (updateCheckQueuedForService.compareAndSet(false, true)) {
                 updateCheckScheduler.scheduleImmediate()
             }
             scope.launch { flushResults() }
         }
-        wsClient.onDisconnected = { _, _ -> continuousInput?.invalidate(); sharedInput?.invalidate(); directProbe.invalidate() }
+        wsClient.onDisconnected = { _, _ ->
+            health.mark(AgentHealth.Event.LOST)
+            consent.clearAll()
+            continuousInput?.invalidate()
+            sharedInput?.invalidate()
+            directProbe.invalidate()
+        }
 
         // FIX AUDIT-2.5: Heartbeat watchdog — если сервер не шлёт ping > 90с,
         // принудительный reconnect. Компенсирует кейс когда readTimeout
@@ -181,11 +193,11 @@ class CommandDispatcher @Inject constructor(
                 delay(30_000L) // Проверяем каждые 30с
                 if (wsClient.isConnected) {
                     flushResults()
-                    val elapsed = System.currentTimeMillis() - lastPingAt
+                    val elapsed = monotonicMs() - lastPingAt
                     if (elapsed > HEARTBEAT_TIMEOUT_MS) {
                         Timber.w("Heartbeat watchdog: no ping for ${elapsed/1000}s — forcing reconnect")
                         wsClient.forceReconnectNow()
-                        lastPingAt = System.currentTimeMillis() // Сброс чтобы не спамить
+                        lastPingAt = monotonicMs() // Сброс чтобы не спамить
                     }
                 }
             }
@@ -210,6 +222,7 @@ class CommandDispatcher @Inject constructor(
         wsClient.onJsonMessage = null
         wsClient.onConnected = null
         wsClient.onDisconnected = null
+        consent.clearAll()
     }
 
     /**
@@ -242,8 +255,9 @@ class CommandDispatcher @Inject constructor(
      * что приемлемо для WS reader thread.
      */
     private fun handlePingImmediate(msg: JsonObject) {
+        health.pingReceived()
         // FIX AUDIT-2.5: Обновляем heartbeat timestamp
-        lastPingAt = System.currentTimeMillis()
+        lastPingAt = monotonicMs()
         val ts = msg["ts"]?.jsonPrimitive?.doubleOrNull ?: 0.0
         wsClient.sendJson(buildJsonObject {
             put("type", "pong")
@@ -328,10 +342,7 @@ class CommandDispatcher @Inject constructor(
                     return
                 }
                 Timber.i("Received start_stream — preparing screen capture permission")
-                val intent = Intent(appContext, ScreenCaptureRequestActivity::class.java).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-                appContext.startActivity(intent)
+                consent.request(Kind.SCREEN)
                 return
             }
             "stream_quality" -> {
@@ -360,10 +371,8 @@ class CommandDispatcher @Inject constructor(
             }
             "stop_stream" -> {
                 Timber.i("Received stop_stream — stopping screen capture")
-                val stopIntent = Intent(appContext, ScreenCaptureService::class.java).apply {
-                    action = ScreenCaptureService.ACTION_STOP
-                }
-                appContext.startService(stopIntent)
+                consent.clear(Kind.SCREEN)
+                appContext.stopService(Intent(appContext, ScreenCaptureService::class.java))
                 return
             }
             "viewer_connected" -> {
@@ -678,12 +687,14 @@ class CommandDispatcher @Inject constructor(
             }
         }
         CommandType.VPN_APP_CONSENT -> {
+            require(android.os.Build.VERSION.SDK_INT >= 23) { "vpn_keystore_api_23_required" }
             require(BuildConfig.APP_SCOPED_VPN_CANARY && cmd.payload.isEmpty()) { "vpn_provider_not_enabled" }
             val ready = android.net.VpnService.prepare(appContext) == null
-            if (!ready) appContext.startActivity(Intent(appContext, com.sphereplatform.agent.vpn.AppVpnConsentActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+            if (!ready) consent.request(Kind.VPN) else consent.clear(Kind.VPN)
             buildJsonObject { put("success", true); put("consent_ready", ready); put("user_action_required", !ready); put("network_changed", false) }
         }
         CommandType.VPN_APP_RECIPIENT -> {
+            require(android.os.Build.VERSION.SDK_INT >= 23) { "vpn_keystore_api_23_required" }
             require(BuildConfig.APP_SCOPED_VPN_CANARY && cmd.payload.keys == setOf("operation_id")) { "vpn_provider_not_enabled" }
             val text = cmd.payload.getValue("operation_id").jsonPrimitive.content
             val operation = java.util.UUID.fromString(text)
