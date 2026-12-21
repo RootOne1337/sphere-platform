@@ -61,7 +61,7 @@ def line_offset(s,parts):
     amount,target,_=trend(np.asarray(s,'d'),parts)
     return 2.48+(target-2.48)*amount
 
-def turn_lane(mesh,ref,parts):
+def turn_lane(mesh,ref,parts,*,min_straight=1.5):
     # A variable perpendicular offset may jump or run backwards at sharp intersections.
     # Join the tangent lanes at their miter and replace that corner with a smooth arc.
     p=np.asarray(ref.p);s=np.asarray(ref.s)
@@ -83,7 +83,7 @@ def turn_lane(mesh,ref,parts):
         start,finish=s[a],s[b]
         if a:start=max(start,start+cuts[j-1][1]+.3)
         if b<len(p)-1:finish=min(finish,finish+cuts[j][0]-.3)
-        if finish<start+1.5:raise ValueError('No space for a lane connector')
+        if finish<start+min_straight:raise ValueError('No space for a lane connector')
         if a:
             pivot=cuts[j-1][2]
             temp.append([*pivot,p[a,2]])

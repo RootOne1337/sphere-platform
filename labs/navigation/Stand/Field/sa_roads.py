@@ -162,7 +162,10 @@ def audit(data,mesh):
         else:paint=Expanded(meta)if 'survey'in source else PaintMap()
         if 'survey'in source and source['survey']!=paint.identity:raise ValueError('Different paint survey')
         ref,survey,splits=paint.trace(nodes,v,mesh)
-        sections=(lanes if source.get('kind')=='connector'else timed_sections)(splits,ref.total)
+        if source.get('kind')=='tapered':
+            from Field.sa_corridors import transitions
+            sections=transitions(splits,ref.total)
+        else:sections=(lanes if source.get('kind')=='connector'else timed_sections)(splits,ref.total)
         if sections!=source['sections']:raise ValueError('Road geometry changed')
         return dict(road=ref.p,sections=sections),survey
     else:
