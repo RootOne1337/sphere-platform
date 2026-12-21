@@ -8,9 +8,9 @@ def partial_scene(eye):
     x,y=eye[:2]
     return sc.Scene((x-30.,x+30.,y-30.,y+30.),REV,texture_limit=256)
 
-def prove(scene,hit,sweep,*,allow_sift=False):
+def prove(scene,hit,sweep,*,allow_sift=False,floating=False):
     started=time.perf_counter()
-    initial,report=slide(scene,hit,sweep,window=6.6)
+    initial,report=slide(scene,hit,sweep,window=6.6,floating=floating)
     strength=report.get('correlation',-1)
     if allow_sift and strength<.415:
         trial=verify(scene,hit,sweep)

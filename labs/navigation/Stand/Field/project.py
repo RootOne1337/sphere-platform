@@ -70,7 +70,7 @@ def correlate(cloud,live,delta,yaws,heading):
         result.append(cross/np.sqrt((norm+.06*n)*base+.01))
     return np.concatenate(result)
 
-def slide(scene,hit,sweep,window=5.0):
+def slide(scene,hit,sweep,window=5.0,*,floating=False):
     t=time.perf_counter()
     cloud=reference_cloud(scene,hit)
     if not cloud:return hit,dict(error='empty',seconds=scale(time.perf_counter()-t))
@@ -87,12 +87,23 @@ def slide(scene,hit,sweep,window=5.0):
         count=int(round(yaw_width/angular))
         angles=np.arange(-count,count+1)*angular
         top=[]
+        if floating and level==1:
+            # Keep the actual retrieval result even if the best fixed-height response was shifted.
+            if all(np.linalg.norm(seed[:2])>.25 for seed in seeds):seeds.append(np.zeros(4))
         for seed in seeds:
             offsets2=offsets+seed[:3]
-            offsets2[:,2]=estimate_floor(scene,origin+offsets2,height)+seed[2]
+            floor=estimate_floor(scene,origin+offsets2,height)+seed[2]
+            offsets2[:,2]=floor
+            if floating and level:
+                # The eye-to-ground distance is unknown. A single fixed height
+                # can trade vertical motion for horizontal displacement on a sloped road.
+                if level==1:z=floor[:,None]+np.arange(-2,3)[None,:]*.107
+                else:z=np.full((len(floor),1),seed[2])+np.arange(-2,3)[None,:]*.037
+                offsets2=np.repeat(offsets2,z.shape[1],axis=0)
+                offsets2[:,2]=z.ravel()
             shift=angles+seed[3]
             corr=correlate(cloud,image,offsets2,shift,hit.heading)
-            order=np.argsort(-corr.ravel())[:32]
+            order=np.argsort(-corr.ravel())[:72 if floating else 32]
             for k in order:
                 i,j=divmod(k,corr.shape[1])
                 top.append((float(corr[i,j]),np.r_[offsets2[i],shift[j]]))
