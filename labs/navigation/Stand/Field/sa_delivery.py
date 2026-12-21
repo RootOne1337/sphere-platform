@@ -84,7 +84,8 @@ def live_command(page,cam,bank,name,roads,nav,surface,vehicles,goals,video):
                 video=video,requested=goals,inventory=vehicles)
     return data,clock
 
-def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,metre=False,fast=False):
+def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,metre=False,fast=False,crossings=False):
+    if crossings and not network:raise ValueError('Bridges require the road network')
     if fast and not metre:raise ValueError('Fast scheduling requires the metre index')
     if network and not world:raise ValueError('Dynamic routing requires the global visual map')
     if not re.fullmatch('[a-z0-9-]+',name)or any((NATIVE/f'{name}{z}').exists()for z in ('.json','.webm','-reject.json')):raise ValueError(name)
@@ -111,7 +112,10 @@ def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,
     import contextlib
     life=contextlib.closing(bank)if hasattr(bank,'close')else contextlib.nullcontext()
     with life,road_nav()as mesh,walking_mesh()as nav,pavement(nav)as surface,run('range',overlay=setup,observe=obs,bone=True,materials=Ground())as page:
-        roads=Streets(mesh)if network else road_index()
+        if crossings:
+            from Field.sa_corridors import NetworkAlternatives
+            roads=NetworkAlternatives(mesh)
+        else:roads=Streets(mesh)if network else road_index()
         if network:
             from Field.sa_checks import prime
             prime(mesh)
@@ -140,9 +144,11 @@ if __name__=='__main__':
     parser.add_argument('--world',action='store_true')
     parser.add_argument('--video',action='store_true')
     parser.add_argument('--network',action='store_true')
+    parser.add_argument('--crossings',action='store_true')
     parser.add_argument('--metre',action='store_true')
     parser.add_argument('--fast',action='store_true')
     opt=parser.parse_args()
+    if opt.crossings and opt.site is None:parser.error('Select a surveyed site for --crossings')
     if opt.checkins:
         if opt.site is None or opt.go:raise ValueError('Select a single registered command')
         from Field.sa_multistop import command
@@ -150,7 +156,7 @@ if __name__=='__main__':
     if not re.fullmatch('[a-z0-9-]+',opt.name):raise ValueError('Invalid trial id')
     if opt.site is not None:
         if opt.zone:raise ValueError('Select one fixture')
-        delivery(opt.name,opt.site,opt.go,opt.hour,opt.weather,opt.video,True,True,opt.metre,opt.fast)
+        delivery(opt.name,opt.site,opt.go,opt.hour,opt.weather,opt.video,True,True,opt.metre,opt.fast,opt.crossings)
     elif not opt.zone:score_mission(opt.name)
     else:
         task=TASKS[opt.zone]

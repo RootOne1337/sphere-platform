@@ -74,6 +74,9 @@ class NetworkAlternatives(Crossings):
         if notes:raise ValueError(', '.join(dict.fromkeys(notes)))
 
     def solve(self,nav,surface,origin,vehicles,goals):
+        return self.propose(nav,surface,origin,vehicles,goals,diagnostic=False)
+
+    def propose(self,nav,surface,origin,vehicles,goals,*,diagnostic):
         tic=time.perf_counter()
         check(origin,vehicles,goals)
         proposals=[];failed=[];used=0;fallback=None
@@ -95,8 +98,7 @@ class NetworkAlternatives(Crossings):
             except ValueError as ex:failed.append(str(ex))
         if not proposals:
             if not fallback:raise ValueError('No connected road '+str(list(dict.fromkeys(failed))[:3]))
-            # Kept for the diagnostic runner. The same independent preflight remains
-            # mandatory before movement, even if a candidate could be constructed.
+            if not diagnostic:raise ValueError('No plan passed the complete footprint check')
             path,ride,meta=fallback
         else:path,ride,meta=min(proposals,key=lambda x:x[2]['estimate'])
         meta.update(planning=scale(time.perf_counter()-tic),alternatives=len(proposals),considered=used)

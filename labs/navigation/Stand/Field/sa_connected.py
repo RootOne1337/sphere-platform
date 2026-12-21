@@ -17,7 +17,9 @@ def run(version,ids=(),factory=Streets):
             origin,vehicles,goals=inputs(k)
             row=dict(index=k,plan=plans[k],connected=False,checked=False)
             try:
-                path,ride,meta=network.solve(nav,surface,origin,vehicles,goals)
+                if hasattr(network,'propose'):
+                    path,ride,meta=network.propose(nav,surface,origin,vehicles,goals,diagnostic=True)
+                else:path,ride,meta=network.solve(nav,surface,origin,vehicles,goals)
                 audit=shape(network,ride,meta)
                 good=passes(audit)
                 if xy(path['end'],goals[-1])>.05 or path['vehicle']!=vehicles[plans[k]['pickup']]:
