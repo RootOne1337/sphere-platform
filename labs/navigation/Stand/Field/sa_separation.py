@@ -41,12 +41,15 @@ def confirm(scene,sw,out,peers=()):
     if not good('all',2300,.915,10,.53)or not good('near',1550,.91,8,.53):return
     z=[(w.get('total')or 0.)for w in area['witnesses']]
     strong=good('above',110,.85,4,.63)and good('far',60,.80,3,.68)
-    geometric=strong and good('all',2800,.975,11,.45)and good('far',95,.935,5,.65)
+    # With many accurate distant tracks, use the same sub-pixel tolerance above
+    # and beyond the horizon. Both groups must be spread across five sectors.
+    geometric=good('all',2800,.975,11,.45)and all(
+        good(k,95,.935,5,.70)for k in ('above','far'))
     if geometric:
         if area['positive']<10 or max(z[1:3])<.15 or z[3]<.44:return
     elif area['positive']<12 or z[0]<.16 or max(z[1:3])<.255 or z[3]<.34:return
     sparse=good('above',30,.60,2,.61)and good('far',8,.55,0,.72)and z[2]>.29 and hold['all']['ratio']>=.946
-    if not strong and not sparse:return
+    if not (geometric or strong or sparse):return
     unused=set(range(len(sw.original[0])))-set(indices(sw))-set(indices(sw,phase=.5))-set(hold['views'])
     if len(unused)<3:return
     q=out.get('confirm')or out.get('unused')
@@ -63,6 +66,7 @@ def confirm(scene,sw,out,peers=()):
         if check['rank']==1 and min(gap[0],gap[2],gap[3])>.075 and check['count']>=36:
             out.update(accept=True,distinct='long-range geometry and displaced terrain')
             return
+    if not (strong or sparse):return
     if check['rank']!=1 or score[0]<.27 or gap[0]<.050 or gap[2]<.042 or gap[3]<.039:return
     if score[5]<.109 or gap[5]<-.016:return
     if not strong and (gap[0]<.077 or score[0]<.34 or score[5]<.17):return
