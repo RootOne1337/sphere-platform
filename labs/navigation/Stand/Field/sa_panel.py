@@ -6,7 +6,8 @@ def result(short):
     return read(RESULTS/f'summary-sa-{short}.json')
 
 def chapters(label,video):
-    tagged={'O11':('delivery-al',[(71.,'Разворот по кварталу'),(101.,'Подъём'),(135.,'Обратный проезд')]),
+    tagged={'O12':('delivery-am',[(69.,'Разворот по кварталу'),(101.,'Подъём'),(135.,'Обратный проезд')]),
+            'O11':('delivery-al',[(71.,'Разворот по кварталу'),(101.,'Подъём'),(135.,'Обратный проезд')]),
             'O10':('delivery-aj',[(147.,'Подъём'),(269.,'Спуск с разметкой'),(450.,'Разворот')]),
             'O09':('delivery-af',[(262.,'Въезд на мост')]),
             'O08':('delivery-ad',[(190.,'Два поворота')]),
@@ -36,6 +37,8 @@ def chapters(label,video):
 
 def movies():
     clips=[
+        ('O12','Возврат без остановок для поиска','sa-return-paced.webm',result('return-paced-media'),
+         'Пешком до скутера, 2 504 м через 8 точек, высадка и ещё 7,7 м пешком. До первого нажатия 7,85 с. В этом заезде 10 быстрых смен направления камеры, в предыдущем 24. На 132 м осевая разметка не видна. Съёмка после поиска.'),
         ('O11','Обратный путь и восемь точек','sa-return.webm',result('return-media'),
          'Пешком к скутеру, разворот вокруг квартала, обратный проезд по той же улице и финиш пешком. На скутере пройдено 2 504 м. Две остановки для проверки позиции. До цели осталось 61 см. Запись после поиска.'),
         ('O10','Склоны и десять точек','sa-ridge.webm',result('ridge-media'),
@@ -169,7 +172,8 @@ def panel():
               ('journey-h','Без каталога · закат'),('journey-d','До исправления · город'),
               ('journey-c','До исправления · за городом')]
     runs=[trajectory(result(n),n,title)for n,title in examples if (RESULTS/f'summary-sa-{n}.json').exists()]
-    mixed=[('delivery-al','Возврат · 8 точек и пеший финиш'),
+    mixed=[('delivery-am','Плавный возврат · 8 точек и пеший финиш'),
+           ('delivery-al','Возврат · 8 точек и пеший финиш'),
            ('delivery-ak','Подъём · потеря позиции на 553 м'),
            ('delivery-aj','Склоны · 10 точек и пеший финиш'),
            ('delivery-af','Мост · 10 точек и пеший финиш'),
@@ -225,6 +229,7 @@ def panel():
         metrics['paired'].append(dict(values,title=title,subtitle=subtitle,known=known))
     metrics['follow']=following()
     metrics['streets']=streets()
+    metrics['commands']=command_series()
     return runs,metrics
 
 def districts():
@@ -299,6 +304,29 @@ def paired(version,replay=False):
         data.append(dict(id=group['site'],count=group['completed'],views=views))
     return dict(sites=data,exposures=packet['exposures'],first=packet['first'],always=packet['always'],never=packet['never'],
                 startup=packet.get('startup'),version=version,replay=replay)
+
+def command_series():
+    doc=result('series-coverage-first')
+    requests=read(HOME/'missions/coverage-v1.json')
+    if not doc['complete'] or doc['drive']or doc['requests']!=requests or doc['map']!=REV:
+        raise ValueError('Different command set or incomplete series')
+    rows=[]
+    for req,row in zip(requests,doc['rows'],strict=True):
+        item={k:row[k]for k in ('site','name','hour','weather')}
+        if any(req[k]!=v for k,v in item.items())or row['arrived']:raise ValueError('Unexpected command result')
+        if row['planned']:
+            q=row['plan']
+            if not (0<q['seed']['scan']<=row['fix']<=row['ready']<=row['wall'] and
+                row['fix']==q['seed']['fromFirstFrame'] and len(q['requested'])==q['stops']+1):
+                raise ValueError('Invalid event times or missing stops')
+            z=q['safety']
+            item.update(fix=row['fix'],ready=row['ready'],error=row['error'],scan=q['seed']['scan'],
+                approach=q['approach'],depart=q['departure'],metres=q['planned'],stops=q['stops'],
+                turns=z['turns'],unknown=z['unknown'],goal=q['requested'][-1])
+        elif row['reason']!='Unconfirmed starting location':
+            raise ValueError('Unknown rejection class')
+        rows.append(item)
+    return dict(setup=doc['setup'],rows=rows)
 
 def streets():
     kernel=result('kerbs')

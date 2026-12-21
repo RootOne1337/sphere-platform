@@ -5,6 +5,7 @@ from Field.board import originals,movies
 import tempfile
 from playwright.sync_api import sync_playwright
 from urllib.parse import urlparse,unquote
+from decimal import Decimal,ROUND_HALF_UP
 
 def test(preview=False):
     with tempfile.TemporaryDirectory(dir=HOME/'temp',prefix='board-',ignore_cleanup_errors=True)as local,sync_playwright()as pw:
@@ -62,6 +63,22 @@ def test(preview=False):
                             media.evaluate('(v,t)=>v.currentTime=t',moment)
                             page.wait_for_function('t=>{const v=document.querySelector("#film");return !v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-t)<.1}',arg=moment)
             assert page.locator('#pairedPlace button').count()==24
+            commands=read(RESULTS/'summary-sa-series-coverage-first.json')['rows']
+            buttons=page.locator('#cmdList button')
+            assert len(commands)==buttons.count()==16
+            for b,entry in zip(buttons.all(),commands,strict=True):
+                b.click()
+                assert b.get_attribute('aria-pressed')=='true'
+                assert page.locator('#cmdLight').inner_text().lower().startswith('старт '+str(entry['site'])+' ')
+                assert page.locator('#cmdClock').is_visible()==entry['planned']
+                if entry['planned']:
+                    assert page.locator('#cmdClock i').count()==3
+                    rounded=Decimal(str(entry['ready'])).quantize(Decimal('.01'),rounding=ROUND_HALF_UP)
+                    assert str(rounded).replace('.',',') in page.locator('#cmdOutcome').inner_text()
+                else:assert 'не подтверждён' in page.locator('#cmdOutcome').inner_text()
+                assert not any(word in page.locator('#commands').inner_text()for word in ('undefined','NaN'))
+            buttons.first.click()
+            if preview:page.locator('#commands').screenshot(path=str(CACHE/'board-commands.jpg'),quality=92)
             groups=[read(RESULTS/f'summary-sa-paired-{tag}.json')for tag in
                     ('mt-pair-1','fast-dev-c','real96-a','adapt-old-a','adapt-new-a','lean-new-a','single-range-a','single-factor-a','single-season-a')
                     if (RESULTS/f'summary-sa-paired-{tag}.json').exists()]
@@ -179,7 +196,7 @@ def test(preview=False):
             assert '86' in page.locator('#openingText').inner_text()
             if preview:
                 page.locator('#androidstart').screenshot(path=str(CACHE/'board-opening.jpg'),quality=87)
-            for name,count,first in [('delivery-al',9,'8,28'),('delivery-aj',11,'6,75'),('delivery-af',11,'7,07'),('delivery-ad',8,'6,26'),('delivery-ab',7,'6,21'),('delivery-aa',11,'8,79'),('delivery-x',8,'7,20'),('delivery-w',8,'7,35'),('delivery-o',8,'7,48'),('delivery-p',6,'8,56')]:
+            for name,count,first in [('delivery-am',9,'6,71'),('delivery-al',9,'8,28'),('delivery-aj',11,'6,75'),('delivery-af',11,'7,07'),('delivery-ad',8,'6,26'),('delivery-ab',7,'6,21'),('delivery-aa',11,'8,79'),('delivery-x',8,'7,20'),('delivery-w',8,'7,35'),('delivery-o',8,'7,48'),('delivery-p',6,'8,56')]:
                 page.locator('#track').select_option(value=name)
                 assert page.locator('#stops button').count()==count
                 assert 'Поиск по всей карте' in page.locator('#limitations').inner_text()

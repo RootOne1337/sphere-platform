@@ -719,3 +719,43 @@ function following(){
   segment('followClips',choose);highlight('followClips','0');choose('0')
 }
 following();
+function showCommands(){
+  const {setup,rows}=report.metrics.commands;
+  const yes=rows.filter(q=>q.ready!=null);
+  const sum=k=>yes.reduce((t,v)=>t+v[k],0);
+  facts($('cmdCounts'),[['План до 10 с',yes.filter(v=>v.ready<=10).length+' / '+rows.length],['Длина планов',num(sum('metres')/1000,2)+' км'],['Промежуточных точек',sum('stops')],['Разовая загрузка',num(setup,1)+' с']]);
+  set($('cmdMethod'),'Выберите площадку. Время дано от первого кадра обзора. На каждом старте мир запущен заново, карта загружена один раз. В '+num(sum('unknown')/1000,2)+' км планов положение осевой линии не подтверждено разметкой.');
+  const seconds=t=>num(t,2)+' с';
+  for(const [j,q]of rows.entries()){
+    const b=make('button',$('cmdList'));b.value=String(j);
+    make('span',b,'Старт '+String(q.site).padStart(2,'0'));
+    make('b',b,q.ready?seconds(q.ready):'Отказ');
+    if(!q.ready)b.className='blocked';
+  }
+  function select(key){
+    const q=rows[Number(key)],clock=$('cmdClock'),box=$('cmdStory');
+    highlight('cmdList',key);
+    set($('cmdLight'),'Старт '+q.site+'  /  '+String(q.hour).padStart(2,'0')+':00  /  '+(q.weather===9?'Туман':'Погода '+q.weather));
+    clock.replaceChildren();box.replaceChildren();clock.hidden=!q.ready;
+    if(!q.ready){
+      set($('cmdOutcome'),'Старт не подтверждён');
+      make('p',box,'По круговому обзору не удалось надёжно определить место. Расчёт пути не начался.');
+      set($('cmdFinish'),'Место нельзя подставлять из сценария. Такой результат учитывается как отказ.');
+      return;
+    }
+    set($('cmdOutcome'),'Путь готов за '+seconds(q.ready));
+    const span=Math.max(q.ready,10);
+    for(const [title,d]of [['Обзор',q.scan],['Поиск по карте',q.fix-q.scan],['Расчёт и проверка',q.ready-q.fix]]){
+      const part=make('div',box);part.className='cmdPart';
+      const bar=make('i',clock);bar.style.width=100*d/span+'%';
+      const caption=make('span',part);
+      make('i',caption).style.background=getComputedStyle(bar).backgroundColor;
+      caption.append(title);make('b',part,seconds(d));
+    }
+    make('p',box,'До скутера '+num(q.approach,1)+' м. На скутере '+num(q.metres/1000,2)+' км через '+q.stops+' точек. После парковки ещё '+num(q.depart,1)+' м пешком.');
+    make('p',box,'Поворотов налево '+q.turns.left+', направо '+q.turns.right+'. Без видимой осевой разметки '+num(q.unknown)+' м.');
+    set($('cmdFinish'),'Цель в метрах  ·  '+q.goal.map(x=>num(x,2)).join('  /  '));
+  }
+  segment('cmdList',select);select('0')
+}
+showCommands();

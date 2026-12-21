@@ -8,10 +8,10 @@
 <body>
 <header><div class="wrap bar">
 <a class="brand" href="#top" aria-label="Sphere, наверх"><svg viewBox="0 0 42 42" width="36" height="36" fill="none" aria-hidden="true"><circle cx="21" cy="21" r="18" stroke="currentColor" stroke-width="2"/><path d="M29 10 24 24 10 30l6-14Z" fill="currentColor"/><circle cx="20" cy="20" r="3.3" fill="#0b1318"/></svg>SPHERE <i>/</i> NAV</a>
-<nav><a href="#clips">Записи</a><a href="#paired">Точность</a><a href="#tracks">Траектории</a><a href="#search">Покрытие</a><a href="#follow">Android</a><a href="#log">Журнал</a></nav>
+<nav><a href="#clips">Записи</a><a href="#paired">Точность</a><a href="#tracks">Траектории</a><a href="#commands">Команды</a><a href="#follow">Android</a><a href="#log">Журнал</a></nav>
 <a href="overview.html" class="legacy">Архив 0.4 ↗</a></div></header>
 <main id="top" class="wrap">
-<div class="intro"><div><div class="kicker"><i></i>Лаборатория навигации &nbsp; / &nbsp; 0.19.1</div><h1>От первого лица</h1></div>
+<div class="intro"><div><div class="kicker"><i></i>Лаборатория навигации &nbsp; / &nbsp; 0.20.0</div><h1>От первого лица</h1></div>
 <p class="subtitle">21 декабря 2026<br>Офлайн-движок и архив Android</p></div>
 <section id="clips" class="viewer">
   <div class="cinema">
@@ -85,6 +85,25 @@
   </div>
 </div>
 <div id="integrity" class="story"></div>
+</section>
+<section id="commands" aria-labelledby="cmdTitle">
+<div class="sectionhead"><div><div class="kicker">С чистого старта &nbsp; / &nbsp; Без движения</div><h2 id="cmdTitle">От обзора до готового пути</h2></div>
+<a class="legacy" href="../results/summary-sa-series-coverage-first.json">16 команд ↗</a></div>
+<div class="numbers" id="cmdCounts"></div>
+<div class="panel streetCompare cmdGrid">
+<div>
+ <div id="cmdList" aria-label="Стартовые площадки и время подготовки в секундах"></div>
+ <div class="streetNames"><span>Путь готов</span><span>Отказ на старте</span></div>
+</div>
+<aside aria-live="polite">
+ <div class="kicker" id="cmdLight"></div><h3 id="cmdOutcome"></h3>
+ <div id="cmdClock"></div>
+ <div id="cmdStory"></div>
+ <p class="fine" id="cmdFinish"></p>
+</aside>
+</div>
+<p class="fine" id="cmdMethod"></p>
+<p class="fine"><a href="../records/NAV-20261221-040-commands.md">Запуск и формат координат ↗</a> &nbsp; · &nbsp; <a href="../missions/demo-v1.json">Пример команды ↗</a> &nbsp; · &nbsp; <a href="#search">Покрытие карты</a></p>
 </section>
 <section id="streets" aria-labelledby="streetHeading">
 <div class="sectionhead"><div><div class="kicker">Сеть дорог &nbsp; / &nbsp; Проверка до поездки</div><h2 id="streetHeading">Как проложены 48 маршрутов</h2></div>
@@ -255,7 +274,7 @@
 <a href="../records/NAV-20261220-008-weather.md"><b>08 &nbsp; Сравнение света</b><span>Три места, погода, экспозиция и подтверждённые расхождения ↗</span></a>
 <a href="../results/summary-field.json"><b>Сводка и контрольные суммы</b><span>Маршруты и исходные видео · JSON ↗</span></a>
 </div></section>
-<footer><span>SPHERE &nbsp; / &nbsp; NAV &nbsp; · &nbsp; 0.19.1</span><a href="#top">Наверх ↑</a></footer>
+<footer><span>SPHERE &nbsp; / &nbsp; NAV &nbsp; · &nbsp; 0.20.0</span><a href="#top">Наверх ↑</a></footer>
 </main>
 <script>const report=/*SNAPSHOT*/;
 /*APP*/</script></body></html>
