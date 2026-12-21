@@ -6,6 +6,8 @@ from Field.sa_global import *
 from Field.periods import shifts
 from Field.sa_benchmark import grade
 from Field.sa_separation import clear_body,confirm
+from Field.sa_landmarks import verify as landmarks
+from Field.sa_twins import challenge
 
 def wrong(scene,sw,name,r):
     origin=np.array(r[13:16])
@@ -32,6 +34,8 @@ def wrong(scene,sw,name,r):
         longitudinal(scene,sw,attempt)
         repeat_check(scene,sw,attempt)
         if attempt.get('hold')and clear_body(attempt):confirm(scene,sw,attempt)
+        landmarks(scene,sw,attempt)
+        if attempt.get('accept'):challenge(scene,sw,attempt)
         pose=attempt['test']
         dx=scale(xy(pose['eye'],origin))
         dh=scale(math.degrees(abs(angle(pose['heading']-yaw))))
@@ -61,6 +65,6 @@ def verify(version):
         stats[group]=dict(count=len(sample),passedGeometry=sum(r['geometric']for r in sample),
             selected=sum(r['selected']for r in sample),incorrect=sum(r['failed']for r in sample))
     write(dest,dict(calibration=True,stats=stats,samples=rows,code=digest(SOURCE/'sa_global.py'),
-        gates=digest(SOURCE/'sa_separation.py')))
+        gates=digest(SOURCE/'sa_separation.py'),objects=digest(SOURCE/'sa_landmarks.py'),twins=digest(SOURCE/'sa_twins.py')))
     print(stats,flush=True)
 if __name__=='__main__':verify(sys.argv[1])

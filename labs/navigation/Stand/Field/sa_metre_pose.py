@@ -10,6 +10,7 @@ from Field.sa_global import Global,search
 from Field.sa_focus import plane,unique,order_set,LAT,MID,FINE,spaced,ring,grid
 from Field.sa_separation import clear_body,confirm,volumes
 from Field.sa_twins import twins,challenge
+from Field.sa_landmarks import verify as objects
 
 def channels(x):
     dark,mid,bright=np.percentile(x,[10.,50.,90.])
@@ -31,7 +32,7 @@ def prepare(bank,sw,limit=2):
 
 def ranking(scene,sw,proposals,src):
     leaders=[p[:72]for p in proposals.values()]
-    pool=np.vstack([q[:360]for q in proposals.values()]+[src['iter3'][:82,:6]])
+    pool=np.vstack([q[:360]for q in proposals.values()]+([src['iter3'][:82,:6]]if 'iter3'in src else []))
     pool=plane(scene,unique(pool,815))
     q,e,_=order_set(scene,sw,pool,144,LAT,2)
     leaders+= [q[:58],q[np.argsort(-e[:,3])[:35]],q[np.argsort(-e[:,5])[:24]]]
@@ -69,6 +70,7 @@ class AllWeather(Global):
         print('whole atlas',self.deviceBytes,self.init,flush=True)
     def evidence(self,sw,out):
         if out.get('hold')and clear_body(out):confirm(self.scene,sw,out)
+        if not out['accept']:objects(self.scene,sw,out)
         if out.get('accept'):challenge(self.scene,sw,out)
     def supplement(self,sw):return prepare(self,sw)
     def rank(self,sw,data,src):return ranking(self.scene,sw,data,src)
