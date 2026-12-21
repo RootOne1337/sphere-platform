@@ -1,0 +1,61 @@
+{
+  "tag": "night-three",
+  "source": "delivery-midnight",
+  "start": 164.0,
+  "planned": 147.9788,
+  "reason": "lost camera",
+  "seated": true,
+  "metres": 51.1493,
+  "end": 93.8914,
+  "furthest": 51.3518,
+  "crossTrack": {
+    "min": 0.0003,
+    "p50": 0.051,
+    "p90": 0.532,
+    "p95": 0.6377,
+    "p99": 0.784,
+    "max": 0.8174
+  },
+  "hour": 23,
+  "weather": 8,
+  "visual": {
+    "valid": 134,
+    "samples": 139,
+    "error": {
+      "min": 0.002,
+      "p50": 0.0383,
+      "p90": 0.2989,
+      "p95": 0.3835,
+      "p99": 0.5988,
+      "max": 0.6559
+    },
+    "heading": {
+      "min": 0.0,
+      "p50": 0.0914,
+      "p90": 2.0364,
+      "p95": 3.2595,
+      "p99": 6.0494,
+      "max": 6.7348
+    },
+    "longestMiss": 5,
+    "gaps": {
+      "min": 0.0168,
+      "p50": 0.0833,
+      "p90": 0.1168,
+      "p95": 0.1327,
+      "p99": 0.1489,
+      "max": 0.1502
+    },
+    "processing": {
+      "min": 0.0229,
+      "p50": 0.0398,
+      "p90": 0.0875,
+      "p95": 0.0952,
+      "p99": 0.1169,
+      "max": 0.1288
+    }
+  },
+  "strips": 12,
+  "recoveries": 0,
+  "scope": "Known parking site, timed keys and camera only. No global localization, mounting or dismounting credit."
+}

@@ -130,6 +130,11 @@ class Rider:
         if available and self.strips.dark(periphery[0]):
             used=True
             best=surface()
+        if (best is None and periphery is not None and hasattr(self.strips,'bend')
+            and self.time is not None and 0.<dt<.32 and self.fail<3 and abs(self.delta)<2.35
+            and abs(turn)<.34 and self.strips.dark(periphery[0]) and time.perf_counter()-start<.077):
+            best=self.strips.bend(self.scene,periphery[0],prediction,h,periphery[1])
+            if best:peripheral=True
         if best is None:best=match(prediction,h,altitude=height)
         if best is None and periphery is not None and time.perf_counter()-start<.054:
             peripheral=not peripheral
@@ -183,6 +188,7 @@ class Rider:
         if measured is not None:self.last['terrainStep']=scale(measured[2]-p[2])
         if metric:self.last['pavementFlow']=metric
         if r and 'strip' in r:self.last.update(strip=r['strip'])
+        if r and 'bend'in r:self.last['bendMatch']=r['bend']
         return bool(best)
 
 def evaluate(rows,tr):

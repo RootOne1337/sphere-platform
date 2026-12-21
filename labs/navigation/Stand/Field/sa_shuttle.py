@@ -95,10 +95,14 @@ def replay_sample(tag,factory=Rider):
     print(tag,factory.__name__,out,flush=True)
     return rows,out
 
-def loop(tag,source,start,metres,hour=12,weather=1):
+def loop(tag,source,start,metres,hour=12,weather=1,*,motion=False,evidence=False):
     """Local closed-loop regression, with a known parking place. No global-search credit."""
-    from Field.sa_damped import Damp
-    from Field import sa_strip_ncc
+    if motion:
+        from Field import sa_turn_flow as sa_strip_ncc
+        from Field.sa_paced import Paced as Damp
+    else:
+        from Field.sa_damped import Damp
+        from Field import sa_strip_ncc
     if not all(re.fullmatch('[a-z0-9-]+',n)for n in (tag,source)):raise ValueError(tag)
     if (NATIVE/f'{tag}.json').exists():raise FileExistsError(tag)
     route,line=section(source,start,metres)
@@ -109,6 +113,7 @@ def loop(tag,source,start,metres,hour=12,weather=1):
         page.keyboard.press('F8',delay=78);page.wait_for_timeout(720);select_lens(page,1)
         cam=WideCamera(page,1);cam.get();page.keyboard.press('f',delay=122);page.wait_for_timeout(3400)
         cam.riding=True;cam.damping=Damp()
+        if motion:cam.strips=sa_strip_ncc
         origin=time.perf_counter()
         expected=np.array(line.p[0])+[0.,0.,1.5]
         facing=line.heading(0.,2.)
@@ -131,6 +136,16 @@ def loop(tag,source,start,metres,hour=12,weather=1):
         else:raise RuntimeError('No visual confirmation of park position')
         bike.strips=sa_strip_ncc
         rows=[];changes=[];first=bike.last
+        if evidence:
+            # One rolling window, serialized only after the control loop is over.
+            from collections import deque
+            ring=deque(maxlen=32)
+            update=cam.get
+            def measured():
+                stamp,im=update()
+                if bike.fail<5:ring.append((stamp-origin,cam.observed[0]))
+                return stamp,im
+            cam.get=measured
         reason=command(page,cam,bike,line,tag,rows,origin,changes,metres/3.5+22.)
         page.wait_for_timeout(525)
         data=dict(name=tag,source=source,start=start,path=line.p,hour=hour,weather=weather,keys=changes,
@@ -139,6 +154,9 @@ def loop(tag,source,start,metres,hour=12,weather=1):
             for key,value in sample.items():
                 if isinstance(value,np.generic):sample[key]=value.item()
         write(NATIVE/f'{tag}.json',data)
+    if evidence:
+        np.savez(NATIVE/f'{tag}-buffer.npz',times=np.array([t for t,im in ring]),
+            **{f'v{j}':cv2.imencode('.png',im,[cv2.IMWRITE_PNG_COMPRESSION,1])[1]for j,(t,im)in enumerate(ring)})
     s=np.asarray([u for u in data['skeleton']if u[0]>=0])
     a=s[:,2:4];progress=0.;cross=[]
     for pos in a:
