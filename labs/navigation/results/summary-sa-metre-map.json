@@ -1,0 +1,40 @@
+{
+  "stamp": "c66b04387bbb52330105f79c5f02f0ec1fbd1204fa8e28d98431443f28398118",
+  "descriptor": "29c078f14bf70cf5163ca63f20e676bea7c176d11c4ccb6cc51aa092753bdde6",
+  "origin": {
+    "revision": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+    "cameras": "37cc41b03f19e495a23b5b7ffb943f905229cedf77ca4e9a3368c97498a79cc5",
+    "count": 3678365,
+    "alt": [
+      0.23199999332427979,
+      0.18479999899864197,
+      0.13760000467300415,
+      0.09040000289678574,
+      0.04320000112056732,
+      -0.004000000189989805,
+      -0.05119999870657921,
+      -0.09839999675750732,
+      -0.14560000598430634,
+      -0.19280000030994415,
+      -0.23999999463558197,
+      -0.3310000002384186,
+      -0.453000009059906,
+      -0.574999988079071,
+      -0.6970000267028809,
+      -0.8190000057220459
+    ],
+    "width": 192,
+    "step": 1568,
+    "generation": {
+      "sa_instance.py": "757c5a51141538f02434e6c982138a6537ca97c538d633a83468cfeefda354bc",
+      "sa_resident.py": "267b8a8588fd91e114d36669e4f76ebb2a4dde69b8d553ec2764d7d5dd9e53d4",
+      "sa_metre.py": "2b10a9b75d540184eacdbaf32c19ca367378bcc7c8eb3f2c0f23a57dd92992cf"
+    }
+  },
+  "bytes": 5767676320,
+  "seconds": 1442.5807,
+  "chunks": 599,
+  "signals": 11299937280,
+  "processMiB": 3654,
+  "scope": "Search reference generated from original station geometry. No real phone captures, route or player state used in indexing."
+}
