@@ -1,0 +1,864 @@
+{
+  "centres": [
+    [
+      822.0,
+      767.0,
+      14.0
+    ],
+    [
+      -2930.0,
+      2375.0,
+      10.25
+    ],
+    [
+      -2889.0,
+      2394.0,
+      10.25
+    ],
+    [
+      -2931.60009765625,
+      1415.049560546875,
+      10.475000381469727
+    ],
+    [
+      -2853.798583984375,
+      2754.916748046875,
+      10.225000381469727
+    ],
+    [
+      215.73094177246094,
+      279.60009765625,
+      12.850000381469727
+    ],
+    [
+      422.997802734375,
+      1165.2197265625,
+      12.787847518920898
+    ],
+    [
+      1135.0780029296875,
+      1412.2066650390625,
+      14.765321731567383
+    ],
+    [
+      2093.60009765625,
+      -2394.489501953125,
+      22.600000381469727
+    ],
+    [
+      2642.75,
+      -2419.0,
+      22.725000381469727
+    ]
+  ],
+  "setup": 0.983,
+  "bytes": 4102108,
+  "source": "f900a247f084a530ce83428d1c4a95fdd67ad4ea164dbde76f3181f2ae5442a2",
+  "trace": "44f385e6bd2b7937fe6a8d7b0744cd492d231206c39d1786349c8ab4efa43f39",
+  "results": [
+    {
+      "id": "R00",
+      "sha256": "8f3ff5a657e445bc712fef5d57a73b701e6ac6b2f73416fc0915f8398a4b52c5",
+      "times": [
+        0.0,
+        0.872,
+        1.466,
+        2.304,
+        3.158,
+        4.069,
+        4.896
+      ],
+      "span": 4.896,
+      "sampleIds": [
+        0,
+        26,
+        44,
+        68,
+        94,
+        122,
+        146
+      ],
+      "readAndHash": 0.2832,
+      "decision": {
+        "group": 4,
+        "score": 0.2816,
+        "margin": 0.0142,
+        "rankSeconds": 0.0952,
+        "fix": null,
+        "reason": "weak-candidate",
+        "valid": 0,
+        "seconds": 0.0952
+      },
+      "observationAndCompute": 4.9912,
+      "removed": null,
+      "without": null
+    },
+    {
+      "id": "R01",
+      "sha256": "953558f92f7765caaa7d21489d0aaa342bb40e5e6f9c18c9425d5081502cdc16",
+      "times": [
+        0.0,
+        0.847,
+        1.699,
+        2.525,
+        3.102,
+        3.949,
+        4.825
+      ],
+      "span": 4.825,
+      "sampleIds": [
+        0,
+        26,
+        50,
+        69,
+        84,
+        110,
+        137
+      ],
+      "readAndHash": 0.1284,
+      "decision": {
+        "group": 9,
+        "score": 0.2407,
+        "margin": 0.001,
+        "rankSeconds": 0.1037,
+        "fix": null,
+        "reason": "weak-candidate",
+        "valid": 0,
+        "seconds": 0.1037
+      },
+      "observationAndCompute": 4.9287,
+      "removed": null,
+      "without": null
+    },
+    {
+      "id": "R02",
+      "sha256": "c7f35dfa596763139d5f77ee48b99b07f917e767498c77d3a0e6c5b8b7e1ffbc",
+      "times": [
+        0.0,
+        0.845,
+        1.695,
+        2.538,
+        3.079,
+        3.921,
+        4.779
+      ],
+      "span": 4.779,
+      "sampleIds": [
+        0,
+        26,
+        54,
+        80,
+        95,
+        120,
+        146
+      ],
+      "readAndHash": 0.1441,
+      "decision": {
+        "group": 0,
+        "score": 0.5249,
+        "margin": 0.097,
+        "rankSeconds": 0.0971,
+        "fix": null,
+        "reason": "insufficient-independent-views",
+        "valid": 7,
+        "seconds": 2.2558
+      },
+      "observationAndCompute": 7.0348,
+      "removed": null,
+      "without": null
+    },
+    {
+      "id": "R03",
+      "sha256": "ec867525517a7573c47b341ce895249eccf75a5cb77188bf01890716a0c40b8b",
+      "times": [
+        0.0,
+        0.863,
+        1.702,
+        2.01,
+        3.476,
+        4.045,
+        4.917
+      ],
+      "span": 4.917,
+      "sampleIds": [
+        0,
+        25,
+        51,
+        60,
+        63,
+        84,
+        113
+      ],
+      "readAndHash": 0.1397,
+      "decision": {
+        "group": 1,
+        "score": 0.7762,
+        "margin": 0.0728,
+        "rankSeconds": 0.1153,
+        "fix": null,
+        "reason": "insufficient-independent-views",
+        "valid": 7,
+        "seconds": 2.0244
+      },
+      "observationAndCompute": 6.9414,
+      "removed": null,
+      "without": null
+    },
+    {
+      "id": "R04",
+      "sha256": "94f89bba3a04922c774d387b42f12e52e90c009d4d241df359a52b0257ef2e4d",
+      "times": [
+        0.0,
+        0.838,
+        1.69,
+        2.294,
+        3.157,
+        4.0,
+        4.856
+      ],
+      "span": 4.856,
+      "sampleIds": [
+        0,
+        25,
+        50,
+        64,
+        91,
+        117,
+        142
+      ],
+      "readAndHash": 0.13,
+      "decision": {
+        "group": 6,
+        "score": 0.3596,
+        "margin": 0.0758,
+        "rankSeconds": 0.0969,
+        "fix": null,
+        "reason": "insufficient-independent-views",
+        "valid": 0,
+        "seconds": 1.205
+      },
+      "observationAndCompute": 6.061,
+      "removed": null,
+      "without": null
+    },
+    {
+      "id": "R05",
+      "sha256": "f424158d7fb47638f8e1c60cc6a23843c462a8849f5e1e42488ef54bf235c4a1",
+      "times": [
+        0.0,
+        0.856,
+        1.699,
+        2.258,
+        3.133,
+        4.018,
+        4.87
+      ],
+      "span": 4.87,
+      "sampleIds": [
+        0,
+        27,
+        51,
+        67,
+        93,
+        119,
+        144
+      ],
+      "readAndHash": 0.1693,
+      "decision": {
+        "group": 2,
+        "score": 0.3358,
+        "margin": 0.0481,
+        "rankSeconds": 0.1165,
+        "fix": null,
+        "reason": "weak-candidate",
+        "valid": 0,
+        "seconds": 0.1165
+      },
+      "observationAndCompute": 4.9865,
+      "removed": null,
+      "without": null
+    },
+    {
+      "id": "R06",
+      "sha256": "b0c1ebc2041def469fbc47311d803cfc08c574acd377a8aaca877d83da445a81",
+      "times": [
+        0.0,
+        0.885,
+        1.728,
+        2.278,
+        3.153,
+        4.035,
+        4.907
+      ],
+      "span": 4.907,
+      "sampleIds": [
+        0,
+        28,
+        53,
+        66,
+        92,
+        121,
+        149
+      ],
+      "readAndHash": 0.1415,
+      "decision": {
+        "group": 6,
+        "score": 0.3448,
+        "margin": 0.0416,
+        "rankSeconds": 0.1119,
+        "fix": null,
+        "reason": "weak-candidate",
+        "valid": 0,
+        "seconds": 0.1119
+      },
+      "observationAndCompute": 5.0189,
+      "removed": null,
+      "without": null
+    },
+    {
+      "id": "R07",
+      "sha256": "a0b1d8b46ce600d7b143e022970811255dda72130ea0bfb3ad821e8c957897ec",
+      "times": [
+        0.0,
+        0.857,
+        1.69,
+        2.546,
+        3.111,
+        4.041,
+        4.922
+      ],
+      "span": 4.922,
+      "sampleIds": [
+        0,
+        31,
+        57,
+        82,
+        99,
+        122,
+        143
+      ],
+      "readAndHash": 0.138,
+      "decision": {
+        "group": 1,
+        "score": 0.6302,
+        "margin": 0.1841,
+        "rankSeconds": 0.1103,
+        "fix": null,
+        "reason": "insufficient-independent-views",
+        "valid": 4,
+        "seconds": 2.017
+      },
+      "observationAndCompute": 6.939,
+      "removed": null,
+      "without": null
+    },
+    {
+      "id": "R08",
+      "sha256": "ab410da13ae71f6ae9d44b64b84ee5769e2de176735c01ff6d6add06550df455",
+      "times": [
+        0.0,
+        0.84,
+        1.708,
+        2.26,
+        3.137,
+        4.026,
+        4.86
+      ],
+      "span": 4.86,
+      "sampleIds": [
+        0,
+        23,
+        49,
+        65,
+        92,
+        116,
+        143
+      ],
+      "readAndHash": 0.1728,
+      "decision": {
+        "group": 5,
+        "score": 0.3332,
+        "margin": 0.0024,
+        "rankSeconds": 0.103,
+        "fix": null,
+        "reason": "weak-candidate",
+        "valid": 0,
+        "seconds": 0.103
+      },
+      "observationAndCompute": 4.963,
+      "removed": null,
+      "without": null
+    },
+    {
+      "id": "R09",
+      "sha256": "1ab97e8261575b31b1494ff7dd908998c300b673ed408f6e1e291aca5aa2d335",
+      "times": [
+        0.0,
+        0.675,
+        1.516,
+        2.429,
+        3.286,
+        4.02,
+        4.68
+      ],
+      "span": 4.68,
+      "sampleIds": [
+        0,
+        20,
+        46,
+        69,
+        93,
+        104,
+        111
+      ],
+      "readAndHash": 0.334,
+      "decision": {
+        "group": 3,
+        "score": 0.2755,
+        "margin": 0.0185,
+        "rankSeconds": 0.105,
+        "fix": null,
+        "reason": "weak-candidate",
+        "valid": 0,
+        "seconds": 0.105
+      },
+      "observationAndCompute": 4.785,
+      "removed": null,
+      "without": null
+    },
+    {
+      "id": "R10",
+      "sha256": "297d7ec14039e7c6dc5a3fa1c9295f66a602f8bc1b9e73be85957857b23d5ecd",
+      "times": [
+        0.0,
+        0.858,
+        1.742,
+        2.309,
+        3.154,
+        4.013,
+        4.899
+      ],
+      "span": 4.899,
+      "sampleIds": [
+        0,
+        29,
+        55,
+        71,
+        98,
+        124,
+        151
+      ],
+      "readAndHash": 0.2048,
+      "decision": {
+        "group": 3,
+        "score": 0.2705,
+        "margin": 0.0209,
+        "rankSeconds": 0.0972,
+        "fix": null,
+        "reason": "weak-candidate",
+        "valid": 0,
+        "seconds": 0.0972
+      },
+      "observationAndCompute": 4.9962,
+      "removed": null,
+      "without": null
+    },
+    {
+      "id": "R11",
+      "sha256": "1ad76c4b3a14a09ea03f939b4e3bf517320e3121dcb9198df94fcd43cb27b88f",
+      "times": [
+        0.0,
+        0.872,
+        1.737,
+        2.343,
+        3.196,
+        4.056,
+        4.904
+      ],
+      "span": 4.904,
+      "sampleIds": [
+        0,
+        23,
+        47,
+        60,
+        86,
+        111,
+        139
+      ],
+      "readAndHash": 0.1898,
+      "decision": {
+        "group": 1,
+        "score": 0.401,
+        "margin": 0.0225,
+        "rankSeconds": 0.1136,
+        "fix": null,
+        "reason": "weak-candidate",
+        "valid": 0,
+        "seconds": 0.1136
+      },
+      "observationAndCompute": 5.0176,
+      "removed": null,
+      "without": null
+    },
+    {
+      "id": "R12",
+      "sha256": "f5d374665bda2150fb69f512c3377f3f478c6abc19471b96935fedc19c7ad945",
+      "times": [
+        0.0,
+        0.845,
+        1.718,
+        2.316,
+        3.161,
+        4.024,
+        4.931
+      ],
+      "span": 4.931,
+      "sampleIds": [
+        0,
+        29,
+        55,
+        73,
+        101,
+        125,
+        152
+      ],
+      "readAndHash": 0.2087,
+      "decision": {
+        "group": 1,
+        "score": 0.3726,
+        "margin": 0.0246,
+        "rankSeconds": 0.1078,
+        "fix": null,
+        "reason": "weak-candidate",
+        "valid": 0,
+        "seconds": 0.1078
+      },
+      "observationAndCompute": 5.0388,
+      "removed": null,
+      "without": null
+    },
+    {
+      "id": "R13",
+      "sha256": "96afbd03ac7bfbe49d4c22970c7cbb2d2d061550162e67aa9d6fa020a94cbc68",
+      "times": [
+        0.0,
+        0.842,
+        1.717,
+        2.28,
+        3.133,
+        4.024,
+        4.89
+      ],
+      "span": 4.89,
+      "sampleIds": [
+        0,
+        23,
+        48,
+        67,
+        94,
+        118,
+        142
+      ],
+      "readAndHash": 0.2767,
+      "decision": {
+        "group": 7,
+        "score": 0.2952,
+        "margin": 0.011,
+        "rankSeconds": 0.102,
+        "fix": null,
+        "reason": "weak-candidate",
+        "valid": 0,
+        "seconds": 0.102
+      },
+      "observationAndCompute": 4.992,
+      "removed": null,
+      "without": null
+    },
+    {
+      "id": "R14",
+      "sha256": "d40ad79991813a380b604311100ba520db3e01b84613e8a341fdcc3797a1de26",
+      "times": [
+        0.0,
+        0.653,
+        1.521,
+        2.365,
+        3.253,
+        4.13,
+        4.732
+      ],
+      "span": 4.732,
+      "sampleIds": [
+        0,
+        15,
+        46,
+        72,
+        98,
+        125,
+        142
+      ],
+      "readAndHash": 0.1487,
+      "decision": {
+        "group": 7,
+        "score": 0.303,
+        "margin": 0.0294,
+        "rankSeconds": 0.11,
+        "fix": null,
+        "reason": "weak-candidate",
+        "valid": 0,
+        "seconds": 0.11
+      },
+      "observationAndCompute": 4.842,
+      "removed": null,
+      "without": null
+    },
+    {
+      "id": "R15",
+      "sha256": "aee0a95718ce30e209fda4b45b2ba263c1474eb32d82f0b8e8201beaf4f2e5e9",
+      "times": [
+        0.0,
+        0.882,
+        1.748,
+        2.329,
+        3.171,
+        4.01,
+        4.869
+      ],
+      "span": 4.869,
+      "sampleIds": [
+        0,
+        25,
+        50,
+        65,
+        92,
+        118,
+        145
+      ],
+      "readAndHash": 0.181,
+      "decision": {
+        "group": 1,
+        "score": 0.3384,
+        "margin": 0.0219,
+        "rankSeconds": 0.1052,
+        "fix": null,
+        "reason": "weak-candidate",
+        "valid": 0,
+        "seconds": 0.1052
+      },
+      "observationAndCompute": 4.9742,
+      "removed": null,
+      "without": null
+    },
+    {
+      "id": "R16",
+      "sha256": "6041237e864145bcc4938ccdfd31d679f2e9aee3149d2bd4abb788454fce384a",
+      "times": [
+        0.0,
+        0.91,
+        1.472,
+        2.344,
+        3.21,
+        4.091,
+        4.679
+      ],
+      "span": 4.679,
+      "sampleIds": [
+        0,
+        30,
+        48,
+        77,
+        104,
+        130,
+        146
+      ],
+      "readAndHash": 0.1741,
+      "decision": {
+        "group": 2,
+        "score": 0.3985,
+        "margin": 0.1086,
+        "rankSeconds": 0.1052,
+        "fix": {
+          "cameraXYZ": [
+            -2889.2687,
+            2393.751,
+            10.2313
+          ],
+          "frames": [
+            3,
+            4,
+            5
+          ],
+          "spanDeg": 66.688,
+          "diameter": 0.0273
+        },
+        "reason": "consistent",
+        "valid": 4,
+        "seconds": 2.3759
+      },
+      "observationAndCompute": 7.0549,
+      "removed": null,
+      "without": null
+    },
+    {
+      "id": "R17",
+      "sha256": "0670eff71df0565c5b57f08d40d433c5ba272d8bbbf2582bcf141c420c4f8e8d",
+      "times": [
+        0.0,
+        0.9,
+        1.462,
+        2.305,
+        3.16,
+        4.003,
+        4.847
+      ],
+      "span": 4.847,
+      "sampleIds": [
+        0,
+        25,
+        42,
+        70,
+        96,
+        121,
+        145
+      ],
+      "readAndHash": 0.1754,
+      "decision": {
+        "group": 2,
+        "score": 0.4554,
+        "margin": 0.1094,
+        "rankSeconds": 0.1176,
+        "fix": null,
+        "reason": "insufficient-independent-views",
+        "valid": 0,
+        "seconds": 2.3516
+      },
+      "observationAndCompute": 7.1986,
+      "removed": null,
+      "without": null
+    },
+    {
+      "id": "R18",
+      "sha256": "22b91517bd84e5c096f4d6fdecbadb5f1310eba61fbfdb994c0ec14c46adb6a4",
+      "times": [
+        0.0,
+        0.942,
+        1.53,
+        2.407,
+        3.272,
+        4.124,
+        4.675
+      ],
+      "span": 4.675,
+      "sampleIds": [
+        0,
+        30,
+        48,
+        79,
+        106,
+        126,
+        143
+      ],
+      "readAndHash": 0.3816,
+      "decision": {
+        "group": 2,
+        "score": 0.4282,
+        "margin": 0.0743,
+        "rankSeconds": 0.1037,
+        "fix": null,
+        "reason": "insufficient-independent-views",
+        "valid": 2,
+        "seconds": 2.2022
+      },
+      "observationAndCompute": 6.8772,
+      "removed": null,
+      "without": null
+    },
+    {
+      "id": "R19",
+      "sha256": "dd090f15769711016ff4306d70a75e960e2b143589db06a41e6cf27f36282912",
+      "times": [
+        0.0,
+        0.873,
+        1.694,
+        2.303,
+        3.173,
+        4.02,
+        4.875
+      ],
+      "span": 4.875,
+      "sampleIds": [
+        0,
+        29,
+        56,
+        74,
+        98,
+        126,
+        151
+      ],
+      "readAndHash": 0.163,
+      "decision": {
+        "group": 2,
+        "score": 0.4242,
+        "margin": 0.1096,
+        "rankSeconds": 0.1095,
+        "fix": {
+          "cameraXYZ": [
+            -2889.2717,
+            2393.7557,
+            10.2314
+          ],
+          "frames": [
+            4,
+            5,
+            6
+          ],
+          "spanDeg": 67.3739,
+          "diameter": 0.0297
+        },
+        "reason": "consistent",
+        "valid": 3,
+        "seconds": 2.4686
+      },
+      "observationAndCompute": 7.3436,
+      "removed": null,
+      "without": null
+    },
+    {
+      "id": "R20",
+      "sha256": "d09ca58b00e0b3e72b1145d04fcdb58e0ee2f6303b2473d700d421dfe88d6d9b",
+      "times": [
+        0.0,
+        0.884,
+        1.476,
+        2.372,
+        3.274,
+        3.874,
+        4.763
+      ],
+      "span": 4.763,
+      "sampleIds": [
+        0,
+        26,
+        44,
+        72,
+        99,
+        118,
+        144
+      ],
+      "readAndHash": 0.1738,
+      "decision": {
+        "group": 5,
+        "score": 0.2656,
+        "margin": 0.0035,
+        "rankSeconds": 0.1096,
+        "fix": null,
+        "reason": "weak-candidate",
+        "valid": 0,
+        "seconds": 0.1096
+      },
+      "observationAndCompute": 4.8726,
+      "removed": null,
+      "without": null
+    }
+  ],
+  "evidence": "Archive consistency only. No known server XYZ or command output. R02, R03 and R16 supplied the rounded first three references. Other seven are lab fixtures. Reported time combines recorded span and warm computation, excluding archive I/O, hash check and setup."
+}
