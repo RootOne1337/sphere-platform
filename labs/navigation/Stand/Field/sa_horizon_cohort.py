@@ -48,8 +48,17 @@ def capture(blocks):
 def grade(version):
     evaluate(version,method=search,bank_class=Horizon,warm=warm,config=source,prefix=PREFIX,external=digest(INFO))
 
+def calibrated(version,*,development=False):
+    from Field.sa_adaptive import Adaptive,WEIGHTS,get_weights
+    get_weights()
+    evaluate(version,method=search,bank_class=Adaptive,warm=warm,config=earlier if development else source,
+            prefix='trial'if development else PREFIX,external=dict(overlay=digest(INFO),calibration=WEIGHTS))
+    get_weights()
+
 if __name__=='__main__':
     if sys.argv[1]=='design':design()
     elif sys.argv[1]=='capture':capture(list(map(int,sys.argv[2:]))or range(4))
     elif sys.argv[1]=='grade':grade(sys.argv[2])
+    elif sys.argv[1]=='development':calibrated(sys.argv[2],development=True)
+    elif sys.argv[1]=='blind':calibrated(sys.argv[2])
     else:raise ValueError('Unknown stage')

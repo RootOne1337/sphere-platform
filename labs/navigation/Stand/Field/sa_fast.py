@@ -69,7 +69,8 @@ def search(bank,sw,budget=5.56):
     scene=bank.scene;stage=trial.stage;left=trial.left
     # The compact descriptors and the broad map use separate queues. Join all workers
     # on success as well as failure, so an old query cannot leak into the next call.
-    with ThreadPoolExecutor(max_workers=2)as pool:
+    calibrated=getattr(bank,'calibrated',None)
+    with ThreadPoolExecutor(max_workers=3 if calibrated else 2)as pool:
         future=pool.submit(bank.material.search,sw)
         data,info=bank.supplement(sw)
         peaks=Future()
@@ -78,10 +79,22 @@ def search(bank,sw,budget=5.56):
             finally:
                 if not peaks.done():peaks.set_result(None)
         worker=pool.submit(broad)
+        fitted=pool.submit(calibrated,sw,trial.stop) if calibrated else None
         t=left()
         fast=bank.rank(sw,data,{})
         trial.detail.update(angular=info,denseRank=scale(t-left()))
         stage('metre',fast,6,.090)
+        if fitted and not trial.fix and left()>1.05:
+            from Field.sa_adaptive import mix,expand,local_details
+            groups,info=fitted.result()
+            trial.detail['calibration']=info
+            stage('camera signatures',mix(groups,5),5)
+            if not trial.fix and left()>1.35:
+                details=local_details(scene,sw,groups,data['skyline'])
+                stage('camera detail',details,6)
+                groups=[details,*groups]
+            if not trial.fix and left()>1.28:
+                stage('camera neighbours',expand(scene,sw,groups),7)
         if not trial.fix and 'skyline'in data and left()>1.35:
             from Field.sa_district_search import skyline
             places=data['skyline']

@@ -1,0 +1,170 @@
+{
+  "keys": [
+    "trial-a-01",
+    "trial-a-06",
+    "trial-a-21",
+    "trial-a-22",
+    "trial-b-05",
+    "trial-b-21",
+    "trial-c-15",
+    "trial-c-20",
+    "trial-d-06"
+  ],
+  "n": 3678365,
+  "test": [
+    {
+      "id": "trial-a-01",
+      "ranks": {
+        "network": [
+          0,
+          0
+        ],
+        "phase": [
+          0,
+          0
+        ],
+        "fusion": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "trial-a-06",
+      "ranks": {
+        "network": [
+          14,
+          14
+        ],
+        "phase": [
+          3,
+          3
+        ],
+        "fusion": [
+          9,
+          9
+        ]
+      }
+    },
+    {
+      "id": "trial-a-21",
+      "ranks": {
+        "network": [
+          375,
+          375
+        ],
+        "phase": [
+          386,
+          386
+        ],
+        "fusion": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "trial-a-22",
+      "ranks": {
+        "network": [
+          0,
+          0
+        ],
+        "phase": [
+          777,
+          777
+        ],
+        "fusion": [
+          30,
+          251
+        ]
+      }
+    },
+    {
+      "id": "trial-b-05",
+      "ranks": {
+        "network": [
+          1,
+          9
+        ],
+        "phase": [
+          2,
+          2
+        ],
+        "fusion": [
+          31,
+          163
+        ]
+      }
+    },
+    {
+      "id": "trial-b-21",
+      "ranks": {
+        "network": [
+          76,
+          76
+        ],
+        "phase": [
+          103,
+          103
+        ],
+        "fusion": [
+          347,
+          347
+        ]
+      }
+    },
+    {
+      "id": "trial-c-15",
+      "ranks": {
+        "network": [
+          1,
+          1
+        ],
+        "phase": [
+          1,
+          1
+        ],
+        "fusion": [
+          1,
+          4
+        ]
+      }
+    },
+    {
+      "id": "trial-c-20",
+      "ranks": {
+        "network": [
+          1,
+          1
+        ],
+        "phase": [
+          1,
+          1
+        ],
+        "fusion": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "trial-d-06",
+      "ranks": {
+        "network": [
+          1,
+          1
+        ],
+        "phase": [
+          1,
+          1
+        ],
+        "fusion": [
+          2,
+          2
+        ]
+      }
+    }
+  ],
+  "scope": "Previously missed development views. Ranks of the nearest full-map heading. Zero denotes absence from top 1300. Coordinates are used for diagnostics only."
+}

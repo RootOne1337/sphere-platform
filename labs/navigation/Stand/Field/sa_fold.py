@@ -63,6 +63,9 @@ class Fold:
         return np.ascontiguousarray((q[::2]+q[1::2])*.70710678,'f2')
     def evaluate(self,signature,mode='contrast',zone=0):
         q=self.template(signature,zone)
+        return self.correlate(q,mode)
+    def correlate(self,q,mode):
+        if q.dtype!=np.float16 or not q.flags.c_contiguous:raise ValueError('Packed template expected')
         if not np.isfinite(q).all()or q.shape!=(FN,HEIGHT):raise ValueError('Invalid measurement')
         with self.lock:
             data,norm=self.channels[mode]
