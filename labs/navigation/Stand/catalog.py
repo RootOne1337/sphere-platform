@@ -8,9 +8,16 @@ SKIP={'.git','.svn','__pycache__','.venv','node_modules','site-packages','vendor
 WORDS=[
  ('игр блэк блэкр блэк раш blackrush','game blackrussia black-russia client android'),
  ('скутер мопед моторол мотоцикл скут водител','scooter moped bike rider ride'),
+ ('езда езди ехал ехать поех проех заезд поездк проезд веден едет ехав','ride drive trip driving travel'),
  ('мост эстакад настил путепровод','bridge deck span crossing'),
+ ('подъём подъем спуск крутиз уклон склон горку ускорен замедлен','uphill downhill climb descent grade acceleration coast slope'),
+ ('обочин кювет краеш краю край края','verge shoulder roadside curb edge'),
+ ('калибров корректиров искаж дисторси оптик фокусн оптическ','calibration focal optics lens distortion'),
+ ('контур горизонт силуэт очертан','contour silhouette skyline horizon'),
+ ('отклон снос погреш смещ','deviation pose error shift drift displacement'),
+ ('слеп незнаком неизвестн покрыти','blind unseen holdout coverage'),
  ('полос ряд осев правосторон размет перестро','lane paint markings centreline carriageway'),
- ('припарков парков высад слез посад пересад обочин бордюр тротуар','sidewalk pavement mount parking transfer seat kerb dismount'),
+ ('припарков парков высад слез посад пересад бордюр тротуар','sidewalk pavement mount parking transfer seat kerb dismount'),
  ('рывк рывок кача качну дрыг дерг дёрг рулен руля раскач плав колеб','smooth steering oscillation comfort yaw damping jitter response'),
  ('андроид андройд эмулят клиент апк','android emulator mobile apk client'),
  ('шаг ходьб пеш пешеход','walk pedestrian foot sidewalk pavement'),
@@ -20,7 +27,8 @@ WORDS=[
  ('фасад крыш этаж дом здан постройк','roof building facade model'),
  ('дальност прорисов видим лод','lod distance rendering clipping'),
  ('показател замер измерен секунд задержк скорост времен','measurement speed latency time elapsed'),
- ('поворот обзор панорам кругов','ring sweep panorama heading yaw rotation'),
+ ('поворот разворот','turn steering corner yaw rotation'),
+ ('обзор панорам кругов окружен ракурс','ring sweep panorama heading azimuth view'),
  ('туман погод ноч темно','fog haze weather night dark'),
  ('больниц клиник','k03 clinic hospital'),('кремл','k01 kremlin'),('рынок рынк','k08 market'),
  ('маршрут пут дорог переход остановк движен ходьб пеш','walk itinerary route crossing path drive sidewalk'),
@@ -135,12 +143,17 @@ def refresh_local():
 def query(q,priority=None,phase=None,since=None,limit=12,*,notes=None):
  db=sqlite3.connect(DB.as_uri()+'?mode=ro',uri=True)
  try:
-  parts=[]
+  parts=[];preferred=set()
   for word in re.findall(r'[^\W_]+',q.lower(),re.UNICODE)[:12]:
    if word in ('на','мы','по','что','где','как','был','была','были','при','для','из','под','мне','найди','про','это','в','и','у','с','во','все','было','почему','когда','который','там','этом','какие','покажи','нас','наш','о','ли','со','после','до','не'):continue
-   terms=[word]
+   terms=[word];direct=word
    for ru,en in WORDS:
-    if any(word.startswith(p) for p in ru.split()):terms.extend(en.split()+ru.split());break
+    matches=[p for p in ru.split() if word.startswith(p)]
+    if matches:
+     terms.extend(en.split()+ru.split())
+     direct=max(matches,key=len)
+     break
+   if len(direct)>=4:preferred.add(direct)
    group='('+' OR '.join('"'+t+'"*' for t in sorted(set(terms)))+')'
    if group not in parts:parts.append(group)
   fields=[(k,v) for k,v in [('priority=?',priority),('phase=?',phase),('date>=?',since)] if v]
@@ -149,7 +162,15 @@ def query(q,priority=None,phase=None,since=None,limit=12,*,notes=None):
   if not parts:return db.execute('select * from docs d where true'+where+' order by date desc limit ?',values+[limit]).fetchall()
   if re.fullmatch('[a-fA-F0-9]{16}',q):return db.execute('select * from docs where id=?'+where.replace('d.',''),[q.lower()]+values).fetchall()
   def ranked(expr):
-   return db.execute('select d.* from words join docs d on words.rowid=d.rowid where words match ?'+where+" order by bm25(words,9,1,3)*(case when d.phase='decision' then 4 else 1 end), d.date desc, d.id limit ?",[expr]+values+[limit]).fetchall()
+   # Query expansion improves recall, but several near-synonyms in the body
+   # of a long record can eclipse the actual subject in another heading.
+   # Re-rank only the bounded shortlist, favouring the user's own stems.
+   rows=db.execute("select d.*,words.title,bm25(words,9,1,3)*(case when d.phase='decision' then 4 else 1 end) as relevance from words join docs d on words.rowid=d.rowid where words match ?"+where+" order by relevance, d.date desc, d.id limit ?",[expr]+values+[max(limit,48)]).fetchall()
+   def priority_score(row):
+    head=re.findall(r'[^\W_]+',row[-2].lower(),re.UNICODE)
+    hits=sum(any(w.startswith(t) for w in head) for t in preferred)
+    return row[-1]*(1.+.62*hits)
+   return [row[:-2]for row in sorted(rows,key=priority_score)[:limit]]
   data=ranked(' AND '.join(parts))
   if data:return data
   # Allow one missing term in a natural-language request, preserving exact
