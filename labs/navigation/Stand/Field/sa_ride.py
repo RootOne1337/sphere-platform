@@ -74,7 +74,10 @@ def command(page,cam,v,line,name,rows,origin,changes,limit_s):
                     last=free=time.perf_counter();progress=s;stopped=None
                     print('restored',log,flush=True)
                     continue
-                if v.fail>=2 and v.speed>3:keys.append('s')
+                if v.fail>=2:
+                    from Field.sa_recover import needs_brake
+                    if v.speed>3:keys.append('s')
+                    if needs_brake(v,line,s):keys.append('Space')
             else:
                 pos=v.eye-.16*bearing(v.yaw)
                 d,q,lateral=line.project(pos,near=s,back=2.,ahead=max(6.,v.speed*.45))

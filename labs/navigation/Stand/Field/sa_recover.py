@@ -38,16 +38,22 @@ def estimate(scene,frame,eye,last_yaw,hint,travel,*,budget=.92,line=None,s=0.,fu
                                 periphery=broad,shift=scale(xy(p,eye)),search=scale(time.perf_counter()-start))
     return best
 
+def needs_brake(v,line,s):
+    observed=abs(getattr(v,'slope',0.))
+    planned=abs(line.at(s+4.)[2]-line.at(s-3.)[2])/7.
+    return max(observed,planned)>.052
+
 def relock(page,cam,v,line,s,held,origin,changes,trace,archive):
     tick=time.perf_counter()
-    buttons(page,[],held,origin,changes)
+    parking=['Space']if needs_brake(v,line,s)or 'Space'in held else []
+    buttons(page,parking,held,origin,changes)
     if v.speed>2.3:
-        buttons(page,['s'],held,origin,changes)
+        buttons(page,['s',*parking],held,origin,changes)
         page.wait_for_timeout(int(limit(1000.*(v.speed-1.6)/28.,45,185)))
-        buttons(page,[],held,origin,changes)
+        buttons(page,parking,held,origin,changes)
     page.wait_for_timeout(480)
-    # Let the simulator roll to a stop on a slope. A slow, consistent motion can be
-    # tracked between images, but cannot itself authorise resumed throttle.
+    # Keep the parking brake held while estimating the pose. Even a visually
+    # plausible first frame cannot by itself authorise resumed throttle.
     for attempt in range(4):
         if time.perf_counter()-tick>4.6:break
         t,im=cam.get()
@@ -56,7 +62,7 @@ def relock(page,cam,v,line,s,held,origin,changes,trace,archive):
         travel=min(5.,v.delta+min(2.90,v.speed*.78)) if attempt!=1 else v.delta
         bias=limit(v.rot*.28,-.38,.38) if attempt!=1 and abs(v.yaw_step)<.41 else 0.
         hint=angle(v.yaw+limit(v.yaw_step+bias,-1.07,1.07))
-        rec=dict(t=scale(t-origin),travel=scale(travel),yaw=scale(hint),state='unmatched')
+        rec=dict(t=scale(t-origin),travel=scale(travel),yaw=scale(hint),state='unmatched',brake=bool(parking))
         trace.append(rec);archive.clear();archive.append(im)
         check=estimate(v.scene,im,v.eye,v.yaw,hint,travel,budget=1.07,line=line,s=s,full=getattr(cam,'observed',None),rest=attempt!=1)
         if not check:continue
@@ -96,4 +102,6 @@ def relock(page,cam,v,line,s,held,origin,changes,trace,archive):
         proof.update(seconds=scale(time.perf_counter()-tick),check=r['inliers'],along=scale(progress),
                      lateral=scale(lateral),interval=scale(u-t))
         rec.update(state='recovered')
+        proof['parking']=bool(parking)
+        buttons(page,[],held,origin,changes)
         archive.clear();return proof

@@ -35,6 +35,8 @@ class Rider:
         self.scene=scene;self.eye=np.array(eye,dtype=float);self.yaw=yaw
         self.pitch=TILT;self.speed=0.;self.rot=0.;self.prev=None;self.time=None
         self.prefer_wide=False
+        self.slope=0.
+        self.recent=[]
         self.fail=0;self.tries=0;self.last={};self.delta=0.;self.qtime=None;self.raw=None;self.yaw_step=0.
     def update(self,im,t,keys,periphery=None):
         start=time.perf_counter()
@@ -70,23 +72,39 @@ class Rider:
             v=np.asarray(r['shift'])
             if np.linalg.norm(v[:3])>1.2 or abs(v[2])>.25 or abs(v[3])>.128 or abs(v[4])>.045:return
             return e+v[:3],angle(h+v[3]),q+v[4],r
-        def match(e,h):
+        def match(e,h,*,altitude=None,insist=False):
             item=correct(e,h,TILT,256)
             if not item:return
             x,az,b,r=item
             if abs(b-TILT)>.022:return
-            if r['ratio']<.69 or r['residual']>.5 or self.fail or np.linalg.norm(x-p)>.28 or (abs(turn)>.052 and r['ratio']<.88):
+            if r['ratio']<.69 or r['residual']>.5 or insist or self.fail or np.linalg.norm(x-p)>.28 or (abs(turn)>.052 and r['ratio']<.88):
                 item=correct(x,az,b,320)
                 if not item:return
                 x,az,b,r=item
                 if r['inliers']<40 or r['ratio']<.60 or r['residual']>.7 or np.linalg.norm(r['shift'][:3])>.24:return
-            if abs(b-TILT)>.019 or np.linalg.norm(x-p)>.76+dt or abs(x[2]-p[2])>.20+dt*.50:return
+            if insist and (r['ratio']<.77 or r['residual']>.52 or r['inliers']<64 or r['sectors']<2):return
+            center=p if altitude is None else np.r_[p[:2],altitude]
+            if abs(b-TILT)>.019 or np.linalg.norm(x-center)>.76+dt or abs(x[2]-center[2])>.20+dt*.50:return
             return x,az,b,r
         wide=False
         best=match(p,h)
         if best is None and periphery is not None and time.perf_counter()-start<.054:
             peripheral=not peripheral
             best=match(p,h)
+        incline=False
+        if best is None and dt<.30 and abs(self.slope)>.08 and time.perf_counter()-start<.066:
+            # Infer vertical motion exclusively from recent visually accepted eye positions.
+            # Test a shorter uphill / longer downhill step before searching rotation peaks.
+            travel=self.delta*limit(1.-1.16*self.slope,.74,1.20)
+            seed=self.eye+bearing(self.yaw+turn*.5)*travel
+            seed[2]+=self.slope*travel
+            peripheral=False
+            best=match(seed,h,altitude=seed[2],insist=True)
+            if not best and self.fail and time.perf_counter()-start<.073:
+                direction=self.yaw+limit(self.rot*dt,-.49,.49)
+                offset=.60*angle(direction-h)
+                best=match(seed,angle(h+offset),altitude=seed[2],insist=True)
+            incline=bool(best)
         if best is None and self.fail and time.perf_counter()-start<.054:
             wide=True
             for az,strength in cylinder(self.scene,im,p,h,TILT,span=32)[:2]:
@@ -100,10 +118,20 @@ class Rider:
                 dv=float((x-p)@bearing(self.yaw+.5*err))/dt
                 self.speed=limit(self.speed+.33*limit(dv,-4.,4.),-2.,18.)
                 self.rot=limit(.50*self.rot+.5*err/dt,-2.1,2.1)
+            self.recent=[(when,u)for when,u in self.recent if t-when<=.85]
+            run=[]
+            for when,u in self.recent:
+                segment=x-u
+                base=segment@bearing(az)
+                if base>1.3 and abs(segment[2])<base*.35:
+                    run.append(segment[2]/base)
+            if len(run)>=2:self.slope=limit(float(np.median(run)),-.245,.245)
+            elif not run and len(self.recent)<2:self.slope=0.
+            self.recent.append((t,x.copy()))
             self.eye=x;self.yaw=az;self.prev=g;self.pitch=b;self.time=t;self.delta=0.;self.fail=0;self.yaw_step=0.
         else:self.fail+=1;r=None
         self.last=dict(t=scale(t),accepted=bool(best),eye=[*map(scale,self.eye)],yaw=scale(self.yaw),
-            pitch=scale(self.pitch),speed=scale(self.speed),turn=scale(self.rot),fail=self.fail,wide=wide,periphery=peripheral,flow=scale(movement),
+            pitch=scale(self.pitch),speed=scale(self.speed),turn=scale(self.rot),fail=self.fail,wide=wide,incline=incline,slope=scale(self.slope),periphery=peripheral,flow=scale(movement),
             inliers=r['inliers']if r else 0,ratio=r['ratio']if r else 0,processing=scale(time.perf_counter()-start))
         return bool(best)
 
