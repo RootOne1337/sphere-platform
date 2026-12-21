@@ -196,7 +196,9 @@ class StreamingManagerImpl @Inject constructor(
         // Canary retains the actual source size; never upscale 540p to 720p
         // before a slow emulator encoder. Default capture remains unchanged.
         val sourceDisplay = displayGeometry()
-        val captureConfig = VirtualDisplayManager.configForDisplay(sourceDisplay, gpuBridgeEnabled || planarInputEnabled)
+        val requested = VirtualDisplayManager.configForDisplay(sourceDisplay, gpuBridgeEnabled || planarInputEnabled)
+        val legacy = LegacyAvc.required()
+        val captureConfig = if (legacy) LegacyAvc.fit(requested) else requested
         inputGeometry = sourceDisplay?.let {
             CaptureInputGeometry(it.width, it.height,
                 captureConfig.width, captureConfig.height, it.rotation)
@@ -207,13 +209,21 @@ class StreamingManagerImpl @Inject constructor(
         encoderCaptureEpoch = packetEpoch
         val display = (context.getSystemService(Context.DISPLAY_SERVICE) as? android.hardware.display.DisplayManager)
             ?.getDisplay(android.view.Display.DEFAULT_DISPLAY)
-        val source = if (qualityProfilesEnabled) codecSource(captureConfig.width, captureConfig.height,
-            display?.refreshRate ?: 30f, planarInputEnabled) else null
+        val source = when {
+            !qualityProfilesEnabled -> null
+            legacy -> StreamQualityPolicy.Source(captureConfig.width, captureConfig.height,
+                display?.refreshRate ?: 30f, LegacyAvc.FPS, LegacyAvc.MAX)
+            else -> codecSource(captureConfig.width, captureConfig.height, display?.refreshRate ?: 30f, planarInputEnabled)
+        }
         val plan = source?.let { StreamQualityPolicy.plan(qualitySettings, it) }
         qualitySource = source; qualityPlan = plan
         sourceRateGovernor = plan?.let(::DirectSourceRateGovernor)
         rateAdaptation = "source"
-        val encoderConfig = H264Encoder.EncoderConfig(width = captureConfig.width, height = captureConfig.height,
+        val encoderConfig = if (legacy) H264Encoder.EncoderConfig(
+            width = captureConfig.width, height = captureConfig.height, fps = LegacyAvc.FPS,
+            bitrateBps = plan?.initialBitrate ?: LegacyAvc.INITIAL,
+            maxBitrateBps = LegacyAvc.MAX, legacySoftware = true,
+        ) else H264Encoder.EncoderConfig(width = captureConfig.width, height = captureConfig.height,
             fps = source?.maximumFps ?: 30, bitrateBps = plan?.initialBitrate ?: 1_500_000,
             maxBitrateBps = source?.codecMaxBitrate ?: 4_000_000)
         frameThrottle.configure(plan?.maxFps ?: encoderConfig.fps, newCapture = true, precise = qualityProfilesEnabled)
@@ -226,8 +236,8 @@ class StreamingManagerImpl @Inject constructor(
             }
         }
         // FIX H3: Передаём фактический битрейт энкодера в ABR — без рассинхрона
-        val abr = AdaptiveBitrateController(enc, minBitrate = plan?.minBitrate ?: 500_000,
-            maxBitrate = plan?.maxBitrate ?: 4_000_000, initialBitrate = encoderConfig.bitrateBps)
+        val abr = AdaptiveBitrateController(enc, minBitrate = plan?.minBitrate ?: if (legacy) LegacyAvc.MIN else 500_000,
+            maxBitrate = plan?.maxBitrate ?: encoderConfig.maxBitrateBps, initialBitrate = encoderConfig.bitrateBps)
         adaptiveBitrate = abr
 
         // FIX AUDIT-1.4: Подписка на ошибку кодека для автоматического restart.

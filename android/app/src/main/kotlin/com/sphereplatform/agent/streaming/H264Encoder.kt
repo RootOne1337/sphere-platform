@@ -47,6 +47,7 @@ class H264Encoder(
         val bitrateBps: Int = 1_500_000,
         val iFrameIntervalSec: Int = 1,
         val maxBitrateBps: Int = maxOf(bitrateBps, 4_000_000),
+        val legacySoftware: Boolean = false,
     ) {
         // LOW-3: validate at construction time, not silently at encode time
         init {
@@ -131,10 +132,10 @@ class H264Encoder(
 
             // Cadence/bitrate can exceed level 3.1 even at 960×540. Advertise the
             // same ceiling to RTP and MediaCodec instead of sending an invalid SPS.
-            setInteger(
-                MediaFormat.KEY_PROFILE,
-                MediaCodecInfo.CodecProfileLevel.AVCProfileBaseline,
-            )
+            if (!config.legacySoftware) {
+                setInteger(MediaFormat.KEY_PROFILE, MediaCodecInfo.CodecProfileLevel.AVCProfileBaseline)
+                setInteger(MediaFormat.KEY_BITRATE_MODE, MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR)
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 setInteger(MediaFormat.KEY_LEVEL, config.avcLevel.androidLevel)
                 setInteger(MediaFormat.KEY_PRIORITY, 0) // Real-time priority
@@ -145,11 +146,6 @@ class H264Encoder(
                 setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
             }
 
-            // CBR — predictable bitrate for stable WS throughput
-            setInteger(
-                MediaFormat.KEY_BITRATE_MODE,
-                MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR,
-            )
             if (planar && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT601_NTSC)
                 setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
@@ -157,7 +153,7 @@ class H264Encoder(
             }
         }
 
-        val c = if (planar) MediaCodec.createByCodecName("OMX.google.h264.encoder")
+        val c = if (planar || config.legacySoftware) MediaCodec.createByCodecName(LegacyAvc.CODEC)
             else MediaCodec.createEncoderByType(mime)
         try {
             if (planar) {
