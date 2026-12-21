@@ -1,0 +1,251 @@
+'use strict';
+const $=q=>document.getElementById(q);
+const num=(v,d=0)=>Number(v).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const time=v=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0');
+const weather={day:'День',night:'Ночь',fog:'Туман','mobile-slot':'Профиль игры',mixed:'Пропуски кадров'};
+const tint={right:'#75e3bd',unknown:'#f6bf7d',wrong:'#fc817e'};
+const label={right:'Верно',unknown:'Отказ',wrong:'Ошибка'};
+function set(el,text){el.textContent=text;return el}
+function make(tag,parent,text){
+  const node=document.createElement(tag);parent.appendChild(node);
+  return text===undefined?node:set(node,text)
+}
+function facts(parent,rows){
+  parent.replaceChildren();
+  rows.forEach(([a,b])=>{const cell=make('div',parent);make('span',cell,a);make('b',cell,b)})
+}
+function segment(id,callback){
+  const group=$(id);
+  for (const b of group.querySelectorAll('button')){
+    if(!b.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed','false');
+    b.onclick=()=>{highlight(id,b.value);callback(b.value)}
+  }
+}
+function highlight(id,active){
+  for(const node of $(id).querySelectorAll('button'))node.setAttribute('aria-pressed',String(node.value===active))
+}
+const descriptions={
+  lanes:['Перестроение и два поворота','Скутер','Туман. Перед перекрёстком скутер переходит из крайней правой полосы во внутреннюю, замедляется и поворачивает налево. На следующем перекрёстке он уходит направо.'],
+  sight:['Пешком через квартал','Пешеход','Камера следует за идущим персонажем. Внизу видны опорные точки, результат последней сверки и её номер. Маршрут включает обратный путь.'],
+  drive:['Последний поворот','Скутер','Финал двухкилометрового заезда. Профиль высоты дороги помогает удерживать положение на подъёме. Вся траектория доступна ниже.'],
+  country:['Тропа в темноте','Пешеход','Проход по открытой местности у озера. Опора проверена по треугольникам модели. Часть пути на карте не имеет метки покрытия.'],
+  right:['По внешней полосе','Контроль','Проверка следования вдоль реальной разметки с известной позицией. Здесь важны ширина дороги и зазор до линий.'],
+  walk:['Шаг и контакт с землёй','Контроль','Воспроизведение с известной позицией. Длина шага зависит от пройденного расстояния. Положение стоп задаёт поверхность.'],
+  corner:['Работа руля в повороте','Контроль','Проверка движения с известной позицией. Две шины, наклон кузова и поворот руля рассчитываются отдельно.']
+};
+
+const clipRoot='../results/field/field-';
+function movie(k){
+  const v=report.clips.find(a=>a.label===k),[title,kind,desc]=descriptions[k],f=$('film');
+  f.pause();f.poster=clipRoot+k+'.jpg';f.src=clipRoot+k+'.webm';f.load();
+  $('openMovie').href=f.src;
+  set($('clipTitle'),title);set($('clipText'),desc);
+  set($('clipMeta'),kind+' · Full HD · 30 кадр/с · '+v.seconds+' с · '+num(v.bytes/1e6,1)+' МБ');
+  highlight('playlist',k);
+  if(report.tracks.some(a=>a.name===v.source))chooseRoute(v.source,v.start)
+}
+function playlist(){
+  set($('clipCount'),num(report.clips.length)+' видео');
+  for(const v of report.clips){
+    const button=make('button',$('playlist'));button.value=v.label;
+    const [title,kind]=descriptions[v.label];
+    const poster=make('img',button);poster.alt='';poster.src=clipRoot+v.label+'.jpg';poster.loading='lazy';
+    const caption=make('div',button);make('strong',caption,title);
+    make('small',caption,kind+' · '+weather[v.weather || ({lanes:'fog',country:'night'})[v.label]||'day']);
+    make('span',button,time(v.seconds)).className='mono'
+  }
+  segment('playlist',movie)
+}
+const m=report.missions;
+for(const [v,k]of [[num(m.distance/1000,2)+' км','Три новых прохода'],[num(m.stops)+' / '+m.stops,'Посещено точек'],[num(m.matched),'Сверок по изображению'],[num(m.ready.min,2)+'–'+num(m.ready.max,2)+' с','От кадров до плана']]){
+  const el=make('div',$('walking'));make('b',el,v);make('span',el,k)
+}
+for(const [title,body]of [
+  ['Крайняя правая полоса','На '+num(report.lanes.visible)+' м ровного движения обе границы видны под всем корпусом скутера. Выездов за линии в тумане не обнаружено. Минимальный зазор составил '+num(report.lanes.body.min,2)+' м.'],
+  ['Где осталась неопределённость','На '+num(report.lanes.unknown,1)+' м не хватило разметки. Ещё '+num(report.lanes.transition,1)+' м заняли перестроения и '+num(report.lanes.approach,1)+' м — подход к перекрёсткам по внутренней полосе. Одной дорожной оси для проверки полос недостаточно.']
+]){
+  const el=make('div',$('laneStory'));make('b',el,title);make('p',el,body)
+}
+const rawRoads=Uint8Array.from(atob(report.roads),x=>x.charCodeAt(0));
+const roads=new Int16Array(rawRoads.buffer);
+function setup(canvas){
+  const w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(2,window.devicePixelRatio||1);
+  canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+  const c=canvas.getContext('2d');c.scale(ratio,ratio);
+  c.fillStyle='#0e181f';c.fillRect(0,0,w,h);
+  c.beginPath();for(let x=0;x<w;x+=37){c.moveTo(x,0);c.lineTo(x,h)}
+  for(let y=0;y<h;y+=37){c.moveTo(0,y);c.lineTo(w,y)}
+  c.lineWidth=.65;c.strokeStyle='#1b2a33';c.stroke();return [c,w,h]
+}
+function viewport(w,h,pts,gutter=45){
+  const xs=pts.map(a=>a[0]),ys=pts.map(a=>a[1]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const k=Math.max(.001,Math.min((w-2*gutter)/Math.max(x1-x0,5),(h-2*gutter)/Math.max(y1-y0,5)));
+  return {x:v=>w*.5+(v-(x0+x1)*.5)*k,y:v=>h*.5-(v-(y0+y1)*.5)*k,k}
+}
+function network(c,w,h,v,global=false){
+  c.beginPath();
+  for(let i=0;i<roads.length;i+=4){
+    const x=v.x(roads[i]),y=v.y(roads[i+1]);
+    if(x<-100||x>w+100||y<-100||y>h+100)continue;
+    c.moveTo(x,y);c.lineTo(v.x(roads[i+2]),v.y(roads[i+3]));
+  }
+  c.lineCap='round';c.lineJoin='round';c.strokeStyle=global?'#314754':'#1f303a';c.lineWidth=global?1.2:Math.min(14,Math.max(3,8.5*v.k));c.stroke();
+  if(!global){c.lineWidth=1;c.strokeStyle='#354954';c.stroke()}
+}
+function spot(c,x,y,r,fill,border='#0b1318',thick=2){
+  c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=fill;c.fill();
+  if(thick){c.lineWidth=thick;c.strokeStyle=border;c.stroke()}
+}
+let route,run=false,clock=0,baseFrame,routeCanvas,view;
+function baseMap(){
+  const target=$('route'),[c,w,h]=setup(target);
+  const coords=route.path.map(p=>[p[1]/10,p[2]/10]);view=viewport(w,h,coords,w<490?42:60);
+  network(c,w,h,view);
+  c.beginPath();coords.forEach((p,i)=>c[i?'lineTo':'moveTo'](view.x(p[0]),view.y(p[1])));
+  c.strokeStyle='#070e14';c.lineWidth=7;c.stroke();c.strokeStyle='#668391';c.lineWidth=3.5;c.stroke();
+  const bar=[5,10,20,50,100,200,500].filter(d=>d*view.k<95).pop()||5;
+  c.strokeStyle='#78909f';c.lineWidth=2;c.beginPath();c.moveTo(18,h-20);c.lineTo(18+bar*view.k,h-20);c.stroke();
+  c.fillStyle='#a9bdc7';c.font='12px Segoe UI';c.fillText(bar+' м',18,h-28);
+  routeCanvas=document.createElement('canvas');routeCanvas.width=target.width;routeCanvas.height=target.height;
+  routeCanvas.getContext('2d').drawImage(target,0,0);paintRoute()
+}
+function paintRoute(){
+  const canvas=$('route'),c=canvas.getContext('2d'),a=route.path,len=a.length;
+  const i=Math.round(Number($('slider').value)),p=a[i];
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  c.drawImage(routeCanvas,0,0,w,h);
+  const px=i=>view.x(a[i][1]/10),py=i=>view.y(a[i][2]/10);
+  const accent=route.kind==='walk'?tint.right:tint.unknown;
+  c.beginPath();for(let j=0;j<=i;j++)c[j?'lineTo':'moveTo'](px(j),py(j));
+  c.strokeStyle=accent;c.lineWidth=3.6;c.stroke();
+  const here=route.stops.filter(s=>s<=i).length-1;
+  route.stops.forEach((s,j)=>{
+    let x=px(s),y=py(s);const last=j===route.stops.length-1,done=s<=i;
+    const overlap=last&&Math.hypot(x-px(0),y-py(0))<22;
+    if(overlap)x+=23;
+    spot(c,x,y,10.5,done?accent:'#223844',done?'#10232b':'#b0c5d3',1.5);
+    c.font='600 11px Segoe UI';c.fillStyle=done?'#0c161b':'#edf4f6';c.textAlign='center';c.fillText(String(j+1),x,y+3.8);
+    const el=$('stops').children[j];el.className=j===here?'here':done?'passed':'';
+  });
+  const x=px(i),y=py(i);
+  spot(c,x,y,20,accent+'25',accent+'9a',1);
+  c.save();c.translate(x,y);c.rotate(-p[5]*Math.PI/180);
+  c.beginPath();c.moveTo(13,0);c.lineTo(-8,-8);c.lineTo(-5,0);c.lineTo(-8,8);c.closePath();
+  c.fillStyle='#fff';c.fill();c.strokeStyle='#08141d';c.lineWidth=1.6;c.stroke();c.restore();
+  set($('elapsed'),time(p[0]/10));set($('runtime'),time(a[len-1][0]/10));
+  const bike=route.kind==='ride';
+  for(const [j,text]of [num(p[3]/10,1)+' м',num(p[4]*(bike?.036:.01),1)+(bike?' км/ч':' м/с'),p[7]?num(p[6]/10,1)+' см':'Пропуск',num(p[8])+' / '+num(route.images)].entries())set($('readout').children[j].lastChild,text)
+}
+for(const s of ['Пройдено','Скорость','Ошибка позиции','Сверка']){
+  const e=make('div',$('readout'));make('span',e,s);make('b',e)
+}
+function pause(){run=false;cancelAnimationFrame(baseFrame);set($('run'),'▶');$('run').setAttribute('aria-label','Воспроизвести траекторию')}
+function chooseRoute(name,at=0){
+  pause();route=report.tracks.find(r=>r.name===name);
+  highlight('kind',route.kind);
+  $('track').replaceChildren();report.tracks.filter(r=>r.kind===route.kind).forEach(r=>$('track').add(new Option(r.title,r.name)));
+  $('track').value=name;
+  set($('sceneType'),weather[route.preset]+' · '+(route.kind==='walk'?'Пешком':'Скутер')+' · '+route.rate+' Гц');
+  set($('finish'),route.status==='arrived'?'Финиш':'Остановка');
+  $('range').innerHTML=num(route.metres,1)+' <em>м</em>';
+  const items=[['Точки маршрута',route.stops.length+' / '+route.stops.length],['Старт с обзором',num(route.first,2)+' с']];
+  if(route.plan)items.push(['Построение пути',num(route.plan,2)+' с']);
+  items.push(['Сверки',num(route.matched)+' / '+num(route.images)],['Ошибка на 95% шагов','до '+num(route.p95*100,1)+' см'],['Отклонение от целей','до '+num(route.worstStop*100,1)+' см']);
+  facts($('routeFacts'),items);
+  $('stops').replaceChildren();route.stops.forEach((s,i)=>{
+    const b=make('button',$('stops'),String(i+1));b.title='Точка '+(i+1)+' · '+time(route.path[s][0]/10);
+    b.onclick=()=>{pause();$('slider').value=s;paintRoute()}
+  });
+  set($('limitations'),route.plan?'Путь построен после получения позиции по кадрам. Указана ошибка внутри симулятора.':'Готовый маршрут, старт по панораме и дальнейшая коррекция по камере. Погрешность измерена внутри симулятора.');
+  $('slider').max=route.path.length-1;$('slider').value=Math.max(0,route.path.findIndex(p=>p[0]>=at*10));baseMap()
+}
+$('track').onchange=e=>chooseRoute(e.target.value);
+segment('kind',k=>chooseRoute(report.tracks.find(r=>r.kind===k).name));
+$('slider').oninput=()=>{pause();paintRoute()};
+$('run').onclick=()=>{
+  if(run){pause();return}
+  if($('slider').value===$('slider').max)$('slider').value=0;
+  let t=route.path[Number($('slider').value)][0]/10;
+  clock=performance.now();run=true;set($('run'),'Ⅱ');$('run').setAttribute('aria-label','Пауза');
+  function tick(now){
+    if(!run)return;
+    t+=Math.min(.2,(now-clock)/1000)*Number($('rate').value);clock=now;
+    let i=Number($('slider').value);
+    while(i+1<route.path.length&&route.path[i+1][0]<=t*10)i++;
+    $('slider').value=i;paintRoute();
+    if(i===route.path.length-1){pause();return}
+    baseFrame=requestAnimationFrame(tick)
+  }
+  baseFrame=requestAnimationFrame(tick)
+};
+
+let subset=[],mapPoints=[],lighting='all';
+function quantile(values,f){
+  const v=values.slice().sort((a,b)=>a-b),k=(v.length-1)*f;
+  return v[Math.floor(k)]+(k%1)*(v[Math.ceil(k)]-v[Math.floor(k)])
+}
+for(const [i,d]of report.sets.entries()){
+  const condition=d.tag==='survey'?'18 мест × 4 профиля':d.tag==='unseen'?(d.version==='G5'?'72 новых места':'Повтор 72 мест'):'Новая серия';
+  $('series').add(new Option(d.version+' · '+condition,i))
+}
+function coverage(){
+  const [c,w,h]=setup($('city')),v=viewport(w,h,[[-3080,-3030],[3030,3410]],w<480?32:43);
+  network(c,w,h,v,true);
+  const selected=$('case').value;
+  mapPoints=[];
+  for(const z of subset){
+    const same=subset.filter(p=>p.x===z.x&&p.y===z.y);
+    const phi=Math.PI*2*same.indexOf(z)/same.length;
+    const r=same.length>1?5:0,x=v.x(z.x)+r*Math.cos(phi),y=v.y(z.y)+r*Math.sin(phi);
+    mapPoints.push([x,y,z.id]);
+    spot(c,x,y,selected===z.id?6:same.length>1?3.5:4.7,tint[z.score],selected===z.id?'#fff':'#0a1119',1.5)
+  }
+  const hit=mapPoints.find(k=>k[2]===selected);
+  if(!hit)return;
+  const [x,y]=hit,el=subset.find(q=>q.id===selected);
+  spot(c,x,y,11,'transparent',tint[el.score],1.6);
+  const tx=x>w-86?x-76:x+16,ty=y<65?y+21:y-35;
+  c.fillStyle='#061117';c.fillRect(tx,ty,64,26);
+  c.fillStyle='#fff';c.font='600 13px Consolas, monospace';c.textAlign='center';c.fillText(selected,tx+32,ty+17);
+  const timing=el.seconds+el.render;
+  const desc=el.score==='unknown'?'Позиция не подтверждена.':('Ошибка '+num(el.error*100,2)+' см и '+num(el.yaw,2)+'°.');
+  set($('caseinfo'),weather[el.weather]+(el.kind?' · '+(el.kind==='ride'?'Дорога':'Пешком'):'')+' · '+num(el.seconds,2)+' с поиска, '+num(timing,2)+' с со съёмкой. '+desc)
+}
+$('case').onchange=coverage;
+$('city').onclick=e=>{
+  let d=30,found=null;
+  for(const [x,y,id]of mapPoints){
+    const diff=Math.hypot(e.offsetX-x,e.offsetY-y);
+    if(diff<d){d=diff;found=id}
+  }
+  if(found){$('case').value=found;coverage()}
+};
+function recount(){
+  const data=report.sets[Number($('series').value)];
+  subset=data.rows.filter(q=>lighting==='all'||q.weather===lighting);
+  const a=subset.filter(z=>z.score==='right'),b=subset.filter(z=>z.score==='unknown'),c=subset.filter(z=>z.score==='wrong');
+  const times=subset.map(z=>z.seconds);
+  $('score').innerHTML=a.length+' <em>из '+subset.length+' верно</em>';
+  set($('sample'),data.version+' · '+weather[lighting]||'Все профили');
+  if(lighting==='all')set($('sample'),data.version+' · Все условия');
+  $('strip').replaceChildren();
+  [a,b,c].forEach((list,i)=>{if(list.length){const el=make('div',$('strip'));el.style.flex=String(list.length);el.style.background=Object.values(tint)[i]}});
+  facts($('scores'),[['Отказы',b.length],['Ошибочные старты',c.length],['Верно за 10 с со съёмкой',a.filter(z=>z.seconds+z.render<=10).length+' / '+subset.length],
+    ['Медиана поиска',num(quantile(times,.5),2)+' с'],['95-й процентиль',num(quantile(times,.95),2)+' с']]);
+  $('case').replaceChildren();
+  for(const item of [...b,...c,...a])$('case').add(new Option(item.id+' · '+weather[item.weather]+' · '+label[item.score],item.id));
+  set($('experiment'),data.tag==='survey'?'Четыре условия в каждом из 18 ранее изученных мест. На карте точки одного места разведены для выбора.':data.tag==='unseen'&&data.version!=='G5'?'Повтор знакомых мест после разбора ошибок. Сравните с первым результатом G5.':'Места определены до съёмки и отложены для независимой проверки.');
+  coverage()
+}
+$('series').onchange=recount;
+segment('weather',v=>{lighting=v;recount()});
+function compare(i){
+  $('raw').src='../results/field/station-sensor-'+i+'.jpg';
+  $('scene').src='../results/field/station-reference-'+i+'.jpg'
+}
+segment('perspective',compare);
+$('compare').oninput=e=>{const n=Number(e.target.value);$('raw').style.clipPath='inset(0 '+(100-n)+'% 0 0)';$('slice').style.left=n+'%'};
+playlist();movie('lanes');chooseRoute(report.tracks[0].name);compare(0);recount();
+new ResizeObserver(()=>{baseMap();coverage()}).observe($('route'));
+new ResizeObserver(coverage).observe($('city'));

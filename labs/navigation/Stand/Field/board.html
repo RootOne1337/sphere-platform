@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark"><title>Навигация · Полевые испытания · Sphere</title>
+<style>/*STYLES*/</style>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="#top" aria-label="Sphere, наверх"><svg viewBox="0 0 42 42" width="36" height="36" fill="none" aria-hidden="true"><circle cx="21" cy="21" r="18" stroke="currentColor" stroke-width="2"/><path d="M29 10 24 24 10 30l6-14Z" fill="currentColor"/><circle cx="20" cy="20" r="3.3" fill="#0b1318"/></svg>SPHERE <i>/</i> NAV</a>
+<nav><a href="#clips">Заезды</a><a href="#tracks">Траектории</a><a href="#search">Покрытие</a><a href="#client">Запись игры</a><a href="#log">Журнал</a></nav>
+<a href="overview.html" class="legacy">Архив 0.4 ↗</a></div></header>
+<main id="top" class="wrap">
+<div class="intro"><div><div class="kicker"><i></i>Лаборатория навигации &nbsp; / &nbsp; 0.5.0</div><h1>Полевые испытания</h1></div>
+<p class="subtitle">20 декабря 2026<br>Локальный стенд · Физика 30 Гц</p></div>
+<section id="clips" class="viewer">
+  <div class="cinema">
+    <video id="film" controls muted playsinline preload="metadata" aria-label="Видеозапись воспроизведения маршрута на стенде"></video>
+    <div class="caption"><div><div id="clipMeta" class="kicker"></div><h2 id="clipTitle"></h2></div>
+    <a class="openFile" id="openMovie" href="#" target="_blank" rel="noopener">Открыть файл ↗</a></div>
+    <p id="clipText"></p>
+  </div>
+  <div class="playbox"><div class="line"><h2>Фрагменты</h2><span id="clipCount" class="mono"></span></div>
+  <div class="playlist" id="playlist"></div><p class="fine">Клипы воспроизведены по траекториям. Один кадр соответствует одному шагу физики. Реальная запись клиента показана ниже.</p></div>
+</section>
+<section id="tracks">
+<div class="sectionhead"><div><div class="kicker">01 &nbsp; / &nbsp; Движение</div><h2>От старта до цели</h2></div>
+<p>Три новых прохода начинаются с поиска по восьми кадрам. После него планировщик получает рассчитанную позицию и оставшиеся цели.</p></div>
+<div class="numbers" id="walking"></div>
+<div class="panel">
+  <div class="line title"><div class="seg" id="kind" aria-label="Тип маршрута"><button type="button" value="walk" aria-pressed="true">Пешком</button><button type="button" value="ride" aria-pressed="false">Скутер</button></div>
+  <label class="sr" for="track">Маршрут</label><select id="track"></select></div>
+  <div class="routegrid">
+    <div class="routeleft">
+      <div class="map"><canvas id="route" aria-label="Линия фактического движения, точки остановок и направление"></canvas><div class="north">↑ &nbsp; С</div><div class="chip" id="sceneType"></div></div>
+      <div class="timeline">
+        <button id="run" title="Воспроизвести траекторию" aria-label="Воспроизвести траекторию">▶</button>
+        <span id="elapsed" class="mono"></span>
+        <input aria-label="Время прохождения" id="slider" type="range" min="0" max="1000" step="1">
+        <span id="runtime" class="mono"></span>
+        <select id="rate" aria-label="Множитель времени"><option value="1">1×</option><option value="5">5×</option><option value="15" selected>15×</option><option value="45">45×</option></select>
+      </div>
+      <div id="readout" class="readout"></div>
+    </div>
+    <div class="detail">
+      <div class="line"><span class="kicker">Контроль пути</span><span class="tag success" id="finish"></span></div>
+      <div class="distance" id="range"></div>
+      <div id="routeFacts" class="facts"></div>
+      <div class="stops"><strong>Перейти к точке</strong><div id="stops"></div></div>
+      <p class="fine" id="limitations"></p>
+    </div>
+  </div>
+</div>
+<p class="note">На схеме показан путь с шагом около секунды и всеми остановками. Расчёты выполнены по полной телеметрии. Радиус детализации 960 м. Время подготовки карты, индекса и загрузки симулятора учитывается отдельно.</p>
+<div class="story" id="laneStory"></div>
+</section>
+<section id="search">
+<div class="sectionhead"><div><div class="kicker">02 &nbsp; / &nbsp; Панорамы</div><h2>Где поиск сработал</h2></div>
+<p>Для точного старта нужны обе ошибки в пределах допуска. До 0,5 м по положению и до 3° по направлению. Отказ запрещает движение.</p></div>
+<div class="panel">
+ <div class="line title"><select id="series" aria-label="Серия испытаний"></select>
+ <div class="seg" id="weather" aria-label="Условия"><button value="all" aria-pressed="true">Все</button><button value="day">День</button><button value="night">Ночь</button><button value="fog">Туман</button><button value="mobile-slot">Профиль игры</button></div></div>
+ <div class="routegrid">
+  <div class="coverage"><canvas id="city" aria-label="Испытанные места и сеть дорог"></canvas><div class="legend"><span>Верно</span><span>Отказ</span><span>Ошибка</span></div></div>
+  <div class="detail">
+    <div class="kicker" id="sample"></div>
+    <div class="distance" id="score"></div><div class="segment" id="strip"></div>
+    <div id="scores" class="facts"></div>
+    <div class="observation"><label class="sr" for="case">Положение на карте</label><select id="case"></select><p id="caseinfo"></p></div>
+    <p class="fine" id="experiment"></p>
+  </div>
+ </div>
+</div>
+<p class="note">Медиана и 95-й процентиль рассчитаны по всем попыткам поиска, включая отказы. Съёмка отмечена отдельно. В виртуальном мире камера меняет направление без физической задержки, а проверяющий использует ту же карту, что и симулятор.</p>
+</section>
+<section id="client">
+<div class="sectionhead"><div><div class="kicker">03 &nbsp; / &nbsp; Реальная запись</div><h2>Ночной вокзал</h2></div>
+<p>Перетащите границу между кадром из игры и видом, построенным с найденной позиции. Сравните башню, края дороги и окна.</p></div>
+<div class="viewer compare">
+ <div><div class="frames"><img id="scene" alt="Вид из найденной позиции"><img id="raw" alt="Сенсорный кадр из игровой записи"><span id="slice"></span><b>КЛИЕНТ</b><b>КАРТА</b>
+ <input id="compare" type="range" min="0" max="100" value="54" aria-label="Доля кадра из реальной записи"></div>
+ <div class="line under"><div class="seg" id="perspective"><button value="0" aria-pressed="true">Улица</button><button value="3">Вход</button></div><span class="mono">R02 · 640 × 360</span></div>
+ </div>
+ <div class="playbox"><div class="kicker">Проверка совпадения</div>
+ <h2>Плитка дала направление</h2><p>18 совпадений помогли оценить высоту камеры и поворот. Среди 2 360 возможных положений нужное место сначала было четвёртым. Сравнение вида выше горизонта подняло его на первое место.</p>
+ <div class="facts"><div><span>Окно записи</span><b>9,77 с</b></div><div><span>Вычисления</span><b>5,97 с</b></div><div><span>От первого кадра</span><b>15,74 с</b></div></div>
+ <p class="fine">Два перекрывающихся фрагмента согласуются. Независимой координаты из игры нет. Время этой записи превышает цель 10 секунд.</p></div>
+</div>
+</section>
+<section id="log"><div class="sectionhead"><div><div class="kicker">04 &nbsp; / &nbsp; Результаты</div><h2>Журнал испытаний</h2></div><p>Файлы хранятся локально. Полные исходные записи в отчёт не встроены.</p></div>
+<div class="resources">
+<a href="../records/NAV-20261220-001-field.md"><b>01 &nbsp; План и протокол</b><span>Контрольные опыты и ограничения ↗</span></a>
+<a href="../records/NAV-20261220-002-motion.md"><b>02 &nbsp; Движение</b><span>Физика, потеря изображения и движение вслепую ↗</span></a>
+<a href="../records/NAV-20261220-003-vision.md"><b>03 &nbsp; Локализация</b><span>Разбор отказов, участков карты и записи у вокзала ↗</span></a>
+<a href="../results/summary-field.json"><b>Сводка и контрольные суммы</b><span>Маршруты и исходные видео · JSON ↗</span></a>
+</div></section>
+<footer><span>SPHERE &nbsp; / &nbsp; NAV &nbsp; · &nbsp; 0.5.0</span><a href="#top">Наверх ↑</a></footer>
+</main>
+<script>const report=/*SNAPSHOT*/;
+/*APP*/</script></body></html>
