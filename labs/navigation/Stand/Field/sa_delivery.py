@@ -64,6 +64,8 @@ def live_command(page,cam,bank,name,roads,nav,surface,vehicles,goals,video):
         origin[2]-=1.56
         if hasattr(roads,'solve'):
             path,line,meta=roads.solve(nav,surface,origin.tolist(),vehicles,goals)
+            from Field.sa_clearance import inspected
+            inspected(roads,line,meta)
         else:path,line,meta=dispatch(nav,surface,roads,origin.tolist(),vehicles,goals)
         if hasattr(bank,'scene'):
             if foot.scene is not bank.scene:raise ValueError('Different map references')
@@ -80,9 +82,15 @@ def live_command(page,cam,bank,name,roads,nav,surface,vehicles,goals,video):
 def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False):
     if network and not world:raise ValueError('Dynamic routing requires the global visual map')
     if not re.fullmatch('[a-z0-9-]+',name)or any((NATIVE/f'{name}{z}').exists()for z in ('.json','.webm','-reject.json')):raise ValueError(name)
-    if zone not in SETUPS:raise ValueError(zone)
-    stocks={k:pickup(k)for k in SETUPS}
-    positions=[d['vehicle']for d in stocks.values()]
+    if isinstance(zone,int)and network:
+        from Field.sa_kerbs import fixture,inputs
+        stocks={zone:fixture(zone)}
+        _,positions,configured=inputs(zone)
+        if not goals:goals=configured
+    elif zone in SETUPS:
+        stocks={k:pickup(k)for k in SETUPS}
+        positions=[d['vehicle']for d in stocks.values()]
+    else:raise ValueError(zone)
     setup=preset()[0]
     setup.update(scenario('delivery',stocks[zone],hour,weather,traffic_test=True)[0])
     # Dispose of all fixture paths and labels before the first image is captured.
@@ -111,6 +119,8 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('name')
     parser.add_argument('zone',choices=SETUPS,nargs='?')
+    parser.add_argument('--site',type=int)
+    parser.add_argument('--checkins',action='store_true')
     parser.add_argument('--go',nargs=3,action='append',type=float,metavar=('X','Y','Z'))
     parser.add_argument('--hour',type=int,default=12)
     parser.add_argument('--weather',type=int,default=1)
@@ -118,8 +128,15 @@ if __name__=='__main__':
     parser.add_argument('--video',action='store_true')
     parser.add_argument('--network',action='store_true')
     opt=parser.parse_args()
+    if opt.checkins:
+        if opt.site is None or opt.go:raise ValueError('Select a single registered command')
+        from Field.sa_multistop import command
+        opt.go=command(opt.site)
     if not re.fullmatch('[a-z0-9-]+',opt.name):raise ValueError('Invalid trial id')
-    if not opt.zone:score_mission(opt.name)
+    if opt.site is not None:
+        if opt.zone:raise ValueError('Select one fixture')
+        delivery(opt.name,opt.site,opt.go,opt.hour,opt.weather,opt.video,True,True)
+    elif not opt.zone:score_mission(opt.name)
     else:
         task=TASKS[opt.zone]
         delivery(opt.name,opt.zone,opt.go or [*task['via'],task['goal']],opt.hour,opt.weather,opt.video,opt.world or opt.network,opt.network)
