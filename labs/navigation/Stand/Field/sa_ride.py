@@ -41,6 +41,23 @@ def corner(line,s,speed):
     return sharp,near,limit(cap,3.3,7.7)
 
 def command(page,cam,v,line,name,rows,origin,changes,limit_s):
+    # A full collection visits the complete trajectory, observations, scene and
+    # driver bindings. Do it at rest and defer only generation two during the ride.
+    # Young-object collection and all normal refcount releases stay enabled.
+    import gc
+    thresholds=gc.get_threshold()
+    initial=gc.collect()
+    gc.set_threshold(*thresholds[:2],2**30)
+    stats=gc.get_stats()
+    try:
+        return _ride(page,cam,v,line,name,rows,origin,changes,limit_s)
+    finally:
+        gc.set_threshold(*thresholds)
+        if rows:
+            rows[0]['collectedAtRest']=initial
+            rows[0]['collectionCounts']=[b['collections']-a['collections']for a,b in zip(stats,gc.get_stats())]
+
+def _ride(page,cam,v,line,name,rows,origin,changes,limit_s):
     # The lane is measured in world coordinates. Visual pose drives all steering and speed changes.
     held=set();s=0.;last=time.perf_counter();progress=0.;driving=0;free=origin;stopped=None
     started=time.perf_counter();next_image=0.;count=0
@@ -165,7 +182,10 @@ def command(page,cam,v,line,name,rows,origin,changes,limit_s):
                 if s>=next_image:
                     cv2.imwrite(str(NATIVE/f'{name}-road-{count%4}.jpg'),im,[cv2.IMWRITE_JPEG_QUALITY,90])
                     count+=1;next_image=s+31.
+            send=time.perf_counter()
+            if send-t>.21 and ok:keys=[]
             buttons(page,keys,held,origin,changes)
+            row.update(sent=scale(send-origin),inputWait=scale(time.perf_counter()-send))
             if len(rows)%34==1 or not ok:
                 print('bike',scale(dt),row.get('s'),row.get('lateral'),round(math.degrees(v.yaw),2),round(v.speed,2),v.last['inliers'],''.join(keys),flush=True)
             page.wait_for_timeout(max(1,1000*(.071-(time.perf_counter()-step))))
