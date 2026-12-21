@@ -32,10 +32,13 @@ def cache_bank(points):
         path.with_suffix('.partial').replace(path)
     return path
 
-def samples():
-    bank=cache_bank(fixtures())
+def samples(points=None):
+    points=fixtures()if points is None else np.asarray(points,dtype=np.float32)
+    if points.ndim!=2 or points.shape[1]!=3 or not 1<=len(points)<=256 or not np.isfinite(points).all():
+        raise ValueError("A catalogue requires 1 to 256 finite XYZ points")
+    bank=cache_bank(points)
     with np.load(bank,allow_pickle=False)as data:
-        if not np.array_equal(data['points'],fixtures()):raise ValueError('Different area')
+        if not np.array_equal(data['points'],points):raise ValueError('Different area')
         return tuple(data[k]for k in ('group','eyes','pixels','depth'))
 
 def descriptors_for(p):
@@ -51,9 +54,9 @@ def descriptors_for(p):
     return fft.rfft(raw/(np.linalg.norm(raw,axis=(1,2),keepdims=True)+1.e-6),axis=2)
 
 class Cells:
-    def __init__(self):
+    def __init__(self,points=None):
         started=time.perf_counter()
-        group,eye,pix,dd=samples()
+        group,eye,pix,dd=samples(points)
         self.group=group;self.eyes=eye;self.places=int(group.max()+1)
         self.bank=np.stack([descriptors_for(a)for a in pix])
         self.size=self.bank.nbytes

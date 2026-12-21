@@ -127,6 +127,14 @@ def plan(nav,surface,graphs,goals,start):
     if any(xy(arc.at(s),point)>1.1 for point,s in zip(request,marks)):raise ValueError('Waypoint changed')
     return arc,marks,dict(time=scale(time.perf_counter()-tic),length=scale(arc.total),read=tiles.hits,new=tiles.loads,marks=marks,support=delay,detours=len(details['repairs']))
 
+def visual_bank(shortlist,optics,points=None):
+    if not shortlist:return World()
+    if optics==1:
+        from Field.sa_geometry import VerifiedCells
+        return VerifiedCells(points)
+    from Field.sa_places import Places,fixtures
+    return Places(fixtures()if points is None else np.asarray(points))
+
 def trip(name,location,limit=1200,shortlist=False,optics=0):
     if not re.fullmatch('[a-z0-9-]+',name):raise ValueError(name)
     if any((NATIVE/(name+q)).exists()for q in ('.json','-reject.json')):raise FileExistsError(name)
@@ -139,10 +147,7 @@ def trip(name,location,limit=1200,shortlist=False,optics=0):
     o.update(inputs)
     t=time.perf_counter()
     ground=Ground()
-    if shortlist:
-        from Field.sa_places import Places,fixtures
-        bank=Places(fixtures())
-    else:bank=World()
+    bank=visual_bank(shortlist,optics)
     obs=Observer()
     with walking_mesh()as nav,pavement(nav)as surface:
         # Prepare destination district geometry only. The visual search never gets the district.

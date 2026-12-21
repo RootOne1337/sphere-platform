@@ -241,7 +241,7 @@ def mixed(name,label,start,metres,video=False,world=False,hour=12,weather=1,opti
     route,line,meta=route_with_parking(label,start,metres)
     setup=preset()[0]
     setup.update(scenario('transfers',route,hour,weather,traffic_test=True)[0])
-    bank=World()if world else Places(np.vstack([fixtures(),route['start']]))
+    bank=visual_bank(not world,optics,np.vstack([fixtures(),route['start']]))
     obs=Observer()
     with run('range',overlay=setup,observe=obs,bone=True,materials=Ground())as page:
         page.keyboard.press('F8',delay=78);page.wait_for_timeout(720)
