@@ -1,0 +1,113 @@
+"""Invoke the physical lab using coordinate commands. Fixture construction is separate from route solving."""
+from Field.sa_transfers import *
+from Field.sa_dispatch import dispatch,road_index
+from Field.sa_corridor import ahead,select as select_region
+from concurrent.futures import ThreadPoolExecutor
+from Field.sa_wide import select_lens,WideCamera
+from Field.sa_axis import inspect as inspect_axis
+
+# An inventory and two fixed pickup districts, available to all trials irrespective of the selected fixture.
+STANDS=[[-1371.,2525.,8.75],[-2902.,2511.,8.625]]
+# The engine only needs initial player, bike and their orientations. The old dummy course
+# used to declare them is never passed as a controller input.
+SETUPS={'city':('outer-city',14.,176.),'west':('outer-long',18.,198.)}
+TASKS={
+    'city':dict(via=[[-1351.23,2555.90,8.5],[-1351.42,2604.92,8.5],[-1342.70,2649.85,8.5]],goal=[-1332.9,2707.95,8.70]),
+    'west':dict(via=[[-2903.04,2557.04,8.375],[-2900.77,2607.15,8.375],[-2898.59,2652.86,8.375]],goal=[-2863.34,2717.27,8.625]),
+}
+def pickup(name):
+    dummy,_,_=route_with_parking(*SETUPS[name])
+    return dummy
+
+def ordered(s,marks):
+    result=[];cursor=0
+    for goal in marks:
+        error=np.linalg.norm(s[cursor:,2:4]-goal[:2],axis=1)
+        if not len(error)or error.min()>2.1:break
+        j=int(np.argmin(error))
+        result.append(dict(point=goal,distance=scale(error[j]),second=scale(s[cursor+j,0])))
+        cursor+=j+1
+    return result
+
+def score_mission(name):
+    data=read(NATIVE/f'{name}.json')
+    result=grade_transfer(data)
+    steps=np.asarray([u for u in data['skeleton']if u[0]>=0.])
+    riding=steps[steps[:,11]>0.]
+    visits=ordered(riding,data['requested'][:-1])
+    first=next((k[0]for k in data['keys']if k[1]=='w'and k[2]),None)
+    result.update(visits=visits,requested=data['requested'],trace=digest(NATIVE/f'{name}.json'),
+        seed=data['seed'],commandToMove=scale(data['seed']['prepared']+first)if first is not None else None)
+    result['recoveries']=[q['recovered']for q in data['rows']if 'recovered'in q]
+    if data['video']:result['video']=film(NATIVE/f'{name}.webm')
+    if len(riding)>20 and 'dismount'in data:
+        result['audit']=inspect_axis(name,expected=result['trace'])
+        if result['audit']['centrePaint']['overlap']>0:result['arrived']=False
+    if len(visits)!=len(data['requested'])-1:result['arrived']=False
+    save('sa-'+name,result)
+    print('delivery',name,result['arrived'],data['reason'],len(visits),result['bike'].get('travel'),
+          result.get('departure',{}).get('finish'),result['commandToMove'],flush=True)
+    return result
+
+def live_command(page,cam,bank,name,roads,nav,surface,vehicles,goals,video):
+    cam.get();tick=time.perf_counter()
+    with ThreadPoolExecutor(max_workers=1)as loader:
+        def start_loader():
+            nonlocal pending
+            pending=loader.submit(ahead,roads,vehicles,goals)
+        pending=None
+        found=locate(bank,page,cam,name,after_capture=start_loader)
+        if not found:raise ValueError('Unconfirmed starting location')
+        foot,_,seed=found
+        origin=foot.pos.copy()
+        origin[2]-=1.56
+        path,line,meta=dispatch(nav,surface,roads,origin.tolist(),vehicles,goals)
+        foot.scene=select_region(pending,path)
+    meta.update(window=foot.scene.corridor)
+    seed['prepared']=scale(time.perf_counter()-tick)
+    print('chosen',meta['road'],meta['vehicleIndex'],meta['drop'],'ready',seed['prepared'],flush=True)
+    data,clock=traverse(page,cam,foot,line,path,name,video)
+    data.update(name=name,label=meta['road'],start=meta['start'],path=line.p,seed=seed,goal=path['end'],meta=meta,
+                video=video,requested=goals,inventory=vehicles)
+    return data,clock
+
+def delivery(name,zone,goals,hour,weather,video=False,world=False):
+    if not re.fullmatch('[a-z0-9-]+',name)or any((NATIVE/f'{name}{z}').exists()for z in ('.json','.webm','-reject.json')):raise ValueError(name)
+    if zone not in SETUPS:raise ValueError(zone)
+    stocks={k:pickup(k)for k in SETUPS}
+    positions=[d['vehicle']for d in stocks.values()]
+    setup=preset()[0]
+    setup.update(scenario('delivery',stocks[zone],hour,weather,traffic_test=True)[0])
+    # Dispose of all fixture paths and labels before the first image is captured.
+    del stocks
+    roads=road_index()
+    bank=visual_bank(not world,1,np.vstack([fixtures(),STANDS]))
+    obs=Observer()
+    with walking_mesh()as nav,pavement(nav)as surface,run('range',overlay=setup,observe=obs,bone=True,materials=Ground())as page:
+        page.keyboard.press('F8',delay=78);page.wait_for_timeout(720)
+        select_lens(page,1);cam=WideCamera(page,1)
+        data,clock=live_command(page,cam,bank,name,roads,nav,surface,positions,goals,video)
+        data.update(status=status(page),**obs.export(clock))
+        for sequence in (data['rows'],data['foot'],data['tail']):
+            for item in sequence:
+                for k,v in item.items():
+                    if isinstance(v,np.generic):item[k]=v.item()
+        write(NATIVE/(name+'.json'),data)
+    return score_mission(name)
+
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('name')
+    parser.add_argument('zone',choices=SETUPS,nargs='?')
+    parser.add_argument('--go',nargs=3,action='append',type=float,metavar=('X','Y','Z'))
+    parser.add_argument('--hour',type=int,default=12)
+    parser.add_argument('--weather',type=int,default=1)
+    parser.add_argument('--world',action='store_true')
+    parser.add_argument('--video',action='store_true')
+    opt=parser.parse_args()
+    if not re.fullmatch('[a-z0-9-]+',opt.name):raise ValueError('Invalid trial id')
+    if not opt.zone:score_mission(opt.name)
+    else:
+        task=TASKS[opt.zone]
+        delivery(opt.name,opt.zone,opt.go or [*task['via'],task['goal']],opt.hour,opt.weather,opt.video,opt.world)

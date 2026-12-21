@@ -4,10 +4,11 @@ from Field.outer import *
 from Field import *
 import re
 
-def inspect(name):
+def inspect(name,*,expected=None):
     if not re.fullmatch('[a-z0-9-]+',name):raise ValueError(name)
     path=NATIVE/(name+'.json');data=read(path)
-    if digest(path)!=read(RESULTS/f'summary-sa-{name}.json')['trace']:raise ValueError('Trace mismatch')
+    if expected is None:expected=read(RESULTS/f'summary-sa-{name}.json')['trace']
+    if digest(path)!=expected:raise ValueError('Trace mismatch')
     r=read(RUNS/f"{data['label']}.json")
     s=np.array([v for v in data['skeleton']if v[0]>=data['transition']and v[0]<data['dismount']and v[11]])
     a=np.zeros((len(s),11));a[:,1:3]=s[:,2:4];a[:,4]=s[:,8];a[:,0]=s[:,0]

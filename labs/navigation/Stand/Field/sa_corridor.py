@@ -15,3 +15,37 @@ def prepare(route):
         textures=scene.texels.nbytes,arrays=sum(x.nbytes for x in vars(scene).values()if isinstance(x,np.ndarray)))
     scene.corridor=metrics
     return scene
+
+def ahead(roads,inventory,goals):
+    # This optional prefetch knows the public vehicle inventory and the requested stops only.
+    from Field.sa_dispatch import on_road,stops
+    choices=[]
+    for road in roads.values():
+        for point in inventory:
+            try:
+                _,start,offset=on_road(road,point)
+                if not .65<=offset<1.95:continue
+                _,end=stops(road,goals[:-1],start,goals[-1])
+            except ValueError:continue
+            pts=[road.at(s)for s in np.linspace(start,end,max(3,math.ceil((end-start)/6.)))]
+            pts.extend((point,goals[-1]))
+            choices.append(pts)
+    if len(choices)!=1:return None
+    xyz=np.asarray(choices[0])
+    try:out=prepare({'legs':[{'path':choices[0]}]})
+    except ValueError:return None
+    return xyz.min(0)[:2]-18.,xyz.max(0)[:2]+18.,out
+
+def select(pending,route):
+    tic=time.perf_counter()
+    if pending is not None:
+        preload=pending.result()
+        if preload is not None:
+            lo,hi,window=preload
+            pts=np.array([p[:2]for leg in route['legs']for p in leg['path']])
+            if (pts>=lo).all()and(pts<=hi).all():
+                window.corridor.update(prefetched=True,wait=scale(time.perf_counter()-tic))
+                return window
+    window=prepare(route)
+    window.corridor.update(prefetched=False,wait=scale(time.perf_counter()-tic))
+    return window

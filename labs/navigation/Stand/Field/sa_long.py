@@ -72,9 +72,10 @@ class Trip:
         self.map.close()
         return dict(refreshed=self.map.rebuild,cacheWait=stats(self.map.cache_wait),rolls=self.rolls)
 
-def locate(bank,page,cam,name):
+def locate(bank,page,cam,name,*,after_capture=None):
     start=time.perf_counter()
     frames,stamps,t=photograph(page,cam.raw if hasattr(cam,'raw')else cam)
+    if after_capture is not None:after_capture()
     def rejected(reason):
         out=NATIVE/(name+'-ring.npz')
         np.savez(out,times=stamps,**{f'v{j}':cv2.imencode('.png',im,[cv2.IMWRITE_PNG_COMPRESSION,1])[1]for j,im in enumerate(frames)})
