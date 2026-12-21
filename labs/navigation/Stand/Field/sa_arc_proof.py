@@ -47,10 +47,14 @@ def validate(scene,sw,raw,pose):
     if wide and (r['residual']>1.0 or r['ratio']<.62 or r['inliers']<750):return
     if not clear_body(dict(test=pose)):return
     eye=pose['eye'];h=pose['az']
-    def each(j):
+    def each(j,alternative=None):
         az=h+sw.angles[j]
+        pixels=raw[j]
+        if alternative is not None:
+            pixels,offset=alternative
+            az+=offset
         pitch=pose['pitch']+float(sw.pitchByFrame[j])-sw.pitch
-        trial=clip_pose(scene,raw[j],eye,az,pitch,focal=sw.focal640)
+        trial=clip_pose(scene,pixels,eye,az,pitch,focal=sw.focal640)
         error=scale(math.dist(trial['eye'],eye))
         turn=scale(math.degrees(abs(angle(trial['az']-az))))
         usable=credible(trial)and error<.19 and turn<1.6
@@ -65,6 +69,18 @@ def validate(scene,sw,raw,pose):
     # Require at least one successful view outside the bearings used for the central fit.
     if result and not any(not r['initial']and r['frame']in result['frames']for r in good):result=None
     if not result:result=corroborate(scene,sw,pose,probes,wide)
+    bracket=getattr(sw,'bracket',None)
+    if not result and bracket and not probes[0]['usable']and np.array_equal(raw[0],bracket[0]):
+        # A sharper exposure may rescue an endpoint. It never counts as a
+        # new independent bearing or a second vote from the same direction.
+        _,extra,note=bracket
+        alt=each(0,(extra,note['offset']))
+        alt.update(heldout=False,initial=True,source=note['replacement'])
+        pose['exposure']=alt
+        if alt['usable']:
+            test=consensus([alt,*good],heldout=True)
+            if test and 0 in test['frames']and (not wide or (len(test['frames'])>=4 and test['diameter']<=.11)):
+                result=dict(test,verification='same bearing, later exposure',replacement=note['replacement'])
     pose.update(probes=probes,agreement=result)
     return result
 

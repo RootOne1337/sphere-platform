@@ -14,8 +14,9 @@ def cases(tag):
     if digest(src)!=info['evidence']:raise ValueError('Different source decisions')
     for r in read(src):
         index=r['index']
-        with closing(sample(captures()[index],step=info['step']))as frames:
-            sw,cal,obs=capture(frames)
+        settle=info.get('settle',False)
+        with frames_for(captures()[index],info['step'],settle)as frames:
+            sw,cal,obs=capture(frames,info['latest'],info['target'],settle=settle)
         if not sw or obs['frames']!=info['observations'][index]['frames']:raise ValueError('Capture changed')
         pred=next((x for x in r['record']['proof']['attempts']if x.get('probes')),None)
         if pred:

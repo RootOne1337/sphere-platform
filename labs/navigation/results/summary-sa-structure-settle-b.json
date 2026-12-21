@@ -1,0 +1,427 @@
+{
+  "tag": "settle-b",
+  "version": "settle-b",
+  "accepted": 8,
+  "cases": [
+    {
+      "index": 1,
+      "confirmed": true,
+      "fix": {
+        "cameraXYZ": [
+          1807.325,
+          2444.8042,
+          16.4978
+        ],
+        "frames": [
+          2,
+          4,
+          5
+        ],
+        "spanDeg": 67.4961,
+        "diameter": 0.0245,
+        "verification": "objects and bearings",
+        "instances": 5,
+        "families": 4,
+        "points": 109
+      },
+      "objects": {
+        "corners": 683,
+        "agree": 184,
+        "count": 109,
+        "ratio": 0.2694,
+        "instances": 5,
+        "families": 4,
+        "blocks": 5,
+        "far": 99,
+        "capped": 46,
+        "similarity": 0.4866,
+        "control": 0.1101,
+        "views": [
+          {
+            "id": 0,
+            "held": false,
+            "count": 233,
+            "agree": 54,
+            "rate": 0.2318
+          },
+          {
+            "id": 1,
+            "held": false,
+            "count": 203,
+            "agree": 25,
+            "rate": 0.1232
+          },
+          {
+            "id": 2,
+            "held": false,
+            "count": 208,
+            "agree": 23,
+            "rate": 0.1106
+          },
+          {
+            "id": 3,
+            "held": true,
+            "count": 137,
+            "agree": 28,
+            "rate": 0.2044
+          },
+          {
+            "id": 4,
+            "held": true,
+            "count": 140,
+            "agree": 53,
+            "rate": 0.3786
+          },
+          {
+            "id": 5,
+            "held": false,
+            "count": 141,
+            "agree": 44,
+            "rate": 0.3121
+          }
+        ]
+      },
+      "frames": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "index": 3,
+      "confirmed": true,
+      "fix": {
+        "cameraXYZ": [
+          -2929.7089,
+          2375.2374,
+          10.2282
+        ],
+        "frames": [
+          0,
+          2,
+          4
+        ],
+        "spanDeg": 65.5689,
+        "diameter": 0.0327
+      },
+      "objects": null,
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "index": 5,
+      "confirmed": true,
+      "fix": {
+        "cameraXYZ": [
+          1806.291,
+          2447.3646,
+          16.6119
+        ],
+        "frames": [
+          1,
+          3,
+          5
+        ],
+        "spanDeg": 65.5751,
+        "diameter": 0.0222
+      },
+      "objects": null,
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "index": 6,
+      "confirmed": true,
+      "fix": {
+        "cameraXYZ": [
+          1807.3258,
+          2444.8037,
+          16.4983
+        ],
+        "frames": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "spanDeg": 94.9667,
+        "diameter": 0.0146
+      },
+      "objects": null,
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "index": 7,
+      "confirmed": true,
+      "fix": {
+        "cameraXYZ": [
+          -2929.6782,
+          2375.2455,
+          10.2325
+        ],
+        "frames": [
+          0,
+          2,
+          5
+        ],
+        "spanDeg": 67.5976,
+        "diameter": 0.0392,
+        "verification": "objects and bearings",
+        "instances": 5,
+        "families": 5,
+        "points": 180
+      },
+      "objects": {
+        "corners": 682,
+        "agree": 286,
+        "count": 180,
+        "ratio": 0.4194,
+        "instances": 5,
+        "families": 5,
+        "blocks": 4,
+        "far": 180,
+        "capped": 52,
+        "similarity": 0.7795,
+        "control": 0.224,
+        "views": [
+          {
+            "id": 0,
+            "held": false,
+            "count": 78,
+            "agree": 26,
+            "rate": 0.3333
+          },
+          {
+            "id": 1,
+            "held": false,
+            "count": 79,
+            "agree": 26,
+            "rate": 0.3291
+          },
+          {
+            "id": 2,
+            "held": true,
+            "count": 118,
+            "agree": 78,
+            "rate": 0.661
+          },
+          {
+            "id": 3,
+            "held": true,
+            "count": 127,
+            "agree": 85,
+            "rate": 0.6693
+          },
+          {
+            "id": 4,
+            "held": false,
+            "count": 226,
+            "agree": 82,
+            "rate": 0.3628
+          },
+          {
+            "id": 5,
+            "held": false,
+            "count": 237,
+            "agree": 81,
+            "rate": 0.3418
+          }
+        ]
+      },
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        5
+      ]
+    },
+    {
+      "index": 16,
+      "confirmed": true,
+      "fix": {
+        "cameraXYZ": [
+          -2889.2768,
+          2393.763,
+          10.2313
+        ],
+        "frames": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "spanDeg": 99.9511,
+        "diameter": 0.0332,
+        "verification": "objects and bearings",
+        "instances": 3,
+        "families": 3,
+        "points": 46
+      },
+      "objects": {
+        "corners": 992,
+        "agree": 114,
+        "count": 46,
+        "ratio": 0.1149,
+        "instances": 3,
+        "families": 3,
+        "blocks": 2,
+        "far": 40,
+        "capped": 30,
+        "similarity": 0.4467,
+        "control": 0.1846,
+        "views": [
+          {
+            "id": 0,
+            "held": false,
+            "count": 255,
+            "agree": 35,
+            "rate": 0.1373
+          },
+          {
+            "id": 1,
+            "held": false,
+            "count": 258,
+            "agree": 44,
+            "rate": 0.1705
+          },
+          {
+            "id": 2,
+            "held": false,
+            "count": 166,
+            "agree": 20,
+            "rate": 0.1205
+          },
+          {
+            "id": 3,
+            "held": false,
+            "count": 147,
+            "agree": 16,
+            "rate": 0.1088
+          },
+          {
+            "id": 4,
+            "held": true,
+            "count": 176,
+            "agree": 37,
+            "rate": 0.2102
+          },
+          {
+            "id": 5,
+            "held": true,
+            "count": 171,
+            "agree": 38,
+            "rate": 0.2222
+          },
+          {
+            "id": 6,
+            "held": false,
+            "count": 103,
+            "agree": 29,
+            "rate": 0.2816
+          }
+        ]
+      },
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "index": 18,
+      "confirmed": true,
+      "fix": {
+        "cameraXYZ": [
+          -2889.2619,
+          2393.7662,
+          10.2317
+        ],
+        "frames": [
+          0,
+          1,
+          2,
+          4,
+          5
+        ],
+        "spanDeg": 66.7605,
+        "diameter": 0.0397,
+        "verification": "same bearing, later exposure",
+        "replacement": 86
+      },
+      "objects": null,
+      "frames": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "index": 19,
+      "confirmed": true,
+      "fix": {
+        "cameraXYZ": [
+          -2889.2878,
+          2393.7609,
+          10.2317
+        ],
+        "frames": [
+          0,
+          3,
+          4,
+          6
+        ],
+        "spanDeg": 103.2536,
+        "diameter": 0.0197
+      },
+      "objects": null,
+      "frames": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6
+      ]
+    }
+  ],
+  "controls": {
+    "near": 32,
+    "street": 16,
+    "rotated": 24,
+    "identical": 8,
+    "mixed": 8,
+    "unrelated holdout": 8
+  },
+  "failed": [],
+  "permitMotion": false,
+  "scope": "Development replay of previous proposals on Android. No independent server position. Negative controls deliberately retain favourable central fits. Local world cutouts are used to keep the benchmark small."
+}
