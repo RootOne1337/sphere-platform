@@ -1,0 +1,1391 @@
+{
+  "scope": "Paired via camera estimates, same rays and finite map depth. Reference frame is Android. No server weather or lighting metadata. Absolute difference in 8-bit values includes seasonal assets, transient objects, geometry and postprocessing. Flow near counts bidirectionally checked corners within 3 px at 640x360. No claim of pose accuracy.",
+  "profiles": [
+    {
+      "meta": {
+        "tag": "cross1-waterfront",
+        "view": "waterfront",
+        "reference": {
+          "id": "R03",
+          "sha256": "ec867525517a7573c47b341ce895249eccf75a5cb77188bf01890716a0c40b8b",
+          "frame": 156,
+          "time": 6.325,
+          "az": 1.8593487917658547,
+          "pitch": -0.2519460952792061,
+          "eye": [
+            -2929.7137,
+            2375.2325,
+            10.2294
+          ],
+          "lens": 1,
+          "hour": 18,
+          "weather": 1
+        },
+        "mode": "base",
+        "light": [
+          18,
+          1
+        ],
+        "observed": [
+          [
+            -4.16562,
+            300,
+            18,
+            0,
+            1,
+            1,
+            1
+          ]
+        ],
+        "sensor": "af6e501d1e7bb65aa6753b940ee756da4be8e170560da6e42990fba8b79390af",
+        "eye": [
+          -2929.7031,
+          2375.229,
+          10.1813
+        ],
+        "az": 1.8593414407215958,
+        "pitch": -0.29318209994306005,
+        "deltaXYZ": [
+          0.0106,
+          -0.0035,
+          -0.0481
+        ],
+        "deltaYaw": -0.0004,
+        "sha256": "c08c0bc44e0026ad637a8ffdec647ef97c0d759caf291b5a941b8f653b55211a"
+      },
+      "frame": {
+        "pixels": 189088,
+        "android": {
+          "median": 125.0,
+          "mean": 124.984,
+          "p10": 69.0,
+          "p90": 192.0,
+          "crushed": 0.0,
+          "clipped": 0.0
+        },
+        "stand": {
+          "median": 43.0,
+          "mean": 63.7216,
+          "p10": 27.0,
+          "p90": 133.0,
+          "crushed": 0.0016,
+          "clipped": 0.0076
+        },
+        "rgbClient": [
+          136.1347,
+          125.6193,
+          92.3575
+        ],
+        "rgbStand": [
+          59.5221,
+          65.1132,
+          67.591
+        ],
+        "grayMAE": 63.8904,
+        "rgbMAE": 58.4767,
+        "localFlow": {
+          "total": 1100,
+          "near": 715,
+          "fraction": 0.65,
+          "error": {
+            "min": 0.0938,
+            "p50": 1.8024,
+            "p90": 2.6811,
+            "p95": 2.7859,
+            "p99": 2.9511,
+            "max": 2.9909
+          }
+        }
+      },
+      "zones": {
+        "near": {
+          "pixels": 112967,
+          "android": {
+            "median": 85.0,
+            "mean": 98.09,
+            "p10": 68.0,
+            "p90": 140.0,
+            "crushed": 0.0,
+            "clipped": 0.0
+          },
+          "stand": {
+            "median": 34.0,
+            "mean": 37.195,
+            "p10": 26.0,
+            "p90": 52.0,
+            "crushed": 0.0,
+            "clipped": 0.0
+          },
+          "rgbClient": [
+            109.7306,
+            98.8257,
+            63.3753
+          ],
+          "rgbStand": [
+            38.4412,
+            38.0875,
+            29.422
+          ],
+          "grayMAE": 60.9011,
+          "rgbMAE": 55.3438,
+          "localFlow": {
+            "total": 1100,
+            "near": 712,
+            "fraction": 0.6473,
+            "error": {
+              "min": 0.0938,
+              "p50": 1.8453,
+              "p90": 2.6846,
+              "p95": 2.7809,
+              "p99": 2.9584,
+              "max": 2.9909
+            }
+          }
+        },
+        "far": {
+          "pixels": 25744,
+          "android": {
+            "median": 127.0,
+            "mean": 121.3906,
+            "p10": 67.0,
+            "p90": 168.0,
+            "crushed": 0.0,
+            "clipped": 0.0
+          },
+          "stand": {
+            "median": 44.0,
+            "mean": 44.9497,
+            "p10": 25.0,
+            "p90": 65.0,
+            "crushed": 0.0113,
+            "clipped": 0.0003
+          },
+          "rgbClient": [
+            149.6478,
+            114.1316,
+            84.768
+          ],
+          "rgbStand": [
+            50.8078,
+            43.3317,
+            37.8417
+          ],
+          "grayMAE": 76.7908,
+          "rgbMAE": 72.9044,
+          "localFlow": {
+            "total": 206,
+            "near": 140,
+            "fraction": 0.6796,
+            "error": {
+              "min": 0.44,
+              "p50": 1.1169,
+              "p90": 2.409,
+              "p95": 2.6598,
+              "p99": 2.871,
+              "max": 2.9751
+            }
+          }
+        },
+        "background": {
+          "pixels": 50377,
+          "android": {
+            "median": 191.0,
+            "mean": 187.1284,
+            "p10": 170.0,
+            "p90": 195.0,
+            "crushed": 0.0,
+            "clipped": 0.0
+          },
+          "stand": {
+            "median": 121.0,
+            "mean": 132.7989,
+            "p10": 100.0,
+            "p90": 202.0,
+            "crushed": 0.0001,
+            "clipped": 0.0285
+          },
+          "rgbClient": [
+            188.4388,
+            191.5724,
+            161.2265
+          ],
+          "rgbStand": [
+            111.2478,
+            136.8476,
+            168.385
+          ],
+          "grayMAE": 64.0011,
+          "rgbMAE": 58.129,
+          "localFlow": {
+            "total": 400,
+            "near": 22,
+            "fraction": 0.055,
+            "error": {
+              "min": 0.8702,
+              "p50": 1.4935,
+              "p90": 2.6127,
+              "p95": 2.7034,
+              "p99": 2.9092,
+              "max": 2.9629
+            }
+          }
+        }
+      }
+    },
+    {
+      "meta": {
+        "tag": "cross1-garage",
+        "view": "garage",
+        "reference": {
+          "id": "R16",
+          "sha256": "6041237e864145bcc4938ccdfd31d679f2e9aee3149d2bd4abb788454fce384a",
+          "frame": 213,
+          "time": 6.975,
+          "az": 0.10287477042468104,
+          "pitch": -0.25894609527920615,
+          "eye": [
+            -2889.2702,
+            2393.7551,
+            10.2294
+          ],
+          "lens": 1,
+          "hour": 22,
+          "weather": 1
+        },
+        "mode": "base",
+        "light": [
+          22,
+          1
+        ],
+        "observed": [
+          [
+            -4.33734,
+            300,
+            22,
+            0,
+            1,
+            1,
+            1
+          ]
+        ],
+        "sensor": "af6e501d1e7bb65aa6753b940ee756da4be8e170560da6e42990fba8b79390af",
+        "eye": [
+          -2889.2783,
+          2393.7446,
+          10.1798
+        ],
+        "az": 0.10285947865920164,
+        "pitch": -0.29318209994306005,
+        "deltaXYZ": [
+          -0.0081,
+          -0.0105,
+          -0.0496
+        ],
+        "deltaYaw": -0.0009,
+        "sha256": "cf79c36af4043307cfa3f4c154b62458a002995c6e7d6ae1da471ff18b831b2a"
+      },
+      "frame": {
+        "pixels": 189088,
+        "android": {
+          "median": 79.0,
+          "mean": 73.4283,
+          "p10": 38.0,
+          "p90": 113.0,
+          "crushed": 0.0011,
+          "clipped": 0.0
+        },
+        "stand": {
+          "median": 14.0,
+          "mean": 18.4144,
+          "p10": 8.0,
+          "p90": 20.0,
+          "crushed": 0.6713,
+          "clipped": 0.0
+        },
+        "rgbClient": [
+          53.4909,
+          80.4363,
+          90.1244
+        ],
+        "rgbStand": [
+          18.8915,
+          18.8986,
+          14.1912
+        ],
+        "grayMAE": 59.2364,
+        "rgbMAE": 62.1769,
+        "localFlow": {
+          "total": 1100,
+          "near": 715,
+          "fraction": 0.65,
+          "error": {
+            "min": 0.0916,
+            "p50": 1.3801,
+            "p90": 2.218,
+            "p95": 2.493,
+            "p99": 2.8689,
+            "max": 2.9871
+          }
+        }
+      },
+      "zones": {
+        "near": {
+          "pixels": 138259,
+          "android": {
+            "median": 84.0,
+            "mean": 78.0957,
+            "p10": 37.0,
+            "p90": 114.0,
+            "crushed": 0.0004,
+            "clipped": 0.0
+          },
+          "stand": {
+            "median": 14.0,
+            "mean": 13.1762,
+            "p10": 8.0,
+            "p90": 18.0,
+            "crushed": 0.7057,
+            "clipped": 0.0
+          },
+          "rgbClient": [
+            54.3226,
+            85.703,
+            102.0872
+          ],
+          "rgbStand": [
+            13.9234,
+            13.67,
+            8.0163
+          ],
+          "grayMAE": 64.9221,
+          "rgbMAE": 68.8523,
+          "localFlow": {
+            "total": 1100,
+            "near": 632,
+            "fraction": 0.5745,
+            "error": {
+              "min": 0.0916,
+              "p50": 1.5019,
+              "p90": 2.288,
+              "p95": 2.5084,
+              "p99": 2.8583,
+              "max": 2.9871
+            }
+          }
+        },
+        "far": {
+          "pixels": 44639,
+          "android": {
+            "median": 53.0,
+            "mean": 58.1973,
+            "p10": 42.0,
+            "p90": 83.0,
+            "crushed": 0.0034,
+            "clipped": 0.0
+          },
+          "stand": {
+            "median": 12.0,
+            "mean": 17.8265,
+            "p10": 8.0,
+            "p90": 37.0,
+            "crushed": 0.6576,
+            "clipped": 0.0
+          },
+          "rgbClient": [
+            49.3677,
+            63.8856,
+            51.8865
+          ],
+          "rgbStand": [
+            20.6925,
+            18.2416,
+            8.1765
+          ],
+          "grayMAE": 41.1763,
+          "rgbMAE": 40.2857,
+          "localFlow": {
+            "total": 435,
+            "near": 243,
+            "fraction": 0.5586,
+            "error": {
+              "min": 0.1755,
+              "p50": 1.078,
+              "p90": 2.336,
+              "p95": 2.6798,
+              "p99": 2.9123,
+              "max": 2.9851
+            }
+          }
+        },
+        "background": {
+          "pixels": 6190,
+          "android": {
+            "median": 79.0,
+            "mean": 79.0166,
+            "p10": 73.0,
+            "p90": 93.0,
+            "crushed": 0.0011,
+            "clipped": 0.0
+          },
+          "stand": {
+            "median": 144.0,
+            "mean": 139.6562,
+            "p10": 139.0,
+            "p90": 146.0,
+            "crushed": 0.001,
+            "clipped": 0.0
+          },
+          "rgbClient": [
+            64.6468,
+            82.1546,
+            98.6767
+          ],
+          "rgbStand": [
+            116.8704,
+            140.4213,
+            195.4866
+          ],
+          "grayMAE": 62.4826,
+          "rgbMAE": 70.9433,
+          "localFlow": {
+            "total": 16,
+            "near": 1,
+            "fraction": 0.0625,
+            "error": {
+              "min": 1.7244,
+              "p50": 1.7244,
+              "p90": 1.7244,
+              "p95": 1.7244,
+              "p99": 1.7244,
+              "max": 1.7244
+            }
+          }
+        }
+      }
+    },
+    {
+      "meta": {
+        "tag": "cross1-station",
+        "view": "station",
+        "reference": {
+          "id": "R02",
+          "sha256": "c7f35dfa596763139d5f77ee48b99b07f917e767498c77d3a0e6c5b8b7e1ffbc",
+          "frame": 893,
+          "time": 32.662,
+          "az": 1.5357526341887262,
+          "pitch": -0.13422634015954635,
+          "eye": [
+            822.1632,
+            767.3335,
+            13.8923
+          ],
+          "lens": 2,
+          "hour": 22,
+          "weather": 1
+        },
+        "mode": "base",
+        "light": [
+          22,
+          1
+        ],
+        "observed": [
+          [
+            0.16041,
+            5025,
+            22,
+            5,
+            1,
+            1,
+            1
+          ]
+        ],
+        "sensor": "af6e501d1e7bb65aa6753b940ee756da4be8e170560da6e42990fba8b79390af",
+        "eye": [
+          822.1741,
+          767.3192,
+          13.8367
+        ],
+        "az": 1.5357497070902348,
+        "pitch": -0.17560107438000247,
+        "deltaXYZ": [
+          0.0109,
+          -0.0143,
+          -0.0556
+        ],
+        "deltaYaw": -0.0002,
+        "sha256": "c0007c2849215fc9b3e336c32f4f85028351db6ecaf2bc99a917c4f70959e529"
+      },
+      "frame": {
+        "pixels": 189088,
+        "android": {
+          "median": 90.0,
+          "mean": 87.045,
+          "p10": 58.0,
+          "p90": 115.0,
+          "crushed": 0.0001,
+          "clipped": 0.0
+        },
+        "stand": {
+          "median": 30.0,
+          "mean": 52.8421,
+          "p10": 13.0,
+          "p90": 150.0,
+          "crushed": 0.1214,
+          "clipped": 0.0009
+        },
+        "rgbClient": [
+          77.7499,
+          90.6724,
+          93.0474
+        ],
+        "rgbStand": [
+          53.6961,
+          52.5142,
+          52.4387
+        ],
+        "grayMAE": 67.1591,
+        "rgbMAE": 70.5891,
+        "localFlow": {
+          "total": 1100,
+          "near": 937,
+          "fraction": 0.8518,
+          "error": {
+            "min": 0.0755,
+            "p50": 0.6623,
+            "p90": 1.5175,
+            "p95": 1.9282,
+            "p99": 2.5425,
+            "max": 2.9414
+          }
+        }
+      },
+      "zones": {
+        "near": {
+          "pixels": 100068,
+          "android": {
+            "median": 97.0,
+            "mean": 96.3881,
+            "p10": 80.0,
+            "p90": 111.0,
+            "crushed": 0.0,
+            "clipped": 0.0
+          },
+          "stand": {
+            "median": 27.0,
+            "mean": 27.9552,
+            "p10": 18.0,
+            "p90": 38.0,
+            "crushed": 0.0557,
+            "clipped": 0.0
+          },
+          "rgbClient": [
+            83.9764,
+            101.16,
+            104.4642
+          ],
+          "rgbStand": [
+            34.5528,
+            27.307,
+            14.1629
+          ],
+          "grayMAE": 68.5059,
+          "rgbMAE": 71.266,
+          "localFlow": {
+            "total": 1100,
+            "near": 1071,
+            "fraction": 0.9736,
+            "error": {
+              "min": 0.0573,
+              "p50": 0.6655,
+              "p90": 1.3493,
+              "p95": 1.6561,
+              "p99": 2.2418,
+              "max": 2.7279
+            }
+          }
+        },
+        "far": {
+          "pixels": 49817,
+          "android": {
+            "median": 77.0,
+            "mean": 85.2668,
+            "p10": 41.0,
+            "p90": 142.0,
+            "crushed": 0.0003,
+            "clipped": 0.0
+          },
+          "stand": {
+            "median": 24.0,
+            "mean": 33.0896,
+            "p10": 6.0,
+            "p90": 74.0,
+            "crushed": 0.3409,
+            "clipped": 0.0003
+          },
+          "rgbClient": [
+            78.3683,
+            89.3063,
+            82.5478
+          ],
+          "rgbStand": [
+            39.5852,
+            32.483,
+            19.1764
+          ],
+          "grayMAE": 53.6596,
+          "rgbMAE": 54.8492,
+          "localFlow": {
+            "total": 480,
+            "near": 318,
+            "fraction": 0.6625,
+            "error": {
+              "min": 0.0921,
+              "p50": 0.9665,
+              "p90": 2.3497,
+              "p95": 2.6089,
+              "p99": 2.9306,
+              "max": 2.9707
+            }
+          }
+        },
+        "background": {
+          "pixels": 39203,
+          "android": {
+            "median": 65.0,
+            "mean": 65.4558,
+            "p10": 59.0,
+            "p90": 73.0,
+            "crushed": 0.0,
+            "clipped": 0.0
+          },
+          "stand": {
+            "median": 149.0,
+            "mean": 141.4676,
+            "p10": 122.0,
+            "p90": 162.0,
+            "crushed": 0.0101,
+            "clipped": 0.004
+          },
+          "rgbClient": [
+            61.0705,
+            65.6379,
+            77.2475
+          ],
+          "rgbStand": [
+            120.492,
+            142.3117,
+            192.408
+          ],
+          "grayMAE": 80.8757,
+          "rgbMAE": 88.8624,
+          "localFlow": {
+            "total": 296,
+            "near": 11,
+            "fraction": 0.0372,
+            "error": {
+              "min": 0.0941,
+              "p50": 1.4314,
+              "p90": 2.209,
+              "p95": 2.2341,
+              "p99": 2.2541,
+              "max": 2.2592
+            }
+          }
+        }
+      }
+    },
+    {
+      "meta": {
+        "tag": "cross2-waterfront",
+        "view": "waterfront",
+        "reference": {
+          "id": "R03",
+          "sha256": "ec867525517a7573c47b341ce895249eccf75a5cb77188bf01890716a0c40b8b",
+          "frame": 156,
+          "time": 6.325,
+          "az": 1.8593487917658547,
+          "pitch": -0.2519460952792061,
+          "eye": [
+            -2929.7137,
+            2375.2325,
+            10.2294
+          ],
+          "lens": 1,
+          "hour": 18,
+          "weather": 1
+        },
+        "mode": "direct",
+        "light": [
+          18,
+          1
+        ],
+        "observed": [
+          [
+            -4.30994,
+            300,
+            18,
+            0,
+            1,
+            1,
+            1
+          ]
+        ],
+        "sensor": "f9b50c7e34cbe3a9d8ead045f86fa116dcb3fbfe2ca4dafda53f5a7454a99856",
+        "eye": [
+          -2929.6995,
+          2375.2239,
+          10.1814
+        ],
+        "az": 1.8593414407215958,
+        "pitch": -0.29318209994306005,
+        "deltaXYZ": [
+          0.0142,
+          -0.0086,
+          -0.048
+        ],
+        "deltaYaw": -0.0004,
+        "sha256": "7e78854f67fcd074f9c83ced95c4c2c07f63053bf5a8ff6ca1a4336ff105d04f"
+      },
+      "frame": {
+        "pixels": 189088,
+        "android": {
+          "median": 125.0,
+          "mean": 124.984,
+          "p10": 69.0,
+          "p90": 192.0,
+          "crushed": 0.0,
+          "clipped": 0.0
+        },
+        "stand": {
+          "median": 75.0,
+          "mean": 103.9276,
+          "p10": 46.0,
+          "p90": 226.0,
+          "crushed": 0.0,
+          "clipped": 0.0664
+        },
+        "rgbClient": [
+          136.1347,
+          125.6193,
+          92.3575
+        ],
+        "rgbStand": [
+          101.2933,
+          106.8957,
+          95.5072
+        ],
+        "grayMAE": 35.7022,
+        "rgbMAE": 39.8158,
+        "localFlow": {
+          "total": 1100,
+          "near": 716,
+          "fraction": 0.6509,
+          "error": {
+            "min": 0.1186,
+            "p50": 1.7742,
+            "p90": 2.6389,
+            "p95": 2.7597,
+            "p99": 2.9327,
+            "max": 2.9959
+          }
+        }
+      },
+      "zones": {
+        "near": {
+          "pixels": 112967,
+          "android": {
+            "median": 85.0,
+            "mean": 98.09,
+            "p10": 68.0,
+            "p90": 140.0,
+            "crushed": 0.0,
+            "clipped": 0.0
+          },
+          "stand": {
+            "median": 59.0,
+            "mean": 64.2346,
+            "p10": 45.0,
+            "p90": 89.0,
+            "crushed": 0.0,
+            "clipped": 0.0
+          },
+          "rgbClient": [
+            109.7306,
+            98.8257,
+            63.3753
+          ],
+          "rgbStand": [
+            69.4777,
+            65.5436,
+            43.7024
+          ],
+          "grayMAE": 33.9137,
+          "rgbMAE": 31.2933,
+          "localFlow": {
+            "total": 1100,
+            "near": 723,
+            "fraction": 0.6573,
+            "error": {
+              "min": 0.1051,
+              "p50": 1.8472,
+              "p90": 2.648,
+              "p95": 2.7693,
+              "p99": 2.9393,
+              "max": 2.9959
+            }
+          }
+        },
+        "far": {
+          "pixels": 25744,
+          "android": {
+            "median": 127.0,
+            "mean": 121.3906,
+            "p10": 67.0,
+            "p90": 168.0,
+            "crushed": 0.0,
+            "clipped": 0.0
+          },
+          "stand": {
+            "median": 76.0,
+            "mean": 77.0315,
+            "p10": 43.0,
+            "p90": 112.0,
+            "crushed": 0.0,
+            "clipped": 0.0018
+          },
+          "rgbClient": [
+            149.6478,
+            114.1316,
+            84.768
+          ],
+          "rgbStand": [
+            91.0598,
+            74.0342,
+            55.6962
+          ],
+          "grayMAE": 46.4333,
+          "rgbMAE": 45.4271,
+          "localFlow": {
+            "total": 206,
+            "near": 139,
+            "fraction": 0.6748,
+            "error": {
+              "min": 0.4343,
+              "p50": 1.1154,
+              "p90": 2.3992,
+              "p95": 2.6214,
+              "p99": 2.846,
+              "max": 2.8963
+            }
+          }
+        },
+        "background": {
+          "pixels": 50377,
+          "android": {
+            "median": 191.0,
+            "mean": 187.1284,
+            "p10": 170.0,
+            "p90": 195.0,
+            "crushed": 0.0,
+            "clipped": 0.0
+          },
+          "stand": {
+            "median": 206.0,
+            "mean": 206.6808,
+            "p10": 168.0,
+            "p90": 255.0,
+            "crushed": 0.0,
+            "clipped": 0.2483
+          },
+          "rgbClient": [
+            188.4388,
+            191.5724,
+            161.2265
+          ],
+          "rgbStand": [
+            177.8672,
+            216.4179,
+            232.0206
+          ],
+          "grayMAE": 34.2291,
+          "rgbMAE": 56.0595,
+          "localFlow": {
+            "total": 400,
+            "near": 24,
+            "fraction": 0.06,
+            "error": {
+              "min": 0.4184,
+              "p50": 1.0722,
+              "p90": 2.3623,
+              "p95": 2.4668,
+              "p99": 2.5911,
+              "max": 2.6242
+            }
+          }
+        }
+      }
+    },
+    {
+      "meta": {
+        "tag": "cross2-garage",
+        "view": "garage",
+        "reference": {
+          "id": "R16",
+          "sha256": "6041237e864145bcc4938ccdfd31d679f2e9aee3149d2bd4abb788454fce384a",
+          "frame": 213,
+          "time": 6.975,
+          "az": 0.10287477042468104,
+          "pitch": -0.25894609527920615,
+          "eye": [
+            -2889.2702,
+            2393.7551,
+            10.2294
+          ],
+          "lens": 1,
+          "hour": 22,
+          "weather": 1
+        },
+        "mode": "direct",
+        "light": [
+          22,
+          1
+        ],
+        "observed": [
+          [
+            -4.2611,
+            300,
+            22,
+            0,
+            1,
+            1,
+            1
+          ]
+        ],
+        "sensor": "f9b50c7e34cbe3a9d8ead045f86fa116dcb3fbfe2ca4dafda53f5a7454a99856",
+        "eye": [
+          -2889.2761,
+          2393.7454,
+          10.1797
+        ],
+        "az": 0.10285947865920164,
+        "pitch": -0.29318209994306005,
+        "deltaXYZ": [
+          -0.0059,
+          -0.0097,
+          -0.0497
+        ],
+        "deltaYaw": -0.0009,
+        "sha256": "5716fdc82553b91618624c3ceab5bad261423fc96fee5ce00ba5ff51dbb67e3a"
+      },
+      "frame": {
+        "pixels": 189088,
+        "android": {
+          "median": 79.0,
+          "mean": 73.4283,
+          "p10": 38.0,
+          "p90": 113.0,
+          "crushed": 0.0011,
+          "clipped": 0.0
+        },
+        "stand": {
+          "median": 23.0,
+          "mean": 29.4974,
+          "p10": 12.0,
+          "p90": 33.0,
+          "crushed": 0.2869,
+          "clipped": 0.0
+        },
+        "rgbClient": [
+          53.4909,
+          80.4363,
+          90.1244
+        ],
+        "rgbStand": [
+          36.8147,
+          28.7244,
+          14.5045
+        ],
+        "grayMAE": 53.5147,
+        "rgbMAE": 57.9263,
+        "localFlow": {
+          "total": 1100,
+          "near": 735,
+          "fraction": 0.6682,
+          "error": {
+            "min": 0.1132,
+            "p50": 1.3633,
+            "p90": 2.165,
+            "p95": 2.4443,
+            "p99": 2.7602,
+            "max": 2.9853
+          }
+        }
+      },
+      "zones": {
+        "near": {
+          "pixels": 138259,
+          "android": {
+            "median": 84.0,
+            "mean": 78.0957,
+            "p10": 37.0,
+            "p90": 114.0,
+            "crushed": 0.0004,
+            "clipped": 0.0
+          },
+          "stand": {
+            "median": 24.0,
+            "mean": 21.1786,
+            "p10": 12.0,
+            "p90": 29.0,
+            "crushed": 0.3236,
+            "clipped": 0.0
+          },
+          "rgbClient": [
+            54.3226,
+            85.703,
+            102.0872
+          ],
+          "rgbStand": [
+            27.3017,
+            20.6534,
+            8.1092
+          ],
+          "grayMAE": 56.9277,
+          "rgbMAE": 62.0929,
+          "localFlow": {
+            "total": 1100,
+            "near": 670,
+            "fraction": 0.6091,
+            "error": {
+              "min": 0.1132,
+              "p50": 1.4333,
+              "p90": 2.2637,
+              "p95": 2.5218,
+              "p99": 2.7817,
+              "max": 2.9712
+            }
+          }
+        },
+        "far": {
+          "pixels": 44639,
+          "android": {
+            "median": 53.0,
+            "mean": 58.1973,
+            "p10": 42.0,
+            "p90": 83.0,
+            "crushed": 0.0034,
+            "clipped": 0.0
+          },
+          "stand": {
+            "median": 20.0,
+            "mean": 29.2077,
+            "p10": 14.0,
+            "p90": 62.0,
+            "crushed": 0.213,
+            "clipped": 0.0
+          },
+          "rgbClient": [
+            49.3677,
+            63.8856,
+            51.8865
+          ],
+          "rgbStand": [
+            40.0678,
+            27.8034,
+            8.0714
+          ],
+          "grayMAE": 31.0154,
+          "rgbMAE": 34.3942,
+          "localFlow": {
+            "total": 435,
+            "near": 249,
+            "fraction": 0.5724,
+            "error": {
+              "min": 0.0618,
+              "p50": 1.1323,
+              "p90": 2.2359,
+              "p95": 2.5216,
+              "p99": 2.8813,
+              "max": 2.9705
+            }
+          }
+        },
+        "background": {
+          "pixels": 6190,
+          "android": {
+            "median": 79.0,
+            "mean": 79.0166,
+            "p10": 73.0,
+            "p90": 93.0,
+            "crushed": 0.0011,
+            "clipped": 0.0
+          },
+          "stand": {
+            "median": 224.0,
+            "mean": 217.3932,
+            "p10": 217.0,
+            "p90": 227.0,
+            "crushed": 0.0,
+            "clipped": 0.0
+          },
+          "rgbClient": [
+            64.6468,
+            82.1546,
+            98.6767
+          ],
+          "rgbStand": [
+            225.8351,
+            215.6384,
+            203.7425
+          ],
+          "grayMAE": 139.5342,
+          "rgbMAE": 134.5641,
+          "localFlow": {
+            "total": 16,
+            "near": 2,
+            "fraction": 0.125,
+            "error": {
+              "min": 1.6382,
+              "p50": 1.7833,
+              "p90": 1.8994,
+              "p95": 1.9139,
+              "p99": 1.9255,
+              "max": 1.9284
+            }
+          }
+        }
+      }
+    },
+    {
+      "meta": {
+        "tag": "cross2-station",
+        "view": "station",
+        "reference": {
+          "id": "R02",
+          "sha256": "c7f35dfa596763139d5f77ee48b99b07f917e767498c77d3a0e6c5b8b7e1ffbc",
+          "frame": 893,
+          "time": 32.662,
+          "az": 1.5357526341887262,
+          "pitch": -0.13422634015954635,
+          "eye": [
+            822.1632,
+            767.3335,
+            13.8923
+          ],
+          "lens": 2,
+          "hour": 22,
+          "weather": 1
+        },
+        "mode": "direct",
+        "light": [
+          22,
+          1
+        ],
+        "observed": [
+          [
+            0.20053,
+            5032,
+            22,
+            5,
+            1,
+            1,
+            1
+          ]
+        ],
+        "sensor": "f9b50c7e34cbe3a9d8ead045f86fa116dcb3fbfe2ca4dafda53f5a7454a99856",
+        "eye": [
+          822.174,
+          767.3208,
+          13.8367
+        ],
+        "az": 1.5357497070902348,
+        "pitch": -0.17560107438000247,
+        "deltaXYZ": [
+          0.0108,
+          -0.0127,
+          -0.0556
+        ],
+        "deltaYaw": -0.0002,
+        "sha256": "b4a172acd698da80a90fd361880e167341ddcdb9b4bee699e5afad3b280aefa5"
+      },
+      "frame": {
+        "pixels": 189088,
+        "android": {
+          "median": 90.0,
+          "mean": 87.045,
+          "p10": 58.0,
+          "p90": 115.0,
+          "crushed": 0.0001,
+          "clipped": 0.0
+        },
+        "stand": {
+          "median": 47.0,
+          "mean": 79.9437,
+          "p10": 20.0,
+          "p90": 222.0,
+          "crushed": 0.0625,
+          "clipped": 0.0178
+        },
+        "rgbClient": [
+          77.7499,
+          90.6724,
+          93.0474
+        ],
+        "rgbStand": [
+          96.4768,
+          76.4531,
+          54.5691
+        ],
+        "grayMAE": 68.7004,
+        "rgbMAE": 72.8042,
+        "localFlow": {
+          "total": 1100,
+          "near": 919,
+          "fraction": 0.8355,
+          "error": {
+            "min": 0.0439,
+            "p50": 0.661,
+            "p90": 1.5327,
+            "p95": 1.8723,
+            "p99": 2.5849,
+            "max": 2.9867
+          }
+        }
+      },
+      "zones": {
+        "near": {
+          "pixels": 100068,
+          "android": {
+            "median": 97.0,
+            "mean": 96.3881,
+            "p10": 80.0,
+            "p90": 111.0,
+            "crushed": 0.0,
+            "clipped": 0.0
+          },
+          "stand": {
+            "median": 43.0,
+            "mean": 43.9435,
+            "p10": 28.0,
+            "p90": 60.0,
+            "crushed": 0.0136,
+            "clipped": 0.0
+          },
+          "rgbClient": [
+            83.9764,
+            101.16,
+            104.4642
+          ],
+          "rgbStand": [
+            63.0196,
+            39.9509,
+            14.4163
+          ],
+          "grayMAE": 52.9173,
+          "rgbMAE": 58.0025,
+          "localFlow": {
+            "total": 1100,
+            "near": 1058,
+            "fraction": 0.9618,
+            "error": {
+              "min": 0.1217,
+              "p50": 0.6696,
+              "p90": 1.3975,
+              "p95": 1.6412,
+              "p99": 2.0992,
+              "max": 2.7858
+            }
+          }
+        },
+        "far": {
+          "pixels": 49817,
+          "android": {
+            "median": 77.0,
+            "mean": 85.2668,
+            "p10": 41.0,
+            "p90": 142.0,
+            "crushed": 0.0003,
+            "clipped": 0.0
+          },
+          "stand": {
+            "median": 38.0,
+            "mean": 51.3756,
+            "p10": 10.0,
+            "p90": 117.0,
+            "crushed": 0.207,
+            "clipped": 0.0007
+          },
+          "rgbClient": [
+            78.3683,
+            89.3063,
+            82.5478
+          ],
+          "rgbStand": [
+            71.2446,
+            47.3558,
+            19.9864
+          ],
+          "grayMAE": 39.6365,
+          "rgbMAE": 47.3042,
+          "localFlow": {
+            "total": 480,
+            "near": 308,
+            "fraction": 0.6417,
+            "error": {
+              "min": 0.0533,
+              "p50": 0.921,
+              "p90": 2.2916,
+              "p95": 2.6236,
+              "p99": 2.9655,
+              "max": 2.9979
+            }
+          }
+        },
+        "background": {
+          "pixels": 39203,
+          "android": {
+            "median": 65.0,
+            "mean": 65.4558,
+            "p10": 59.0,
+            "p90": 73.0,
+            "crushed": 0.0,
+            "clipped": 0.0
+          },
+          "stand": {
+            "median": 221.0,
+            "mean": 208.1391,
+            "p10": 184.0,
+            "p90": 239.0,
+            "crushed": 0.0037,
+            "clipped": 0.085
+          },
+          "rgbClient": [
+            61.0705,
+            65.6379,
+            77.2475
+          ],
+          "rgbStand": [
+            213.9419,
+            206.6022,
+            201.0074
+          ],
+          "grayMAE": 145.9203,
+          "rgbMAE": 142.9907,
+          "localFlow": {
+            "total": 296,
+            "near": 6,
+            "fraction": 0.0203,
+            "error": {
+              "min": 0.327,
+              "p50": 0.9275,
+              "p90": 1.7987,
+              "p95": 2.0307,
+              "p99": 2.2163,
+              "max": 2.2627
+            }
+          }
+        }
+      }
+    }
+  ]
+}
