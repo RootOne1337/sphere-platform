@@ -1,0 +1,16 @@
+{
+  "map": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "spec": "rgbd-24b-r1",
+  "grid": "219cf8e857c229c117238ad97693a32e1b35979f280820c31ea8d9440eeb29a7",
+  "stations": 383491,
+  "sample": "f459594d21dc1920bde38c8bddd1ec0c84187b54c9f1a3da6fa6c74fbe66a217",
+  "renderer": "7a5d1be6359d32f641a42ada1cf0d616cdd8b6fda26f3a8cd76cf0945683e55d",
+  "depth": "4449439e5c9844d5168febf6df9e5159696178176465e258866ae79a16bfdab0",
+  "complete": true,
+  "bytes": 662672448,
+  "sha256": "222dbf86c486cf204a37e6bdb29ec6d5ac83b9abaafd03d81f88e31ad83401c2",
+  "tiles": 266,
+  "empty": 0,
+  "maxRelative": 0.0135,
+  "seconds": 442.9134
+}
