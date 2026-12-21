@@ -60,7 +60,11 @@ class Streets:
         options=[]
         for j in np.argsort(rank):
             if side[j]<.5 or dz[j]>.98 or off[j]>3.5:continue
-            if lateral[j]>dict(park=1.38,via=2.18,walk=5.1)[kind]:continue
+            if lateral[j]>dict(park=1.38,via=2.18,walk=5.1)[kind]:
+                # During a lane change a mark can lie midway between both
+                # through-lanes. This only nominates an edge. Dispatch must
+                # still attain the point on the checked physical centre path.
+                if kind!='via' or not 2.48<=side[j]<=7.65:continue
             options.append((int(near[j]),float(along[j]),float(rank[j])))
             if len(options)>=4:break
         if not options:raise ValueError('No reliable '+kind+' anchor on a directed road')
