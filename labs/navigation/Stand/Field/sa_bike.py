@@ -12,12 +12,30 @@ def predicted(speed,dt,keys):
     if 'w'in keys:return min(18.,speed+dt*(8.25 if speed<7.7 else 4.1-.24*(speed-8)))
     return math.copysign(max(0.,abs(speed)-dt*(1.55+.009*speed**2)),speed)
 
+def rotation_delta(prev,image,field):
+    # The upper field is least affected by the mirrors and the road moving under the rider.
+    if prev is None:return
+    g=cv2.goodFeaturesToTrack(prev,170,.006,6,blockSize=5)
+    if g is None or len(g)<10:return
+    kw=dict(winSize=(17,17),maxLevel=3,criteria=(3,14,.035))
+    uv,v,e=cv2.calcOpticalFlowPyrLK(prev,image,g,None,**kw)
+    back,b,_=cv2.calcOpticalFlowPyrLK(image,prev,uv,None,**kw)
+    ok=(v[:,0]>0)&(b[:,0]>0)&(e[:,0]<32)&(np.linalg.norm(back-g,axis=2)[:,0]<1.)
+    if ok.sum()<10:return
+    f=240./math.tan(math.radians(.5*field))
+    def az(a):
+        u,w=a[ok,0].T
+        return np.arctan2(u-239.5,f*math.cos(TILT)+(w-134.5)*math.sin(TILT))
+    delta=az(uv)-az(g)
+    centre=float(np.median(delta))
+    if (np.abs(delta-centre)<.034).sum()>=max(8,.46*len(delta))and abs(centre)<.55:return centre
+
 class Rider:
     def __init__(self,scene,eye,yaw):
         self.scene=scene;self.eye=np.array(eye,dtype=float);self.yaw=yaw
         self.pitch=TILT;self.speed=0.;self.rot=0.;self.prev=None;self.time=None
-        self.fail=0;self.tries=0;self.last={};self.delta=0.;self.qtime=None
-    def update(self,im,t,keys):
+        self.fail=0;self.tries=0;self.last={};self.delta=0.;self.qtime=None;self.raw=None;self.yaw_step=0.
+    def update(self,im,t,keys,periphery=None):
         start=time.perf_counter()
         g=sensor_gray(im)
         self.tries+=1
@@ -28,12 +46,25 @@ class Rider:
         self.speed=predicted(before,tick,keys)
         self.delta+=tick*(self.speed+before)*.5
         drive=1 if 'a'in keys else -1 if 'd'in keys else 0
-        turn=angular_motion(self.prev,g)if self.prev is not None else None
-        if turn is None or abs(turn)>.54:turn=(self.rot+.2*drive)*dt
+        movement=None
+        if periphery is not None:
+            frame,field=periphery
+            current=expose(cv2.resize(gray(frame),(480,270),interpolation=cv2.INTER_AREA)[:180])
+            movement=rotation_delta(self.raw,current,field)
+            self.raw=current
+        if movement is None and self.prev is not None:movement=angular_motion(self.prev,g)
+        self.prev=g
+        if movement is None or abs(movement)>.54:movement=(self.rot+.22*drive)*tick
+        self.yaw_step+=movement
+        turn=self.yaw_step
         p=self.eye+bearing(self.yaw+turn*.5)*self.delta
         h=angle(self.yaw+turn)
+        peripheral=bool(periphery is not None and (abs(movement)>.045 or abs(self.rot)>.46 or self.fail))
         def correct(e,h,q,w):
-            r=alignment(self.scene,im,e,h,q,w)
+            if peripheral:
+                frame,field=periphery
+                r=alignment(self.scene,frame,e,h,q,272 if w==256 else 344,field=field)
+            else:r=alignment(self.scene,im,e,h,q,w)
             if not r or r['inliers']<23 or r['ratio']<.41 or r['residual']>1.12:return
             v=np.asarray(r['shift'])
             if np.linalg.norm(v[:3])>1.2 or abs(v[2])>.25 or abs(v[3])>.128 or abs(v[4])>.045:return
@@ -43,7 +74,7 @@ class Rider:
             if not item:return
             x,az,b,r=item
             if abs(b-TILT)>.022:return
-            if r['ratio']<.69 or r['residual']>.5 or self.fail or np.linalg.norm(x-p)>.28 or abs(turn)>.052:
+            if r['ratio']<.69 or r['residual']>.5 or self.fail or np.linalg.norm(x-p)>.28 or (abs(turn)>.052 and r['ratio']<.88):
                 item=correct(x,az,b,320)
                 if not item:return
                 x,az,b,r=item
@@ -52,15 +83,15 @@ class Rider:
             return x,az,b,r
         wide=False
         best=match(p,h)
-        if best is None and (abs(turn)>.008 or self.fail):
-            h2=angle(self.yaw+self.rot*dt)
-            if abs(angle(h2-h))>.004:best=match(p,h2)
-        if best is None and self.fail>0:
+        if best is None and periphery is not None and time.perf_counter()-start<.054:
+            peripheral=not peripheral
+            best=match(p,h)
+        if best is None and self.fail and time.perf_counter()-start<.054:
             wide=True
-            for az,strength in cylinder(self.scene,im,p,h,TILT,span=31)[:2]:
-                if abs(angle(az-h))>.19:continue
+            for az,strength in cylinder(self.scene,im,p,h,TILT,span=32)[:2]:
+                if abs(angle(az-h))>.23:continue
                 best=match(p,az)
-                if best:break
+                if best or time.perf_counter()-start>.069:break
         if best:
             x,az,b,r=best
             if dt>.026:
@@ -68,10 +99,10 @@ class Rider:
                 dv=float((x-p)@bearing(self.yaw+.5*err))/dt
                 self.speed=limit(self.speed+.33*limit(dv,-4.,4.),-2.,18.)
                 self.rot=limit(.50*self.rot+.5*err/dt,-2.1,2.1)
-            self.eye=x;self.yaw=az;self.prev=g;self.pitch=b;self.time=t;self.delta=0.;self.fail=0
+            self.eye=x;self.yaw=az;self.prev=g;self.pitch=b;self.time=t;self.delta=0.;self.fail=0;self.yaw_step=0.
         else:self.fail+=1;r=None
         self.last=dict(t=scale(t),accepted=bool(best),eye=[*map(scale,self.eye)],yaw=scale(self.yaw),
-            pitch=scale(self.pitch),speed=scale(self.speed),turn=scale(self.rot),fail=self.fail,wide=wide,
+            pitch=scale(self.pitch),speed=scale(self.speed),turn=scale(self.rot),fail=self.fail,wide=wide,periphery=peripheral,flow=scale(movement),
             inliers=r['inliers']if r else 0,ratio=r['ratio']if r else 0,processing=scale(time.perf_counter()-start))
         return bool(best)
 

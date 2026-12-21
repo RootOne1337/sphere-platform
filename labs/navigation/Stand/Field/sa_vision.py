@@ -94,8 +94,8 @@ def expose(g):
     table=np.clip((np.arange(256)-low)*gain+26,0,255).astype('u1')
     return cv2.LUT(g,table)
 
-def alignment(scene,image,eye,h,pitch,w=224,compensate=True):
-    height=w*9//16;f=native_f(w)
+def alignment(scene,image,eye,h,pitch,w=224,compensate=True,*,field=None):
+    height=w*9//16;f=native_f(w) if field is None else w*.5/math.tan(math.radians(field*.5))
     rgb,dep,rays=scene.view(eye,h,pitch,w=w,h=height,focal=f)
     g=gray(cv2.resize(image,(w,height),interpolation=cv2.INTER_AREA))
     if compensate:g=expose(g)

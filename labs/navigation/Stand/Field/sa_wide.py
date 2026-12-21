@@ -81,6 +81,7 @@ class WideCamera:
         self.profile=profile;self.riding=False
     def get(self):
         stamp,image=self.raw.get()
+        self.observed=(image,OPTICS[self.profile][0])if self.riding else None
         return stamp,forward(image,self.profile,self.riding)
 
 def forward(image,profile,riding=False):
