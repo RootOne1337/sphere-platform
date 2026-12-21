@@ -13,17 +13,18 @@ from Field.sa_settle import frames_for
 from contextlib import closing
 import cv2,re
 
-def select(arc):
+def select(arc,*,sector=False):
     if len(arc)<4:return []
     y=np.array([v[0]for v in arc])
     lo,hi=sorted([int(y.argmin()),int(y.argmax())])
     if hi-lo<3:return []
     z=y[lo:hi+1]
-    inds=np.unique(np.argmin(abs(z[None,:]-np.linspace(z[0],z[-1],min(9,1+round(np.ptp(z)/12.)))[:,None]),axis=1))
+    count=min(9,1+round(np.ptp(z)/(6. if sector else 12.)))
+    inds=np.unique(np.argmin(abs(z[None,:]-np.linspace(z[0],z[-1],count)[:,None]),axis=1))
     if len(inds)<4 or np.max(abs(np.diff(z[inds])))>62 or not bearings(np.radians(z[inds])):return []
     return [arc[lo+j]for j in inds]
 
-def capture(frames,latest=6.9,target=86.,*,settle=False):
+def capture(frames,latest=6.9,target=86.,*,settle=False,sector=False):
     orb=cv2.ORB_create(750,scaleFactor=1.21,nlevels=7,edgeThreshold=19,fastThreshold=9)
     matcher=cv2.BFMatcher(cv2.NORM_HAMMING)
     previous=None;then=-1.;yaw=0.;peak=0.;arcs=0;seen=0
@@ -45,8 +46,8 @@ def capture(frames,latest=6.9,target=86.,*,settle=False):
         arc=[r for r in arc if t-r[1]<=5.9]+[(yaw,t,j,im)]
         span=max(p[0]for p in arc)-min(p[0]for p in arc)
         peak=max(peak,span)
-        if span>=59.:
-            chosen=select(arc)
+        if span>=(30. if sector else 59.):
+            chosen=select(arc,sector=sector)
             if chosen and (not best or abs(chosen[-1][0]-chosen[0][0])>abs(best[-1][0]-best[0][0])):
                 best=chosen
         cost=time.perf_counter()-t0
