@@ -1,0 +1,164 @@
+{
+  "plan": "a11dd5459199d65721513f6d0c89ec0452e687afa8dab028cea927983cd2579d",
+  "packets": [
+    {
+      "id": "season-b-00",
+      "sha256": "38870e5e62d9311308461a8dd3303918a5cda71706e9b0bfdb4ad80cc07a0f41",
+      "seconds": 3.7094,
+      "bytes": 2475372
+    },
+    {
+      "id": "season-b-01",
+      "sha256": "e57e3fc36b2910584034020344ea146653a2d55ef647b369a6b1df1f21781b77",
+      "seconds": 3.7091,
+      "bytes": 2056184
+    },
+    {
+      "id": "season-b-02",
+      "sha256": "bf1bb75245b42a0e53582da1fc19bc5b56bb95c5f0a254cae123f86e1436346c",
+      "seconds": 3.7065,
+      "bytes": 3194303
+    },
+    {
+      "id": "season-b-03",
+      "sha256": "d8037285db12db3ccb96c14879d053924f719ae3b5a0b3169433cad7009609a9",
+      "seconds": 3.6939,
+      "bytes": 3458478
+    },
+    {
+      "id": "season-b-04",
+      "sha256": "87e7e3d903e568cff649193021078b03661502898de9bd58adecd7e7eec36fd5",
+      "seconds": 3.737,
+      "bytes": 2389593
+    },
+    {
+      "id": "season-b-05",
+      "sha256": "1888d61bf9d1de4e1b710c55f8028a6a88d6a08dc598a63b3b4235579978f775",
+      "seconds": 3.7025,
+      "bytes": 2477561
+    },
+    {
+      "id": "season-b-06",
+      "sha256": "370d94a96dc5134d4d0584e92baa0d080a8a53caa5356faf3f5ffd8b177f2fa9",
+      "seconds": 3.7005,
+      "bytes": 2246419
+    },
+    {
+      "id": "season-b-07",
+      "sha256": "609703a1c80d5d2e29f6b6b7ad2b33f6c726a15af6eae0dde573661e922e6d56",
+      "seconds": 3.6971,
+      "bytes": 2955349
+    },
+    {
+      "id": "season-b-08",
+      "sha256": "d6faa415022e1b7231f75fb157c8825cad7289540cf42750bdc7d346b47ffabf",
+      "seconds": 3.7352,
+      "bytes": 2714287
+    },
+    {
+      "id": "season-b-09",
+      "sha256": "eaa96e74138ec99f96d24b38b091fa34d9f18900b600f7df5460145a8258ab4d",
+      "seconds": 3.7278,
+      "bytes": 2355454
+    },
+    {
+      "id": "season-b-10",
+      "sha256": "978b41c9edde39730857ba7d1946343532244c648a161c8eca614ee6d32a10ff",
+      "seconds": 3.737,
+      "bytes": 751088
+    },
+    {
+      "id": "season-b-11",
+      "sha256": "6e42979672c532ee0b805611f11944ab1dd9ea504f4c9be440a8a7c1eb90105a",
+      "seconds": 3.7063,
+      "bytes": 2358464
+    },
+    {
+      "id": "season-b-12",
+      "sha256": "3203f5fdee960ff89ffe07b853bb83dc7532adfc95407235263956158328918d",
+      "seconds": 3.7121,
+      "bytes": 3146099
+    },
+    {
+      "id": "season-b-13",
+      "sha256": "fd10d2a2b2787a30bcf5050cafc8c1233ab563c3030d706cec5428dcf0de4fd2",
+      "seconds": 3.7078,
+      "bytes": 1972166
+    },
+    {
+      "id": "season-b-14",
+      "sha256": "e36dd4a44ee37a1e3df565dd880a8d8a212275185e9062bf728250f9002a4afc",
+      "seconds": 3.7086,
+      "bytes": 1842246
+    },
+    {
+      "id": "season-b-15",
+      "sha256": "93f2194eafebe552110f2ba4510372e3302c61a686f589451d83d23e05b09562",
+      "seconds": 3.7026,
+      "bytes": 2290882
+    },
+    {
+      "id": "season-b-16",
+      "sha256": "5bb18a50ee226687d14116e98a561e83be6e3c73e7f5f531dc9e342ae90e994b",
+      "seconds": 3.7082,
+      "bytes": 1858627
+    },
+    {
+      "id": "season-b-17",
+      "sha256": "26408e762d23375476f36c7c32a7d71fccdd047c01ec3af18e752971a814a509",
+      "seconds": 3.6909,
+      "bytes": 2231838
+    },
+    {
+      "id": "season-b-18",
+      "sha256": "4264f508c291134922a95f0b46d6c1ab305bb47d65e21f0cd6859360eaa9a4b1",
+      "seconds": 3.6905,
+      "bytes": 2072507
+    },
+    {
+      "id": "season-b-19",
+      "sha256": "97d8c26dbde52ac9ec59ebab57a8705418292af1b61cf5b7f17fea2c62e8eedc",
+      "seconds": 3.7266,
+      "bytes": 2287165
+    },
+    {
+      "id": "season-b-20",
+      "sha256": "7dee733cb2cb2a72ccb85fdc28a83c0db99c73b6d9cdca7bab8636068f9e2182",
+      "seconds": 3.7044,
+      "bytes": 2187874
+    },
+    {
+      "id": "season-b-21",
+      "sha256": "de506dee52e69cb4a68dc7a231d18cc072b23ba2a195cb89c755ffe61bff16f2",
+      "seconds": 3.7171,
+      "bytes": 1759158
+    },
+    {
+      "id": "season-b-22",
+      "sha256": "31a805d2bed5d434f660a7e6bc5a0a920f8e2d29976daeb69c90dd665f98d8fe",
+      "seconds": 3.765,
+      "bytes": 1955258
+    },
+    {
+      "id": "season-b-23",
+      "sha256": "c0264b36ca0ee22195577c2608b2a4a0d69e65a1b92656da8b647d9971443468",
+      "seconds": 3.6938,
+      "bytes": 2220809
+    }
+  ],
+  "captureIssues": [
+    {
+      "id": "season-b-19",
+      "attempt": 1,
+      "reason": "Too few scan frames",
+      "phase": "capture"
+    },
+    {
+      "id": "season-b-19",
+      "attempt": 2,
+      "reason": "Too few scan frames",
+      "phase": "capture"
+    }
+  ],
+  "bytes": 55257181
+}
