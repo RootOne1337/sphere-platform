@@ -162,11 +162,17 @@ class AgentDashboard @Inject constructor(
         val content = view<LinearLayout>(R.id.homeContent)
         val gutter = dp(maxOf(if (wide) 30 else 16, (config.screenWidthDp - 960) / 2))
         content.setPaddingRelative(gutter, 0, gutter, dp(22))
+        val columns = view<LinearLayout>(R.id.homeColumns)
         if (wide) {
-            view<LinearLayout>(R.id.homeColumns).orientation = LinearLayout.HORIZONTAL
+            columns.orientation = LinearLayout.HORIZONTAL
             view<View>(R.id.homeSummary).layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
             view<View>(R.id.accessPanel).layoutParams = LinearLayout.LayoutParams(0, -2, 1.13f)
                 .apply { marginStart = dp(20) }
+        } else {
+            // Keep the screen session and its stop control above device details on phones.
+            val details = view<View>(R.id.details)
+            view<LinearLayout>(R.id.homeSummary).removeView(details)
+            columns.addView(details)
         }
         val link = view<View>(R.id.linkContent)
         val art = view<ImageView>(R.id.linkArt)
