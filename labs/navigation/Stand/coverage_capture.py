@@ -54,7 +54,10 @@ def main():
   try:
    for idx,j in enumerate(jobs):
     d=OUT/j['id'];d.mkdir(exist_ok=True)
-    if (d/'truth.json').exists():continue
+    if (d/'truth.json').exists():
+     if not all((d/f'{n}.jpg').exists() for n in range(8)):
+      raise RuntimeError('Retired batch. Use a new capture directory and result ID.')
+     continue
     used=sum(q.stat().st_size for q in OUT.glob('*/*.jpg'))
     if used>420*2**20 or shutil.disk_usage(HOME).free<15*2**30:raise RuntimeError('Capture budget')
     t=time.perf_counter()
