@@ -81,6 +81,7 @@ def _ride(page,cam,v,line,name,rows,origin,changes,limit_s):
             keys=[]
             if not ok:
                 driving=0
+                if getattr(cam,'damping',None):cam.damping.flush()
                 if v.fail>=5:
                     if len(recovery)>=3 or (recovery and s-recovery[-1]<12.):return 'repeated loss'
                     from Field.sa_recover import relock
@@ -153,7 +154,17 @@ def _ride(page,cam,v,line,name,rows,origin,changes,limit_s):
                         keys.append('s')
                     elif speed<desire-.25 and remain>1.3:keys.append('w')
                     if remain>1.7 and speed>1.1:
-                        if tight or recover:
+                        correction=None
+                        damper=getattr(cam,'damping',None)
+                        if damper and 2.8<=speed<=10.:
+                            follow=angle(line.heading(s+look,2.4)-line.heading(s,2.4))
+                            correction=damper.steer(dt,time.perf_counter()-t,speed,v.rot,e,follow,
+                                                   tangent,lateral,changes,row)
+                        if correction is not None:
+                            driving=correction
+                            if driving:keys.append('a'if driving>0 else'd')
+                            free=t+.08
+                        elif tight or recover:
                             # A 4 m radius needs sustained steering. The straight-line pulse
                             # limiter previously capped the response near 12 degrees per second.
                             follow=angle(line.heading(s+look,2.4)-line.heading(s,2.4))
