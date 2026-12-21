@@ -1,0 +1,165 @@
+{
+  "map": {
+    "sha256": "f985f4b206192969313e44966c8fe8a58460e6901a043c30664d2cb565f26986",
+    "models": 12002,
+    "triangles": 4003350,
+    "spheres": 201,
+    "revision": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+    "placements": 96756,
+    "withModel": 96440,
+    "missing": 316,
+    "withBoxes": 43574,
+    "boxes": 148368,
+    "zero": 95,
+    "init": 0.2345
+  },
+  "example": {
+    "case": "district-09",
+    "start": [
+      2559.2841234694215,
+      -2499.526376833755,
+      21.0
+    ],
+    "low": [
+      2549.9956,
+      -2549.9812,
+      20.9207
+    ],
+    "high": [
+      2565.06837,
+      -2485.85864,
+      42.36341
+    ],
+    "impact": {
+      "intersections": 1,
+      "segments": 1,
+      "boxes": 1,
+      "examples": [
+        {
+          "index": 0,
+          "fraction": 0.0,
+          "instance": 3932,
+          "model": "b003834",
+          "gameId": 16944,
+          "box": 0
+        }
+      ]
+    },
+    "distanceToSide": 5.7842,
+    "floor": [
+      "footpath"
+    ],
+    "previous": 0,
+    "verticalDrift": 11.2092
+  },
+  "cohorts": [
+    {
+      "group": "01",
+      "sha": "49ac48ae80e1907f350f37e815444983173e7402b4260834e8fe58cf3360107c",
+      "tested": 24,
+      "excluded": [
+        {
+          "id": "district-09",
+          "events": {
+            "intersections": 1,
+            "segments": 1,
+            "boxes": 1,
+            "examples": [
+              {
+                "index": 0,
+                "fraction": 0.0,
+                "instance": 3932,
+                "model": "b003834",
+                "gameId": 16944,
+                "box": 0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "group": "02",
+      "sha": "492d5c0607879a435d949e7f926f42f1cf2da6a0077c8da6c854ea6663ae53e5",
+      "tested": 24,
+      "excluded": [
+        {
+          "id": "hold-08",
+          "events": {
+            "intersections": 1,
+            "segments": 1,
+            "boxes": 1,
+            "examples": [
+              {
+                "index": 0,
+                "fraction": 0.0,
+                "instance": 3935,
+                "model": "b003834",
+                "gameId": 16944,
+                "box": 0
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "journey-f",
+      "source": "03bc71aedd06e9bd4068397e82720ba37145b3c2ee09a1b97c394f82214cfa75",
+      "samples": 21037,
+      "collision": {
+        "intersections": 0,
+        "segments": 0,
+        "boxes": 0,
+        "examples": []
+      }
+    },
+    {
+      "id": "journey-i",
+      "source": "553f0109b7b1eca10ea09b2a1d9cf319a349e2cfe0e0bc759d677e7d509b43bc",
+      "samples": 17446,
+      "collision": {
+        "intersections": 0,
+        "segments": 0,
+        "boxes": 0,
+        "examples": []
+      }
+    },
+    {
+      "id": "delivery-c",
+      "source": "74e565137fc52f27bd608460eae824a479c497917f6ce58692870db348809f73",
+      "samples": 4309,
+      "collision": {
+        "intersections": 0,
+        "segments": 0,
+        "boxes": 0,
+        "examples": []
+      }
+    },
+    {
+      "id": "delivery-i",
+      "source": "9d9b795a4a29092e24ba5d1da3a5b336c71e6869e1b208e8786f147ed05d363e",
+      "samples": 5539,
+      "collision": {
+        "intersections": 0,
+        "segments": 0,
+        "boxes": 0,
+        "examples": []
+      }
+    },
+    {
+      "id": "delivery-l",
+      "source": "e84dc92588c1c7f9be9af9c6cd45e73bdf9f0fa366820a452488ee01e2c61bc3",
+      "samples": 5970,
+      "collision": {
+        "intersections": 0,
+        "segments": 0,
+        "boxes": 0,
+        "examples": []
+      }
+    }
+  ],
+  "limitations": "Static oriented boxes only. Conservative envelope width .51 m between .30 and 1.71 m from an assumed floor 1 m below engine body reference. Other geometry, vehicle footprint, moving objects and traffic are not checked by this report."
+}

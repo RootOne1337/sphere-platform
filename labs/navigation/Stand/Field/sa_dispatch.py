@@ -6,6 +6,7 @@ from Field.sa_transfers import right, surface_height
 from Field.sa_vision import bearing
 from Field.arc import Arc
 from Field.sa_pavement import type_at
+from Field.sa_solids import volumes
 from Field import *
 
 ROADS=('outer-city','outer-long')
@@ -40,6 +41,7 @@ def point_on_side(nav,line,s,width):
     return surface_height(nav,p)
 
 def support(surface,a,b,*,road=False):
+    if volumes().blocked([a,b]):return False
     r=surface._measure(a,b,samples=max(6,math.ceil(xy(a,b)/.32)+1))
     if r['bodyIntersections']:return False
     ok=('footpath','paving')
@@ -96,6 +98,9 @@ def dispatch(nav,surface,roads,origin,vehicles,goals):
                 except ValueError as ex:reasons.append((label,str(ex)));continue
                 ride=lane(line,start,end,offset,bike)
                 if any(on_road(ride,m)[0]>1.8 for m in goals[:-1]):continue
+                if volumes().blocked(ride.p,width=.49,top=1.79):
+                    reasons.append((label,'Static obstacle on lane'))
+                    continue
                 cost=(length(walk)+length(tail))/1.55+ride.total/6.+8.
                 options.append((cost,dict(label=label,vehicleIndex=j,start=float(start),end=float(end),
                     walk=walk,ride=ride,tail=tail,marks=marks)))

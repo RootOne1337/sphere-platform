@@ -29,6 +29,8 @@ def propose(seed=183040736,*,exclude=(),prefix='district',tag=TAG,lights=LIGHTS)
     groups=[list(np.where(label==i)[0])for i in range(3)]
     sequence=[(i,j)for i in range(3)for j in range(4)]*2
     rng.shuffle(sequence)
+    from Field.sa_solids import volumes
+    blocks=volumes()
     with walking_mesh()as nav,pavement(nav)as surface:
         for i,j in sequence:
             while groups[i]:
@@ -41,6 +43,7 @@ def propose(seed=183040736,*,exclude=(),prefix='district',tag=TAG,lights=LIGHTS)
                 yaw=rng.uniform(-math.pi,math.pi)
                 try:edge=surface_height(nav,raw+.38*bearing(yaw))
                 except ValueError:continue
+                if blocks.blocked([start,edge]):continue
                 access=surface._measure(start,edge,samples=6)
                 if access['bodyIntersections']or not all(type_at(p)in('footpath','paving')for p in access['profile']):continue
                 plan.append(dict(id=f'{prefix}-{len(plan):02d}',start=start,light=list(lights[j]),density=REGIMES[i],
