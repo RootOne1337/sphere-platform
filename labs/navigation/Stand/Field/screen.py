@@ -2,7 +2,8 @@
 from Field.film import *
 CUTS={
  'sight':('visual-city-day','day','АРЗАМАС','По зрению',92,58,12),
- 'country':('visual-lake-night','night','ОЗЕРО','По зрению',100,36,10)
+ 'country':('visual-lake-night','night','ОЗЕРО','По зрению',100,36,10),
+ 'drive':('climb-dock-0-day','day','НИЖНИЙ','По зрению',117,243,12)
 }
 def replay(label):
     tag,weather,area,action,cover,t,dur=CUTS[label]

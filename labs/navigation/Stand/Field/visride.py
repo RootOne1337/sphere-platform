@@ -20,8 +20,24 @@ class CameraOnBike(Camera):
         return v,limit(u,-LIMIT,LIMIT)
 
 class Observer(Tracker):
+    def road_profile(self,line):
+        # A map height is systematically offset from the drive surface. Predict its change only.
+        self.profile=line
+        self.metres=0.
+        self.slope=0.
     def advance(self,v,w):
-        self.pose=predict(self.pose,v,w)
+        if not hasattr(self,'profile'):
+            self.pose=predict(self.pose,v,w)
+            return
+        p=self.pose
+        line=self.profile
+        _,u,_=line.project(p.xyz,self.metres,1.4,2.4)
+        a=max(0.,u-2.0);b=min(line.total,u+2.0)
+        self.slope=limit((line.at(b)[2]-line.at(a)[2])/(b-a),-.25,.25)
+        q=predict(p,v,w,grade=self.slope)
+        _,self.metres,_=line.project(q.xyz,u,.4,.9)
+        q.xyz[2]+=self.slope*(self.metres-u)
+        self.pose=q
 
 def sense(camera,observer,now,actual):
     start=time.perf_counter()
@@ -98,7 +114,7 @@ def loop(nav,cam,observer,line,road,marks,hz=6,top=TOP,terminal_solve=True,secon
     return trace,events,row,check
 
 def drive(name,weather,tag,seed=610,hz=6,width=320,seconds=0.,camera_factory=CameraOnBike,
-          bank=None,detector=cold,top=TOP):
+          bank=None,detector=cold,top=TOP,terrain=True):
     # The simulator owns the spawn state. The matcher cannot read it or the itinerary.
     f=RUNS/(name+'.npz');src=read(RUNS/(name+'.json'))
     if digest(f)!=src['trace']['sha256']:raise ValueError('Route checksum')
@@ -116,7 +132,7 @@ def drive(name,weather,tag,seed=610,hz=6,width=320,seconds=0.,camera_factory=Cam
         fix,scene,initial=detector(bank,images)
         print('cold',initial['accepted'],initial['total'],'sweep',round(sweep_time,3),'load',cam.reloads[0]['seconds'],flush=True)
         record=dict(route=name,condition=weather,detector=initial,captureTime=scale(sweep_time),observerWidth=width,
-                    loadIndex=scale(bank.init),seed=seed,camera=camera_factory.__name__,top=top)
+                    loadIndex=scale(bank.init),seed=seed,camera=camera_factory.__name__,top=top,terrain=terrain)
         del bank
         if not fix:
             write(RUNS/(tag+'.json'),dict(**record,result='rejected_start'));return
@@ -125,6 +141,7 @@ def drive(name,weather,tag,seed=610,hz=6,width=320,seconds=0.,camera_factory=Cam
         try:
             if xy(tracker.pose.xyz,line.p[0])>1.0:
                 write(RUNS/(tag+'.json'),dict(**record,result='outside_route'));return
+            if terrain:tracker.road_profile(line)
             result=loop(mesh,cam,tracker,line,road,marks,hz,top,terminal_solve=len(marks)>2,seconds=seconds)
             trace,updates,summary,check=result
         finally:tracker.close()
@@ -139,6 +156,8 @@ def drive(name,weather,tag,seed=610,hz=6,width=320,seconds=0.,camera_factory=Cam
         return run
 if __name__=='__main__':
     atlas=Spectrum()
-    for i,key in enumerate(sys.argv[1:]or ['outer-north','outer-south','dock-0']):
+    for i,key in enumerate(sys.argv[1:]or ['dock-0']):
         name,weather=(key.split('@')if '@'in key else (key,'day'))
-        drive(name,weather,'ride-'+name+'-'+weather,seed=610+i,bank=atlas)
+        from Field.trial_set import SETUPS
+        seed=next((x[2]for x in SETUPS if x[:2]==(name,weather)),610+i)
+        drive(name,weather,'climb-'+name+'-'+weather,seed=seed,bank=atlas)
