@@ -1,5 +1,6 @@
 """Invoke the physical lab using coordinate commands. Fixture construction is separate from route solving."""
 from Field.sa_transfers import *
+from Field.sa_bike import evaluate
 from Field.sa_dispatch import dispatch,road_index
 from Field.sa_solids import volumes
 from Field.sa_corridor import ahead,select as select_region
@@ -40,6 +41,11 @@ def score_mission(name):
     result.update(visits=visits,requested=data['requested'],trace=digest(NATIVE/f'{name}.json'),
         seed=data['seed'],commandToMove=scale(data['seed']['prepared']+first)if first is not None else None)
     result['recoveries']=[q['recovered']for q in data['rows']if 'recovered'in q]
+    if data['seed'].get('roadTexture'):
+        used=[q for q in data['rows']if 'strip'in q]
+        result['roadTexture']=dict(frames=len(used),total=len(data['rows']),
+            positions=evaluate(used,steps)if len(used)>1 else None,
+            scope='Short tracking corrections only. Repeated patterns cannot confirm an absolute pose.')
     if data['video']:result['video']=film(NATIVE/f'{name}.webm')
     if len(riding)>20 and 'transition'in data:
         result['audit']=inspect_axis(name,expected=result['trace'])
@@ -84,7 +90,7 @@ def live_command(page,cam,bank,name,roads,nav,surface,vehicles,goals,video):
                 video=video,requested=goals,inventory=vehicles)
     return data,clock
 
-def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,metre=False,fast=False,crossings=False,damped=False):
+def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,metre=False,fast=False,crossings=False,damped=False,strips=False):
     if crossings and not network:raise ValueError('Bridges require the road network')
     if fast and not metre:raise ValueError('Fast scheduling requires the metre index')
     if network and not world:raise ValueError('Dynamic routing requires the global visual map')
@@ -124,9 +130,13 @@ def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,
         if damped:
             from Field.sa_damped import Damp
             cam.damping=Damp()
+        if strips:
+            from Field import sa_strip_ncc
+            sa_strip_ncc.preload()
+            cam.strips=sa_strip_ncc
         data,clock=live_command(page,cam,bank,name,roads,nav,surface,positions,goals,video)
         if damped:data['seed'].update(response=cam.damping.sha)
-        data['seed'].update(metre=metre,parallel=fast)
+        data['seed'].update(metre=metre,parallel=fast,roadTexture=strips)
         data.update(status=status(page),**obs.export(clock))
         for sequence in (data['rows'],data['foot'],data['tail']):
             for item in sequence:
@@ -150,9 +160,11 @@ if __name__=='__main__':
     parser.add_argument('--network',action='store_true')
     parser.add_argument('--crossings',action='store_true')
     parser.add_argument('--damped',action='store_true')
+    parser.add_argument('--strips',action='store_true')
     parser.add_argument('--metre',action='store_true')
     parser.add_argument('--fast',action='store_true')
     opt=parser.parse_args()
+    if opt.strips and opt.site is None:parser.error('Select a surveyed site for --strips')
     if (opt.crossings or opt.damped)and opt.site is None:parser.error('Select a surveyed site for --crossings or --damped')
     if opt.checkins:
         if opt.site is None or opt.go:raise ValueError('Select a single registered command')
@@ -161,7 +173,7 @@ if __name__=='__main__':
     if not re.fullmatch('[a-z0-9-]+',opt.name):raise ValueError('Invalid trial id')
     if opt.site is not None:
         if opt.zone:raise ValueError('Select one fixture')
-        delivery(opt.name,opt.site,opt.go,opt.hour,opt.weather,opt.video,True,True,opt.metre,opt.fast,opt.crossings,opt.damped)
+        delivery(opt.name,opt.site,opt.go,opt.hour,opt.weather,opt.video,True,True,opt.metre,opt.fast,opt.crossings,opt.damped,opt.strips)
     elif not opt.zone:score_mission(opt.name)
     else:
         task=TASKS[opt.zone]

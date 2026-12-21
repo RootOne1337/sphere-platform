@@ -36,6 +36,7 @@ class Rider:
         self.pitch=TILT;self.speed=0.;self.rot=0.;self.prev=None;self.time=None
         self.prefer_wide=False
         self.slope=0.
+        self.strips=getattr(self,'strips',None)
         self.recent=[]
         self.fail=0;self.tries=0;self.last={};self.delta=0.;self.qtime=None;self.raw=None;self.yaw_step=0.
     def update(self,im,t,keys,periphery=None):
@@ -87,7 +88,19 @@ class Rider:
             if abs(b-TILT)>.019 or np.linalg.norm(x-center)>.76+dt or abs(x[2]-center[2])>.20+dt*.50:return
             return x,az,b,r
         wide=False
-        best=match(p,h)
+        best=None
+        used=False
+        def surface():
+            return self.strips.estimate(self.scene,periphery[0],p,h,periphery[1])
+        # A tiling road surface can repeat several metres away. Never use it to start,
+        # reacquire a lost track or jump forward after a delay.
+        available=(self.strips is not None and periphery is not None
+                   and self.time is not None and 0.<dt<.245 and abs(self.delta)<1.76
+                   and self.fail<3 and abs(turn)<.09 and abs(self.slope)<.075)
+        if available and self.strips.dark(periphery[0]):
+            used=True
+            best=surface()
+        if best is None:best=match(p,h)
         if best is None and periphery is not None and time.perf_counter()-start<.054:
             peripheral=not peripheral
             best=match(p,h)
@@ -105,6 +118,8 @@ class Rider:
                 offset=.60*angle(direction-h)
                 best=match(seed,angle(h+offset),altitude=seed[2],insist=True)
             incline=bool(best)
+        if best is None and available and not used and time.perf_counter()-start<.058:
+            best=surface()
         if best is None and self.fail and time.perf_counter()-start<.054:
             wide=True
             for az,strength in cylinder(self.scene,im,p,h,TILT,span=32)[:2]:
@@ -133,6 +148,7 @@ class Rider:
         self.last=dict(t=scale(t),accepted=bool(best),eye=[*map(scale,self.eye)],yaw=scale(self.yaw),
             pitch=scale(self.pitch),speed=scale(self.speed),turn=scale(self.rot),fail=self.fail,wide=wide,incline=incline,slope=scale(self.slope),periphery=peripheral,flow=scale(movement),
             inliers=r['inliers']if r else 0,ratio=r['ratio']if r else 0,processing=scale(time.perf_counter()-start))
+        if r and 'strip' in r:self.last.update(strip=r['strip'])
         return bool(best)
 
 def evaluate(rows,tr):

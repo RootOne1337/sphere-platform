@@ -154,6 +154,7 @@ def traverse(page,cam,v,line,route,name,video):
             cv2.imwrite(str(NATIVE/f'{name}-seat.jpg'),im)
             return done('seat unconfirmed')
         data['firstSeat']=bike.last
+        bike.strips=getattr(cam,'strips',None)
         result=command(page,cam,bike,line,name,rows,origin,changes,line.total/3.5+22.)
         page.wait_for_timeout(610)
         data['rideStatus']=result
