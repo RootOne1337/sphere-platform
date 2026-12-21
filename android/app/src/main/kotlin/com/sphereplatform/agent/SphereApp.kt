@@ -29,7 +29,7 @@ class SphereApp : Application(), Configuration.Provider {
     lateinit var workerFactory: HiltWorkerFactory
 
     @Inject
-    lateinit var fileLoggingTree: FileLoggingTree
+    lateinit var fileLoggingTree: javax.inject.Provider<FileLoggingTree>
 
     @Inject
     lateinit var updateCheckScheduler: UpdateCheckScheduler
@@ -48,7 +48,7 @@ class SphereApp : Application(), Configuration.Provider {
         if (com.sphereplatform.agent.vpn.VpnProcessIdentity.isVpnProcess(this)) return
         com.sphereplatform.agent.vpn.AppVpnAutoStart.start(this)
         // Always plant file tree first so logs are never lost
-        Timber.plant(fileLoggingTree)
+        Timber.plant(fileLoggingTree.get())
         if (BuildConfig.DEBUG) {
             Timber.plant(DiagnosticDebugTree())
         }

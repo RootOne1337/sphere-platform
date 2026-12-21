@@ -19,6 +19,7 @@
     <application
         android:name=".SphereApp"
         android:allowBackup="false"
+        android:fullBackupContent="false"
         android:dataExtractionRules="@xml/agent_data_rules"
         android:icon="@mipmap/agent_launcher"
         android:roundIcon="@mipmap/agent_launcher"

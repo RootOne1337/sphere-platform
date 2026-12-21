@@ -49,6 +49,9 @@ class AgentPresentationTest {
     }
 
     @Test fun consentAndTransportCannotBeMistakenForProtection() {
+        assertEquals(TunnelHealth.UNCONFIRMED, tunnelHealth(null, null, null, now, retainedState = true))
+        assertEquals(TunnelHealth.UNKNOWN, tunnelHealth(null, null, null, now))
+        assertEquals(TunnelHealth.DISCONNECTED, tunnelHealth("IDLE", null, null, now, retainedState = true))
         assertEquals(TunnelHealth.NO_CONSENT, tunnelHealth("CONSENT_REQUIRED", null, null, now))
         assertEquals(TunnelHealth.PENDING, tunnelHealth("TRANSPORT_READY", null, now, now))
         assertEquals(TunnelHealth.UNCONFIRMED, tunnelHealth("RECONCILIATION_REQUIRED", now/1000, now, now))

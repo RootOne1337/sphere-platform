@@ -44,7 +44,8 @@ internal fun linkHealth(running: Boolean, authenticated: Boolean, elapsedMs: Lon
 }
 
 /** Android consent, an open interface and a recent peer handshake are different things. */
-internal fun tunnelHealth(phase: String?, handshakeSeconds: Long?, sampledAtMs: Long?, nowMs: Long): TunnelHealth =
+internal fun tunnelHealth(phase: String?, handshakeSeconds: Long?, sampledAtMs: Long?, nowMs: Long,
+    retainedState: Boolean = false): TunnelHealth =
     when (phase) {
         "IDLE", "DISCONNECTED_CONFIRMED" -> TunnelHealth.DISCONNECTED
         "CONSENT_REQUIRED" -> TunnelHealth.NO_CONSENT
@@ -55,7 +56,7 @@ internal fun tunnelHealth(phase: String?, handshakeSeconds: Long?, sampledAtMs: 
             sampledAtMs in (nowMs - 15_000L)..nowMs &&
             handshakeSeconds in (nowMs / 1000 - 180L)..(nowMs / 1000)
         ) TunnelHealth.PROTECTED else TunnelHealth.UNKNOWN
-        "STATUS_UNKNOWN", null -> TunnelHealth.UNKNOWN
+        "STATUS_UNKNOWN", null -> if (retainedState) TunnelHealth.UNCONFIRMED else TunnelHealth.UNKNOWN
         else -> TunnelHealth.UNCONFIRMED
     }
 

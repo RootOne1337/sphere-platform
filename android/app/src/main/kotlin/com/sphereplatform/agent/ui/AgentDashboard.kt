@@ -76,6 +76,7 @@ class AgentDashboard @Inject constructor(
     internal val exit = DashboardExit()
     private var permissionReady = false
     private var checkingTunnel = false
+    private var retainedVpnState = false
     private val supportsTunnel get() = BuildConfig.APP_SCOPED_VPN_CANARY && Build.VERSION.SDK_INT >= 23
     private val packageUri get() = Uri.fromParts("package", activity.packageName, null)
     private fun <T : View> view(id: Int): T = activity.findViewById(id)
@@ -147,7 +148,10 @@ class AgentDashboard @Inject constructor(
             owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 refreshPermissions()
                 if (permissionReady && tunnel.snapshots.value == null) launch {
-                    if (withContext(Dispatchers.IO) { tunnel.hasLocalState() }) checkTunnel()
+                    // A leftover guard is not a request to bind a second process.
+                    // Restorable profiles already have their own startup observer.
+                    retainedVpnState = withContext(Dispatchers.IO) { tunnel.hasLocalState() }
+                    renderTunnel()
                 }
                 while (isActive) {
                     render()
@@ -273,7 +277,8 @@ class AgentDashboard @Inject constructor(
 
     private fun tunnelState(): TunnelHealth {
         val sample = tunnel.snapshots.value
-        return tunnelHealth(sample?.phase, sample?.handshakeEpochSeconds, sample?.sampledAtEpochMs, System.currentTimeMillis())
+        return tunnelHealth(sample?.phase, sample?.handshakeEpochSeconds, sample?.sampledAtEpochMs,
+            System.currentTimeMillis(), retainedVpnState)
     }
 
     private fun renderTunnel() {
