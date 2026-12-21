@@ -8,7 +8,7 @@ WORK={
  'corner':('dock-0','day','НИЖНИЙ','Повороты',110),
  'right':('outer-north','day','НИЖНИЙ','Правая полоса',110)
 }
-HUD=r"""({area,action,count,bike})=>{
+HUD=r"""({area,action,count,bike,stations})=>{
     const canvas=document.createElement('canvas'),g=canvas.getContext('2d');
     canvas.width=1920;canvas.height=1080;
     const rect=(x,y,w,h,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
@@ -26,7 +26,17 @@ HUD=r"""({area,action,count,bike})=>{
       label(value(row.progress)+' м',254,135,25,'#f3f5f8',600);
       rect(1498,43,376,74,16,ink);
       label('СТЕНД',1523,89,21,muted,650);label('× 1',1625,89,22,'#f3f5f8',650);
-      label(bike?'Руль  '+value(row.steer*180/Math.PI)+'°':'Точка  '+(row.goal+1)+' / 10',1691,89,21,accent,650);
+      label(bike?'Руль  '+value(row.steer*180/Math.PI)+'°':'Точка  '+(row.goal+1)+' / '+stations,1691,89,21,accent,650);
+      if(row.fix) {
+        const f=row.fix,c=f.ok?'#83e9cc':'#ffc17b',left=76;
+        rect(46,909,534,121,18,ink);
+        label(f.ok?'КАМЕРА   /   '+f.hz+' Гц':'ПРОПУСК КАДРА',left,946,20,c,700);
+        label('Сверка  '+f.id,384,946,20,muted,550);
+        label('Опорных точек  '+f.n,left,987,23,'#fff',550);
+        label('Ошибка  '+value(f.error)+' см',341,987,23,'#fff',550);
+        rect(left,1004,474,4,2,'#48555b');
+        rect(left,1004,474*f.age,4,2,c);
+      }
       return canvas.toDataURL('image/jpeg',.946).split(',')[1];
     };
 }"""
@@ -66,7 +76,8 @@ def render(label):
         lengths=stats(p.evaluate('rows=>rows.map(row=>field.actor.draw(row,true))',rows))
         print('stretch',lengths,flush=True)
         if lengths['max']>1.025:raise ValueError('Anatomical constraint exceeded')
-        p.evaluate(HUD,dict(area=area,action=action,count=len(rows),bike=meta['mode']=='bike'))
+        p.evaluate(HUD,dict(area=area,action=action,count=len(rows),bike=meta['mode']=='bike',
+                            stations=len(read(RUNS/(name+'.json'))['stations'])))
         cmd=[str(ff),'-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate','30',
              '-c:v','mjpeg','-i','pipe:0','-an','-vcodec','libvpx-vp9','-pix_fmt','yuv420p',
              '-b:v','5400k','-crf','25','-deadline','realtime','-cpu-used','5','-threads','3',
