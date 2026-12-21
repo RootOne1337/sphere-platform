@@ -38,6 +38,9 @@ def pool(bank,sweep,k=64):
         raw=bank.evaluate(desc)
         heads[channel]=bank.select(raw,k,4.)
         heads[channel+'N']=bank.select(raw*bank.factor,k,4.)
+    return ballot(heads)
+
+def ballot(heads):
     scores={}
     for chan,hits in heads.items():
         seen=set()
@@ -51,17 +54,20 @@ def pool(bank,sweep,k=64):
             if rank<scores[group][2]:scores[group][1:]=[h,rank]
     return [v[1] for v in sorted(scores.values(),key=lambda item:-item[0])]
 
-def locate_sweep(bank,sweep,budget=8.,attempts=3):
+def locate_sweep(bank,sweep,budget=8.,attempts=3,ranker=pool,verify_candidate=verify):
     start=time.perf_counter()
-    hits=pool(bank,sweep)
+    hits=ranker(bank,sweep)
     ranked=time.perf_counter()
-    log=[];accepted=None;scene=None
+    log=[];accepted=None;scene=None;anchor=None
     for hit in hits[:attempts]:
         tick=time.perf_counter()
         if log and tick-start>budget-1.6:break
-        scene=new_scene(hit.eye)
+        if scene is None or math.dist(anchor,hit.eye)>16.:
+            scene=None
+            scene=new_scene(hit.eye)
+            anchor=hit.eye
         loaded=time.perf_counter()
-        trial=verify(scene,hit,sweep)
+        trial=verify_candidate(scene,hit,sweep)
         area={}
         if trial['checks'][-1]and trial['checks'][-1]['ratio']>.32:
             area=agreement(scene,trial,sweep)
@@ -70,7 +76,7 @@ def locate_sweep(bank,sweep,budget=8.,attempts=3):
         if okay:
             accepted=dict(eye=trial['eye'],heading=trial['heading'],pitch=trial['pitch'])
             break
-        del scene;scene=None
+    if not accepted:scene=None
     return accepted,scene,dict(accepted=accepted is not None,fix=accepted,attempts=log,rank=scale(ranked-start),
             elapsed=scale(time.perf_counter()-start),candidates=[asdict(v)for v in hits[:32]])
 
