@@ -812,7 +812,7 @@ function showItinerary(){
     facts($('routeCounts'),[['Позиция',seconds(v.fix)],['Первый шаг',seconds(v.first)],
         ['Цели с финишем',v.count+' / '+v.goals.length],[v.walk?'Пешком':'На скутере',metres(v.metres)]]);
     set($('routeMode'),v.walk?'Пешком  /  по тротуару':'Пешком  /  скутер  /  пешком');
-    const failure={'seat unconfirmed':'Посадка не подтверждена','lost camera':'Потеря привязки','approach lost camera':'Потеря привязки на подходе'};
+    const failure={'exit unconfirmed':'После высадки потеряна позиция','seat unconfirmed':'Посадка не подтверждена','lost camera':'Потеря привязки','approach lost camera':'Потеря привязки на подходе'};
     set($('routeResult'),v.arrived?'Достигнута цель':failure[v.reason]||'Движение прервано');
     $('routeResult').style.color=v.arrived?tint.right:tint.unknown;
     el.replaceChildren();
@@ -825,6 +825,7 @@ function showItinerary(){
     if(v.finish!=null)item('До цели при остановке',num(v.finish,2)+' м');
     let note=v.arrived?'Все точки подтверждены по журналу движка.':'Красный круг отмечает остановку. Оставшаяся часть плана в результат не засчитана.';
     if(v.walk&&!v.strict)note+=' Проверка тротуара не пройдена. Справа '+num(v.right,2)+' м другого покрытия. Пересечений по краям и центру '+v.blocked.join(' / ')+' (слева, центр, справа).';
+    if(!v.walk&&v.blank!=null)note+=' Без видимой осевой '+metres(v.blank)+'. По проезжей части пешком '+num(v.road,2)+' м.';
     set($('routeNote'),note)
   }
   for(const [i,v]of rows.entries()){const b=make('button',$('routePicks'),v.title);b.value=String(i)}

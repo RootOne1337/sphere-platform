@@ -40,6 +40,8 @@ def test(preview=False):
                     for j,chapter in enumerate(clip['chapters']):
                         page.locator('#chapterRow button').nth(j).click()
                         page.wait_for_function('t=>{const v=document.querySelector("#film");return !v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-t)<.1}',arg=chapter['at'])
+                        if preview and clip['label']=='O13'and chapter['label']=='Перекрёсток':
+                            page.locator('#clips').screenshot(path=str(CACHE/'board-steppe.jpg'),quality=92)
                         if preview and clip['label']in ('O09','O10')and ((clip['label']=='O09'and j==1)or chapter['label']=='Спуск с разметкой'):
                             page.wait_for_function('document.querySelector("#film").readyState>=3')
                             # Allow the native progress indicator to fade after a long seek.
@@ -211,7 +213,7 @@ def test(preview=False):
             assert '86' in page.locator('#openingText').inner_text()
             if preview:
                 page.locator('#androidstart').screenshot(path=str(CACHE/'board-opening.jpg'),quality=87)
-            for name,count,first in [('delivery-am',9,'6,71'),('delivery-al',9,'8,28'),('delivery-aj',11,'6,75'),('delivery-af',11,'7,07'),('delivery-ad',8,'6,26'),('delivery-ab',7,'6,21'),('delivery-aa',11,'8,79'),('delivery-x',8,'7,20'),('delivery-w',8,'7,35'),('delivery-o',8,'7,48'),('delivery-p',6,'8,56')]:
+            for name,count,first in [('delivery-steppe',11,'7,93'),('delivery-am',9,'6,71'),('delivery-al',9,'8,28'),('delivery-aj',11,'6,75'),('delivery-af',11,'7,07'),('delivery-ad',8,'6,26'),('delivery-ab',7,'6,21'),('delivery-aa',11,'8,79'),('delivery-x',8,'7,20'),('delivery-w',8,'7,35'),('delivery-o',8,'7,48'),('delivery-p',6,'8,56')]:
                 page.locator('#track').select_option(value=name)
                 assert page.locator('#stops button').count()==count
                 assert 'Поиск по всей карте' in page.locator('#limitations').inner_text()
@@ -223,7 +225,7 @@ def test(preview=False):
                     page.screenshot(path=str(CACHE/'board-global.jpg'),quality=88)
                 page.locator('#stops button').last.click()
                 assert 'К цели' in page.locator('#sceneType').inner_text()
-            for name,count in [('delivery-z',9),('delivery-y',10)]:
+            for name,count in [('delivery-northday',10),('delivery-z',9),('delivery-y',10)]:
                 page.locator('#track').select_option(value=name)
                 assert page.locator('#stops button').count()==count
                 assert 'Остановка' in page.locator('#finish').inner_text()

@@ -47,6 +47,8 @@ def evidence(name,title):
         data.update(planned=r['rideMetres'],metres=bike.get('travel',0.),count=len(r['visits'])+int(r['arrived']),
                     finish=last.get('finish'),approach=r['approach']['ground']['metres'],
                     tail=last.get('ground',{}).get('metres'),samples=vision['samples'],good=vision['valid'],
+                    road=scale(sum(t.get('ground',{}).get('centre',{}).get('metres',{}).get('road',0)for t in (r['approach'],last))),
+                    blank=(r.get('audit')or {}).get('centrePaint',{}).get('none'),
                     p95=vision.get('error',{}).get('p95'),restores=len(r.get('recoveries',[])))
     if data['count']>len(data['goals']):raise ValueError('More recorded visits than commands')
     return data
@@ -55,7 +57,7 @@ def evidence(name,title):
 def summaries():
     choices=read(RESULTS/'summary-sa-series-auto-preview.json')['rows']
     batch=read(RESULTS/'summary-sa-series-walk-seven.json')['rows']
-    index=[('walk-town','9 пеших целей'),('delivery-am','8 точек на скутере'),('delivery-closer','Пешком рядом'),
+    index=[('delivery-steppe','4,33 км · финиш'),('walk-town','9 пеших целей'),('delivery-am','8 точек на скутере'),('delivery-closer','Пешком рядом'),
            ('delivery-neargo','Первый подход'),('delivery-fargo','Сдвиг на трассе'),
            ('delivery-horizon','Повтор трассы'),('delivery-northern','Ночная посадка'),
            ('delivery-northday','Дневной контроль')]
