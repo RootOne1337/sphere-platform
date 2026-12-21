@@ -12,6 +12,7 @@ struct Eye {
     offset: f32,
     scan: Option<u32>,
     previous: Option<(u32, u8)>,
+    light: Option<(u8, u8, i32, i32, i32)>,
 }
 
 impl Eye {
@@ -35,6 +36,25 @@ impl Eye {
         }
         let dt = (world.time_ms.wrapping_sub(self.time) as f32 * 0.001).clamp(0.004, 0.075);
         self.time = world.time_ms;
+        let light = (
+            world.hour,
+            world.minute / 5,
+            world.weather_old,
+            world.weather_new,
+            world.weather_forced,
+        );
+        if self.light != Some(light) {
+            sa_mod::info(&format!(
+                "eye_light {} {} {} {} {} {}",
+                world.time_ms,
+                world.hour,
+                world.minute,
+                world.weather_old,
+                world.weather_new,
+                world.weather_forced
+            ));
+            self.light = Some(light);
+        }
         let now = (player.ped.health.to_bits(), player.wanted);
         if self.previous != Some(now) {
             sa_mod::info(&format!(

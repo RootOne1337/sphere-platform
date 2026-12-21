@@ -124,7 +124,7 @@ def run(profile='cells',backend='webgpu',observe=None,limit=172,overlay=None,bon
             def console(m):
                 line=m.text
                 if 'eye_node 'in line or 'tile_probe' in line: print(line,flush=True)
-                if 'eye_health 'in line or 'br_observe 'in line or 'br_camera 'in line or 'eye_sample 'in line:
+                if 'eye_light 'in line or 'eye_health 'in line or 'br_observe 'in line or 'br_camera 'in line or 'eye_sample 'in line:
                     if observe:observe(time.perf_counter(),line)
                 elif m.type=='error'or any(x in line.lower()for x in ('panicked','trapped','failed:','eye_command','sphere-eye loaded','mod failed','game-profile loaded','unknown import','fatal:')):
                     if count[0]<14:print(line[:195],flush=True)
