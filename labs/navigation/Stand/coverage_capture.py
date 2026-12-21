@@ -36,8 +36,19 @@ def grab(p,j):
  frames=[base64.b64decode(b) for b in r.pop('imgs')]
  assert min(map(len,frames))>8000
  return dict(**j,**r,models=meta['renderStats']['models'],size=list((meta['width'],meta['height'])),radius=960,hashes=[hashlib.sha256(b).hexdigest() for b in frames]),frames
+def holdout():
+ first=read(RES/'capture-plan.json');jobs=[]
+ rng=random.Random(277003)
+ for row in json.load(urlopen('http://127.0.0.1:8937/scenarios.json',timeout=5)):
+  seed,=set(range(len(row['cases'])))-{j['seed'] for j in first if j['area']==row['id']}
+  yaw=rng.uniform(-3.14,3.14)
+  for mode in MODES:
+   jobs.append(dict(id='h-'+row['id']+'-'+mode,area=row['id'],seed=seed,mode=mode,rotation=yaw,pitch=row['cases'][seed]['pitch']))
+ return jobs
 def main():
- jobs=plan();write(RES/'capture-plan.json',jobs)
+ control='--holdout' in sys.argv
+ jobs=holdout() if control else plan()
+ write(RES/('control-plan.json' if control else 'capture-plan.json'),jobs)
  with tempfile.TemporaryDirectory(dir=TEMP,prefix='render-',ignore_cleanup_errors=True) as temp, sync_playwright() as pw:
   ctx=browse(pw,temp);p=None
   try:
@@ -54,7 +65,7 @@ def main():
       for n,b in enumerate(frames):(d/f'{n}.jpg').write_bytes(b)
       truth['captureSec']=round(time.perf_counter()-t,3)
       write(d/'truth.json',truth)
-      if idx%4==0:(RES/(j['area']+'.jpg')).write_bytes(frames[0])
+      if not control and idx%4==0:(RES/(j['area']+'.jpg')).write_bytes(frames[0])
       print(idx,j['id'],truth['models'],truth['captureSec'],flush=True)
       break
      except Exception as e:
