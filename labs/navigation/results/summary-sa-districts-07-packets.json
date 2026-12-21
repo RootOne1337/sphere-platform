@@ -1,0 +1,151 @@
+{
+  "plan": "05bb6b3cdaefdd9e7de44158824ca3dc1067c8cc628dbd5996e2a3f91b778325",
+  "packets": [
+    {
+      "id": "trial-a-00",
+      "sha256": "590db1ba0707ce19565b4950be07de06f9e065f6cd30faffafa10a408a0d7f0b",
+      "seconds": 3.7097,
+      "bytes": 2250200
+    },
+    {
+      "id": "trial-a-01",
+      "sha256": "4683aa01f2db6a96d78c44b50f6561b9d06ad65f1eb89642e1eda0fbaefa166c",
+      "seconds": 3.7395,
+      "bytes": 2555582
+    },
+    {
+      "id": "trial-a-02",
+      "sha256": "20ad5255844b0a259dd6ad3f7d6eb727aeeeb1f7e9c50948bb4bb639d1a8d652",
+      "seconds": 3.7246,
+      "bytes": 1234893
+    },
+    {
+      "id": "trial-a-03",
+      "sha256": "da65400eefd3f2d2e5723cbc141e9f7ceb44e78b0c2ff17f70dba3c81ba682f4",
+      "seconds": 3.691,
+      "bytes": 2842961
+    },
+    {
+      "id": "trial-a-04",
+      "sha256": "891a932c506bf36342097be41b9bd7b13973135243de4ac767e4febe23180a46",
+      "seconds": 3.6904,
+      "bytes": 2062805
+    },
+    {
+      "id": "trial-a-05",
+      "sha256": "d36907e022ebf59449142d8467404a6277a4e75394ba31c57c1e08664cf46f0c",
+      "seconds": 3.7047,
+      "bytes": 2903595
+    },
+    {
+      "id": "trial-a-06",
+      "sha256": "5ffe698e7f6c51a5bddbc16b179525bd4d4d0d2e09fba317301f777db9ba3eb0",
+      "seconds": 3.7081,
+      "bytes": 1807513
+    },
+    {
+      "id": "trial-a-07",
+      "sha256": "5e0b412195eef954d492897ac323cc25024c0a228a2528b619ab69db2851f5fe",
+      "seconds": 3.7447,
+      "bytes": 3507608
+    },
+    {
+      "id": "trial-a-08",
+      "sha256": "b12fa9c2b017f3eb245103f897b4b3774dc97ea6e1901422d659045ade159017",
+      "seconds": 3.7192,
+      "bytes": 3117808
+    },
+    {
+      "id": "trial-a-09",
+      "sha256": "5eb4f993f229ba68bc4c2ce3d3e751ca149312fcc6920f54b43fe4124d6cd9b0",
+      "seconds": 3.7557,
+      "bytes": 3042533
+    },
+    {
+      "id": "trial-a-10",
+      "sha256": "7dad1ae330e0523d807c75667d7acb288971b3cd11b669a2f59bdd6d95fb9cf8",
+      "seconds": 3.7031,
+      "bytes": 2047428
+    },
+    {
+      "id": "trial-a-11",
+      "sha256": "6c0a5e5302b74747b0700c59bec97902bc4e380de94e610490a1af414d41f449",
+      "seconds": 3.7364,
+      "bytes": 2134291
+    },
+    {
+      "id": "trial-a-12",
+      "sha256": "484a01c255c1c24917201c12a7ec0d446e474a765117c722882376b4484ac279",
+      "seconds": 3.7109,
+      "bytes": 3161434
+    },
+    {
+      "id": "trial-a-13",
+      "sha256": "fae571b48154ea564d2798a803a429066fe63d1321b54366b7aa3bdbb51a7d73",
+      "seconds": 3.7213,
+      "bytes": 2414764
+    },
+    {
+      "id": "trial-a-14",
+      "sha256": "98ae2ee673b14701e07288b198835fcd704490dc2f16f3c3f49b90d5465bc881",
+      "seconds": 3.7037,
+      "bytes": 1713817
+    },
+    {
+      "id": "trial-a-15",
+      "sha256": "781fbce122a83995df7e3daac5cfe9099298dad3f787059ee47c9a6779207b10",
+      "seconds": 3.7039,
+      "bytes": 2561645
+    },
+    {
+      "id": "trial-a-16",
+      "sha256": "296ce12393ad81132117bb2de9c06834b16ce540b0d363f4168bf076c9db56b4",
+      "seconds": 3.7323,
+      "bytes": 2820305
+    },
+    {
+      "id": "trial-a-17",
+      "sha256": "9c2aa628b3b8d28cda52c42385580e68db9cfa184233b5603b0cf3ca69281ea9",
+      "seconds": 3.7226,
+      "bytes": 2277134
+    },
+    {
+      "id": "trial-a-18",
+      "sha256": "5e147aad10722391e2fb4f006e9c05834b6fdffe206262ec1924dfb4e3f26e8a",
+      "seconds": 3.6944,
+      "bytes": 2227837
+    },
+    {
+      "id": "trial-a-19",
+      "sha256": "c228ac4bbb0f879155a52e95a8a56b873bdbc7f5a59a7a07115e054bc26d9bb5",
+      "seconds": 3.6961,
+      "bytes": 3195036
+    },
+    {
+      "id": "trial-a-20",
+      "sha256": "b0acce623df89b2db7c17a4cd4e75ee5b70863e6b672315f3df04db1876ad023",
+      "seconds": 3.6941,
+      "bytes": 2853861
+    },
+    {
+      "id": "trial-a-21",
+      "sha256": "2a335f8379e2da18f8138379591de217c261dbc9672f05c39a19a1a663f6be52",
+      "seconds": 3.6967,
+      "bytes": 3215007
+    },
+    {
+      "id": "trial-a-22",
+      "sha256": "901a135d98c40124af38815a80c53da5245c73c0905ed36bea11eb0a72923c7d",
+      "seconds": 3.7136,
+      "bytes": 2444612
+    },
+    {
+      "id": "trial-a-23",
+      "sha256": "b79c3bdd24aff1ded5493add242f44daa9caa9c0edb1ec27f8a9dde4ea06d3ce",
+      "seconds": 3.7164,
+      "bytes": 1179976
+    }
+  ],
+  "captureIssues": [],
+  "bytes": 59572645
+}
