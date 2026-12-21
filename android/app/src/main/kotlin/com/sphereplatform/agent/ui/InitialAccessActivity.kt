@@ -95,7 +95,8 @@ class InitialAccessActivity : AppCompatActivity() {
         flow.started = true
         setContentView(R.layout.initial_access)
         panel = findViewById(R.id.initialPanel)
-        val maxWidth = (440 * resources.displayMetrics.density).toInt()
+        // Up to 440 dp of content plus 20 dp of padding on each side.
+        val maxWidth = (480 * resources.displayMetrics.density).toInt()
         if (resources.displayMetrics.widthPixels > maxWidth) {
             panel.layoutParams = panel.layoutParams.apply { width = maxWidth }
         }
