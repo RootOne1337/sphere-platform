@@ -106,7 +106,7 @@ def prove_segment(nav,origin,goal):
     if np.min(np.diff(t))<-.002 or np.linalg.norm(r-t[:,None]*ab,axis=1).max()>.012:return
     return pts[-1]
 
-def apply_bike(nav,p,target,steer,grade,dt=DT,proofs=None):
+def predict(p,target,steer,grade=0.,dt=DT):
     # Soft speed control with a speed-dependent power bound. No instantaneous yaw changes.
     drag=.16+.0018*p.speed**2
     grade_acc=limit(grade,-.32,.32)*G
@@ -117,12 +117,17 @@ def apply_bike(nav,p,target,steer,grade,dt=DT,proofs=None):
     wheel=move(p.steer,steer,1.65*dt)
     roll=(v+p.speed)*.5
     rate=roll*math.tan(.5*(p.steer+wheel))/L
-    if abs(rate)>1.70 or abs(rate*roll)>6.35:return None,'grip'
     bank=move(p.lean,math.atan2(rate*roll,G),1.8*dt)
     turn=rate*dt;h=angle(p.yaw+turn)
     tail=point(p.xyz,p.yaw,-REAR)
     next_tail=point(tail,p.yaw+.5*turn,roll*dt)
     dest=point(next_tail,h,REAR)
+    return Pose(dest,h,v,rate,wheel,bank)
+
+def apply_bike(nav,p,target,steer,grade,dt=DT,proofs=None):
+    model=predict(p,target,steer,grade,dt)
+    dest,h,v,rate,wheel,bank=model.xyz,model.yaw,model.speed,model.rot,model.steer,model.lean
+    if abs(rate)>1.70 or abs(rate*(v+p.speed)*.5)>6.35:return None,'grip'
     xyz=p.xyz
     if xy(xyz,dest)>.0005:
         step=movement_step(nav,p.xyz,dest[:2],'drive')
@@ -163,6 +168,9 @@ def trip(nav,ref,line,stops,top=TOP,*,prove=False,factory=Pilot):
         p=q;grade=result
         if pilot.s>peak+.42:change=now;peak=pilot.s
         if now-change>5:reason='no_progress';break
+    return trace,summary(ref,line,stops,trace,proofs,reason,visits)
+
+def summary(ref,line,stops,trace,proofs,reason,visits):
     a=np.array(trace)
     junction=np.zeros(len(a),bool);turns=[]
     for j in range(1,len(ref.p)-1):
@@ -177,14 +185,14 @@ def trip(nav,ref,line,stops,top=TOP,*,prove=False,factory=Pilot):
     ds=np.diff(a[:,7],prepend=0.)
     wrong=a[:,13]<0;touch=a[:,13]<HALF
     result=dict(result=reason,time=scale(a[-1,0]),distance=scale(a[-1,7]),plan=scale(line.total),
-         visits=visits,stations=stops,lastXYZ=p.xyz,turns=turns,width=scale(2*HALF),
+         visits=visits,stations=stops,lastXYZ=list(a[-1,1:4]),turns=turns,width=scale(2*HALF),
          right=stats(a[:,13]),maxErr=scale(a[:,15].max()),p95Err=scale(np.quantile(a[:,15],.95)),
          offside=scale(ds[wrong].sum()),outsideJunction=scale(ds[wrong&~junction].sum()),
          axisOverlap=scale(ds[touch].sum()),axisOverlapOutsideJunction=scale(ds[touch&~junction].sum()),
          maxLean=scale(np.degrees(abs(a[:,11])).max()),maxSteer=scale(np.degrees(abs(a[:,10])).max()),
          lat=stats(np.abs(a[:,5]*a[:,6])),speed=stats(a[:,5]),pitch=stats(np.degrees(np.arctan(a[:,12]))))
     result['verifiedSeams']=proofs
-    return trace,result
+    return result
 
 def ride(mesh,name,ref,width=2.48,n=4,spread=3.35,top=TOP):
     line=lane(ref,width,spread)

@@ -59,7 +59,7 @@ def terminal(nav,p,line,s,heading,ref):
         clearance=scale(min(margin(np.concatenate((back,front,centers))))),start=scale(s))
     return at*w[-1],np.r_[p.steer,w[:-1]],diag
 
-def fit(mesh,ref,line,marks,span=17.,top=TOP):
+def end_pilot(mesh,ref,line,span=17.):
     all_info=[]
     class EndPilot(Pilot):
         plan=None
@@ -95,6 +95,10 @@ def fit(mesh,ref,line,marks,span=17.,top=TOP):
                 vref=min(vref,max(.15,math.sqrt(max(0,2*1.4*(rem-.02)))-.31))
             if rem<.065:vref=0.
             return vref,float(want)
+    return EndPilot,all_info
+
+def fit(mesh,ref,line,marks,span=17.,top=TOP):
+    EndPilot,all_info=end_pilot(mesh,ref,line,span)
     trace,summary=trip(mesh,ref,line,marks,top,prove=True,factory=EndPilot)
     summary.update(solver=all_info)
     return trace,summary
