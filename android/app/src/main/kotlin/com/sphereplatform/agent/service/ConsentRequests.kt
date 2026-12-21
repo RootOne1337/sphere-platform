@@ -59,14 +59,17 @@ class ConsentRequests @Inject constructor(@ApplicationContext private val contex
         try {
             val notifications = NotificationManagerCompat.from(context)
             if (!notifications.areNotificationsEnabled()) return
+            val text = context.notificationContext()
             if (Build.VERSION.SDK_INT >= 26) {
                 notifications.createNotificationChannel(NotificationChannel(
-                    CHANNEL, context.getString(R.string.dashboard_approval_channel), NotificationManager.IMPORTANCE_HIGH,
+                    CHANNEL, text.getString(R.string.dashboard_approval_channel), NotificationManager.IMPORTANCE_HIGH,
                 ))
             }
             val open = PendingIntent.getActivity(
                 context, kind.id,
-                Intent(context, SetupActivity::class.java).addFlags(
+                Intent(context, SetupActivity::class.java).apply {
+                    if (kind == Kind.SCREEN) action = SetupActivity.REVIEW_SCREEN
+                }.addFlags(
                     Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 ),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
@@ -74,8 +77,9 @@ class ConsentRequests @Inject constructor(@ApplicationContext private val contex
             notifications.notify(kind.id, NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_status_sphere)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setContentTitle(context.getString(kind.title))
-                .setContentText(context.getString(kind.action))
+                .setContentTitle(text.getString(kind.title))
+                .setContentText(text.getString(kind.action))
+                .setStyle(NotificationCompat.BigTextStyle().bigText(text.getString(kind.action)))
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(true)
                 .setTimeoutAfter(TIMEOUT_MS)

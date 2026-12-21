@@ -32,8 +32,8 @@
     <string name="dashboard_screen">Показ экрана</string>
     <string name="dashboard_screen_inactive">Выбрать режим просмотра</string>
     <string name="dashboard_screen_active">Экран передаётся · Остановить</string>
-    <string name="dashboard_screen_request">Sphere запрашивает показ экрана</string>
-    <string name="dashboard_screen_action">Откройте агент и нажмите «Показ экрана»</string>
+    <string name="dashboard_screen_request">Запрос показа экрана</string>
+    <string name="dashboard_screen_action">Нажмите, чтобы выбрать режим</string>
     <string name="dashboard_vpn">VPN приложений</string>
     <string name="dashboard_vpn_na">Нужен Android 6 или новее</string>
     <string name="dashboard_vpn_disabled">Нет в этой сборке</string>

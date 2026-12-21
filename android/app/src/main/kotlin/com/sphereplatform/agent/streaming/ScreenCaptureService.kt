@@ -23,6 +23,7 @@ import androidx.core.content.ContextCompat
 import com.sphereplatform.agent.R
 import com.sphereplatform.agent.service.AgentHealth
 import com.sphereplatform.agent.service.ConsentRequests
+import com.sphereplatform.agent.service.notificationContext
 import com.sphereplatform.agent.ui.SetupActivity
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.concurrent.atomic.AtomicBoolean
@@ -205,7 +206,7 @@ class ScreenCaptureService : Service() {
     private fun ensureChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
             getSystemService(NotificationManager::class.java).createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, getString(R.string.dashboard_capture_channel),
+                NotificationChannel(CHANNEL_ID, notificationContext().getString(R.string.dashboard_capture_channel),
                     NotificationManager.IMPORTANCE_LOW),
             )
         }
@@ -221,6 +222,7 @@ class ScreenCaptureService : Service() {
     }
 
     private fun notification(label: Int): Notification {
+        val text = notificationContext()
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         val stop = PendingIntent.getService(this, 12,
             Intent(this, ScreenCaptureService::class.java).setAction(ACTION_STOP), flags)
@@ -228,11 +230,11 @@ class ScreenCaptureService : Service() {
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP), flags)
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_screen_share)
-            .setContentTitle(getString(R.string.capture_title))
-            .setContentText(getString(label))
-            .setStyle(NotificationCompat.BigTextStyle().bigText(getString(label)))
+            .setContentTitle(text.getString(R.string.capture_title))
+            .setContentText(text.getString(label))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text.getString(label)))
             .setContentIntent(open)
-            .addAction(R.drawable.ic_screen_share, getString(R.string.dashboard_capture_stop), stop)
+            .addAction(R.drawable.ic_screen_share, text.getString(R.string.dashboard_capture_stop), stop)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setOnlyAlertOnce(true)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)

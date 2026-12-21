@@ -32,8 +32,8 @@
     <string name="dashboard_screen">Screen sharing</string>
     <string name="dashboard_screen_inactive">Choose how to share</string>
     <string name="dashboard_screen_active">Sharing • Tap to stop</string>
-    <string name="dashboard_screen_request">Sphere requests screen sharing</string>
-    <string name="dashboard_screen_action">Open the agent and tap Screen sharing</string>
+    <string name="dashboard_screen_request">Screen share request</string>
+    <string name="dashboard_screen_action">Tap to choose how to share</string>
     <string name="dashboard_vpn">App VPN</string>
     <string name="dashboard_vpn_na">Requires Android 6 or later</string>
     <string name="dashboard_vpn_disabled">Not in this build</string>

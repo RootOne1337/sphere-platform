@@ -317,6 +317,12 @@ class AgentDashboard @Inject constructor(
         }
     }
 
+    /** A notification tap opens choices only while that viewer request is pending. */
+    fun reviewScreenRequest(notifications: () -> Unit) {
+        if (socket.isConnected && !sharing.isOpen() && sharing.pendingRequest() != null &&
+            consent.isPending(Kind.SCREEN)) chooseSharing(notifications)
+    }
+
     private fun chooseSharing(notifications: () -> Unit) {
         val epoch = sharing.pendingRequest()
         val dialog = MaterialAlertDialogBuilder(activity)

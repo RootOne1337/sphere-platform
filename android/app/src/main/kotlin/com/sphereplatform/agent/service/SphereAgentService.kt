@@ -139,7 +139,7 @@ class SphereAgentService : Service() {
             .setSmallIcon(R.drawable.ic_status_sphere)
             .setContentTitle(getString(R.string.app_name))
             .setOnlyAlertOnce(true)
-            .setContentText(getString(R.string.notification_content))
+            .setContentText(notificationContext().getString(R.string.notification_content))
             .setContentIntent(android.app.PendingIntent.getActivity(
                 this, 1, Intent(this, com.sphereplatform.agent.ui.SetupActivity::class.java)
                     .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),

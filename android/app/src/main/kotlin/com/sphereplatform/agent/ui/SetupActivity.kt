@@ -55,6 +55,9 @@ import javax.inject.Inject
  */
 @AndroidEntryPoint
 class SetupActivity : AppCompatActivity() {
+    companion object {
+        const val REVIEW_SCREEN = "com.sphereplatform.agent.REVIEW_SCREEN"
+    }
 
     @Inject lateinit var authStore: AuthTokenStore
     @Inject lateinit var httpClient: OkHttpClient
@@ -127,6 +130,10 @@ class SetupActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (intent.action == REVIEW_SCREEN) {
+            dashboard?.reviewScreenRequest(::askForNotifications)
+            return
+        }
         handleEnrollIntent(intent)
     }
 
@@ -389,10 +396,16 @@ class SetupActivity : AppCompatActivity() {
         ServiceWatchdog.schedule(this)
         val home = dashboardFactory.get()
         dashboard = home
-        home.display(this) {
-            if (Build.VERSION.SDK_INT >= 33) requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
+        home.display(this, ::askForNotifications)
         protectSystemBars(findViewById(R.id.homeScroll))
+        if (intent?.action == REVIEW_SCREEN) {
+            intent.action = null
+            home.reviewScreenRequest(::askForNotifications)
+        }
+    }
+
+    private fun askForNotifications() {
+        if (Build.VERSION.SDK_INT >= 33) requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
     private fun protectSystemBars(view: View) {
