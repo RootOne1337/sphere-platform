@@ -85,7 +85,7 @@ class AgentDashboard @Inject constructor(
     private fun <T : View> view(id: Int): T = activity.findViewById(id)
     private fun dp(value: Int) = (value * activity.resources.displayMetrics.density).roundToInt()
 
-    fun display(owner: AppCompatActivity, notifications: () -> Unit) {
+    fun display(owner: AppCompatActivity, notifications: () -> Unit, firstOpen: () -> Unit) {
         activity = owner
         owner.setContentView(R.layout.agent_home)
         view<TextView>(R.id.agentVersion).text = owner.getString(R.string.agent_build, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
@@ -150,6 +150,7 @@ class AgentDashboard @Inject constructor(
                 }
                 while (isActive) {
                     render()
+                    if (lastOnline && owner.hasWindowFocus() && !sharing.isOpen() && !stream.isActive()) firstOpen()
                     delay(if (lastOnline && !checkingTunnel) 3_000 else 1_000)
                 }
             }

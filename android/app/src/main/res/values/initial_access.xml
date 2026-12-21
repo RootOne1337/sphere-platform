@@ -1,0 +1,17 @@
+<resources>
+    <string name="initial_notifications">Notifications</string>
+    <string name="initial_notifications_body">The notification shows when video is being sent and lets you revoke screen access.</string>
+    <string name="initial_vpn">App VPN</string>
+    <string name="initial_vpn_body">Android will ask to allow VPN for selected apps. This may replace another VPN. Routing traffic requires a profile.</string>
+    <string name="initial_control">Allow remote control?</string>
+    <string name="initial_control_body">Authorized Sphere users can control this device from the site. Root gives the app full privileges on this device. Allow it only for a trusted server.</string>
+    <string name="initial_request_control">Request root</string>
+    <string name="initial_skip">Skip</string>
+    <string name="initial_control_wait">Confirm in the root manager if prompted. The check leaves Android settings unchanged.</string>
+    <string name="initial_control_failed">Root could not be verified. You can still share your screen.</string>
+    <string name="initial_screen">Screen sharing</string>
+    <string name="initial_screen_body">After approval, authorized Sphere users can reconnect. Video stops after the last viewer leaves. Revoke access from the notification at any time.</string>
+    <string name="initial_hint">Android will ask to share your screen next. Reopening the viewer in this session needs no additional confirmation.</string>
+    <string name="initial_no_screen">Enable notifications in the agent settings to share your screen.</string>
+    <string name="initial_retry">You can grant skipped permissions in Sphere Agent.</string>
+</resources>

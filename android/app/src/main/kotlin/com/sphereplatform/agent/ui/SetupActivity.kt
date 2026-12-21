@@ -57,6 +57,7 @@ import javax.inject.Inject
 class SetupActivity : AppCompatActivity() {
     companion object {
         const val REVIEW_SCREEN = "com.sphereplatform.agent.REVIEW_SCREEN"
+        private const val ACCESS_REVIEWED = "initial_access_offered"
     }
 
     @Inject lateinit var authStore: AuthTokenStore
@@ -68,6 +69,10 @@ class SetupActivity : AppCompatActivity() {
     private var dashboard: AgentDashboard? = null
     private val requestNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         dashboard?.notificationResult(it)
+    }
+    private var initialCandidate = false
+    private val firstAccess = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == RESULT_OK) finish() else dashboard?.refreshPermissions()
     }
 
     private lateinit var tilServerUrl: TextInputLayout
@@ -86,6 +91,18 @@ class SetupActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        val launcher = intent?.action == Intent.ACTION_MAIN &&
+            intent?.hasCategory(Intent.CATEGORY_LAUNCHER) == true && intent?.data == null
+        if (launcher) {
+            val prefs = getPreferences(MODE_PRIVATE)
+            val offered = prefs.getBoolean(ACCESS_REVIEWED, false)
+            @Suppress("DEPRECATION")
+            val fresh = !offered && runCatching {
+                val info = packageManager.getPackageInfo(packageName, 0)
+                info.firstInstallTime == info.lastUpdateTime
+            }.getOrDefault(false)
+            initialCandidate = InitialAccessPlan.eligible(launcher, fresh, offered, sharing = false)
+        }
 
         // Already enrolled → launch service immediately
         if (!authStore.getToken().isNullOrBlank() && authStore.getDeviceId() != null) {
@@ -130,6 +147,7 @@ class SetupActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (intent.action != Intent.ACTION_MAIN) initialCandidate = false
         if (intent.action == REVIEW_SCREEN) {
             dashboard?.reviewScreenRequest()
             return
@@ -396,11 +414,26 @@ class SetupActivity : AppCompatActivity() {
         ServiceWatchdog.schedule(this)
         val home = dashboardFactory.get()
         dashboard = home
-        home.display(this, ::askForNotifications)
+        home.display(this, ::askForNotifications, ::offerInitialAccess)
         protectSystemBars(findViewById(R.id.homeScroll))
         if (intent?.action == REVIEW_SCREEN) {
             intent.action = null
             home.reviewScreenRequest()
+        }
+    }
+
+    /** A visible new installation may request access once. Never replay a refusal. */
+    private fun offerInitialAccess() {
+        if (!initialCandidate || isFinishing || isDestroyed || !hasWindowFocus()) return
+        val home = dashboard ?: return
+        initialCandidate = false
+        val prefs = getPreferences(MODE_PRIVATE)
+        if (prefs.getBoolean(ACCESS_REVIEWED, false)) return
+        prefs.edit().putBoolean(ACCESS_REVIEWED, true).apply()
+        try {
+            home.exit.external { firstAccess.launch(Intent(this, InitialAccessActivity::class.java)) }
+        } catch (_: RuntimeException) {
+            Timber.w("Initial access unavailable. Manual controls remain available.")
         }
     }
 

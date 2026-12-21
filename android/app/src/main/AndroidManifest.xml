@@ -48,6 +48,8 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".ui.InitialAccessActivity" android:exported="false" />
+
         <!-- ─── Foreground Service ───────────────────────────────────────── -->
         <service
             android:name=".commands.RemoteInputMethodService"

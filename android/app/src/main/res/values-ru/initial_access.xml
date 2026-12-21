@@ -1,0 +1,17 @@
+<resources>
+    <string name="initial_notifications">Уведомления</string>
+    <string name="initial_notifications_body">В шторке видно, когда передаётся видео. Там же можно отозвать доступ к экрану.</string>
+    <string name="initial_vpn">VPN приложений</string>
+    <string name="initial_vpn_body">Android запросит разрешение на VPN для выбранных приложений. Это может заменить другое VPN-подключение. Для передачи трафика нужен профиль.</string>
+    <string name="initial_control">Разрешить управление?</string>
+    <string name="initial_control_body">Пользователи Sphere с доступом к устройству смогут управлять им с сайта. Root даёт приложению полные права на устройстве. Разрешайте их только для доверенного сервера.</string>
+    <string name="initial_request_control">Запросить root</string>
+    <string name="initial_skip">Пропустить</string>
+    <string name="initial_control_wait">Подтвердите запрос в менеджере root, если он появится. Проверка не меняет настройки Android.</string>
+    <string name="initial_control_failed">Root не подтверждён. Показ экрана доступен и без него.</string>
+    <string name="initial_screen">Показ экрана</string>
+    <string name="initial_screen_body">После подтверждения пользователи Sphere с доступом к устройству смогут повторно открывать просмотр. Когда последний зритель отключится, передача видео прекратится. Отозвать доступ можно в шторке.</string>
+    <string name="initial_hint">Дальше Android запросит показ экрана. Повторный вход с сайта в этом сеансе не требует подтверждения.</string>
+    <string name="initial_no_screen">Для показа экрана разрешите уведомления в настройках агента.</string>
+    <string name="initial_retry">Пропущенные разрешения можно выдать в Sphere Agent.</string>
+</resources>

@@ -21,7 +21,11 @@ class ScreenCaptureRequestActivity : AppCompatActivity() {
                 putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, result.resultCode)
                 putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, result.data)
             }
-            try { ContextCompat.startForegroundService(this, service) }
+            try {
+                ContextCompat.startForegroundService(this, service)
+                // Return a status only. The caller must observe the live service.
+                setResult(Activity.RESULT_OK)
+            }
             catch (_: RuntimeException) { denied() }
         } else denied()
         finish()

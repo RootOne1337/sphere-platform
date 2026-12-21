@@ -1,0 +1,45 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/initialScroll" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:fillViewport="true" android:fitsSystemWindows="true">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="22dp" android:paddingBottom="22dp">
+        <LinearLayout android:id="@+id/initialPanel" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" android:layout_gravity="center">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="24dp">
+                <ImageView android:layout_width="44dp" android:layout_height="44dp" android:src="@drawable/ic_sphere"
+                    android:importantForAccessibility="no" android:layout_marginEnd="10dp"/>
+                <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <TextView style="@style/HomeText" android:text="@string/app_name" android:textSize="19sp"/>
+                    <TextView android:id="@+id/initialHost" style="@style/HomeText.Secondary" android:maxLines="2"
+                        android:ellipsize="middle" android:layout_marginTop="2dp"/>
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:background="@drawable/home_panel" android:padding="20dp">
+                <ImageView android:id="@+id/initialIcon" android:layout_width="32dp" android:layout_height="32dp"
+                    android:src="@drawable/home_shield" android:importantForAccessibility="no"/>
+                <TextView android:id="@+id/initialTitle" style="@style/HomeText" android:textSize="23sp"
+                    android:layout_marginTop="16dp" android:accessibilityLiveRegion="polite"/>
+                <TextView android:id="@+id/initialBody" style="@style/HomeText.Secondary"
+                    android:layout_marginTop="12dp" android:textSize="15sp" android:lineSpacingExtra="3dp"
+                    android:textColor="#C7D5E9"/>
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/initialBusy" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="24dp"
+                    android:indeterminate="true" android:visibility="gone"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/initialControl"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp" android:minHeight="54dp" android:textAllCaps="false"
+                    android:text="@string/initial_request_control" android:visibility="gone"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/initialSkip"
+                    style="@style/HomeAction" android:layout_width="match_parent" android:visibility="gone"
+                    android:text="@string/initial_skip"/>
+            </LinearLayout>
+            <TextView android:id="@+id/initialHint" style="@style/HomeText.Secondary"
+                android:layout_marginTop="18dp" android:lineSpacingExtra="2dp"
+                android:text="@string/initial_hint"/>
+        </LinearLayout>
+    </FrameLayout>
+</ScrollView>
