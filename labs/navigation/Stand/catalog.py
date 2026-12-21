@@ -6,7 +6,20 @@ DB=TEMP/'catalog.sqlite'
 PRIVATE=re.compile(r'(?i)credential|private|secret|password|token|keychain|cookie|login|account|\.env|\.ssh|apikey|auth[._-]|sessionstorage|profile[-_]|tuna|\.pem$')
 SKIP={'.git','.svn','__pycache__','.venv','node_modules','site-packages','vendor','venv','.gradle','.idea','browser','runtime','cache2'}
 WORDS=[
- ('локализ местополож координат позици позиция поиск геолокац','localiz location pose position fix acquisition retrieval'),
+ ('игр блэк блэкр блэк раш blackrush','game blackrussia black-russia client android'),
+ ('скутер мопед моторол мотоцикл скут водител','scooter moped bike rider ride'),
+ ('мост эстакад настил путепровод','bridge deck span crossing'),
+ ('полос ряд осев правосторон размет перестро','lane paint markings centreline carriageway'),
+ ('припарков парков высад слез посад пересад обочин бордюр тротуар','sidewalk pavement mount parking transfer seat kerb dismount'),
+ ('рывк рывок кача качну дрыг дерг дёрг рулен руля раскач плав колеб','smooth steering oscillation comfort yaw damping jitter response'),
+ ('андроид андройд эмулят клиент апк','android emulator mobile apk client'),
+ ('шаг ходьб пеш пешеход','walk pedestrian foot sidewalk pavement'),
+ ('отказ отказал промах перепут верно точност ошибк','error reliability accuracy ambiguous mistake rejected'),
+ ('темнот свет яркост освещ прожектор солнц','light illumination brightness luminance weather'),
+ ('локализ местополож координат позици позиция поиск геолокац распозна определен','localiz location pose position fix acquisition retrieval'),
+ ('фасад крыш этаж дом здан постройк','roof building facade model'),
+ ('дальност прорисов видим лод','lod distance rendering clipping'),
+ ('показател замер измерен секунд задержк скорост времен','measurement speed latency time elapsed'),
  ('поворот обзор панорам кругов','ring sweep panorama heading yaw rotation'),
  ('туман погод ноч темно','fog haze weather night dark'),
  ('больниц клиник','k03 clinic hospital'),('кремл','k01 kremlin'),('рынок рынк','k08 market'),
@@ -114,27 +127,38 @@ def refresh_local():
     with path.open('rb') as f:sample=f.read(24576).decode('utf-8','ignore')
     body=' '.join(s for s in sample.splitlines() if not PRIVATE.search(s) and not re.search(r'(?i)bearer|[A-Za-z0-9+/=_-]{32,}|https?://\\S+\\?',s))[:12000]
    row=db.execute('insert into docs values(?,?,?,?,?,?)',(ident,str(path),stamp,pr,phase,st.st_size))
-   db.execute('insert into words(rowid,title,folder,body) values(?,?,?,?)',(row.lastrowid,path.stem,str(path.parent),body))
+   title=path.stem
+   if phase=='decision' and body.startswith('# '):title+=' '+body.split('  ',1)[0][:150]
+   db.execute('insert into words(rowid,title,folder,body) values(?,?,?,?)',(row.lastrowid,title,str(path.parent),body))
   print('Indexed',db.execute('select count(*) from docs').fetchone()[0])
  db.close()
-def query(q,priority=None,phase=None,since=None,limit=12):
+def query(q,priority=None,phase=None,since=None,limit=12,*,notes=None):
  db=sqlite3.connect(DB.as_uri()+'?mode=ro',uri=True)
  try:
   parts=[]
   for word in re.findall(r'[^\W_]+',q.lower(),re.UNICODE)[:12]:
-   if word in ('на','мы','по','что','где','как','был','была','были','при','для','из','под','мне','найди','про','это','в','и','у','с','во','все'):continue
+   if word in ('на','мы','по','что','где','как','был','была','были','при','для','из','под','мне','найди','про','это','в','и','у','с','во','все','было','почему','когда','который','там','этом','какие','покажи','нас','наш','о','ли','со','после','до','не'):continue
    terms=[word]
    for ru,en in WORDS:
     if any(word.startswith(p) for p in ru.split()):terms.extend(en.split()+ru.split());break
-   parts.append('('+' OR '.join('"'+t+'"*' for t in set(terms))+')')
+   group='('+' OR '.join('"'+t+'"*' for t in sorted(set(terms)))+')'
+   if group not in parts:parts.append(group)
   fields=[(k,v) for k,v in [('priority=?',priority),('phase=?',phase),('date>=?',since)] if v]
   where=''.join(' AND d.'+k for k,_ in fields)
   values=[v for _,v in fields]
   if not parts:return db.execute('select * from docs d where true'+where+' order by date desc limit ?',values+[limit]).fetchall()
   if re.fullmatch('[a-fA-F0-9]{16}',q):return db.execute('select * from docs where id=?'+where.replace('d.',''),[q.lower()]+values).fetchall()
-  for op in (' AND ',):
-   data=db.execute('select d.* from words join docs d on words.rowid=d.rowid where words match ?'+where+" order by bm25(words,9,1,3)*(case when d.phase='decision' then 4 else 1 end), d.date desc limit ?",[op.join(parts)]+values+[limit]).fetchall()
-   if data:return data
+  def ranked(expr):
+   return db.execute('select d.* from words join docs d on words.rowid=d.rowid where words match ?'+where+" order by bm25(words,9,1,3)*(case when d.phase='decision' then 4 else 1 end), d.date desc, d.id limit ?",[expr]+values+[limit]).fetchall()
+  data=ranked(' AND '.join(parts))
+  if data:return data
+  # Allow one missing term in a natural-language request, preserving exact
+  # document ids, numbers and explicit metadata filters.
+  if 3<=len(parts)<=6 and not re.search(r'\d',q):
+   choices=['('+' AND '.join(parts[:i]+parts[i+1:])+')'for i in range(len(parts))]
+   suggestions=ranked(' OR '.join(choices))
+   if suggestions and notes is not None:notes.append('Точного совпадения нет. Показаны результаты без одного из слов запроса.')
+   return suggestions
   return []
  finally:db.close()
 if __name__=='__main__':
@@ -151,7 +175,9 @@ if __name__=='__main__':
   while True:
    term=q or input('Поиск по Sphere (Enter для выхода) > ').strip()
    if not term:break
-   rows=query(term,a.priority,a.phase,a.since)
+   notes=[]
+   rows=query(term,a.priority,a.phase,a.since,notes=notes)
+   for note in notes:print(note)
    if not rows:print('Нет совпадений')
    for ident,path,date,pr,phase,size in rows:print(date,pr,phase,ident,'\n ',path)
    if q:break
