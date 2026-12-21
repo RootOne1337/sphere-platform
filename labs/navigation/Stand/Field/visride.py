@@ -130,7 +130,7 @@ def loop(nav,cam,observer,line,road,marks,hz=6,top=TOP,terminal_solve=True,secon
     return trace,events,row,check,times
 
 def drive(name,weather,tag,seed=610,hz=6,width=320,seconds=0.,camera_factory=CameraOnBike,
-          bank=None,detector=cold,top=TOP,terrain=True):
+          bank=None,detector=cold,top=TOP,terrain=True,observer_factory=Observer):
     # The simulator owns the spawn state. The matcher cannot read it or the itinerary.
     f=RUNS/(name+'.npz');src=read(RUNS/(name+'.json'))
     if digest(f)!=src['trace']['sha256']:raise ValueError('Route checksum')
@@ -153,7 +153,8 @@ def drive(name,weather,tag,seed=610,hz=6,width=320,seconds=0.,camera_factory=Cam
         if not fix:
             write(RUNS/(tag+'.json'),dict(**record,result='rejected_start'));return
         road=Arc(src['road']);line=Arc(ground['path']);marks=src['stations'].copy();marks[-1]=line.total
-        tracker=Observer(fix,scene,width);del scene
+        tracker=observer_factory(fix,scene,width);del scene
+        record['observer']=type(tracker).__name__
         try:
             if xy(tracker.pose.xyz,line.p[0])>1.0:
                 write(RUNS/(tag+'.json'),dict(**record,result='outside_route'));return

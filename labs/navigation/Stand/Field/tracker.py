@@ -99,12 +99,14 @@ class Tracker:
             self.cache_wait.append(time.perf_counter()-tick)
     def advance(self,v,w):
         self.pose=nominal(self.pose,v,w)
+    def render(self,eye,h,width):
+        return self.workers.submit(reference,self.scene,eye,h,self.pitch,width)
     def prepare(self,offset=0.,size=None):
         p=self.pose;width=size or self.width
         eye=np.asarray(p.xyz)+[0,0,self.height]
         self.refresh(eye)
         h=angle(p.yaw+offset)
-        self.future=self.workers.submit(reference,self.scene,eye,h,self.pitch,width)
+        self.future=self.render(eye,h,width)
         self.request=(h,self.pitch,width,int(round(offset*180/math.pi)))
     def observe(self,image):
         started=time.perf_counter()
