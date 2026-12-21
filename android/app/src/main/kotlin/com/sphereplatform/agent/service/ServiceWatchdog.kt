@@ -111,8 +111,7 @@ class ServiceWatchdog : BroadcastReceiver() {
         }
 
         /**
-         * Возвращает SharedPreferences в Device Protected Storage.
-         * API 24+ (всегда выполняется, т.к. minSdk=26).
+         * API 24+ supports device-protected storage. Earlier versions use ordinary preferences.
          */
         private fun deviceProtectedPrefs(context: Context) =
             (if (android.os.Build.VERSION.SDK_INT >= 24) context.createDeviceProtectedStorageContext() else context)
@@ -148,7 +147,7 @@ class ServiceWatchdog : BroadcastReceiver() {
         } catch (e: Exception) {
             // На Android 12+ (API 31) startForegroundService из бэкграунда запрещён
             // без исключений оптимизации батареи → ForegroundServiceStartNotAllowedException.
-            // Не фатально — KeepAliveWorker повторит через ≤15 мин.
+            // WorkManager may retry on a subsequent tick, subject to Android scheduling.
             Timber.e(e, "ServiceWatchdog: не удалось запустить сервис — KeepAliveWorker подхватит")
         }
     }
