@@ -74,14 +74,18 @@ class Trip:
 
 def locate(bank,page,cam,name):
     start=time.perf_counter()
-    frames,stamps,t=photograph(page,cam)
+    frames,stamps,t=photograph(page,cam.raw if hasattr(cam,'raw')else cam)
     def rejected(reason):
         out=NATIVE/(name+'-ring.npz')
         np.savez(out,times=stamps,**{f'v{j}':cv2.imencode('.png',im,[cv2.IMWRITE_PNG_COMPRESSION,1])[1]for j,im in enumerate(frames)})
         write(NATIVE/(name+'-reject.json'),dict(seconds=t,total=scale(time.perf_counter()-start),response=reason,source=digest(out)))
         print('Rejected before movement',str(reason)[:120],flush=True)
         return None
-    try:sweep,proof=prepare(frames,stamps)
+    try:
+        if hasattr(cam,'profile'):
+            from Field.sa_wide import raw_sweep
+            sweep,proof=raw_sweep(frames,stamps,cam.profile)
+        else:sweep,proof=prepare(frames,stamps)
     except ValueError as ex:return rejected(dict(calibration=str(ex)))
     before=time.perf_counter()
     if hasattr(bank,'locate'):
@@ -98,7 +102,10 @@ def locate(bank,page,cam,name):
     seed=dict(pose=[*pose['eye'],pose['heading'],pose['pitch']],load=bank.init,fromFirstFrame=total,
               inliers=final['inliers'],landmarks=indexed,mode='catalogue' if hasattr(bank,'places')else 'world',places=getattr(bank,'places',0),scan=t,calibration=proof,ratio=final['ratio'],
               residual=final['residual'],candidates=len(res['attempts']))
-    v=Vision(scene,pose['eye'],pose['heading'],pose['pitch'])
+    # A wide input is reprojected to the reference lens only inside the tracker.
+    opt=getattr(cam,'profile',0)
+    seed['optics']=opt
+    v=Vision(scene,pose['eye'],pose['heading'],PITCH if opt else pose['pitch'])
     _,im=cam.get();v.prev=sensor_gray(im)
     return v,pose,seed
 
@@ -120,7 +127,7 @@ def plan(nav,surface,graphs,goals,start):
     if any(xy(arc.at(s),point)>1.1 for point,s in zip(request,marks)):raise ValueError('Waypoint changed')
     return arc,marks,dict(time=scale(time.perf_counter()-tic),length=scale(arc.total),read=tiles.hits,new=tiles.loads,marks=marks,support=delay,detours=len(details['repairs']))
 
-def trip(name,location,limit=1200,shortlist=False):
+def trip(name,location,limit=1200,shortlist=False,optics=0):
     if not re.fullmatch('[a-z0-9-]+',name):raise ValueError(name)
     if any((NATIVE/(name+q)).exists()for q in ('.json','-reject.json')):raise FileExistsError(name)
     code,h,w=cases[location]
@@ -145,7 +152,12 @@ def trip(name,location,limit=1200,shortlist=False):
         print('map and goal network',prepared,cache,flush=True)
         with run('range',overlay=o,observe=obs,bone=True,materials=ground)as page:
             page.keyboard.press('F8',delay=78);page.wait_for_timeout(700)
-            cam=Camera(page);cam.get();start=time.perf_counter()
+            if optics:
+                from Field.sa_wide import WideCamera,select_lens
+                select_lens(page,optics)
+                cam=WideCamera(page,optics)
+            else:cam=Camera(page)
+            cam.get();start=time.perf_counter()
             measurement=locate(bank,page,cam,name)
             if measurement is None:raise ValueError('Unconfirmed world start')
             v,pose,seed=measurement
@@ -196,4 +208,4 @@ def score(data):
               codes=sorted({tuple(row[4:])for row in samples}))
     report['arrived']=bool(report['arrived'] and health.min()>0 and len(goaldata)==len(data['goals']))
     return report
-if __name__=='__main__':trip(sys.argv[1],sys.argv[2],float(sys.argv[3])if len(sys.argv)>3 else 1200,'--places'in sys.argv)
+if __name__=='__main__':trip(sys.argv[1],sys.argv[2],float(sys.argv[3])if len(sys.argv)>3 else 1200,'--places'in sys.argv,1 if '--wide'in sys.argv else 0)

@@ -9,6 +9,8 @@ struct Eye {
     yaw: Option<f32>,
     active: bool,
     pitch: f32,
+    optics: u8,
+    change_lens: bool,
     offset: f32,
     scan: Option<u32>,
     previous: Option<(u32, u8)>,
@@ -83,6 +85,10 @@ impl Eye {
             self.yaw = Some(h);
             let target = if riding {
                 -10.0_f32.to_radians()
+            } else if self.optics == 1 {
+                -16.80_f32.to_radians()
+            } else if self.optics == 2 {
+                -10.06_f32.to_radians()
             } else {
                 (-0.144_f32 / 7.0).atan()
             };
@@ -134,6 +140,19 @@ impl Eye {
                 ],
             );
             attached = a.is_ok() && b.is_ok();
+            if self.change_lens && attached {
+                // Optional calibration lens. Do not select it in reference 70 degree runs.
+                let fov = match self.optics {
+                    1 => 114.61,
+                    2 => 115.02,
+                    _ => 70.0,
+                };
+                let result = script::run(0x0922, &[Float(fov), Float(fov), Int(1800000), Int(0)]);
+                if result.is_err() {
+                    sa_mod::info(&format!("eye_command_fov {result:?}"));
+                }
+                self.change_lens = false;
+            }
             if !attached {
                 self.active = false;
                 sa_mod::info(&format!("eye_command_failed {a:?} {b:?}"));
@@ -176,6 +195,10 @@ impl Mod for Eye {
     fn event(&mut self, event: Event) {
         match event {
             Event::FrameBegin(_) => self.sample(),
+            Event::KeyDown(0x75) if self.active && self.scan.is_none() => {
+                self.optics = (self.optics + 1) % 3;
+                self.change_lens = true;
+            }
             Event::KeyDown(0x76) if self.active && self.scan.is_none() => {
                 self.scan = Some(self.time);
             }

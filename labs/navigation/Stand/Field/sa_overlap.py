@@ -7,24 +7,23 @@ from functools import lru_cache
 
 S=416
 HALF=242
-@lru_cache(maxsize=3)
-def remap(w,h):
-    pitch=math.atan2(-.144,7.)
+@lru_cache(maxsize=9)
+def remap(w,h,field,pitch):
     longitude=np.arange(-HALF,HALF+1,dtype='f')[None,:]/S
     altitude=np.linspace(-.295,.295,80,dtype='f')[:,None]
     x=np.cos(longitude);a=np.sin(longitude)
     sn=math.sin(pitch);cs=math.cos(pitch);z=altitude
-    focal=.5*w/math.tan(math.radians(35))
+    focal=.5*w/math.tan(math.radians(.5*field))
     depth=cs*x+sn*z
     u=(w-1)*.5+focal*a/depth
     v=(h-1)*.5+focal*(sn*x-cs*z)/depth
     return cv2.convertMaps(u.astype('f'),v.astype('f'),cv2.CV_16SC2)
 
-def strip(im):
+def strip(im,field,pitch):
     h,w=im.shape[:2]
     g=cv2.cvtColor(im,cv2.COLOR_BGR2GRAY)if im.ndim==3 else im
     # Match the most detailed axis at high resolution, pool vertically for speed.
-    image=cv2.remap(g,*remap(w,h),cv2.INTER_LINEAR).astype('f')
+    image=cv2.remap(g,*remap(w,h,field,pitch),cv2.INTER_LINEAR).astype('f')
     a=cv2.GaussianBlur(image,(3,3),.9)
     b=a-cv2.GaussianBlur(a,(0,0),4.5,1.8)
     d=np.sqrt(cv2.GaussianBlur(b*b,(0,0),6.,2.8)+2.)
@@ -56,12 +55,13 @@ def peak(a,b,expected,tol=.202):
     diff=expected+(mid+j-radius+delta)/S-angle(expected)
     return diff,float(top*top*votes)
 
-def bearings(images,times):
+def bearings(images,times,field=70.,pitch=math.atan2(-.144,7.)):
     tic=time.perf_counter()
     if len(images)!=len(times) or not 8<=len(images)<=48 or not np.isfinite(times).all() or np.any(np.diff(times)<=0):
         raise ValueError('Bad timestamps')
     n=len(images)
-    views=[strip(f)for f in images]
+    if not 65<=field<=130 or abs(pitch)>.5:raise ValueError('Unverified optics')
+    views=[strip(f,field,pitch)for f in images]
     edges=[]
     for i in range(n):
         for j in range(i+1,n):

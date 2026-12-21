@@ -8,7 +8,7 @@ def direct(scene,eye,h,q,sweep,width,count,offset=0):
     frames,angles=sweep.original
     nearest=np.abs((angles[None,:]+(np.arange(count)[:,None]+offset)*math.tau/count+math.pi)%math.tau-math.pi)
     ids=np.unique(nearest.argmin(1))
-    height=width*9//16;f=native_f(width)
+    height=width*9//16;f=sweep.focal640*width/640 if hasattr(sweep,'focal640')else native_f(width)
     parts=[]
     for j in ids:
         az=h+angles[j]

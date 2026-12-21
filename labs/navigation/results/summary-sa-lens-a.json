@@ -1,0 +1,202 @@
+{
+  "location": "town",
+  "results": [
+    {
+      "key": "lens-a-0",
+      "profile": 0,
+      "reported": [
+        70.0
+      ],
+      "shot": 3.7039,
+      "measured": {
+        "id": "lens-a-0",
+        "source": "13dd566c37a9f53e16c87e5ffea64017cb2d54c86b5cf387d5eab3c4c0d9293b",
+        "principalOffset640": [
+          0.0,
+          0.0
+        ],
+        "axisAtFrameCentreDeg": -1.1204,
+        "pairs": 37,
+        "matches": 11506,
+        "focal640": 457.3749,
+        "horizontalDeg": 69.9567,
+        "pitchDeg": -1.1204,
+        "residualHeldOutPx": {
+          "min": 0.0009,
+          "p50": 0.2273,
+          "p90": 0.6306,
+          "p95": 0.8893,
+          "p99": 1.6026,
+          "max": 2.3458
+        },
+        "testMatches": 5753,
+        "startsFocal": [
+          457.3749,
+          457.3749,
+          457.3749
+        ],
+        "adjusted": {
+          "principalOffset640": [
+            0.4898,
+            0.1296
+          ],
+          "axisAtFrameCentreDeg": -1.1161,
+          "pairs": 37,
+          "matches": 11506,
+          "focal640": 457.3365,
+          "horizontalDeg": 69.9612,
+          "pitchDeg": -1.1323,
+          "residualHeldOutPx": {
+            "min": 0.001,
+            "p50": 0.2239,
+            "p90": 0.6108,
+            "p95": 0.872,
+            "p99": 1.6001,
+            "max": 2.2993
+          },
+          "testMatches": 5753,
+          "startsFocal": [
+            457.3365,
+            457.3365,
+            457.3365
+          ]
+        }
+      },
+      "deltaField": 0.0433,
+      "deltaPitch": 0.0581,
+      "passLens": true
+    },
+    {
+      "key": "lens-a-1",
+      "profile": 1,
+      "reported": [
+        114.6
+      ],
+      "shot": 3.7332,
+      "measured": {
+        "id": "lens-a-1",
+        "source": "40d825eff148697aee134d6949a662ef133b51d2388f9139c142d6d4890a5561",
+        "principalOffset640": [
+          0.0,
+          0.0
+        ],
+        "axisAtFrameCentreDeg": -16.7932,
+        "pairs": 41,
+        "matches": 13062,
+        "focal640": 205.6603,
+        "horizontalDeg": 114.5432,
+        "pitchDeg": -16.7932,
+        "residualHeldOutPx": {
+          "min": 0.0036,
+          "p50": 0.3653,
+          "p90": 0.8782,
+          "p95": 1.1295,
+          "p99": 1.7007,
+          "max": 3.5824
+        },
+        "testMatches": 6531,
+        "startsFocal": [
+          205.6603,
+          205.6603,
+          205.6603
+        ],
+        "adjusted": {
+          "principalOffset640": [
+            0.5256,
+            0.9332
+          ],
+          "axisAtFrameCentreDeg": -16.6457,
+          "pairs": 41,
+          "matches": 13062,
+          "focal640": 205.568,
+          "horizontalDeg": 114.5666,
+          "pitchDeg": -16.9058,
+          "residualHeldOutPx": {
+            "min": 0.0032,
+            "p50": 0.3515,
+            "p90": 0.8355,
+            "p95": 1.058,
+            "p99": 1.5823,
+            "max": 3.2295
+          },
+          "testMatches": 6531,
+          "startsFocal": [
+            205.568,
+            205.568,
+            205.568
+          ]
+        }
+      },
+      "deltaField": 0.0668,
+      "deltaPitch": 0.0068,
+      "passLens": true
+    },
+    {
+      "key": "lens-a-2",
+      "profile": 2,
+      "reported": [
+        115.0
+      ],
+      "shot": 3.6924,
+      "measured": {
+        "id": "lens-a-2",
+        "source": "f9fe09f24eb90d5bb15f5cdcb929ec126e0884a9399bee703298f1ea68d580af",
+        "principalOffset640": [
+          0.0,
+          0.0
+        ],
+        "axisAtFrameCentreDeg": -10.005,
+        "pairs": 43,
+        "matches": 13379,
+        "focal640": 203.6613,
+        "horizontalDeg": 115.0513,
+        "pitchDeg": -10.005,
+        "residualHeldOutPx": {
+          "min": 0.0045,
+          "p50": 0.3101,
+          "p90": 0.8216,
+          "p95": 1.0334,
+          "p99": 1.4842,
+          "max": 2.4229
+        },
+        "testMatches": 6689,
+        "startsFocal": [
+          203.6613,
+          203.6613,
+          203.6613
+        ],
+        "adjusted": {
+          "principalOffset640": [
+            0.3613,
+            0.3197
+          ],
+          "axisAtFrameCentreDeg": -9.959,
+          "pairs": 43,
+          "matches": 13379,
+          "focal640": 203.6548,
+          "horizontalDeg": 115.0529,
+          "pitchDeg": -10.049,
+          "residualHeldOutPx": {
+            "min": 0.0077,
+            "p50": 0.3081,
+            "p90": 0.8126,
+            "p95": 1.0145,
+            "p99": 1.4633,
+            "max": 2.6112
+          },
+          "testMatches": 6689,
+          "startsFocal": [
+            203.6548,
+            203.6548,
+            203.6548
+          ]
+        }
+      },
+      "deltaField": 0.0313,
+      "deltaPitch": 0.055,
+      "passLens": true
+    }
+  ],
+  "standOnly": true,
+  "limits": "Paired camera projection, no claim of Android lighting or movement equivalence. First-person views measured from pixels."
+}
