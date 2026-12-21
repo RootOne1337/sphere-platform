@@ -4,6 +4,7 @@ from Field.sa_geometry import level
 from Field.sa_client import credible,consensus,clip_pose
 from Field.sa_separation import clear_body
 from Field.sa_twins import twins
+from Field.sa_structures import stable,corroborate
 from concurrent.futures import ThreadPoolExecutor
 
 def bearings(angles):
@@ -55,13 +56,15 @@ def validate(scene,sw,raw,pose):
         usable=credible(trial)and error<.19 and turn<1.6
         separate=min(abs(angle(sw.angles[j]-sw.angles[k]))for k in pose['fit'])>=math.radians(11.)
         return dict(frame=j,az=trial['az'],eye=trial['eye'],error=error,headingShift=turn,usable=usable,heldout=separate,
-                    initial=j in pose['fit'],check=trial['trace'][-1]if trial['trace']else None)
+                    initial=j in pose['fit'],stable=stable(trial)and error<.10 and turn<1.,
+                    check=trial['trace'][-1]if trial['trace']else None)
     with ThreadPoolExecutor(max_workers=3)as workers:probes=list(workers.map(each,range(len(raw))))
     good=[r for r in probes if r['usable']]
     result=consensus(good,heldout=True)
     if wide and (not result or len(result['frames'])<4 or result['diameter']>.11):result=None
     # Require at least one successful view outside the bearings used for the central fit.
     if result and not any(not r['initial']and r['frame']in result['frames']for r in good):result=None
+    if not result:result=corroborate(scene,sw,pose,probes,wide)
     pose.update(probes=probes,agreement=result)
     return result
 

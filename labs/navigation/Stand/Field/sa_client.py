@@ -115,17 +115,18 @@ def credible(row):
             or z['spread']<.02 or z['sectors']<3):return False
     return bool(np.linalg.norm(z['shift'][:3])<=.060)
 
-def consensus(rows,*,heldout=False):
+def consensus(rows,*,heldout=False,required=0,diameter=.20):
     # A sequence of repeated screenshots must never become three independent bearings.
     from itertools import combinations
     for size in range(len(rows),2,-1):
         for c in combinations(rows,size):
             if heldout and not any(r.get('heldout')for r in c):continue
+            if required and sum(bool(r.get('usable'))for r in c)<required:continue
             sep=[abs(math.degrees(angle(u['az']-v['az'])))for u,v in combinations(c,2)]
             if min(sep)<12 or max(sep)<55:continue
             pts=np.array([r['eye']for r in c])
             gap=np.linalg.norm(pts[:,None]-pts[None,:],axis=2).max()
-            if gap>.20:continue
+            if gap>diameter:continue
             return dict(cameraXYZ=[scale(x)for x in np.median(pts,axis=0)],
                 frames=[r['frame']for r in c],spanDeg=scale(max(sep)),diameter=scale(gap))
 
