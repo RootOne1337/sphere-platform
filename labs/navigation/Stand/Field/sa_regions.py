@@ -12,7 +12,7 @@ TAG='sa-districts-01'
 CONFIG=RESULTS/f'summary-{TAG}.json'
 LIGHTS=((12,1),(8,9),(22,8),(17,4))
 REGIMES=('sparse','medium','dense')
-def propose(seed=183040736,*,exclude=(),prefix='district',tag=TAG,lights=LIGHTS):
+def propose(seed=183040736,*,exclude=(),prefix='district',tag=TAG,lights=LIGHTS,pool_size=40000):
     rng=np.random.default_rng(seed)
     plan=[]
     previous=[p[:2].tolist()for p in fixtures()]
@@ -23,7 +23,7 @@ def propose(seed=183040736,*,exclude=(),prefix='district',tag=TAG,lights=LIGHTS)
     zone=np.asarray(previous)
     with np.load(WORLD/'stations.npz',allow_pickle=False)as data:
         xyz=data['xyz'];ids=np.flatnonzero(data['modes']==2)
-        pool=xyz[rng.choice(ids,size=min(len(ids),40000),replace=False)].astype('d')
+        pool=xyz[rng.choice(ids,size=min(len(ids),pool_size),replace=False)].astype('d')
     density=landmarks().query_ball_point(pool[:,:2],85.,return_length=True)
     label=np.select([density<=12,density>=57],[0,2],default=1)
     groups=[list(np.where(label==i)[0])for i in range(3)]
