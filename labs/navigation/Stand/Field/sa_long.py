@@ -44,21 +44,25 @@ class Trip:
             p=NATIVE/f'{self.name}-check-{self.snapshot%4}.jpg'
             cv2.imwrite(str(p),im,[cv2.IMWRITE_JPEG_QUALITY,90])
             self.snapshot+=1;self.next=s+112.
-    def look(self,page,cam,v):
+    def look(self,page,cam,v,expected=0.):
         # If one facade is blank, use another independent sweep while stationary.
         tic=time.perf_counter()
         frames,stamps,t=photograph(page,cam)
         try:sweep,proof=prepare(frames,stamps)
-        except ValueError:return
+        except ValueError as ex:
+            print('recheck declined',str(ex)[:155],flush=True)
+            return
         best=None
-        for turn in (0,-.17,.17,-.37,.37):
-            h=Hit(0,v.eye.tolist(),angle(v.yaw+turn),0.)
+        for shift,turn in ((expected,0.),(0.,0.),(.5*expected,0.),(expected,-.17),(expected,.17),(0.,-.37),(0.,.37)):
+            h=Hit(0,(v.eye+shift*bearing(v.yaw)).tolist(),angle(v.yaw+turn),0.)
             test=refine(v.scene,h,sweep.images,sweep.angles,sweep.pitch,maxiter=4)
             last=test['checks'][-1]
             if not last or not last['accepted']or last['inliers']<220 or last['ratio']<.68 or last['views']<3 or last['residual']>.60:continue
             if np.linalg.norm(last['shift'][:3])>.1 or math.dist(test['eye'],v.eye)>2.25:continue
             best=test;break
-        if best is None:return
+        if best is None:
+            print('weak multiview',scale(self.map.metres),proof['coverageGap'],flush=True)
+            return
         v.eye=np.array(best['eye']);v.yaw=best['heading'];v.pitch=best['pitch'];v.prev=sensor_gray(cam.get()[1]);v.fails=0
         elapsed=scale(time.perf_counter()-tic)
         self.rolls.append(dict(time=elapsed,metres=scale(self.map.metres),points=last['inliers']))
@@ -71,7 +75,14 @@ class Trip:
 def locate(bank,page,cam,name):
     start=time.perf_counter()
     frames,stamps,t=photograph(page,cam)
-    sweep,proof=prepare(frames,stamps)
+    def rejected(reason):
+        out=NATIVE/(name+'-ring.npz')
+        np.savez(out,times=stamps,**{f'v{j}':cv2.imencode('.png',im,[cv2.IMWRITE_PNG_COMPRESSION,1])[1]for j,im in enumerate(frames)})
+        write(NATIVE/(name+'-reject.json'),dict(seconds=t,total=scale(time.perf_counter()-start),response=reason,source=digest(out)))
+        print('Rejected before movement',str(reason)[:120],flush=True)
+        return None
+    try:sweep,proof=prepare(frames,stamps)
+    except ValueError as ex:return rejected(dict(calibration=str(ex)))
     before=time.perf_counter()
     if hasattr(bank,'locate'):
         pose,scene,res=bank.locate(sweep)
@@ -81,12 +92,9 @@ def locate(bank,page,cam,name):
         indexed=len(bank.map.eyes)
     total=scale(time.perf_counter()-start)
     print('first fix',t,proof['prepared'],total,pose,flush=True)
-    if not pose:
-        np.savez(NATIVE/(name+'-ring.npz'),times=stamps,**{f'v{j}':cv2.imencode('.png',im,[cv2.IMWRITE_PNG_COMPRESSION,1])[1]for j,im in enumerate(frames)})
-        write(NATIVE/(name+'-reject.json'),dict(seconds=t,total=total,preparation=proof,response=res))
-        return None
+    if not pose:return rejected(dict(preparation=proof,search=res))
     final=res['attempts'][-1]['test']['checks'][-1]
-    if final['ratio']<.86 or final['residual']>.4:return None
+    if final['ratio']<.86 or final['residual']>.4:return rejected(dict(preparation=proof,weak=final))
     seed=dict(pose=[*pose['eye'],pose['heading'],pose['pitch']],load=bank.init,fromFirstFrame=total,
               inliers=final['inliers'],landmarks=indexed,mode='catalogue' if hasattr(bank,'places')else 'world',places=getattr(bank,'places',0),scan=t,calibration=proof,ratio=final['ratio'],
               residual=final['residual'],candidates=len(res['attempts']))
@@ -157,6 +165,7 @@ def trip(name,location,limit=1200,shortlist=False):
                     **obs.export(origin))
             write(NATIVE/(name+'.json'),data)
     report=score(data)
+    report['trace']=digest(NATIVE/(name+'.json'))
     save('sa-'+name,report)
     print('finish',name,reason,report['travelMetres'],report['goalDistance'],report['visited'],report['trackError'],flush=True)
     return report
@@ -181,6 +190,10 @@ def score(data):
     report.update(firstKey=scale(data['plan']['ready']+first)if first is not None else None,
            courseOnly=data.get('mission',{}).get('courseOnly',False),health=[float(health[0]),float(health.min())],visited=len(goaldata),requested=len(data['goals']),goals=goaldata,plan=data['plan'],
            tracker=data['tracker'],start=data['seed'],startup=data['prepare'])
+    samples=[r for r in data.get('conditions',[])if r[0]>=0]
+    if samples:
+        report['weather']=dict(begin=samples[0],end=samples[-1],clockSamples=len(samples),
+              codes=sorted({tuple(row[4:])for row in samples}))
     report['arrived']=bool(report['arrived'] and health.min()>0 and len(goaldata)==len(data['goals']))
     return report
 if __name__=='__main__':trip(sys.argv[1],sys.argv[2],float(sys.argv[3])if len(sys.argv)>3 else 1200,'--places'in sys.argv)

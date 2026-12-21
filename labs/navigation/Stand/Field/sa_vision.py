@@ -73,10 +73,24 @@ class CourseIndex:
         if abs(pitch)>.2 or abs(R[0,2])>.07:raise ValueError('Invalid upright solution')
         return xyz,yaw,pitch,dict(search=scale(time.perf_counter()-start),features=len(d),pairs=len(ids),inliers=len(j),landmarks=len(self.desc))
 
-def alignment(scene,image,eye,h,pitch,w=224):
+def expose(g):
+    # The sensor in a dense night fog may span only ~20 gray levels, excluding lamps.
+    # Lift detail above the fixed variance floor in normalize(), without changing stored footage.
+    a=g[::4,::4]
+    if cv2.mean(a)[0]>92:return g
+    hist=np.bincount(a.ravel(),minlength=256).cumsum()
+    low,high=np.searchsorted(hist,[a.size*.025,a.size*.975])
+    dynamic=high-low
+    if dynamic<9 or dynamic>108:return g
+    gain=min(4.,118./dynamic)
+    table=np.clip((np.arange(256)-low)*gain+26,0,255).astype('u1')
+    return cv2.LUT(g,table)
+
+def alignment(scene,image,eye,h,pitch,w=224,compensate=True):
     height=w*9//16;f=native_f(w)
     rgb,dep,rays=scene.view(eye,h,pitch,w=w,h=height,focal=f)
     g=gray(cv2.resize(image,(w,height),interpolation=cv2.INTER_AREA))
+    if compensate:g=expose(g)
     pair=measure(cv2.cvtColor(rgb,cv2.COLOR_RGB2GRAY),g,dep,rays,h,pitch,w,f,0)
     if pair is not None:return fit([pair],nearest=.85)
 
@@ -186,6 +200,61 @@ class Vision:
                                    duration=scale(time.perf_counter()-tic),wide=True,stepCheck=None,recovery=i+1)
                     return True
                 if time.perf_counter()-tic>.58:return False
+        return False
+
+    def after_turn(self,image,step,sign=0):
+        """Reacquire a standing camera after a short turn and bounded braking delay."""
+        if not 0<=step<=2.1:return False
+        tic=time.perf_counter();origin=self.pos.copy()
+        order=(1,-1)if sign>=0 else(-1,1)
+        # One pulse can add about four frames of rotation after the last good pose.
+        angles=[0.]+[sign_*i*math.radians(4.)for i in range(1,10)for sign_ in order]
+        for delta in angles:
+            h=angle(self.yaw+delta);q=math.atan2(-.144,7.)
+            eye=origin+(.21+step)*bearing(h)
+            proposed=eye.copy();tests=[]
+            for w in (256,320,384):
+                r=alignment(self.scene,image,eye,h,q,w)
+                if not r or r['inliers']<23 or r['sectors']<2 or r['ratio']<.35 or r['residual']>1.0:break
+                d=np.asarray(r['shift'])
+                if np.linalg.norm(d[:3])>.41 or abs(d[2])>.125 or abs(d[3])>.070 or abs(d[4])>.026:break
+                eye+=d[:3];h=angle(h+d[3]);q+=d[4];tests.append(r)
+            if len(tests)!=3:continue
+            if any(not valid(a,True)or a['sectors']<3 or a['spread']<.02 for a in tests[-2:]):continue
+            if np.linalg.norm(r['shift'][:3])>.065 or abs(r['shift'][3])>.012 or r['residual']>.4:continue
+            if math.dist(eye,proposed)>.39 or abs(q+.0206)>.011:continue
+            self.eye=eye;self.yaw=h;self.pitch=q;self.prev=sensor_gray(image);self.fails=0
+            self.last=dict(accepted=True,points=r['inliers'],ratio=r['ratio'],duration=scale(time.perf_counter()-tic),
+                           wide=True,recovery='turn',levels=len(tests),offset=scale(delta))
+            return True
+        return False
+
+    def local_step(self,image,step):
+        # A weak frame can recover position only within a bounded distance from the last fix.
+        # Propose displacement from actual time under forward input. Never trust integrated speed alone.
+        tic=time.perf_counter()
+        if not 0.<=step<=2.1:return False
+        for offset in (step,max(0.,step-.18),min(2.1,step+.20),max(0.,step-.42)):
+            eye=self.eye+bearing(self.yaw)*offset
+            prediction=eye.copy();h=self.yaw;q=self.pitch
+            pairs=[]
+            for w in (320,384,448):
+                r=alignment(self.scene,image,eye,h,q,w)
+                if not r or r['inliers']<19 or r['sectors']<2 or r['ratio']<.42 or r['residual']>1.17:break
+                d=np.asarray(r['shift'])
+                if np.linalg.norm(d[:3])>.25 or abs(d[2])>.085 or abs(d[3])>.038 or abs(d[4])>.024:break
+                eye+=d[:3];h=angle(h+d[3]);q+=d[4];pairs.append(r)
+            if len(pairs)==3:
+                verified=[a for a in pairs if a['ratio']>=.64 and a['residual']<.58 and a['sectors']>=3
+                            and a['spread']>.005 and np.linalg.norm(a['shift'][:3])<.135]
+                if len(verified)<2 or pairs[-1]not in verified:continue
+                if max(r['inliers']for r in verified)<25 or math.dist(eye,prediction)>.34:continue
+                if abs(q+.0206)>.013 or abs(angle(h-self.yaw))>.049:continue
+                self.eye=eye;self.yaw=h;self.pitch=q;self.prev=sensor_gray(image);self.fails=0
+                self.last=dict(accepted=True,points=r['inliers'],ratio=r['ratio'],duration=scale(time.perf_counter()-tic),
+                               wide=True,stepCheck=scale(offset),recovery='motion',levels=len(verified))
+                return True
+            if time.perf_counter()-tic>.28:break
         return False
 
     def update(self,image,step,turn=0.,check=False):

@@ -59,15 +59,21 @@ def control(page,cam,v,path,duration,origin,changes,rows,index,service=None):
     relocks=0
     settle=origin
     speed=1.56
+    last_release=origin
     checkpoint=origin;progress=0.
     try:
         while time.perf_counter()-origin<duration:
             begin=time.perf_counter()
             t,im=cam.get()
             dt=min(.32,max(0,t-last))
-            ok=v.update(im,speed*dt if 'w'in held else 0.,turn=drive*dt*math.radians(103))
+            elapsed_motion=max(0.,(t if 'w'in held else min(t,last_release))-last)
+            step=speed*min(.52,elapsed_motion)
+            ok=v.update(im,step,turn=drive*dt*math.radians(103))
             if not ok and v.fails==2:
-                ok=v.rescue(im)
+                # The engine keeps walking while an expensive second pass runs.
+                if 'w'in held:last_release=time.perf_counter()
+                buttons(page,[],held,origin,changes);drive=0
+                ok=v.local_step(im,step)or v.rescue(im)
             if ok:last=t
             lag=time.perf_counter()-t
             if ok:
@@ -88,27 +94,37 @@ def control(page,cam,v,path,duration,origin,changes,rows,index,service=None):
                 elif not drive and (t>settle or abs(e)>34) and abs(e)>9.7 and lag<.14:
                     drive=1 if e>0 else -1
             if not ok:drive=0
-            if time.perf_counter()-last>.34 or lag>.285:
+            if time.perf_counter()-last>.34 or lag>.285 or (not ok and v.fails>=2):
                 keys=[];drive=0
             else:
                 keys=['AltLeft','w']+(['a'if drive>0 else'd']if drive else[])
+            if 'w'in held and 'w'not in keys:last_release=time.perf_counter()
             buttons(page,keys,held,origin,changes)
             row=dict(t=scale(t-origin),pose=[*map(scale,v.pos),scale(v.yaw),scale(v.pitch)],drive=drive,lag=scale(lag),**v.last)
             if ok:row.update(s=scale(s),lateral=scale(xte),error=scale(e))
             rows.append(row)
+            if drive and ok and abs(e)<24.:
+                # A correction on a straight should not stay pressed during map streaming.
+                page.wait_for_timeout(59)
+                buttons(page,['AltLeft','w'],held,origin,changes)
+                settle=time.perf_counter()+.19;drive=0
             if len(rows)%(200 if service else 20)==1 or (not ok and v.fails==1):
                 print('follow',row['t'],row['pose'][:2],round(math.degrees(v.yaw),1),row.get('s'),row.get('lateral'),drive,row['points'],row['lag'],flush=True)
             if v.fails>4 or time.perf_counter()-last>1.3:
+                if 'w'in held:last_release=time.perf_counter()
                 buttons(page,[],held,origin,changes);drive=0
                 page.wait_for_timeout(330)
                 _,im=cam.get()
                 cv2.imwrite(str(NATIVE/'last-loss.png'),im)
-                if v.rescue(im):
+                expected=speed*min(1.34,max(0.,last_release-last)+.105)
+                turn=next((1 if key=='a'else -1 for ti,key,on in reversed(changes)if key in ('a','d') and ti+origin>last-.62),0)
+                if v.local_step(im,expected) or v.after_turn(im,expected,turn) or v.rescue(im):
+                    row['how']=v.last.get('recovery')
                     row['stillRecovery']=v.last['duration']
                     checkpoint=last=time.perf_counter()
                     continue
                 if service:
-                    recovered=service.look(page,cam,v)
+                    recovered=service.look(page,cam,v,expected)
                     if recovered:
                         row['localScan']=recovered
                         checkpoint=last=time.perf_counter()
