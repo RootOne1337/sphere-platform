@@ -33,7 +33,9 @@ def feature(orb,im):
     keys,desc=orb.detectAndCompute(cv2.cvtColor(im,cv2.COLOR_BGR2GRAY),None)
     return np.array([q.pt for q in keys]),desc
 
-def follow(scene,path,seed,duration):
+def follow(scene,path,seed,duration,*,compass=False):
+    from Field.sa_android_compass import Reorientation
+    recovery=Reorientation(seed) if compass else None
     orb=cv2.ORB_create(800,scaleFactor=1.21,nlevels=7,edgeThreshold=19,fastThreshold=9)
     matcher=cv2.BFMatcher(cv2.NORM_HAMMING)
     eye=np.array(seed['eye'])
@@ -57,11 +59,19 @@ def follow(scene,path,seed,duration):
             shift=math.dist(eye,guess['eye'])
             turn=abs(angle(guess['az']-h))
             ok=(credible(guess) or stable(guess))and shift<min(1.7,.26+3.8*(t-lastFix))and turn<.119
+            relock=None
+            if recovery and not ok:
+                result=recovery.retry(scene,im,t,eye,h,p,lastFix)
+                if result:
+                    guess,relock=result
+                    shift=math.dist(eye,guess['eye'])
+                    turn=abs(angle(guess['az']-h))
+                    ok=True
             proof=guess['trace'][-1] if guess['trace'] else {}
             if ok:
                 eye=np.array(guess['eye']);h=guess['az'];p=guess['pitch'];lastFix=t
             if t>seed['observed']+.001:
-                rows.append(dict(frame=i,t=scale(t),public=t>=seed['ready'],optical=rot is not None,
+                rows.append(dict(frame=i,t=scale(t),public=t>=seed['ready'],optical=rot is not None,relock=relock,
                                  pose=[*eye.tolist(),h,p]if ok else None,drift=scale(shift),yaw=scale(turn),
                                  checks=len(guess['trace']),ratio=proof.get('ratio'),inliers=proof.get('inliers'),
                                  residual=proof.get('residual'),seconds=scale(time.perf_counter()-tic)))
@@ -72,12 +82,12 @@ def analyze(rows,seed):
     after=[r for r in rows if r['public']]
     ok=[q for q in after if q['pose']]
     times=[seed['ready']]+[r['t']for r in ok]+[after[-1]['t']if after else seed['ready']]
-    return dict(total=len(after),verified=len(ok),rate=scale(len(ok)/max(1,len(after))),
+    return dict(total=len(after),verified=len(ok),recovered=sum(q.get('relock')is not None for q in ok),rate=scale(len(ok)/max(1,len(after))),
                 optical=sum(q['optical']for q in after),seconds=stats([q['seconds']for q in after]),
                 largestGap=scale(max(np.diff(times))),last=ok[-1]['t'] if ok else None,
                 peakTranslation=scale(max((math.dist(r['pose'][:3],seed['eye'])for r in ok),default=0.)))
 
-def run(label,ids,duration,tag='settle-b'):
+def run(label,ids,duration,tag='settle-b',*,compass=False):
     if not re.fullmatch('[a-z0-9-]+',label)or not 1<=duration<=240:raise ValueError('Invalid trial')
     target=RESULTS/f'summary-sa-android-follow-{label}.json'
     if target.exists():raise FileExistsError(target)
@@ -85,16 +95,16 @@ def run(label,ids,duration,tag='settle-b'):
     with closing(WorldRays())as scene:
         for i in ids:
             path=captures()[i];seed=opening(tag,i,path)
-            rows=follow(scene,path,seed,duration)
+            rows=follow(scene,path,seed,duration,compass=compass)
             cache=CACHE/f'follow-{label}-{i:02d}.json'
             if cache.exists():raise FileExistsError(cache)
             write(cache,rows)
             info=analyze(rows,seed)
             result.append(dict(index=i,seed=seed,trace=digest(cache),stats=info))
             print('verified',i,info,flush=True)
-    write(target,dict(seconds=duration,clips=result,code=digest(SOURCE/'sa_android_trace.py'),
+    write(target,dict(seconds=duration,compass=digest(SOURCE/'sa_android_compass.py') if compass else None,clips=result,code=digest(SOURCE/'sa_android_trace.py'),
                       permitMotion=False,limits='Offline replay. Reacquire from the same seed only. Unconfirmed positions omitted. Times are per update, excluding video decoding. No movement truth, position or steering derived from the game server.'))
 
 if __name__=='__main__':
     psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
-    run(sys.argv[1],list(map(int,sys.argv[3:])),float(sys.argv[2]))
+    run(sys.argv[1],[int(x)for x in sys.argv[3:]if x!='--compass'],float(sys.argv[2]),compass='--compass'in sys.argv[3:])
