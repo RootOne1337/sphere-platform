@@ -40,6 +40,12 @@ def test(preview=False):
                             media.evaluate('(v,t)=>v.currentTime=t',moment)
                             page.wait_for_function('t=>{const v=document.querySelector("#film");return !v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-t)<.1}',arg=moment)
             assert page.locator('#districtCells button').count()==24
+            assert page.locator('#districtCells button[value^="hold-"]').count()==24
+            assert 'новых обзорах' in page.locator('#districtLimits').inner_text()
+            page.locator('#districtRun button[value="sites-first"]').click()
+            assert '8 / 24' in page.locator('#districtStats').inner_text()
+            page.locator('#districtRun button[value="native-c"]').click()
+            assert '23 / 24' in page.locator('#districtStats').inner_text()
             page.locator('#districtCells button[value="district-09"]').click()
             assert '11,21' in page.locator('#siteDetail').inner_text()
             for group in ('sparse','dense','medium','all'):
@@ -48,7 +54,8 @@ def test(preview=False):
                 page.wait_for_function('()=>[...document.querySelectorAll("#districtFrames img")].every(i=>i.complete&&i.naturalWidth>700)')
             assert 'undefined' not in page.locator('#districts').inner_text()
             if preview:
-                page.locator('#districtCells button[value="district-05"]').click()
+                page.locator('#districtRun button[value="native-hold1"]').click()
+                page.locator('#districtCells button[value="hold-05"]').click()
                 page.evaluate('document.querySelector("#districts").scrollIntoView()')
                 page.screenshot(path=str(CACHE/'board-districts.jpg'),quality=85)
             for name in ['leaf','ground','lens','sky']:

@@ -350,6 +350,7 @@ function startDistricts(){
       const frame=make('img',link);frame.alt='Точка '+selected.slice(-2)+', кадр '+(j+1);frame.src=url;
     });
     let text=issue[item.issue];
+    if(item.id==='district-09')text+=' Старт оказался внутри корпуса пятиэтажки. Сетка для ходьбы ошибочно разрешала проход.';
     if(item.drift>.1)text+=' Камера сместилась по высоте на '+num(item.drift,2)+' м.';
     if(r.accepted)text+=' Ошибка '+num(100*r.error,1)+' см по горизонтали и '+num(r.degrees,2)+'° по курсу.';
     if(!item.first)text+=' Потребовалась повторная съёмка.';
@@ -376,10 +377,13 @@ function startDistricts(){
       b.onclick=()=>show(item);
     }
     show(rows.find(x=>x.id===selected)||rows.find(x=>x.result.onTime)||rows[0]);
-    set($('districtLimits'),(active===series[0]?'Первый прогон. ':'Повтор на тех же кадрах после настройки. ')+'Звёздочкой помечена пересъёмка после разрыва потока. Для неё время отсчитывается заново. Загрузка карты '+num(active.verdict.startup,2)+' с отдельно. Условия заданы на офлайн-стенде.');
+    const times=rows.filter(x=>x.result.accurate).map(x=>x.result.combined).sort((a,b)=>a-b);
+    const middle=times.length?(times[Math.floor(times.length/2)]+times[Math.floor((times.length-1)/2)])/2:null;
+    set($('districtTiming'),middle===null?'Нет верных ответов':'Время верных ответов от '+num(times[0],2)+' до '+num(times.at(-1),2)+' с. Медиана '+num(middle,2)+' с.');
+    set($('districtLimits'),active.explanation+' '+'Звёздочкой помечена пересъёмка после разрыва потока. Для неё время отсчитывается заново. Загрузка карты '+num(active.verdict.startup,2)+' с отдельно. Условия заданы на офлайн-стенде.');
   }
   for(const [i,v]of series.entries()){
-    const b=make('button',$('districtRun'),i?'Повтор '+i:'Первый прогон');
+    const b=make('button',$('districtRun'),v.title);
     b.value=v.id;
   }
   segment('districtRun',k=>{active=series.find(v=>v.id===k);draw()});

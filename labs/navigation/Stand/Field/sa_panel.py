@@ -141,10 +141,16 @@ def panel():
     return runs,metrics
 
 def districts():
-    plan=result('districts-01')['plan']
-    batch=result('districts-01-packets')
     runs=[]
-    for tag in ['sites-first']:
+    for number,tag,title,explanation in [
+        ('01','sites-first','Исходный поиск','Первые 24 места, исходный алгоритм.'),
+        ('01','native-c','После настройки','Повтор первых 24 обзоров, использованных при разработке.'),
+        ('02','native-hold1','Новые места','Первые ответы на 24 новых обзорах, отложенных до окончания настройки.')]:
+        plan=result('districts-'+number)['plan']
+        batch=result('districts-'+number+'-packets')
+        if batch['plan']!=digest(RESULTS/f'summary-sa-districts-{number}.json'):raise ValueError('Survey source')
+        if read(RESULTS/f'summary-registered-{tag}.json')['packets']!=digest(RESULTS/f'summary-sa-districts-{number}-packets.json'):
+            raise ValueError('Different survey packets')
         trial=result('global-'+tag)
         verdict=result('survey-'+tag)
         notes=read(RESULTS/f'summary-diagnosis-{tag}.json')['rows']
@@ -169,5 +175,5 @@ def districts():
             rows.append(dict(id=key,frames=frames,light=job['light'],nearby=job['nearby'],district=job['density'],
                 start=np.round(job['start'],2).tolist(),result=measured,issue=explained['case'],
                 drift=explained['driftZ'],first=explained['firstCapture']))
-        runs.append(dict(id=tag,rows=rows,verdict=verdict))
+        runs.append(dict(id=tag,rows=rows,verdict=verdict,title=title,explanation=explanation))
     return runs
