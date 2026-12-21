@@ -1,0 +1,313 @@
+{
+  "counts": {
+    "stops": 4,
+    "frames": 4,
+    "confirmed": 4,
+    "wrong": 0,
+    "refused": 0
+  },
+  "sources": {
+    "ac": {
+      "source": "3bb49c7723fe9fb6b1cb3172c85493d809d45b70dbc82489e53f036687cf1768",
+      "offset": 2.1554,
+      "expected": 3,
+      "frames": 3,
+      "answers": [
+        {
+          "name": "delivery-ac",
+          "at": 106.4834,
+          "candidate": [
+            -2081.74717019226,
+            -117.47323936454187,
+            27.55174702046403
+          ],
+          "estimated": [
+            -2081.77167019226,
+            -117.47313936454186,
+            27.546247020464033
+          ],
+          "heading": 1.3789,
+          "controller": "recovered",
+          "state": "anchored",
+          "tests": 35,
+          "alternatives": [
+            {
+              "high": 0.6518,
+              "low": 0.5195,
+              "support": [
+                2499,
+                4872
+              ],
+              "inliers": 280,
+              "ratio": 0.8833,
+              "residual": 0.1239,
+              "total": 1.1712,
+              "shift": -0.0045,
+              "coast": 1.6302,
+              "forward": 1.6233,
+              "angle": 0.0391
+            },
+            {
+              "high": 0.2865,
+              "low": 0.4319,
+              "support": [
+                2855,
+                5038
+              ],
+              "inliers": 255,
+              "ratio": 0.7774,
+              "residual": 0.2459,
+              "total": 0.7185,
+              "shift": 5.124,
+              "coast": 6.7578,
+              "forward": 6.7561,
+              "angle": 0.0446
+            }
+          ],
+          "seconds": 1.0256,
+          "referenceLag": 0.1281,
+          "before": 0.011,
+          "error": 0.0136,
+          "degrees": 0.0078,
+          "ok": true
+        },
+        {
+          "name": "delivery-ac",
+          "at": 189.0234,
+          "candidate": [
+            -2288.5248007755686,
+            289.61050389459103,
+            23.53461336870051
+          ],
+          "estimated": [
+            -2288.5269007755687,
+            289.609003894591,
+            23.535313368700503
+          ],
+          "heading": 2.8629,
+          "controller": "recovered",
+          "state": "anchored",
+          "tests": 37,
+          "alternatives": [
+            {
+              "high": 0.4513,
+              "low": 0.5214,
+              "support": [
+                4462,
+                5076
+              ],
+              "inliers": 375,
+              "ratio": 0.9282,
+              "residual": 0.1422,
+              "total": 0.9726,
+              "shift": 0.0016,
+              "coast": 2.533,
+              "forward": 2.5309,
+              "angle": 0.0613
+            }
+          ],
+          "seconds": 0.766,
+          "referenceLag": 0.0583,
+          "before": 0.0021,
+          "error": 0.0012,
+          "degrees": 0.0193,
+          "ok": true
+        },
+        {
+          "name": "delivery-ac",
+          "at": 269.6434,
+          "candidate": [
+            -2663.83641233042,
+            379.33679708397653,
+            21.463500000000003
+          ],
+          "estimated": [
+            -2663.857750852314,
+            379.3370022784747,
+            21.4631
+          ],
+          "heading": 1.5648,
+          "controller": "recovered",
+          "state": "anchored",
+          "tests": 37,
+          "alternatives": [
+            {
+              "high": 0.591,
+              "low": 0.1559,
+              "support": [
+                775,
+                7228
+              ],
+              "inliers": 233,
+              "ratio": 0.8535,
+              "residual": 0.3112,
+              "total": 0.7469,
+              "shift": -2.3287,
+              "coast": 0.3839,
+              "forward": 0.3694,
+              "angle": 0.0022
+            },
+            {
+              "high": 0.6642,
+              "low": 0.4314,
+              "support": [
+                894,
+                7164
+              ],
+              "inliers": 340,
+              "ratio": 0.9091,
+              "residual": 0.1245,
+              "total": 1.0956,
+              "shift": 0.0001,
+              "coast": 2.7005,
+              "forward": 2.6982,
+              "angle": 0.002
+            },
+            {
+              "high": 0.3949,
+              "low": 0.2544,
+              "support": [
+                960,
+                7180
+              ],
+              "inliers": 231,
+              "ratio": 0.8309,
+              "residual": 0.3018,
+              "total": 0.6494,
+              "shift": 2.3326,
+              "coast": 5.0322,
+              "forward": 5.0307,
+              "angle": 0.0016
+            },
+            {
+              "high": 0.0397,
+              "low": 0.3873,
+              "support": [
+                1064,
+                7234
+              ],
+              "inliers": 342,
+              "ratio": 0.9243,
+              "residual": 0.3138,
+              "total": 0.427,
+              "shift": 4.6555,
+              "coast": 7.3547,
+              "forward": 7.3536,
+              "angle": 0.0023
+            },
+            {
+              "high": -0.0623,
+              "low": 0.1636,
+              "support": [
+                1163,
+                7393
+              ],
+              "inliers": 246,
+              "ratio": 0.8283,
+              "residual": 0.2905,
+              "total": 0.1013,
+              "shift": 6.9739,
+              "coast": 9.6731,
+              "forward": 9.672,
+              "angle": 0.0024
+            }
+          ],
+          "seconds": 1.0512,
+          "referenceLag": 0.1666,
+          "before": 0.0016,
+          "error": 0.0219,
+          "degrees": 0.0119,
+          "ok": true
+        }
+      ]
+    },
+    "ak": {
+      "source": "f83ba3b5f5fc5c0912d2decb35b7740537305e702639112cd653d68bebe05ca7",
+      "offset": 2.1424,
+      "expected": 1,
+      "frames": 1,
+      "answers": [
+        {
+          "name": "delivery-ak",
+          "at": 114.7634,
+          "candidate": [
+            -2412.1714852943337,
+            329.64584971320653,
+            14.260290458739695
+          ],
+          "estimated": [
+            -2412.1751682432264,
+            329.6726270204996,
+            14.255483671630321
+          ],
+          "heading": 0.2684,
+          "controller": "recovered",
+          "state": "anchored",
+          "tests": 39,
+          "alternatives": [
+            {
+              "high": 0.1099,
+              "low": 0.3179,
+              "support": [
+                7474,
+                3196
+              ],
+              "inliers": 335,
+              "ratio": 0.8272,
+              "residual": 0.4314,
+              "total": 0.4278,
+              "shift": -5.1685,
+              "coast": 1.8457,
+              "forward": -1.8431,
+              "angle": 0.0401
+            },
+            {
+              "high": 0.1635,
+              "low": 0.2844,
+              "support": [
+                7870,
+                2986
+              ],
+              "inliers": 210,
+              "ratio": 0.7317,
+              "residual": 0.4711,
+              "total": 0.4479,
+              "shift": -2.5797,
+              "coast": 0.7453,
+              "forward": 0.7439,
+              "angle": 0.0278
+            },
+            {
+              "high": 0.7184,
+              "low": 0.7655,
+              "support": [
+                8101,
+                3005
+              ],
+              "inliers": 483,
+              "ratio": 0.9641,
+              "residual": 0.1576,
+              "total": 1.4838,
+              "shift": 0.0036,
+              "coast": 3.3297,
+              "forward": 3.3258,
+              "angle": 0.0132
+            }
+          ],
+          "seconds": 0.9468,
+          "referenceLag": 0.0052,
+          "before": 0.0305,
+          "error": 0.0035,
+          "degrees": 0.0098,
+          "ok": true
+        }
+      ]
+    }
+  },
+  "code": {
+    "sa_road_joint.py": "6047cd8cede328482ee5a2c7a4f4f6fc9aa0c41a1db869fa904a755a2914aa0e",
+    "sa_road_witness.py": "dabc02276ef99d84120bd66ca5850d0ba0a61830337351d30074243e65af3150",
+    "sa_stop_bench.py": "ea6ef2ab29d918f2905b0f3b91a7300a4954c1c41cfa6c7d90dbb47114a192a9"
+  },
+  "limits": "Compressed offline videos at stationary inspections. Input is the original visual hypothesis and its preceding estimate. No new actuation. Tolerance 0.5 m and 3 degrees."
+}
