@@ -147,6 +147,15 @@ class Surface:
             if all(abs(h-v)>.08 for v in z):z.append(h)
         return z
     def __getattr__(self,key):return getattr(self.base,key)
+    def supported_batch(self,points):
+        from Field.sa_checks import supported
+        from Field.lanes import level
+        proof=supported(self.base,points)
+        # A deck can only add levels. Preserve the same near-level merge rule for
+        # every failure in the base map, including a bridge above another road.
+        for i in np.flatnonzero(~proof):
+            proof[i]=level(self,points[i])is not None
+        return proof
 
 if __name__=='__main__':
     if not INFO.exists():print(bake())

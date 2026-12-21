@@ -52,6 +52,7 @@ def supported(mesh,points):
     if points.ndim!=2 or points.shape[1]!=3 or not np.isfinite(points).all():raise ValueError('Invalid support query')
     # Supplementary bridge layers and test doubles must retain their own dispatch.
     if type(mesh)is not Network:
+        if hasattr(mesh,'supported_batch'):return mesh.supported_batch(points)
         return np.array([level(mesh,r)is not None for r in points])
     if not mesh.handle:raise ValueError('Closed road network')
     return road_levels(mesh.dll.query_levels,mesh.handle,points,.85)
