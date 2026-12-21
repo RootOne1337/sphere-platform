@@ -46,6 +46,31 @@ class InstanceIdentityTest {
         assertNull(prefs.getString("source_v2", null))
     }
 
+    @Test fun stockAvdNeedsBothHostAvdNameAndAndroidIdAndIgnoresBootPort() {
+        prefs.edit().clear().commit()
+        fun bind(name: String?, id: String?, serial: String? = null) =
+            InstanceBindingReader(prefs, { id }, isEmulator = true,
+                virtualSerial = { serial }, avdName = { name }).read()
+
+        val one = bind("Test_9", "android-1", "emulator-5554")
+        assertEquals("emulator_avd", prefs.getString("source_v2", null))
+        assertEquals(one, bind("Test_9", "android-1", "emulator-5566"))
+        assertNotEquals(one, bind("Test_9_copy", "android-1"))
+        assertNotEquals(one, bind("Test_9", "android-2"))
+        assertThrows(IOException::class.java) { bind("Test_9", "9774d56d682e549c") }
+        assertThrows(IOException::class.java) { bind(null, "android-1", "emulator-5554") }
+        assertThrows(IOException::class.java) { bind("unknown", "android-1") }
+    }
+
+    @Test fun enrolledVirtualSerialCannotBeReplacedByALaterAvdName() {
+        prefs.edit().clear().commit()
+        val enrolled = InstanceBindingReader(prefs, { "id" }, true, { "vm-123" }).read()
+        assertEquals(enrolled, InstanceBindingReader(prefs, { "id" }, true, { "vm-123" }, { "Test_9" }).read())
+        assertThrows(IOException::class.java) {
+            InstanceBindingReader(prefs, { "id" }, true, { null }, { "Test_9" }).read()
+        }
+    }
+
     @Test fun oldMacBasedV2MarkerMigratesToSerialInsteadOfKeepingAmbiguousBinding() {
         prefs.edit().clear().putString("source_v2", "emulator_eth0").commit()
         val serial = "ldplayer-vm-migration-001"

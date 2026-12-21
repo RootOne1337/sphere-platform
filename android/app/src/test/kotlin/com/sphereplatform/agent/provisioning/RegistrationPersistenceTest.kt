@@ -142,6 +142,29 @@ class RegistrationPersistenceTest {
         assertEquals("access-1", store.getToken())
     }
 
+    @Test fun firstRegistrationPersistsTheSameBindingUsedBySocketGuard() = runBlocking {
+        val binding = "b".repeat(64)
+        replyBinding = binding
+        replyBindingVersion = InstanceBindingReader.CURRENT_VERSION
+        val reader = mockk<InstanceBindingReader> {
+            every { read() } returns binding
+            every { version() } returns InstanceBindingReader.CURRENT_VERSION
+        }
+        val detector = mockk<CloneDetector>(relaxed = true) {
+            every { getFingerprint() } returns "isolated-stable-fingerprint"
+            every { getDeviceType() } returns "android"
+        }
+        val bound = DeviceRegistrationClient(client, store, detector, Json, reader)
+        bound.register(primary, "sphr_isolated")
+        val body = okio.Buffer()
+        requests.single().body!!.writeTo(body)
+        val sent = Json.parseToJsonElement(body.readUtf8()) as kotlinx.serialization.json.JsonObject
+        assertEquals(binding, (sent.getValue("instance_binding") as kotlinx.serialization.json.JsonPrimitive).content)
+        assertEquals(binding, store.getInstanceBinding())
+        InstanceRegistrationGuard(store, reader, mockk(), bound).ensureRegistered()
+        assertEquals(1, requests.size)
+    }
+
     @Test fun v2BindingWithoutServerVersionAcknowledgementCannotReplaceCredentials() = runBlocking {
         seedOldIdentity()
         replyBinding = "a".repeat(64)

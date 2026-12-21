@@ -55,6 +55,9 @@ class DeviceRegistrationClient @Inject constructor(
     private val authStore: AuthTokenStore,
     private val cloneDetector: CloneDetector,
     private val json: Json,
+    // Hilt supplies the same singleton used by InstanceRegistrationGuard.
+    // Explicit, non-Android clients may still exercise the legacy wire format.
+    private val bindingReader: InstanceBindingReader? = null,
 ) {
 
     companion object {
@@ -99,9 +102,14 @@ class DeviceRegistrationClient @Inject constructor(
         instanceBinding: String? = null,
         instanceBindingVersion: Int? = null,
     ): RegistrationResult = withContext(Dispatchers.IO) {
+        // The very first request must include the binding. A second request with a
+        // consumed enrollment key cannot repair an unbound installation.
+        val local = bindingReader?.takeIf { instanceBinding == null && instanceBindingVersion == null }
+        val binding = instanceBinding ?: local?.read()
+        val version = instanceBindingVersion ?: local?.version()
         authStore.withRegistration {
             registerLocked(serverUrl, enrollmentApiKey, workstationId, instanceIndex, location,
-                fallbackServerUrl, instanceBinding, instanceBindingVersion)
+                fallbackServerUrl, binding, version)
         }
     }
 
