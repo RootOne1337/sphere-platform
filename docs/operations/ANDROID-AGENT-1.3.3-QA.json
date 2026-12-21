@@ -1,0 +1,434 @@
+{
+  "build": {
+    "release": "1.3.3-dev",
+    "code": 10303,
+    "variant": "devDebug",
+    "package": "com.sphereplatform.agent.ldplayer.debug",
+    "sha256": "975c9b2c11a67b54fc8e373ac4d61a2d98f16314a8b800549e754efecaea919c",
+    "bytes": 22037590,
+    "local": "912143b4246f2d043d4162334a9610716bb988d9",
+    "github": "664321a167fec1eba8e0ff27469d5a981ac30e2f",
+    "tree": "69980937bf7601eeab3612d830881e9295702051",
+    "abis": [
+      "armeabi-v7a",
+      "arm64-v8a",
+      "x86",
+      "x86_64"
+    ],
+    "min": 21,
+    "target": 35,
+    "compile": 35
+  },
+  "checks": {
+    "android_passed": 1339,
+    "skipped": 4,
+    "android_errors": 0,
+    "app_lint_warnings": 50,
+    "provider_lint_warnings": 6,
+    "lint_errors": 0,
+    "python_passed": 40
+  },
+  "pilot": {
+    "os": "LDPlayer Android 14",
+    "same_registration": true,
+    "verified_apk": true,
+    "online_after_update": true,
+    "view": "first session after local approval",
+    "browser_packets": 1535,
+    "browser_decoded": 1533,
+    "browser_rendered": 1533,
+    "browser_decode_errors": 0,
+    "browser_render_errors": 0,
+    "stop_command_to_codec_off_ms": 28,
+    "viewer_repeat_scope": "isolated AVDs"
+  },
+  "qa": {
+    "checked": 6,
+    "passing": 5,
+    "standard_apis": 5,
+    "page16": false,
+    "scenarios": {
+      "normal": 11,
+      "overlap": 5,
+      "rapid": 5,
+      "drop": 5,
+      "rotate": 3
+    },
+    "video_cases": 29,
+    "video_pass": 28,
+    "blocked": 5,
+    "blocked_fail": 0,
+    "packet_errors": 0,
+    "decoder_or_render_errors": 0,
+    "paused_events": 0,
+    "idle_display": {
+      "verify133-36": {
+        "states": [
+          "OFF",
+          "ON",
+          "OFF"
+        ],
+        "rendered": 25,
+        "passed": true
+      },
+      "verify133-37": {
+        "states": [
+          "OFF",
+          "ON",
+          "OFF"
+        ],
+        "rendered": 25,
+        "passed": true
+      }
+    },
+    "churn34": {
+      "cycles": 12,
+      "passed": 12,
+      "first_ms": {
+        "min": 178,
+        "median": 209.5,
+        "p95": 235,
+        "max": 235
+      },
+      "codec_stop_ms": {
+        "min": 0,
+        "median": 8.0,
+        "p95": 19,
+        "max": 19
+      },
+      "tab_stop_ms": {
+        "min": 1983,
+        "median": 1992.5,
+        "p95": 2004,
+        "max": 2004
+      },
+      "idle_pss_kib": {
+        "min": 59280,
+        "median": 59330.0,
+        "p95": 59368,
+        "max": 59368
+      },
+      "max_activities": 0,
+      "max_views": 0,
+      "paused_packets": 0
+    },
+    "resize34": [
+      0.75,
+      0.44,
+      0.77,
+      0.77
+    ],
+    "delayed_approval34": {
+      "before": 0,
+      "after": 10,
+      "same_socket": true
+    },
+    "canvas34": {
+      "width_height": [
+        "720x1280"
+      ],
+      "rendered": 97,
+      "first_ms": 189
+    },
+    "instrumented_codecs_only": [
+      21,
+      22
+    ]
+  },
+  "rows": [
+    {
+      "api": 21,
+      "android": "5.0.2",
+      "abi": "x86",
+      "page_bytes": null,
+      "source": "verify133",
+      "package_ok": true,
+      "jni": null,
+      "registered_once": true,
+      "control_recovered": true,
+      "started_after_reboot": true,
+      "boot_hidden": true,
+      "boot_views": 0,
+      "boot_activities": 0,
+      "boot_processes": 1,
+      "boot_pss_kib": 30642,
+      "reboot_seconds": 7.86,
+      "video": {
+        "cases": [
+          "normal"
+        ],
+        "passed": 0,
+        "total": 1,
+        "first_ms": {},
+        "stop_ms": {
+          "min": 2005,
+          "median": 2005,
+          "p95": 2005,
+          "max": 2005
+        },
+        "bad_packets": 0,
+        "errors": 0,
+        "paused_packets": 0,
+        "blocked": null,
+        "chromium": "161.0.8219.4",
+        "visible_idle": true,
+        "ok": false
+      },
+      "ok": false,
+      "reason": null
+    },
+    {
+      "api": 24,
+      "android": "7.0",
+      "abi": "x86",
+      "page_bytes": null,
+      "source": "verify133",
+      "package_ok": true,
+      "jni": true,
+      "registered_once": true,
+      "control_recovered": true,
+      "started_after_reboot": true,
+      "boot_hidden": true,
+      "boot_views": 0,
+      "boot_activities": 0,
+      "boot_processes": 1,
+      "boot_pss_kib": 25181,
+      "reboot_seconds": 9.53,
+      "video": {
+        "cases": [
+          "normal",
+          "overlap",
+          "rapid",
+          "drop",
+          "normal"
+        ],
+        "passed": 5,
+        "total": 5,
+        "first_ms": {
+          "min": 181,
+          "median": 191,
+          "p95": 199,
+          "max": 199
+        },
+        "stop_ms": {
+          "min": 1987,
+          "median": 2002,
+          "p95": 2005,
+          "max": 2005
+        },
+        "bad_packets": 0,
+        "errors": 0,
+        "paused_packets": 0,
+        "blocked": true,
+        "chromium": "161.0.8219.4",
+        "visible_idle": true,
+        "ok": true
+      },
+      "ok": true,
+      "reason": null
+    },
+    {
+      "api": 28,
+      "android": "9",
+      "abi": "x86_64",
+      "page_bytes": null,
+      "source": "verify133",
+      "package_ok": true,
+      "jni": true,
+      "registered_once": true,
+      "control_recovered": true,
+      "started_after_reboot": true,
+      "boot_hidden": true,
+      "boot_views": 0,
+      "boot_activities": 0,
+      "boot_processes": 1,
+      "boot_pss_kib": 34622,
+      "reboot_seconds": 20.2,
+      "video": {
+        "cases": [
+          "normal",
+          "overlap",
+          "rapid",
+          "drop",
+          "rotate",
+          "normal"
+        ],
+        "passed": 6,
+        "total": 6,
+        "first_ms": {
+          "min": 209,
+          "median": 212.0,
+          "p95": 222,
+          "max": 222
+        },
+        "stop_ms": {
+          "min": 1984,
+          "median": 1993.5,
+          "p95": 2008,
+          "max": 2008
+        },
+        "bad_packets": 0,
+        "errors": 0,
+        "paused_packets": 0,
+        "blocked": true,
+        "chromium": "161.0.8219.4",
+        "visible_idle": true,
+        "ok": true
+      },
+      "ok": true,
+      "reason": null
+    },
+    {
+      "api": 34,
+      "android": "14",
+      "abi": "x86_64",
+      "page_bytes": 4096,
+      "source": "verify133",
+      "package_ok": true,
+      "jni": true,
+      "registered_once": true,
+      "control_recovered": true,
+      "started_after_reboot": true,
+      "boot_hidden": true,
+      "boot_views": 0,
+      "boot_activities": 0,
+      "boot_processes": 1,
+      "boot_pss_kib": 48927,
+      "reboot_seconds": 22.61,
+      "video": {
+        "cases": [
+          "normal",
+          "overlap",
+          "rapid",
+          "drop",
+          "rotate",
+          "normal"
+        ],
+        "passed": 6,
+        "total": 6,
+        "first_ms": {
+          "min": 177,
+          "median": 230.0,
+          "p95": 272,
+          "max": 272
+        },
+        "stop_ms": {
+          "min": 1979,
+          "median": 2000.5,
+          "p95": 2007,
+          "max": 2007
+        },
+        "bad_packets": 0,
+        "errors": 0,
+        "paused_packets": 0,
+        "blocked": true,
+        "chromium": "161.0.8219.4",
+        "visible_idle": true,
+        "ok": true
+      },
+      "ok": true,
+      "reason": null
+    },
+    {
+      "api": 36,
+      "android": "16",
+      "abi": "x86_64",
+      "page_bytes": 4096,
+      "source": "verify133",
+      "package_ok": true,
+      "jni": true,
+      "registered_once": true,
+      "control_recovered": true,
+      "started_after_reboot": true,
+      "boot_hidden": true,
+      "boot_views": 0,
+      "boot_activities": 0,
+      "boot_processes": 1,
+      "boot_pss_kib": 50238,
+      "reboot_seconds": 47.03,
+      "video": {
+        "cases": [
+          "normal",
+          "overlap",
+          "rapid",
+          "drop",
+          "rotate",
+          "normal"
+        ],
+        "passed": 6,
+        "total": 6,
+        "first_ms": {
+          "min": 210,
+          "median": 222.0,
+          "p95": 709,
+          "max": 709
+        },
+        "stop_ms": {
+          "min": 1978,
+          "median": 1997.5,
+          "p95": 2013,
+          "max": 2013
+        },
+        "bad_packets": 0,
+        "errors": 0,
+        "paused_packets": 0,
+        "blocked": true,
+        "chromium": "161.0.8219.4",
+        "visible_idle": true,
+        "ok": true
+      },
+      "ok": true,
+      "reason": null
+    },
+    {
+      "api": 37,
+      "android": "17",
+      "abi": "x86_64",
+      "page_bytes": 4096,
+      "source": "verify133",
+      "package_ok": true,
+      "jni": true,
+      "registered_once": true,
+      "control_recovered": true,
+      "started_after_reboot": true,
+      "boot_hidden": true,
+      "boot_views": 0,
+      "boot_activities": 0,
+      "boot_processes": 1,
+      "boot_pss_kib": 57083,
+      "reboot_seconds": 25.2,
+      "video": {
+        "cases": [
+          "normal",
+          "overlap",
+          "rapid",
+          "drop",
+          "normal"
+        ],
+        "passed": 5,
+        "total": 5,
+        "first_ms": {
+          "min": 207,
+          "median": 249,
+          "p95": 265,
+          "max": 265
+        },
+        "stop_ms": {
+          "min": 1975,
+          "median": 1985,
+          "p95": 1997,
+          "max": 1997
+        },
+        "bad_packets": 0,
+        "errors": 0,
+        "paused_packets": 0,
+        "blocked": true,
+        "chromium": "161.0.8219.4",
+        "visible_idle": true,
+        "ok": true
+      },
+      "ok": true,
+      "reason": null
+    }
+  ]
+}
