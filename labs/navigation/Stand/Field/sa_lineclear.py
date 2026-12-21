@@ -52,7 +52,11 @@ def alternatives(streets,ride,meta):
         p[:,2]+=dz
         gap=np.flatnonzero(~covered(mesh,p,along,right))
         if not len(gap):
-            yield Arc(p),dict(height=scale(np.max(abs(dz))),offset=0.)
+            # Do not move horizontal vertices for a vertical correction. Even
+            # resampling an unchanged bend can create a false curvature spike.
+            original=np.array(ride.p)
+            original[:,2]+=np.interp(ride.s,t,dz)
+            yield Arc(original),dict(height=scale(np.max(abs(dz))),offset=0.,verticalOnly=True)
             return
     if t[gap[0]]<1.6 or ride.total-t[gap[-1]]<1.6:return
     dist=np.arange(1,21)*.16

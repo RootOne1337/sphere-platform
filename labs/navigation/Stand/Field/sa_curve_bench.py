@@ -1,6 +1,6 @@
 """Paired geometry checks before an engine drive, including all registered destinations."""
 from Field import *
-from Field.sa_multistop import command,TASKS,RETURNS,BRIDGES
+from Field.sa_multistop import command,TASKS,INCLINE,RETURNS,BRIDGES
 from Field.sa_kerbs import road_nav,walking_mesh,pavement,inputs,volumes
 from Field.sa_corridors import NetworkAlternatives
 from Field.sa_smooth import checked as baseline
@@ -39,7 +39,7 @@ def run(name,combined=False):
     if not re.fullmatch('[a-z0-9-]+',name):raise ValueError(name)
     target=RESULTS/f'summary-sa-curves-{name}.json'
     if target.exists():raise FileExistsError(target)
-    ids=[row['id']for src in [RETURNS,BRIDGES,TASKS]for row in read(src)['cases']if row['ready']]
+    ids=[row['id']for src in [INCLINE,RETURNS,BRIDGES,TASKS]for row in read(src)['cases']if row['ready']]
     rows=[]
     with road_nav() as mesh,walking_mesh()as nav,pavement(nav)as surface:
         roads=NetworkAlternatives(mesh)
@@ -53,7 +53,7 @@ def run(name,combined=False):
             row=dict(id=k,originalPeak=first['wobble'],standard=x,local=y)
             rows.append(row)
             print(k,*[[v[h] for h in ('radius','wobble','energy','unsupported','maximum','constraints','time')]for v in (x,y)],flush=True)
-    write(target,dict(cases=rows,commands=[digest(f) for f in [RETURNS,BRIDGES,TASKS]],
+    write(target,dict(cases=rows,commands=[digest(f) for f in [INCLINE,RETURNS,BRIDGES,TASKS]],
         combined=combined,method=digest(SOURCE/'sa_relax.py'),limits='Paired planning diagnostic only. Energy is integral of curvature squared in inverse metres, not actual steering or acceleration. The fine support samples are additional to the standard 9-point clearance check.'))
 
 if __name__=='__main__':

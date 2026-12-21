@@ -7,6 +7,7 @@ from Field.sa_roads import audit
 from Field.arc import Arc
 
 TASKS=RESULTS/'summary-sa-multistop.json'
+INCLINE=RESULTS/'summary-sa-incline-v2.json'
 RETURNS=RESULTS/'summary-sa-visits-v2.json'
 BRIDGES=RESULTS/'summary-sa-bridge-commands-v2.json'
 def locations(ride,n):
@@ -52,14 +53,17 @@ def prepare(pairs=((45,10),(18,7),(20,6),(26,10),(27,9),(31,5),(22,7),(46,8)),*,
           limits='Diagnostic check-ins chosen from initial endpoint-only plans. Re-solving includes all coordinates and a revised inventory order. This measures planning only.'))
 def command(k,*,bridges=False):
     found=[]
-    for src in ([BRIDGES,RETURNS,TASKS] if bridges else [TASKS]):
+    for src in ([BRIDGES,RETURNS,INCLINE,TASKS] if bridges else [TASKS]):
         tasks=read(src)
         if tasks['map']!=REV or digest(MANIFEST)!=tasks['survey']:raise ValueError('Different map')
         found.extend(row['destinations']for row in tasks['cases']if row['id']==k and row['ready'])
     if len(found)!=1:raise ValueError('No unambiguous registered route')
     return found[0]
 if __name__=='__main__':
-    if sys.argv[1:]==['returns']:
+    if sys.argv[1:]==['incline']:
+        from Field.sa_corridors import NetworkAlternatives
+        prepare([(14,10)],factory=NetworkAlternatives,dest=INCLINE)
+    elif sys.argv[1:]==['returns']:
         from Field.sa_corridors import NetworkAlternatives
         prepare([(9,10),(38,8)],factory=NetworkAlternatives,dest=RETURNS)
     elif sys.argv[1:]==['bridges']:
