@@ -82,6 +82,7 @@ def control(page,cam,v,path,duration,origin,changes,rows,index,service=None):
                 if service:service.update(v,s,xte,im)
                 bend=abs(angle(longitude(line.at(s+1.35),line.at(s+2.25))-longitude(line.at(s-.40),line.at(s+.60))))
                 aim=2.9-limit(bend/.44,0,1)*1.48
+                if service and hasattr(service,'lookahead'):aim=service.lookahead(aim,xte)
                 angle_to=longitude(v.pos,line.at(s+aim))
                 error=angle(angle_to-v.yaw)
                 if xte>2.65:return 'off path'

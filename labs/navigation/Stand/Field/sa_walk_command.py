@@ -12,6 +12,11 @@ import re
 class WalkFeedback:
     """The entire static map is resident. No position from the test engine is available."""
     look=Trip.look
+    @staticmethod
+    def lookahead(aim,xte):
+        # A parallel offset of 0.38 m creates only 7.5 degrees of error
+        # at 2.9 m. Steer into the verified strip before going straight.
+        return min(aim,2.9-1.54*max(0.,min(1.,(xte-.12)/.15)))
     def __init__(self,line,marks):
         self.map=SimpleNamespace(metres=0.)
         self.marks=marks
@@ -87,6 +92,7 @@ def walk(name,spawn,goals,hour,weather,video,resources,*,prepare_only=False):
 def follow_walk(page,cam,foot,bank,nav,surface,obs,name,hour,weather,video,goals,start,
                 line,marks,info,seed,before,prepare_only,media,scenario_info):
     service=WalkFeedback(line,marks[1:])
+    seed['controller']={n:digest(SOURCE/n)for n in ('sa_walk_command.py','sa_pilot.py')}
     seed.update(exterior=digest(SOURCE/'sa_water_scope.py'),singleMap=bank.load)
     if video:seed['captureSetup']=media
     if prepare_only:
