@@ -135,7 +135,7 @@ def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,
         else:roads=Streets(mesh)if network else road_index()
         if network:
             from Field.sa_checks import prime
-            prime(mesh)
+            prime(roads.mesh)
         page.keyboard.press('F8',delay=78);page.wait_for_timeout(720)
         select_lens(page,1);cam=WideCamera(page,1)
         if damped:

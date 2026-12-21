@@ -148,6 +148,12 @@ class Surface:
         return z
     def __getattr__(self,key):return getattr(self.base,key)
     def supported_batch(self,points):
+        from Field.sa_checks import Network
+        if type(self.base)is Network:
+            from Field.sa_span_batch import supported
+            return supported(self,points)
+        return self.reference_batch(points)
+    def reference_batch(self,points):
         from Field.sa_checks import supported
         from Field.lanes import level
         proof=supported(self.base,points)

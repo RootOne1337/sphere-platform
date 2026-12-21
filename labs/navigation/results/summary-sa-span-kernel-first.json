@@ -1,0 +1,203 @@
+{
+  "map": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "code": "1c50155f20f119ecee62604b9dbddf00ed1c863890003b21b9bb8fd889735b40",
+  "warm": 0.6027,
+  "edge": {
+    "batches": 18,
+    "points": 12528,
+    "supported": 3292,
+    "additional": 1520,
+    "original": 0.7003,
+    "compiled": 0.0321,
+    "factor": 21.7828
+  },
+  "routes": {
+    "batches": 936,
+    "points": 4818581,
+    "supported": 4817713,
+    "additional": 153502,
+    "original": 5.3426,
+    "compiled": 2.8163,
+    "factor": 1.897
+  },
+  "cases": [
+    {
+      "site": 38,
+      "metres": 2508.8899,
+      "batches": 99,
+      "points": 523728,
+      "supported": 523695,
+      "additional": 75055,
+      "original": 1.5899,
+      "compiled": 0.3024,
+      "factor": 5.257
+    },
+    {
+      "site": 9,
+      "metres": 4333.47,
+      "batches": 117,
+      "points": 1041682,
+      "supported": 1041445,
+      "additional": 0,
+      "original": 0.6192,
+      "compiled": 0.6168,
+      "factor": 1.0038
+    },
+    {
+      "site": 14,
+      "metres": 3685.2638,
+      "batches": 99,
+      "points": 853413,
+      "supported": 853265,
+      "additional": 0,
+      "original": 0.5113,
+      "compiled": 0.5002,
+      "factor": 1.0222
+    },
+    {
+      "site": 17,
+      "metres": 2291.9023,
+      "batches": 36,
+      "points": 144846,
+      "supported": 144846,
+      "additional": 22751,
+      "original": 0.4379,
+      "compiled": 0.0857,
+      "factor": 5.107
+    },
+    {
+      "site": 0,
+      "metres": 2121.7393,
+      "batches": 72,
+      "points": 329161,
+      "supported": 329151,
+      "additional": 55696,
+      "original": 1.0423,
+      "compiled": 0.1858,
+      "factor": 5.61
+    },
+    {
+      "site": 12,
+      "metres": 1621.5883,
+      "batches": 36,
+      "points": 102672,
+      "supported": 102672,
+      "additional": 0,
+      "original": 0.0642,
+      "compiled": 0.0641,
+      "factor": 1.0011
+    },
+    {
+      "site": 29,
+      "metres": 2879.8109,
+      "batches": 63,
+      "points": 403044,
+      "supported": 402912,
+      "additional": 0,
+      "original": 0.2386,
+      "compiled": 0.2344,
+      "factor": 1.0179
+    },
+    {
+      "site": 30,
+      "metres": 1804.7332,
+      "batches": 90,
+      "points": 311154,
+      "supported": 310855,
+      "additional": 0,
+      "original": 0.1825,
+      "compiled": 0.1815,
+      "factor": 1.005
+    },
+    {
+      "site": 45,
+      "metres": 1723.0246,
+      "batches": 45,
+      "points": 136053,
+      "supported": 136053,
+      "additional": 0,
+      "original": 0.082,
+      "compiled": 0.0795,
+      "factor": 1.0325
+    },
+    {
+      "site": 18,
+      "metres": 1374.4771,
+      "batches": 36,
+      "points": 86985,
+      "supported": 86985,
+      "additional": 0,
+      "original": 0.0523,
+      "compiled": 0.0513,
+      "factor": 1.0194
+    },
+    {
+      "site": 20,
+      "metres": 1547.5147,
+      "batches": 27,
+      "points": 73404,
+      "supported": 73404,
+      "additional": 0,
+      "original": 0.0479,
+      "compiled": 0.0448,
+      "factor": 1.0674
+    },
+    {
+      "site": 26,
+      "metres": 2083.2707,
+      "batches": 54,
+      "points": 228186,
+      "supported": 228177,
+      "additional": 0,
+      "original": 0.1408,
+      "compiled": 0.14,
+      "factor": 1.0056
+    },
+    {
+      "site": 27,
+      "metres": 2211.361,
+      "batches": 36,
+      "points": 139923,
+      "supported": 139923,
+      "additional": 0,
+      "original": 0.0821,
+      "compiled": 0.0835,
+      "factor": 0.983
+    },
+    {
+      "site": 31,
+      "metres": 2298.8548,
+      "batches": 36,
+      "points": 145377,
+      "supported": 145377,
+      "additional": 0,
+      "original": 0.0765,
+      "compiled": 0.0758,
+      "factor": 1.0083
+    },
+    {
+      "site": 22,
+      "metres": 1820.7126,
+      "batches": 45,
+      "points": 143730,
+      "supported": 143730,
+      "additional": 0,
+      "original": 0.0881,
+      "compiled": 0.0846,
+      "factor": 1.0412
+    },
+    {
+      "site": 46,
+      "metres": 1965.4179,
+      "batches": 45,
+      "points": 155223,
+      "supported": 155223,
+      "additional": 0,
+      "original": 0.087,
+      "compiled": 0.0856,
+      "factor": 1.0163
+    }
+  ],
+  "disagreements": 0,
+  "limits": "Identical arrays including negatives. Times compare only support predicates on the same probes. JIT setup is separate."
+}
