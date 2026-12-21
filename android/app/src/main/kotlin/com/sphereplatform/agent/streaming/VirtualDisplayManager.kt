@@ -55,7 +55,8 @@ class VirtualDisplayManager(
 
     // LOW-5: parameter renamed to encoderSurface — clarifies that this is the
     // Surface obtained from MediaCodec.createInputSurface(), not any Surface.
-    fun createDisplay(config: DisplayConfig, encoderSurface: Surface): VirtualDisplay {
+    // A user-approved standby session initially has no output surface or encoder.
+    fun createDisplay(config: DisplayConfig, encoderSurface: Surface?): VirtualDisplay {
         check(virtualDisplay == null) {
             "VirtualDisplay already created — call release() first"
         }

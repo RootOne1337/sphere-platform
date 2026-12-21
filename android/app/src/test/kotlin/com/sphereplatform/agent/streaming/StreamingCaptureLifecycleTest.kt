@@ -81,6 +81,53 @@ class StreamingCaptureLifecycleTest {
         unmockkAll()
     }
 
+    @Test fun oneApprovedDisplaySurvivesThreeViewerCyclesWithoutIdleEncoding() {
+        every { anyConstructed<VirtualDisplayManager>().createDisplay(any(), null) } returns mockk(relaxed = true)
+        every { anyConstructed<VirtualDisplayManager>().detachSurface() } just Runs
+        every { anyConstructed<VirtualDisplayManager>().reconfigureDisplay(any(), any()) } returns mockk(relaxed = true)
+        manager.displayGeometry = { CaptureDisplayGeometry(960, 540, 0, 240) }
+        manager.prepareStandby(projection)
+        assertFalse(manager.isActive())
+        verify(exactly = 0) { anyConstructed<H264Encoder>().start() }
+        val sessions = mutableSetOf<String>()
+        repeat(3) {
+            manager.resumeDelivery()
+            manager.resumeDelivery()
+            assertTrue(manager.isActive())
+            val capture = checkNotNull(manager.getInputSession())
+            assertTrue(sessions.add(capture.epoch))
+            val owner = Any()
+            assertNotNull(manager.attachEncodedViewer(owner) {})
+            manager.pauseDelivery()
+            manager.pauseDelivery()
+            assertFalse(manager.isActive())
+            assertNull(manager.getInputSession())
+            assertFalse(manager.isEncodedViewerCurrent(owner, capture))
+        }
+        verify(exactly = 1) { anyConstructed<VirtualDisplayManager>().createDisplay(any(), null) }
+        verify(exactly = 3) { anyConstructed<VirtualDisplayManager>().reconfigureDisplay(any(), any()) }
+        verify(exactly = 3) { anyConstructed<VirtualDisplayManager>().detachSurface() }
+        verify(exactly = 3) { anyConstructed<H264Encoder>().stop() }
+        verify(exactly = 3) { reader.close() }
+        verify(exactly = 0) { anyConstructed<VirtualDisplayManager>().release() }
+        manager.stop()
+        manager.stop()
+        verify(exactly = 1) { anyConstructed<VirtualDisplayManager>().release() }
+        assertThrows(IllegalStateException::class.java) { manager.resumeDelivery() }
+    }
+
+    @Test fun revokedDisplayEndsStandbyInsteadOfCreatingAnotherProjection() {
+        every { anyConstructed<VirtualDisplayManager>().createDisplay(any(), null) } returns mockk(relaxed = true)
+        every { anyConstructed<VirtualDisplayManager>().reconfigureDisplay(any(), any()) } throws SecurityException()
+        manager.prepareStandby(projection)
+        assertThrows(SecurityException::class.java) { manager.resumeDelivery() }
+        assertFalse(manager.isActive())
+        assertNull(manager.getInputSession())
+        assertThrows(IllegalStateException::class.java) { manager.resumeDelivery() }
+        verify(exactly = 1) { anyConstructed<VirtualDisplayManager>().release() }
+        verify(exactly = 1) { anyConstructed<H264Encoder>().stop() }
+    }
+
     @Test fun `GPU planar retirement fences source and defers codec stop until GL owner releases`() {
         manager.gpuPlanarInputEnabled = true; manager.planarInputEnabled = true
         every { anyConstructed<H264Encoder>().startPlanar() } just Runs

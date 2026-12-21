@@ -11,6 +11,12 @@ interface StreamingManager {
     /** Start capture+encoding pipeline using the granted [projection]. */
     fun start(projection: MediaProjection)
 
+    /** Prepare a single display without consuming frames. No token is persisted. */
+    fun prepareStandby(projection: MediaProjection): Unit = error("projection_standby_unavailable")
+    fun pauseDelivery(): Unit = error("projection_pause_unavailable")
+    fun resumeDelivery(): Unit = error("projection_resume_unavailable")
+    fun onCaptureFailure(listener: (() -> Unit)?) {}
+
     /** Stop the pipeline and release all resources. */
     fun stop()
 

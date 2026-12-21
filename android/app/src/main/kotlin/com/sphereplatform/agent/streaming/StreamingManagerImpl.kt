@@ -117,6 +117,58 @@ class StreamingManagerImpl @Inject constructor(
      * из onEncoderError callback нужна актуальная ссылка, а не stale capture.
      */
     private var currentProjection: MediaProjection? = null
+    @Volatile private var captureFailure: (() -> Unit)? = null
+    private var lastEncoderRecoveryMs: Long? = null
+
+    override fun onCaptureFailure(listener: (() -> Unit)?) { captureFailure = listener }
+
+    @Synchronized
+    override fun prepareStandby(projection: MediaProjection) {
+        check(!streaming && currentProjection == null && virtualDisplayManager == null)
+        val config = VirtualDisplayManager.createConfig(context, nativeSize = gpuBridgeEnabled || planarInputEnabled)
+        val display = VirtualDisplayManager(context, projection)
+        display.createDisplay(config, null)
+        virtualDisplayManager = display
+        currentProjection = projection
+        lastEncoderRecoveryMs = null
+    }
+
+    @Synchronized
+    override fun pauseDelivery() {
+        if (!streaming) return
+        val projection = checkNotNull(currentProjection)
+        val display = checkNotNull(virtualDisplayManager)
+        try {
+            display.detachSurface()
+        } catch (failure: Exception) {
+            stopInternal()
+            throw failure
+        }
+        // Retire the entire old capture epoch, including the input mapper, queued
+        // frames, graphics resources and encoder. Only the detached display survives.
+        virtualDisplayManager = null
+        try {
+            stopInternal()
+        } catch (failure: Exception) {
+            runCatching { display.release() }
+            throw failure
+        }
+        currentProjection = projection
+        virtualDisplayManager = display
+    }
+
+    @Synchronized
+    override fun resumeDelivery() {
+        if (streaming) return
+        val projection = checkNotNull(currentProjection)
+        val display = checkNotNull(virtualDisplayManager)
+        try {
+            startCapture(projection, display)
+        } catch (failure: Exception) {
+            stopInternal()
+            throw failure
+        }
+    }
 
     // -------------------------------------------------------------------------
     // StreamingManager interface
@@ -124,6 +176,8 @@ class StreamingManagerImpl @Inject constructor(
 
     @Synchronized
     override fun start(projection: MediaProjection) {
+        check(streaming || currentProjection == null) { "projection_already_prepared" }
+        lastEncoderRecoveryMs = null
         startCapture(projection, null)
     }
 
@@ -188,13 +242,19 @@ class StreamingManagerImpl @Inject constructor(
                 try {
                     val proj = currentProjection
                     if (proj != null && streaming && encoder === enc) {
-                        stop()
-                        start(proj)
+                        val now = monotonicMs()
+                        val previous = lastEncoderRecoveryMs
+                        check(previous == null || now - previous >= 10_000L) { "encoder_recovery_exhausted" }
+                        lastEncoderRecoveryMs = now
+                        pauseDelivery()
+                        resumeDelivery()
                     } else {
                         Timber.e("StreamingManagerImpl: cannot restart — no active projection")
                     }
                 } catch (e: Exception) {
                     Timber.e(e, "StreamingManagerImpl: failed to restart after encoder error")
+                    stop()
+                    captureFailure?.invoke()
                 }
             }
         }
@@ -220,7 +280,7 @@ class StreamingManagerImpl @Inject constructor(
                 { planes, ptsUs -> streaming && captureSession === session && enc.submitI420Frame(planes, ptsUs) },
                 { enc.refreshIdleFrame(); Unit }, enc.frameIntervalMs, { error ->
                     Timber.e(error, "GPU planar capture failed; stopping this session")
-                    Handler(context.mainLooper).post { if (encoder === enc) stop() }
+                    Handler(context.mainLooper).post { if (encoder === enc) { stop(); captureFailure?.invoke() } }
                 }))
             if (source != null) {
                 planarGpuBridge = source
@@ -254,7 +314,7 @@ class StreamingManagerImpl @Inject constructor(
                 captureConfig.height, frameThrottle, qualityMonitor) { error ->
                 Timber.e(error, "GPU capture failed; stopping this session")
                 Handler(android.os.Looper.getMainLooper()).post {
-                    if (encoder === enc) stop()
+                    if (encoder === enc) { stop(); captureFailure?.invoke() }
                 }
             }
             gpuBridge = bridge
@@ -479,18 +539,13 @@ class StreamingManagerImpl @Inject constructor(
         if (!streaming) return
         val display = displayGeometry() ?: return
         if (inputSession?.matchesDisplay(display.width, display.height, display.rotation) != false) return
-        val projection = currentProjection ?: return
-        val retained = virtualDisplayManager ?: return
+        if (currentProjection == null || virtualDisplayManager == null) return
         try {
-            retained.detachSurface()
-            virtualDisplayManager = null // stopInternal retires codec/input, but preserves this projection's display.
-            stopInternal()
-            startCapture(projection, retained)
+            pauseDelivery()
+            resumeDelivery()
             Timber.i("StreamingManagerImpl: source geometry changed; capture rebound")
         } catch (failure: Exception) {
-            val attached = virtualDisplayManager === retained
-            stopInternal()
-            if (!attached) runCatching { retained.release() }
+            captureFailure?.invoke()
             Timber.w("StreamingManagerImpl: source geometry rebind failed")
         }
     }
