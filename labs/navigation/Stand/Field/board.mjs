@@ -444,3 +444,57 @@ function compareWeather(){
   set($('pairLimits'),'Один старт и направление во всех четырёх обзорах. Проверка на офлайн-движке, погода и время менялись вместе. Для успеха нужны ошибка до 2 м и 5° и ответ за 10 с с начала съёмки. Загрузка карты и прогрев заняли ещё '+num(data.startup,1)+' с перед серией. Зелёный означает успех, жёлтый — отказ или опоздание, красный — ложный адрес.');
 }
 compareWeather();
+function openingReport(){
+  const data=report.metrics.opening;
+  const title={first:'Первый прогон',second:'С калибровкой'};
+  const mode=$('openingMode');
+  let chosen=6;
+  for(const name of Object.keys(data)){
+    const b=make('button',mode,title[name]||name);b.value=name;
+  }
+  function show(tag){
+    highlight('openingMode',tag);
+    const group=data[tag], rows=group.observations;
+    $('openReceipt').href='../results/summary-sa-opening-'+tag+'.json';
+    facts($('openingSummary'),[
+      ['Исходных видео',group.count],['Широкий поворот',rows.filter(r=>r.peak>=55).length],
+      ['Запущен поиск',group.able],['Подтверждено до 10 с',group.timely+' / '+group.count]
+    ]);
+    const grid=$('openingGrid');
+    grid.replaceChildren();
+    function detail(row){
+      chosen=row.index;highlight('openingGrid',String(chosen));
+      const label='R'+String(chosen).padStart(2,'0');
+      const code=row.reason,fix=row.fix, wasShort=code==='short turn';
+      const reason=wasShort?'Недостаточный поворот':code==='Disconnected bearing graph'?'Потеря связи между кадрами':code==='view already stale'?'Обзор устарел':code==='unconfirmed'?'Позиция не подтвердилась':'Нет пригодной калибровки';
+      set($('openingTag'),label+'   /   '+num(row.peak,1)+'° максимальный охват   ·   '+row.scanned+' кадров');
+      set($('openingResult'),fix?'Положение камеры за '+num(row.elapsed,2)+' с':reason);
+      let text=fix?'Оценка XYZ  '+fix.cameraXYZ.map(q=>num(q,2)).join('  ·  ')+' м. Совпало ракурсов '+fix.frames.length+' при разбросе '+num(fix.diameter*100,1)+' см. Это согласованность кадров одной записи.':
+        wasShort?'В начале записи не хватило разных направлений для поиска по карте. Координаты не выдавались.':
+        code==='unconfirmed'?'Проверка по независимым углам не дала единственного надёжного результата. Координаты не выдавались.':'Кадры не образовали надёжный обзор. Поиск по карте не запускался.';
+      set($('openingText'),text);
+      const bar=$('openingLine'),times=$('openingTimes');
+      bar.replaceChildren();times.replaceChildren();
+      const names=['Видео и отбор','Калибровка','Поиск и проверка'];
+      const colors=['#8ebef6','#f6bf7d','#75e3bd'];
+      const parts=[row.ready,row.calibration||0,row.map||0];
+      const width=Math.max(10,parts.reduce((a,b)=>a+b,0));
+      for(const [i,t] of parts.entries()){
+        if(!t)continue;
+        const line=make('span',bar);line.style.cssText='width:'+t/width*100+'%;background:'+colors[i];
+        make('span',times,names[i]+'  '+num(t,2)+' с').style.color=colors[i];
+      }
+    }
+    for(const row of rows){
+      const id='R'+String(row.index).padStart(2,'0');
+      const cell=make('button',grid,id);cell.value=String(row.index);
+      cell.dataset.event=row.confirmed?'fix':row.peak>=55?'refused':'short';
+      make('span',cell,row.confirmed?num(row.elapsed,2)+' с':row.peak>=55?'Нет ответа':num(row.peak,1)+'°');
+      cell.onclick=()=>detail(row);
+    }
+    detail(rows.find(r=>r.index===chosen)||rows[0]);
+    set($('openingScope'),'Шаг чтения '+num(group.step*1000)+' мс. Поиск получает кадры по порядку. Время подготовки карты '+num(group.warmUp,1)+' с вынесено отдельно. Видео повторяются в обеих сериях, в них встречаются одни и те же места. Разброс оценок одной камеры не измеряет точность на сервере.');
+  }
+  segment('openingMode',show);show(Object.keys(data).at(-1))
+}
+openingReport();

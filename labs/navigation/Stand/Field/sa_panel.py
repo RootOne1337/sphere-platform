@@ -132,7 +132,11 @@ def panel():
               ('journey-h','Без каталога · закат'),('journey-d','До исправления · город'),
               ('journey-c','До исправления · за городом')]
     runs=[trajectory(result(n),n,title)for n,title in examples if (RESULTS/f'summary-sa-{n}.json').exists()]
-    mixed=[('delivery-x','Повтор с записью · 7 точек и финиш'),
+    mixed=[('delivery-ab','Утренняя поездка · 6 точек и пеший финиш'),
+           ('delivery-aa','Спуск · 10 точек и пеший финиш'),
+           ('delivery-z','Остановка на спуске · 9 из 10 точек'),
+           ('delivery-y','Выезд за осевую · 10 точек без финиша'),
+           ('delivery-x','Повтор с записью · 7 точек и финиш'),
            ('delivery-w','Подъём и два поворота · 7 точек и финиш'),
            ('delivery-v','Выезд за осевую · 6 из 7 точек'),('delivery-u','Остановка на подъёме · 6 из 7 точек'),
            ('delivery-o','По всей карте · город · 7 точек и финиш'),('delivery-p','По всей карте · запад · 5 точек и финиш'),
@@ -152,6 +156,13 @@ def panel():
     for item in metrics['cross']:
         meta=item['meta']
         if digest(HOME/'reports'/(meta['tag']+'.png'))!=meta['sha256']:raise ValueError(meta['tag'])
+    metrics['opening']={}
+    for tag in ['first','second']:
+        r=result('opening-'+tag)
+        if r['count']!=len(r['observations'])or r['permitMotion']:raise ValueError('Unexpected opening report')
+        if any(row['source']!=read(RUNS/f"archive-{row['index']:02}.json")['sha256']for row in r['observations']):
+            raise ValueError('Unknown Android input')
+        metrics['opening'][tag]=r
     metrics['districts']=districts()
     metrics['paired']=paired('mt-pair-1')
     return runs,metrics

@@ -11,7 +11,7 @@
 <nav><a href="#clips">Записи</a><a href="#paired">Точность</a><a href="#tracks">Траектории</a><a href="#search">Покрытие</a><a href="#client">Запись игры</a><a href="#log">Журнал</a></nav>
 <a href="overview.html" class="legacy">Архив 0.4 ↗</a></div></header>
 <main id="top" class="wrap">
-<div class="intro"><div><div class="kicker"><i></i>Лаборатория навигации &nbsp; / &nbsp; 0.13.0</div><h1>От первого лица</h1></div>
+<div class="intro"><div><div class="kicker"><i></i>Лаборатория навигации &nbsp; / &nbsp; 0.14.0</div><h1>От первого лица</h1></div>
 <p class="subtitle">20 декабря 2026<br>Офлайн-движок и архив Android</p></div>
 <section id="clips" class="viewer">
   <div class="cinema">
@@ -128,6 +128,19 @@
 </div>
 <p class="note">Медиана и 95-й процентиль рассчитаны по всем попыткам поиска, включая отказы. Съёмка отмечена отдельно. В виртуальном мире камера меняет направление без физической задержки, а проверяющий использует ту же карту, что и симулятор.</p>
 </section>
+<section id="androidstart" aria-labelledby="openingTitle">
+ <div class="sectionhead"><div><div class="kicker">Android &nbsp; / &nbsp; С первого кадра</div><h2 id="openingTitle">Поиск на записях из игры</h2></div>
+ <p>Алгоритм получает только изображение. Выберите запись, чтобы посмотреть углы и время. Координат сервера в архиве нет. Движение при этой проверке отключено.</p></div>
+ <div class="line openingModes"><div id="openingMode" class="seg" aria-label="Обработка начала видео"></div><a id="openReceipt" class="openFile" target="_blank" rel="noopener">Протокол ↗</a></div>
+ <div class="numbers" id="openingSummary"></div>
+ <div class="openingGrid" id="openingGrid" aria-label="Записи реального клиента"></div>
+ <div class="openingDetail" aria-live="polite">
+  <div class="kicker" id="openingTag"></div><h3 id="openingResult"></h3>
+  <p id="openingText"></p><div class="openingLine" id="openingLine"></div>
+  <div class="line openingTimes" id="openingTimes"></div>
+ </div>
+ <p class="fine" id="openingScope"></p>
+</section>
 <section id="client">
 <div class="sectionhead"><div><div class="kicker">03 &nbsp; / &nbsp; Реальная запись</div><h2>Клиент и стенд</h2></div>
 <p>Камера поставлена по оценке из видеозаписи. Время и погода на сервере неизвестны. Прямое сравнение выявляет различия в освещении, сезонных объектах и обработке цвета.</p></div>
@@ -162,6 +175,7 @@
 <a href="../records/NAV-20261220-003-vision.md"><b>03 &nbsp; Локализация</b><span>Разбор отказов, участков карты и записи у вокзала ↗</span></a>
 <a href="../records/NAV-20261220-004-routes.md"><b>04 &nbsp; Проходимость</b><span>Обходы, проверка разметки и задержки ↗</span></a>
 <a href="../records/NAV-20261220-005-android.md"><b>05 &nbsp; Android</b><span>Проверка 177 исходных файлов и граница автономного запуска ↗</span></a>
+<a href="../records/NAV-20261220-021-ten-stops.md"><b>21 &nbsp; Десять точек</b><span>Три заезда, коррекция полосы и поворот на спуске ↗</span></a>
 <a href="../records/NAV-20261220-020-hill.md"><b>20 &nbsp; Подъём и повороты</b><span>Четыре заезда, выход за ось и семь точек ↗</span></a>
 <a href="../records/NAV-20261220-017-streets.md"><b>17 &nbsp; Дорожная сеть</b><span>48 пар адресов и 62 промежуточные точки ↗</span></a>
 <a href="../records/NAV-20261220-012-city.md"><b>12 &nbsp; Через город</b><span>От старта до пешего финиша в тумане ↗</span></a>
@@ -177,7 +191,7 @@
 <a href="../records/NAV-20261220-008-weather.md"><b>08 &nbsp; Сравнение света</b><span>Три места, погода, экспозиция и подтверждённые расхождения ↗</span></a>
 <a href="../results/summary-field.json"><b>Сводка и контрольные суммы</b><span>Маршруты и исходные видео · JSON ↗</span></a>
 </div></section>
-<footer><span>SPHERE &nbsp; / &nbsp; NAV &nbsp; · &nbsp; 0.13.0</span><a href="#top">Наверх ↑</a></footer>
+<footer><span>SPHERE &nbsp; / &nbsp; NAV &nbsp; · &nbsp; 0.14.0</span><a href="#top">Наверх ↑</a></footer>
 </main>
 <script>const report=/*SNAPSHOT*/;
 /*APP*/</script></body></html>

@@ -93,18 +93,33 @@ def test(preview=False):
                 page.locator('#material button[value="leaf"]').click()
                 page.evaluate('document.querySelector("#measure").scrollIntoView()')
                 page.screenshot(path=str(CACHE/'board-measures.jpg'),quality=85)
-            for name,count,first in [('delivery-x',8,'7,20'),('delivery-w',8,'7,35'),('delivery-o',8,'7,48'),('delivery-p',6,'8,56')]:
+            assert page.locator('#openingGrid button').count()==21
+            for key in ('first','second'):
+                page.locator(f'#openingMode button[value="{key}"]').click()
+                assert key in page.locator('#openReceipt').get_attribute('href')
+                for idx in (0,1,6):
+                    page.locator(f'#openingGrid button[value="{idx}"]').click()
+                    assert f'R{idx:02d}'in page.locator('#openingTag').inner_text()
+                    assert 'NaN'not in page.locator('#androidstart').inner_text()
+                assert 'XYZ'in page.locator('#openingText').inner_text()
+            if preview:
+                page.locator('#androidstart').screenshot(path=str(CACHE/'board-opening.jpg'),quality=87)
+            for name,count,first in [('delivery-ab',7,'6,21'),('delivery-aa',11,'8,79'),('delivery-x',8,'7,20'),('delivery-w',8,'7,35'),('delivery-o',8,'7,48'),('delivery-p',6,'8,56')]:
                 page.locator('#track').select_option(value=name)
                 assert page.locator('#stops button').count()==count
                 assert 'Поиск по всей карте' in page.locator('#limitations').inner_text()
                 assert first in page.locator('#routeFacts').inner_text()
                 page.locator('#stops button').nth(3).click()
                 assert 'Скутер' in page.locator('#sceneType').inner_text()
-                if preview and name=='delivery-x':
+                if preview and name=='delivery-aa':
                     page.evaluate('document.querySelector("#tracks").scrollIntoView()')
                     page.screenshot(path=str(CACHE/'board-global.jpg'),quality=88)
                 page.locator('#stops button').last.click()
                 assert 'К цели' in page.locator('#sceneType').inner_text()
+            for name,count in [('delivery-z',9),('delivery-y',10)]:
+                page.locator('#track').select_option(value=name)
+                assert page.locator('#stops button').count()==count
+                assert 'Остановка' in page.locator('#finish').inner_text()
             for name in ('delivery-u','delivery-v'):
                 page.locator('#track').select_option(value=name)
                 assert page.locator('#stops button').count()==6
