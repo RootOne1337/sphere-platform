@@ -164,7 +164,8 @@ def panel():
             raise ValueError('Unknown Android input')
         metrics['opening'][tag]=r
     metrics['districts']=districts()
-    metrics['paired']=[paired('mt-pair-1'),paired('fast-dev-c',replay=True)]
+    metrics['paired']=[paired('mt-pair-1'),paired('fast-dev-c',replay=True),paired('real96-a')]
+    metrics['streets']=streets()
     return runs,metrics
 
 def districts():
@@ -239,3 +240,19 @@ def paired(version,replay=False):
         data.append(dict(id=group['site'],count=group['completed'],views=views))
     return dict(sites=data,exposures=packet['exposures'],first=packet['first'],always=packet['always'],never=packet['never'],
                 startup=packet.get('startup'),version=version,replay=replay)
+
+def streets():
+    kernel=result('kerbs')
+    out=[]
+    for version in ('beta','gamma','delta','epsilon'):
+        doc=result('streets-'+version)
+        if doc['source']!=digest(RESULTS/'summary-sa-kerbs.json'):raise ValueError('Different kerb list')
+        if len(doc['cases'])!=len(kernel['plan'])or len(doc['cases'])!=48:raise ValueError('Missing street pair')
+        for i,(r,p)in enumerate(zip(doc['cases'],kernel['plan'])):
+            if r['plan']!=p or r['index']!=i or (r['checked']and not r['connected']):raise ValueError('Different command')
+            if r['connected']:
+                blocked=any(r['road'][k] for k in ('graphOverlap','axisOverlap','unsupported','outerCross','missingOuter'))
+                if blocked==r['checked']:raise ValueError('Different footprint')
+        if sum(x['checked']for x in doc['cases'])!=doc['checked']:raise ValueError('Different plan count')
+        out.append(doc)
+    return out

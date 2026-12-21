@@ -11,7 +11,7 @@
 <nav><a href="#clips">Записи</a><a href="#paired">Точность</a><a href="#tracks">Траектории</a><a href="#search">Покрытие</a><a href="#client">Запись игры</a><a href="#log">Журнал</a></nav>
 <a href="overview.html" class="legacy">Архив 0.4 ↗</a></div></header>
 <main id="top" class="wrap">
-<div class="intro"><div><div class="kicker"><i></i>Лаборатория навигации &nbsp; / &nbsp; 0.14.1</div><h1>От первого лица</h1></div>
+<div class="intro"><div><div class="kicker"><i></i>Лаборатория навигации &nbsp; / &nbsp; 0.15.0</div><h1>От первого лица</h1></div>
 <p class="subtitle">20 декабря 2026<br>Офлайн-движок и архив Android</p></div>
 <section id="clips" class="viewer">
   <div class="cinema">
@@ -24,10 +24,10 @@
   <div class="playlist" id="playlist"></div><p class="fine">На каждой записи указан источник. Android снят в ноябре. Проходы на движке выполнены локально с картой и материалами клиента.</p></div>
 </section>
 <section id="paired" aria-labelledby="pairTitle">
-<div class="sectionhead"><div><div class="kicker">Независимая проверка · 24 места × 4 режима</div><h2 id="pairTitle">Как меняется точность в одном месте</h2></div>
+<div class="sectionhead"><div><div class="kicker">Поиск по всей карте · 24 места × 4 режима</div><h2 id="pairTitle">Как меняется точность в одном месте</h2></div>
 <a class="legacy" id="pairedProtocol" href="../results/summary-sa-paired-mt-pair-1.json">Протокол ↗</a></div>
-<div class="line openingModes"><div class="seg" id="pairedMethod" aria-label="Серия на одинаковых местах">
- <button value="0">Первая проверка</button><button value="1">Повтор после доработки</button>
+<div class="line openingModes"><div class="seg" id="pairedMethod" aria-label="Группа обзоров">
+ <button value="2">24 новых места</button><button value="0">Первая серия</button><button value="1">Повтор первой</button>
 </div><span class="fine" id="pairedModeText"></span></div>
 <div class="numbers" id="pairMain"></div>
 <div class="panel pairBox">
@@ -78,6 +78,26 @@
   </div>
 </div>
 <div id="integrity" class="story"></div>
+</section>
+<section id="streets" aria-labelledby="streetHeading">
+<div class="sectionhead"><div><div class="kicker">Сеть дорог &nbsp; / &nbsp; Проверка до поездки</div><h2 id="streetHeading">Как проложены 48 маршрутов</h2></div>
+<a id="streetSource" class="legacy">Протокол ↗</a></div>
+<div class="line openingModes"><div class="seg" id="streetStage" aria-label="Что изменилось в расчёте">
+<button value="0">Дороги</button><button value="1">Мосты</button><button value="2">Перестроение</button><button value="3">Опора колёс</button>
+</div><span class="fine">Одни и те же команды на каждом этапе</span></div>
+<div class="numbers" id="streetCounts"></div>
+<div class="panel streetCompare">
+<div>
+ <div id="streetGrid" aria-label="Выбор команды"></div>
+ <div class="streetNames"><span>Проверен</span><span>Есть разрыв</span><span>Нет плана</span></div>
+</div>
+<aside aria-live="polite">
+ <div class="kicker" id="streetRoute"></div><h3 id="streetStatus"></h3>
+ <div id="streetContext"></div>
+ <p class="fine" id="streetNote"></p>
+</aside>
+</div>
+<p class="fine">Здесь показан предварительный расчёт. Проверяются пересадки, разметка и девять точек корпуса. Время дано без поиска позиции. <a href="#tracks">Открыть фактические поездки ↓</a></p>
 </section>
 <section id="tracks">
 <div class="sectionhead"><div><div class="kicker">01 &nbsp; / &nbsp; Движение</div><h2>Путь по контрольным точкам</h2></div>
@@ -178,6 +198,9 @@
 <a href="../records/NAV-20261220-003-vision.md"><b>03 &nbsp; Локализация</b><span>Разбор отказов, участков карты и записи у вокзала ↗</span></a>
 <a href="../records/NAV-20261220-004-routes.md"><b>04 &nbsp; Проходимость</b><span>Обходы, проверка разметки и задержки ↗</span></a>
 <a href="../records/NAV-20261220-005-android.md"><b>05 &nbsp; Android</b><span>Проверка 177 исходных файлов и граница автономного запуска ↗</span></a>
+<a href="../records/NAV-20261220-024-steering.md"><b>24 &nbsp; Руль и камера</b><span>Разбор двух поворотов и ошибки прогноза ↗</span></a>
+<a href="../records/NAV-20261220-023-bridges.md"><b>23 &nbsp; Мосты</b><span>48 команд и проверка опоры скутера ↗</span></a>
+<a href="../records/NAV-20261220-022-openings.md"><b>22 &nbsp; Старт с Android</b><span>Семь подтверждений на 21 записи ↗</span></a>
 <a href="../records/NAV-20261220-021-ten-stops.md"><b>21 &nbsp; Десять точек</b><span>Три заезда, коррекция полосы и поворот на спуске ↗</span></a>
 <a href="../records/NAV-20261220-020-hill.md"><b>20 &nbsp; Подъём и повороты</b><span>Четыре заезда, выход за ось и семь точек ↗</span></a>
 <a href="../records/NAV-20261220-017-streets.md"><b>17 &nbsp; Дорожная сеть</b><span>48 пар адресов и 62 промежуточные точки ↗</span></a>
@@ -194,7 +217,7 @@
 <a href="../records/NAV-20261220-008-weather.md"><b>08 &nbsp; Сравнение света</b><span>Три места, погода, экспозиция и подтверждённые расхождения ↗</span></a>
 <a href="../results/summary-field.json"><b>Сводка и контрольные суммы</b><span>Маршруты и исходные видео · JSON ↗</span></a>
 </div></section>
-<footer><span>SPHERE &nbsp; / &nbsp; NAV &nbsp; · &nbsp; 0.14.1</span><a href="#top">Наверх ↑</a></footer>
+<footer><span>SPHERE &nbsp; / &nbsp; NAV &nbsp; · &nbsp; 0.15.0</span><a href="#top">Наверх ↑</a></footer>
 </main>
 <script>const report=/*SNAPSHOT*/;
 /*APP*/</script></body></html>

@@ -200,3 +200,20 @@ footer{margin-top:60px;border-top:1px solid var(--line);padding:30px 0;color:var
 .openingTimes{font:14px var(--mono);justify-content:flex-start;flex-wrap:wrap;gap:8px 26px}
 @media(max-width:850px){.openingGrid button{padding:10px;font-size:14px}.openingGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:560px){.openingGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.openingDetail{padding:16px}.openingTimes{font-size:13px}}
+.streetCompare{padding:clamp(16px,2.4vw,36px);display:grid;grid-template-columns:1.45fr 1fr;gap:clamp(18px,3vw,54px);align-items:center}
+#streetGrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}
+#streetGrid button{border:1px solid #37444e;border-radius:8px;min-width:0;background:#1a222c;color:#b1bfcb;font-size:14px;line-height:1.1;font-weight:500;padding:12px 0;font-variant-numeric:tabular-nums}
+#streetGrid .streetReady{background:#153931;color:#9be9d1;border-color:#235548}
+#streetGrid .streetGap{background:#392e25;color:#ffd9a0;border-color:#5c4331}
+#streetGrid button[aria-pressed=true]{outline:2px solid #e8ebfa;outline-offset:1px}
+.streetNames{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin-top:16px}
+.streetNames span:before{content:'';display:inline-block;width:8px;height:8px;border-radius:3px;background:#a4b4c6;margin-right:6px}
+.streetNames span:first-child:before{background:#8cddbf}
+.streetNames span:nth-child(2):before{background:#f6bf7d}
+.streetCompare aside{min-width:0}
+#streetStatus{font-size:clamp(20px,2.1vw,30px);letter-spacing:-.03em;line-height:1.15;margin:1rem 0}
+#streetContext div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-variant-numeric:tabular-nums;padding:.7rem 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--dim)}
+#streetContext b{color:#eaf1f6;white-space:nowrap;font-size:15px}
+#streetNote{margin:1rem 0 0}
+@media(max-width:820px){.streetCompare{grid-template-columns:1fr}}
+@media(max-width:560px){#streetGrid{gap:5px;grid-template-columns:repeat(6,1fr)}#streetGrid button{font-size:13px;padding:10px 0}.streetNames{font-size:12px;gap:10px}#streetContext div{font-size:13px}#streetContext b{font-size:14px}}

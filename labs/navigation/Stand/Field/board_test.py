@@ -40,7 +40,7 @@ def test(preview=False):
                             media.evaluate('(v,t)=>v.currentTime=t',moment)
                             page.wait_for_function('t=>{const v=document.querySelector("#film");return !v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-t)<.1}',arg=moment)
             assert page.locator('#pairedPlace button').count()==24
-            series=read(RESULTS/'summary-sa-paired-mt-pair-1.json')
+            series=read(RESULTS/'summary-sa-paired-real96-a.json')
             assert str(series['first']['onTime'])+' / 96' in page.locator('#pairMain').inner_text()
             def photos():
                 page.wait_for_function('()=>document.querySelectorAll("#pairViews img").length===4&&[...document.querySelectorAll("#pairViews img")].every(i=>i.complete&&i.naturalWidth>700)')
@@ -57,11 +57,22 @@ def test(preview=False):
                     page.locator('#pairNext').click();photos()
                     assert ctl.first.get_attribute('aria-pressed')=='true'
             page.locator('#pairSelect button[value="all"]').click()
-            for num,expected in [(1,61),(0,55),(1,61)]:
+            for num,expected in [(1,61),(0,55),(2,series['first']['onTime'])]:
                 page.locator(f'#pairedMethod button[value="{num}"]').click()
                 assert str(expected)+' / 96'in page.locator('#pairMain').inner_text()
                 assert page.locator('#pairedPlace button').count()==24
                 photos()
+            assert page.locator('#streetGrid button').count()==48
+            for i,n in [(0,8),(1,8),(2,11),(3,13)]:
+                page.locator(f'#streetStage button[value="{i}"]').click()
+                assert page.locator('#streetGrid .streetReady').count()==n
+                assert page.locator('#streetGrid button[aria-pressed=true]').get_attribute('value')=='17'
+            assert 'моста' in page.locator('#streetContext').inner_text()
+            if preview:page.locator('#streets').screenshot(path=str(CACHE/'board-streets.jpg'),quality=92)
+            for css in ['.streetNone','.streetGap','.streetReady']:
+                page.locator('#streetGrid '+css).first.click()
+                text=page.locator('#streets').inner_text()
+                assert 'undefined' not in text and 'NaN'not in text
             assert page.locator('#districtCells button').count()==24
             assert page.locator('#districtCells button[value^="hold-"]').count()==24
             assert 'новых обзорах' in page.locator('#districtLimits').inner_text()

@@ -391,11 +391,11 @@ function startDistricts(){
   highlight('districtRun',active.id);$('density').onchange=draw;draw();
 }
 startDistricts();
-function compareWeather(value='0'){
+function compareWeather(value='2'){
   const data=report.metrics.paired[Number(value)];
   $('pairedProtocol').href='../results/summary-sa-paired-'+data.version+'.json';
   highlight('pairedMethod',value);
-  set($('pairedModeText'),data.replay?'Те же изображения после настройки поиска':'Серия до настройки на этих изображениях');
+  set($('pairedModeText'),data.replay?'Те же кадры после настройки поиска':value==='2'?'Другие места, впервые показаны алгоритму':'Первая проверка на исходных местах');
   const g=data.first, all=data.sites;
   const groups={all,varies:all.filter(s=>s.count>0&&s.count<4),passed:all.filter(s=>s.count===4),none:all.filter(s=>!s.count)};
   const light={1:'День',4:'Сумерки',8:'Ночь',9:'Туман'};
@@ -444,7 +444,8 @@ function compareWeather(value='0'){
   $('pairNext').onclick=e=>{e.preventDefault();pick(shown[(shown.indexOf(active)+1)%shown.length].id)};
   segment('pairSelect',display);highlight('pairSelect','all');display('all');
   set($('pairTip'),'Полоски под номером соответствуют четырём режимам слева направо. Нажмите на кадр, чтобы открыть его.');
-  set($('pairLimits'),'Один старт и направление во всех четырёх обзорах. Проверка на офлайн-движке, погода и время менялись вместе. Для успеха нужны ошибка до 2 м и 5° и ответ за 10 с с начала съёмки. '+(data.replay?'Условия уже известны разработчикам. Этот прогон измеряет изменения на той же выборке. ':'Загрузка карты и прогрев заняли ещё '+num(data.startup,1)+' с перед серией. ')+'Зелёный означает успех, жёлтый — отказ или опоздание, красный — ложный адрес.');
+  const clock=g.confirmedSeconds, pace=clock&&clock.p50!=null?'Среди верных ответов медиана '+num(clock.p50,2)+' с, 95-й процентиль '+num(clock.p95,2)+' с. ':'';
+  set($('pairLimits'),pace+'Один старт и направление во всех четырёх обзорах. Проверка на офлайн-движке, погода и время менялись вместе. Для успеха нужны ошибка до 2 м и 5° и ответ за 10 с с начала съёмки. '+(data.replay?'Условия уже известны разработчикам. Этот прогон измеряет изменения на той же выборке. ':'Загрузка карты и прогрев заняли ещё '+num(data.startup,1)+' с перед серией. ')+'Зелёный означает успех, жёлтый — отказ или опоздание, красный — ложный адрес.');
 }
 segment('pairedMethod',compareWeather);compareWeather();
 function openingReport(){
@@ -501,3 +502,63 @@ function openingReport(){
   segment('openingMode',show);show(Object.keys(data).at(-1))
 }
 openingReport();
+
+function streetCheck(){
+  const stages=report.metrics.streets;
+  let index=17;
+  const number=i=>'№ '+String(i).padStart(2,'0');
+  function label(r){
+    if(r.checked)return 'План прошёл проверку';
+    if(r.connected)return 'Есть путь с нарушением';
+    if(r.reason.includes('turn sequence'))return 'Нет допустимой связки поворотов';
+    if(r.reason.includes('Static obstacle'))return 'Дорогу перекрывает препятствие';
+    if(r.reason.includes('kerb'))return 'Не подтверждён выход на тротуар';
+    if(r.reason.includes('Vehicle outside'))return 'Скутер за пределами выбранной полосы';
+    if(r.reason.includes('current limit'))return 'Путь длиннее лимита';
+    if(r.reason.includes('connector'))return 'Недостаточно места для поворота';
+    return 'План не построен';
+  }
+  function stage(value){
+    const p=stages[Number(value)],grid=$('streetGrid');
+    $('streetSource').href='../results/summary-sa-streets-'+p.version+'.json';
+    facts($('streetCounts'),[['Построено',p.geometry+' / '+p.total],['Прошли проверку',p.checked+' / '+p.total],
+      ['Длина проверенных',num(p.sumMetres/1000,1)+' км'],['Медиана расчёта',num(p.planning.p50,2)+' с']]);
+    highlight('streetStage',value);
+    grid.replaceChildren();
+    for(const item of p.cases){
+      const b=make('button',grid,String(item.index).padStart(2,'0'));
+      b.value=String(item.index);
+      b.className=item.checked?'streetReady':item.connected?'streetGap':'streetNone';
+      b.setAttribute('aria-label','Команда '+number(item.index)+'. '+label(item));
+    }
+    function select(key){
+      index=Number(key);highlight('streetGrid',String(index));
+      const r=p.cases[index],box=$('streetContext');
+      set($('streetRoute'),'Команда '+number(index)+'  /  Старт '+r.plan.pickup+' → Цель '+r.plan.goal);
+      set($('streetStatus'),label(r));
+      box.replaceChildren();
+      function row(t,x){const d=make('div',box);make('span',d,t);make('b',d,x)}
+      function length(m){return num(m,1)+' м'}
+      row('По прямой от скутера',length(r.plan.distance));
+      if(r.connected){
+        const c=r.road;
+        row('Путь скутера',length(r.metres));
+        row('Пешком до и после',length(r.approach)+' + '+length(r.tail));
+        row('Расчёт',num(r.planning,2)+' с');
+        row('Без видимой осевой',length(c.unknown));
+        if(c.unsupported)row('Без опоры колёс',length(c.unsupported));
+        if(c.graphOverlap)row('За осью графа',length(c.graphOverlap));
+        if(c.axisOverlap)row('За осевой на дороге',length(c.axisOverlap));
+        if(c.outerCross)row('Вне выбранного ряда',length(c.outerCross));
+        if(c.missingOuter)row('Ряд не подтверждён',length(c.missingOuter));
+        if(r.bridgeLinks)row('Звенья моста',r.bridgeLinks);
+      }
+      const text=r.checked?'План проходит проверку по геометрии. Для оценки управления требуется заезд.':
+        r.connected?'Контроллер не запускается. Проблемные участки могут частично совпадать.':'Проверка остановилась до расчёта полного пути.';
+      set($('streetNote'),text);
+    }
+    segment('streetGrid',select);select(String(index));
+  }
+  segment('streetStage',stage);stage('3');
+}
+streetCheck();
