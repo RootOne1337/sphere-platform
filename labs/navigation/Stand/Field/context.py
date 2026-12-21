@@ -50,12 +50,27 @@ def agreement(scene,pose,sweep,bins=16):
     def corr(index):
         v=correlation(z,y,keep&index)
         return None if v is None else scale(v)
+    # Separate objects above road level from a repeating ground texture. No label is read.
+    dz=depth*rays[:,:,2]
+    middle=(dz>-.70)&(depth<88.)
+    strata=[middle,(depth>=22.)&(dz>-.85),(depth>=11.)&(dz>-.9),dz<-.90]
+    witnesses=[]
+    for band in strata:
+        votes=[]
+        for i in range(bins):
+            block=np.s_[:,i*width:(i+1)*width]
+            use=(keep[block]&band[block])
+            if use.sum()<84:continue
+            c=correlation(z[block],y[block],use)
+            if c is not None:votes.append(c)
+        witnesses.append(dict(total=corr(band),pixels=int((keep&band).sum()),votes=len(votes),
+                              confirmed=sum(x>.34 for x in votes),strong=sum(x>.55 for x in votes)))
     # Horizontally distinct visual features are especially useful for evaluating long surfaces.
     return dict(total=corr(valid),range=[corr(depth<7),corr((depth>=7)&(depth<22)),corr(depth>=22)],
                 sectors=[scale(x) if x is not None else None for x in local],
                 counts=counts,pixels=int(keep.sum()),p10=scale(np.quantile(usable,.1))if usable else None,
                 views=len(usable),positive=sum(v>.25 for v in usable),strong=sum(v>.55 for v in usable),
-                seconds=scale(time.perf_counter()-t))
+                witnesses=witnesses,seconds=scale(time.perf_counter()-t))
 
 def archived_sweep(q):
     images,a,info=select(int(q['id'][1:]),10 if q['seconds']<10 else 22)

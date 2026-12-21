@@ -2,6 +2,17 @@
 from Field.spectrum import *
 from Field.context import agreement
 
+def independent_support(context):
+    """Allow a narrow view only when the rest of the panorama agrees.
+    Dense matches on nearby, repeated walls cannot stand in for remote views.
+    """
+    strata=context.get('witnesses')
+    if not strata or len(strata)!=4:return False
+    far=strata[1]
+    covered=(context.get('p10')or 0.)>=.4 and context.get('positive',0)>=15
+    distributed=far['confirmed']>=3 and far['strong']>=1 and far['pixels']>=500
+    return covered or distributed
+
 def accepted_model(attempt,context):
     # A perfectly repeated canopy or facade need not localise its wider surroundings.
     last=attempt['checks'][-1]
@@ -10,7 +21,7 @@ def accepted_model(attempt,context):
     if np.linalg.norm(last['shift'][:3])>.25 or abs(last['shift'][3])>.025:return False
     if (context.get('total')or 0.)<.51 or context['positive']<13 or context['strong']<5:return False
     if (context.get('p10')or 0.)<.24:return False
-    return True
+    return independent_support(context)
 
 def basis(images):
     try:return observe(images)

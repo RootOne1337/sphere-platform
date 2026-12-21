@@ -37,20 +37,23 @@ def grade_all(tag,results):
             t['nearest']=scale(min(math.dist(v['initial']['eye'],q['pos'])for v in r['attempts']))
         score.append(t)
     return score
+def calibrate(batch,tag):
+    if isinstance(batch,Sweep):return batch
+    if tag in ('classic','blind-v2','holdout-v3'):
+        # Four archival views use increasing yaw, opposite to the stand motor.
+        try:return observe(batch)
+        except ValueError:
+            frames,az,pitch=canonical(batch,*adjust(batch,np.arange(4)*math.pi/2)[:3])
+            return observe(frames,calibrated=(az,pitch))
+    return basis(batch)
+
 def run(bank,tag,version='g2',ids=None,search=locate_sweep):
     records=[]
     for name,batch in data(tag):
         if ids and name not in ids:continue
         origin=time.perf_counter()
         try:
-            if isinstance(batch,Sweep):sweep=batch
-            elif tag in ('classic','blind-v2','holdout-v3'):
-                # Four compass-independent views follow increasing yaw, and not the simulator's motor direction.
-                try:sweep=observe(batch)
-                except ValueError:
-                    frames,az,pitch=canonical(batch,*adjust(batch,np.arange(4)*math.pi/2)[:3])
-                    sweep=observe(frames,calibrated=(az,pitch))
-            else:sweep=basis(batch)
+            sweep=calibrate(batch,tag)
             calibrated=time.perf_counter()
             estimate,scene,record=search(bank,sweep,budget=8.-(calibrated-origin))
             del scene
