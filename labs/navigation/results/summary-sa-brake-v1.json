@@ -1,0 +1,778 @@
+{
+  "counts": {
+    "total": 23,
+    "passed": 17,
+    "wrong": 0,
+    "denied": 6
+  },
+  "sources": {
+    "nightpath": {
+      "source": "c37498580cfed7ec25e3c0af36e20055b4151cb67fd2a79cdcd3b5b3996d2ab8",
+      "offset": 0.0474,
+      "expected": 1,
+      "frames": 1,
+      "answers": [
+        {
+          "name": "delivery-nightpath",
+          "at": 20.3374,
+          "candidate": [
+            -2888.0785,
+            2719.4619,
+            9.9823
+          ],
+          "estimated": [
+            -2889.9393676199197,
+            2716.7950738749887,
+            9.95129276474118
+          ],
+          "state": "anchored",
+          "seconds": 1.1324,
+          "hypothesis": {
+            "inliers": 186,
+            "ratio": 0.7686,
+            "residual": 0.3319,
+            "tried": 4,
+            "periphery": true,
+            "shift": 3.2536,
+            "search": 0.3657,
+            "band": 2.56,
+            "corr": 0.2868
+          },
+          "tested": 39,
+          "heading": -2.2756,
+          "referenceLag": 0.1128,
+          "before": 3.2507,
+          "error": 0.0019,
+          "degrees": 0.0031,
+          "ok": true
+        }
+      ]
+    },
+    "midnight": {
+      "source": "3c0600778438ba42522199baeaf0b71b93f210ae8482826f649e7144581eaa6c",
+      "offset": 0.0634,
+      "expected": 2,
+      "frames": 2,
+      "answers": [
+        {
+          "name": "delivery-midnight",
+          "at": 14.6934,
+          "candidate": [
+            -2885.106,
+            2723.2164,
+            9.9872
+          ],
+          "estimated": null,
+          "state": "unmatched",
+          "seconds": 0.5928,
+          "referenceLag": 0.1708,
+          "before": 2.7251
+        },
+        {
+          "name": "delivery-midnight",
+          "at": 54.0574,
+          "candidate": [
+            -2889.4236,
+            2580.9512,
+            10.006
+          ],
+          "estimated": [
+            -2891.5689377787585,
+            2580.9193814104033,
+            9.975020687493556
+          ],
+          "state": "shape",
+          "seconds": 1.7325,
+          "hypothesis": {
+            "inliers": 245,
+            "ratio": 0.8566,
+            "residual": 0.3025,
+            "tried": 2,
+            "periphery": true,
+            "shift": 2.144,
+            "search": 0.1975,
+            "band": 3.03,
+            "corr": 0.2075
+          },
+          "tested": 36,
+          "heading": 3.1074,
+          "referenceLag": 0.1353,
+          "before": 2.1455,
+          "error": 0.0225,
+          "degrees": 0.0213,
+          "ok": true
+        }
+      ]
+    },
+    "horizon": {
+      "source": "fae7615878ecd3c64e440e307f9fc6162ec78b8678afe5d9dcd301c12e0a8d8f",
+      "offset": 0.0287,
+      "expected": 1,
+      "frames": 1,
+      "answers": [
+        {
+          "name": "delivery-horizon",
+          "at": 55.9887,
+          "candidate": [
+            -1762.8882,
+            -1178.2089,
+            54.2755
+          ],
+          "estimated": null,
+          "state": "unmatched",
+          "seconds": 0.5149,
+          "referenceLag": 0.1301,
+          "before": 2.6599
+        }
+      ]
+    },
+    "fargo": {
+      "source": "afa89f431f7c5ce637175552be41c2f263a8133278e7806b88f7d85f5c91a50b",
+      "offset": 0.0638,
+      "expected": 5,
+      "frames": 5,
+      "answers": [
+        {
+          "name": "delivery-fargo",
+          "at": 16.0578,
+          "candidate": [
+            -1554.3285,
+            -1333.6301,
+            60.4113
+          ],
+          "estimated": [
+            -1559.988789801664,
+            -1331.0264166153752,
+            60.3223362815539
+          ],
+          "state": "corrected",
+          "seconds": 1.3134,
+          "hypothesis": {
+            "inliers": 255,
+            "ratio": 0.8763,
+            "residual": 0.191,
+            "tried": 8,
+            "periphery": true,
+            "shift": 1.6038,
+            "search": 0.3071,
+            "band": 0.96,
+            "corr": 0.3824
+          },
+          "tested": 34,
+          "heading": 2.6968,
+          "referenceLag": 0.1224,
+          "before": 6.232,
+          "error": 0.0057,
+          "degrees": 0.0204,
+          "ok": true
+        },
+        {
+          "name": "delivery-fargo",
+          "at": 26.7448,
+          "candidate": [
+            -1610.1509,
+            -1304.9178,
+            59.6144
+          ],
+          "estimated": [
+            -1615.0340757580454,
+            -1302.15015749236,
+            59.513877464167535
+          ],
+          "state": "anchored",
+          "seconds": 1.7513,
+          "hypothesis": {
+            "inliers": 276,
+            "ratio": 0.8734,
+            "residual": 0.1408,
+            "tried": 10,
+            "periphery": true,
+            "shift": 5.6146,
+            "search": 0.4708,
+            "band": 4.93,
+            "corr": 0.4664
+          },
+          "tested": 45,
+          "heading": 2.6156,
+          "referenceLag": 0.1408,
+          "before": 5.6131,
+          "error": 0.014,
+          "degrees": 0.0445,
+          "ok": true
+        },
+        {
+          "name": "delivery-fargo",
+          "at": 44.7648,
+          "candidate": [
+            -1697.393,
+            -1241.789,
+            57.3583
+          ],
+          "estimated": [
+            -1702.5516169159807,
+            -1237.3507587265785,
+            57.14891607945759
+          ],
+          "state": "corrected",
+          "seconds": 1.3558,
+          "hypothesis": {
+            "inliers": 244,
+            "ratio": 0.8905,
+            "residual": 0.183,
+            "tried": 4,
+            "periphery": true,
+            "shift": 2.1597,
+            "search": 0.2349,
+            "band": 0.96,
+            "corr": 0.5454
+          },
+          "tested": 36,
+          "heading": 2.385,
+          "referenceLag": 0.1598,
+          "before": 6.8061,
+          "error": 0.0291,
+          "degrees": 0.0324,
+          "ok": true
+        },
+        {
+          "name": "delivery-fargo",
+          "at": 144.8198,
+          "candidate": [
+            -2008.0956,
+            -735.4584,
+            42.0236
+          ],
+          "estimated": null,
+          "state": "outside",
+          "seconds": 1.669,
+          "hypothesis": {
+            "inliers": 207,
+            "ratio": 0.8589,
+            "residual": 0.2097,
+            "tried": 1,
+            "periphery": true,
+            "shift": 4.4407,
+            "search": 0.1353,
+            "band": 3.27,
+            "corr": 0.4632
+          },
+          "tested": 42,
+          "referenceLag": 0.1567,
+          "before": 9.0793
+        },
+        {
+          "name": "delivery-fargo",
+          "at": 170.2618,
+          "candidate": [
+            -2058.4582,
+            -621.875,
+            41.8049
+          ],
+          "estimated": null,
+          "state": "unmatched",
+          "seconds": 0.5834,
+          "referenceLag": 0.096,
+          "before": 12.5913
+        }
+      ]
+    },
+    "af": {
+      "source": "c40cde96ca244643a5b47b578cf7ef05f73072e773d0d5acb548e111c9743076",
+      "offset": 2.1551,
+      "expected": 1,
+      "frames": 1,
+      "answers": [
+        {
+          "name": "delivery-af",
+          "at": 334.8561,
+          "candidate": [
+            -2658.6595,
+            843.8562,
+            15.9303
+          ],
+          "estimated": [
+            -2658.252819858907,
+            847.8769433903896,
+            15.590080336911585
+          ],
+          "state": "shape",
+          "seconds": 2.2152,
+          "hypothesis": {
+            "inliers": 300,
+            "ratio": 0.9259,
+            "residual": 0.2614,
+            "tried": 14,
+            "periphery": true,
+            "shift": 4.0405,
+            "search": 0.4703,
+            "band": 4.93,
+            "corr": 0.4412
+          },
+          "tested": 41,
+          "heading": 1.3434,
+          "referenceLag": 0.0037,
+          "before": 4.0417,
+          "error": 0.0071,
+          "degrees": 0.0055,
+          "ok": true
+        }
+      ]
+    },
+    "aj": {
+      "source": "e62fd1af0c206d64ca9af3f4be4e648083771f044aa7055977230db086d82bd0",
+      "offset": 2.1414,
+      "expected": 4,
+      "frames": 4,
+      "answers": [
+        {
+          "name": "delivery-aj",
+          "at": 127.4324,
+          "candidate": [
+            -2210.8061,
+            2270.8951,
+            32.5728
+          ],
+          "estimated": [
+            -2210.585683371431,
+            2274.4975342315192,
+            33.193449919577205
+          ],
+          "state": "anchored",
+          "seconds": 0.8407,
+          "hypothesis": {
+            "inliers": 475,
+            "ratio": 0.9694,
+            "residual": 0.2284,
+            "tried": 1,
+            "periphery": true,
+            "shift": 3.6092,
+            "search": 0.1145,
+            "band": 3.91,
+            "corr": 0.5319
+          },
+          "tested": 40,
+          "heading": 1.4638,
+          "referenceLag": 0.1358,
+          "before": 3.6088,
+          "error": 0.0144,
+          "degrees": 0.0074,
+          "ok": true
+        },
+        {
+          "name": "delivery-aj",
+          "at": 146.2714,
+          "candidate": [
+            -2205.3448,
+            2379.7492,
+            52.764
+          ],
+          "estimated": [
+            -2205.3355057682566,
+            2382.736936129223,
+            53.29324852602662
+          ],
+          "state": "anchored",
+          "seconds": 0.7358,
+          "hypothesis": {
+            "inliers": 430,
+            "ratio": 0.9389,
+            "residual": 0.2166,
+            "tried": 1,
+            "periphery": true,
+            "shift": 2.9885,
+            "search": 0.1414,
+            "band": 3.57,
+            "corr": 0.4852
+          },
+          "tested": 38,
+          "heading": 1.5286,
+          "referenceLag": 0.1775,
+          "before": 2.9856,
+          "error": 0.0253,
+          "degrees": 0.0082,
+          "ok": true
+        },
+        {
+          "name": "delivery-aj",
+          "at": 439.5594,
+          "candidate": [
+            -2865.9513,
+            2738.516,
+            9.9843
+          ],
+          "estimated": [
+            -2866.9663504007844,
+            2737.667476521909,
+            9.970689517529806
+          ],
+          "state": "shape",
+          "seconds": 1.576,
+          "hypothesis": {
+            "inliers": 98,
+            "ratio": 0.7656,
+            "residual": 0.2073,
+            "tried": 2,
+            "periphery": true,
+            "shift": 1.3245,
+            "search": 0.1821,
+            "band": 0.96,
+            "corr": 0.5767
+          },
+          "tested": 34,
+          "heading": -2.5345,
+          "referenceLag": 0.1195,
+          "before": 1.322,
+          "error": 0.0131,
+          "degrees": 0.0125,
+          "ok": true
+        },
+        {
+          "name": "delivery-aj",
+          "at": 486.5404,
+          "candidate": [
+            -2900.1349,
+            2583.313,
+            9.9777
+          ],
+          "estimated": [
+            -2901.36813354481,
+            2584.264379008754,
+            9.985515897750856
+          ],
+          "state": "shape",
+          "seconds": 1.55,
+          "hypothesis": {
+            "inliers": 281,
+            "ratio": 0.8892,
+            "residual": 0.2885,
+            "tried": 1,
+            "periphery": true,
+            "shift": 1.5558,
+            "search": 0.1184,
+            "band": 0.8,
+            "corr": 0.3911
+          },
+          "tested": 34,
+          "heading": 2.4145,
+          "referenceLag": 0.0616,
+          "before": 1.5595,
+          "error": 0.0114,
+          "degrees": 0.0099,
+          "ok": true
+        }
+      ]
+    },
+    "al": {
+      "source": "809fe0d02d062b9c6920234ed64c679ef6caa63974795822d31c6bbd47a245a9",
+      "offset": 2.1613,
+      "expected": 2,
+      "frames": 2,
+      "answers": [
+        {
+          "name": "delivery-al",
+          "at": 143.0393,
+          "candidate": [
+            -2328.893,
+            292.773,
+            24.657
+          ],
+          "estimated": [
+            -2331.0162592495394,
+            292.4319624609335,
+            24.72181433702482
+          ],
+          "state": "anchored",
+          "seconds": 0.7851,
+          "hypothesis": {
+            "inliers": 292,
+            "ratio": 0.8488,
+            "residual": 0.1138,
+            "tried": 1,
+            "periphery": true,
+            "shift": 2.1529,
+            "search": 0.109,
+            "band": 2.86,
+            "corr": 0.3837
+          },
+          "tested": 36,
+          "heading": -2.951,
+          "referenceLag": 0.0902,
+          "before": 2.1523,
+          "error": 0.0094,
+          "degrees": 0.0153,
+          "ok": true
+        },
+        {
+          "name": "delivery-al",
+          "at": 218.3333,
+          "candidate": [
+            -2663.9256,
+            384.8126,
+            21.4424
+          ],
+          "estimated": null,
+          "state": "insufficient",
+          "seconds": 1.2899,
+          "hypothesis": {
+            "inliers": 142,
+            "ratio": 0.8023,
+            "residual": 0.3047,
+            "tried": 6,
+            "periphery": true,
+            "shift": 1.8609,
+            "search": 0.2725,
+            "band": 0.96,
+            "corr": 0.186
+          },
+          "tested": 35,
+          "referenceLag": 0.0629,
+          "before": 4.1759
+        }
+      ]
+    },
+    "l": {
+      "source": "e84dc92588c1c7f9be9af9c6cd45e73bdf9f0fa366820a452488ee01e2c61bc3",
+      "offset": 2.1204,
+      "expected": 3,
+      "frames": 3,
+      "answers": [
+        {
+          "name": "delivery-l",
+          "at": 16.7164,
+          "candidate": [
+            -1355.2351,
+            2534.7617,
+            10.1098
+          ],
+          "estimated": [
+            -1352.5058080667636,
+            2536.549735385261,
+            10.096086813354493
+          ],
+          "state": "anchored",
+          "seconds": 0.9513,
+          "hypothesis": {
+            "inliers": 176,
+            "ratio": 0.8627,
+            "residual": 0.1416,
+            "tried": 1,
+            "periphery": true,
+            "shift": 3.2638,
+            "search": 0.1589,
+            "band": 2.52,
+            "corr": 0.3617
+          },
+          "tested": 39,
+          "heading": 0.5705,
+          "referenceLag": 0.1725,
+          "before": 3.2718,
+          "error": 0.0393,
+          "degrees": 0.0251,
+          "ok": true
+        },
+        {
+          "name": "delivery-l",
+          "at": 21.6214,
+          "candidate": [
+            -1346.196,
+            2544.5963,
+            10.1094
+          ],
+          "estimated": null,
+          "state": "unmatched",
+          "seconds": 0.4377,
+          "referenceLag": 0.036,
+          "before": 3.1171
+        },
+        {
+          "name": "delivery-l",
+          "at": 163.0544,
+          "candidate": [
+            -1827.2746,
+            2935.5013,
+            27.2632
+          ],
+          "estimated": [
+            -1828.736087141411,
+            2934.816220419143,
+            27.300399510383606
+          ],
+          "state": "anchored",
+          "seconds": 1.0528,
+          "hypothesis": {
+            "inliers": 248,
+            "ratio": 0.8294,
+            "residual": 0.2319,
+            "tried": 5,
+            "periphery": true,
+            "shift": 1.615,
+            "search": 0.2481,
+            "band": 0.96,
+            "corr": 0.5784
+          },
+          "tested": 35,
+          "heading": -2.7798,
+          "referenceLag": 0.0026,
+          "before": 1.6135,
+          "error": 0.0085,
+          "degrees": 0.005,
+          "ok": true
+        }
+      ]
+    },
+    "ac": {
+      "source": "3bb49c7723fe9fb6b1cb3172c85493d809d45b70dbc82489e53f036687cf1768",
+      "offset": 2.1554,
+      "expected": 3,
+      "frames": 3,
+      "answers": [
+        {
+          "name": "delivery-ac",
+          "at": 106.4834,
+          "candidate": [
+            -2081.9977,
+            -119.0876,
+            27.5759
+          ],
+          "estimated": [
+            -2081.7721559457714,
+            -117.47322861701792,
+            27.54616244249344
+          ],
+          "state": "anchored",
+          "seconds": 1.2258,
+          "hypothesis": {
+            "inliers": 284,
+            "ratio": 0.8427,
+            "residual": 0.1642,
+            "tried": 1,
+            "periphery": true,
+            "shift": 1.63,
+            "search": 0.1347,
+            "band": 0.8,
+            "corr": 0.4928
+          },
+          "tested": 35,
+          "heading": 1.3788,
+          "referenceLag": 0.1281,
+          "before": 1.631,
+          "error": 0.0141,
+          "degrees": 0.0135,
+          "ok": true
+        },
+        {
+          "name": "delivery-ac",
+          "at": 189.0234,
+          "candidate": [
+            -2286.0336,
+            289.1624,
+            23.3965
+          ],
+          "estimated": [
+            -2288.5249042723094,
+            289.6090521766507,
+            23.53338717705747
+          ],
+          "state": "anchored",
+          "seconds": 0.9273,
+          "hypothesis": {
+            "inliers": 304,
+            "ratio": 0.8812,
+            "residual": 0.1479,
+            "tried": 1,
+            "periphery": true,
+            "shift": 2.5325,
+            "search": 0.1337,
+            "band": 3.76,
+            "corr": 0.2905
+          },
+          "tested": 37,
+          "heading": 2.8633,
+          "referenceLag": 0.0583,
+          "before": 2.5332,
+          "error": 0.0023,
+          "degrees": 0.0036,
+          "ok": true
+        },
+        {
+          "name": "delivery-ac",
+          "at": 269.6434,
+          "candidate": [
+            -2663.7562,
+            376.6384,
+            21.4781
+          ],
+          "estimated": [
+            -2663.85775117655,
+            379.33684329731705,
+            21.4626
+          ],
+          "state": "anchored",
+          "seconds": 1.1902,
+          "hypothesis": {
+            "inliers": 317,
+            "ratio": 0.8591,
+            "residual": 0.1516,
+            "tried": 1,
+            "periphery": true,
+            "shift": 2.7029,
+            "search": 0.1175,
+            "band": 2.43,
+            "corr": 0.3727
+          },
+          "tested": 37,
+          "heading": 1.5649,
+          "referenceLag": 0.1666,
+          "before": 2.7011,
+          "error": 0.0219,
+          "degrees": 0.0062,
+          "ok": true
+        }
+      ]
+    },
+    "ak": {
+      "source": "f83ba3b5f5fc5c0912d2decb35b7740537305e702639112cd653d68bebe05ca7",
+      "offset": 2.1424,
+      "expected": 1,
+      "frames": 1,
+      "answers": [
+        {
+          "name": "delivery-ak",
+          "at": 114.7634,
+          "candidate": [
+            -2415.3523,
+            328.6761,
+            13.6987
+          ],
+          "estimated": [
+            -2412.1754199238526,
+            329.6721982064341,
+            14.255431848435176
+          ],
+          "state": "anchored",
+          "seconds": 1.4872,
+          "hypothesis": {
+            "inliers": 464,
+            "ratio": 0.9412,
+            "residual": 0.1522,
+            "tried": 8,
+            "periphery": true,
+            "shift": 3.3289,
+            "search": 0.5307,
+            "band": 2.52,
+            "corr": 0.5586
+          },
+          "tested": 39,
+          "heading": 0.2685,
+          "referenceLag": 0.0052,
+          "before": 3.3307,
+          "error": 0.0039,
+          "degrees": 0.0155,
+          "ok": true
+        }
+      ]
+    }
+  },
+  "method": "1f9cc2132557406b6d942c39942720d18a32096907a501823960c2170c50ee10",
+  "limits": "Known stops from earlier offline rides. Replays use last visual pose and first brake estimate. Reference only after determination. A second fresh frame and lane clearance are mandatory before any physical restart."
+}

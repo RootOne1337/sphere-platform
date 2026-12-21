@@ -91,7 +91,15 @@ def relock(page,cam,v,line,s,held,origin,changes,trace,archive):
         hint=angle(v.yaw+limit(v.yaw_step+bias,-1.07,1.07))
         rec=dict(t=scale(t-origin),travel=scale(travel),yaw=scale(hint),state='unmatched',brake=bool(parking))
         trace.append(rec);archive.clear();archive.append(im)
-        check=estimate(v.scene,im,v.eye,v.yaw,hint,travel,budget=1.07,line=line,s=s,full=getattr(cam,'observed',None),rest=attempt!=1)
+        full=getattr(cam,'observed',None)
+        if attempt==2 and full is not None and hasattr(v.strips,'junction'):
+            # Attempts zero and two used to retest the same directions on a stopped scooter.
+            # Keep all independent scene, new-frame and road checks below.
+            from Field.sa_brake_bands import estimate as stationary
+            rec['strategy']='braking intervals'
+            check=stationary(v.scene,full,v.eye,v.yaw,hint,travel)
+        else:
+            check=estimate(v.scene,im,v.eye,v.yaw,hint,travel,budget=1.07,line=line,s=s,full=full,rest=attempt!=1)
         if not check:continue
         pos,h,proof=check
         rec.update(state='candidate',eye=pos.tolist(),heading=scale(h),score=proof.copy())
