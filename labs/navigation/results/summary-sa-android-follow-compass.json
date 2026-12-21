@@ -1,0 +1,313 @@
+{
+  "seconds": 54.0,
+  "compass": "8a7b5a135c75e5cbd993ca20de7ff8615ca1e3844c271053bc0763e43ea79ab6",
+  "clips": [
+    {
+      "index": 5,
+      "seed": {
+        "eye": [
+          1806.291,
+          2447.3646,
+          16.6119
+        ],
+        "az": -2.673092996339432,
+        "pitch": 0.04249390581779254,
+        "focal": 203.1292,
+        "anchor": 152,
+        "time": 5.151,
+        "observed": 6.015,
+        "ready": 9.2481,
+        "source": "f424158d7fb47638f8e1c60cc6a23843c462a8849f5e1e42488ef54bf235c4a1",
+        "opening": "cda1c43ed1fa699e3d2cb92039e7f7546cc3dba3b92c197aed71245dd958c001"
+      },
+      "trace": "3ac00951598f6397278a5746a01cd23d161060f5ec6b56dc4eaad9e941065af1",
+      "stats": {
+        "total": 261,
+        "verified": 261,
+        "recovered": 1,
+        "rate": 1.0,
+        "optical": 260,
+        "seconds": {
+          "min": 0.1034,
+          "p50": 0.1147,
+          "p90": 0.1228,
+          "p95": 0.1262,
+          "p99": 0.1385,
+          "max": 0.1517
+        },
+        "largestGap": 0.864,
+        "last": 63.182,
+        "peakTranslation": 2.7868
+      }
+    },
+    {
+      "index": 1,
+      "seed": {
+        "eye": [
+          1807.325,
+          2444.8042,
+          16.4978
+        ],
+        "az": -2.730727598558306,
+        "pitch": 0.09229499302524279,
+        "focal": 203.0,
+        "anchor": 128,
+        "time": 4.544,
+        "observed": 4.544,
+        "ready": 7.9018,
+        "source": "953558f92f7765caaa7d21489d0aaa342bb40e5e6f9c18c9425d5081502cdc16",
+        "opening": "cda1c43ed1fa699e3d2cb92039e7f7546cc3dba3b92c197aed71245dd958c001"
+      },
+      "trace": "8e34561a202c2bb6a7a67939d792d4856de68872b994fa94de977dec1edd7b1e",
+      "stats": {
+        "total": 263,
+        "verified": 19,
+        "recovered": 4,
+        "rate": 0.0722,
+        "optical": 262,
+        "seconds": {
+          "min": 0.0335,
+          "p50": 0.0409,
+          "p90": 0.1335,
+          "p95": 0.2366,
+          "p99": 0.3316,
+          "max": 0.3852
+        },
+        "largestGap": 41.604,
+        "last": 20.174,
+        "peakTranslation": 0.5425
+      }
+    },
+    {
+      "index": 3,
+      "seed": {
+        "eye": [
+          -2929.7089,
+          2375.2374,
+          10.2282
+        ],
+        "az": 1.8424666171092416,
+        "pitch": -0.24953203472562746,
+        "focal": 204.4215,
+        "anchor": 165,
+        "time": 6.609,
+        "observed": 6.609,
+        "ready": 8.323,
+        "source": "ec867525517a7573c47b341ce895249eccf75a5cb77188bf01890716a0c40b8b",
+        "opening": "cda1c43ed1fa699e3d2cb92039e7f7546cc3dba3b92c197aed71245dd958c001"
+      },
+      "trace": "e98bc5caa75a46273bd7711629a7d01ed71b59ccb95235f077b53c27b9ec4356",
+      "stats": {
+        "total": 253,
+        "verified": 253,
+        "recovered": 2,
+        "rate": 1.0,
+        "optical": 251,
+        "seconds": {
+          "min": 0.0834,
+          "p50": 0.0917,
+          "p90": 0.1006,
+          "p95": 0.1032,
+          "p99": 0.1131,
+          "max": 0.129
+        },
+        "largestGap": 0.527,
+        "last": 62.141,
+        "peakTranslation": 0.0509
+      }
+    },
+    {
+      "index": 6,
+      "seed": {
+        "eye": [
+          1807.3258,
+          2444.8037,
+          16.4983
+        ],
+        "az": 2.5473090949033628,
+        "pitch": 0.04333154050588487,
+        "focal": 203.0433,
+        "anchor": 183,
+        "time": 6.048,
+        "observed": 6.048,
+        "ready": 9.3296,
+        "source": "b0c1ebc2041def469fbc47311d803cfc08c574acd377a8aaca877d83da445a81",
+        "opening": "cda1c43ed1fa699e3d2cb92039e7f7546cc3dba3b92c197aed71245dd958c001"
+      },
+      "trace": "b9e5381db51033e79c007ff5ebc85fe87798edf096d0b615149ff2e6522ab866",
+      "stats": {
+        "total": 264,
+        "verified": 253,
+        "recovered": 0,
+        "rate": 0.9583,
+        "optical": 264,
+        "seconds": {
+          "min": 0.1036,
+          "p50": 0.1142,
+          "p90": 0.1268,
+          "p95": 0.1324,
+          "p99": 0.2587,
+          "max": 0.2697
+        },
+        "largestGap": 1.686,
+        "last": 63.202,
+        "peakTranslation": 0.0315
+      }
+    },
+    {
+      "index": 7,
+      "seed": {
+        "eye": [
+          -2929.6782,
+          2375.2455,
+          10.2325
+        ],
+        "az": 0.338514988431567,
+        "pitch": -0.2551769524403288,
+        "focal": 203.6918,
+        "anchor": 129,
+        "time": 4.347,
+        "observed": 5.196,
+        "ready": 6.9412,
+        "source": "a0b1d8b46ce600d7b143e022970811255dda72130ea0bfb3ad821e8c957897ec",
+        "opening": "cda1c43ed1fa699e3d2cb92039e7f7546cc3dba3b92c197aed71245dd958c001"
+      },
+      "trace": "7163df31cedbc3915763073216c903c2763e21fd9c142abc65428fbf0c086a59",
+      "stats": {
+        "total": 239,
+        "verified": 232,
+        "recovered": 4,
+        "rate": 0.9707,
+        "optical": 237,
+        "seconds": {
+          "min": 0.0842,
+          "p50": 0.0953,
+          "p90": 0.1034,
+          "p95": 0.1082,
+          "p99": 0.1809,
+          "max": 0.1919
+        },
+        "largestGap": 1.259,
+        "last": 60.306,
+        "peakTranslation": 0.0663
+      }
+    },
+    {
+      "index": 16,
+      "seed": {
+        "eye": [
+          -2889.2768,
+          2393.763,
+          10.2313
+        ],
+        "az": -1.070362282809167,
+        "pitch": -0.2589311998546285,
+        "focal": 204.7867,
+        "anchor": 130,
+        "time": 4.091,
+        "observed": 4.091,
+        "ready": 6.0032,
+        "source": "6041237e864145bcc4938ccdfd31d679f2e9aee3149d2bd4abb788454fce384a",
+        "opening": "cda1c43ed1fa699e3d2cb92039e7f7546cc3dba3b92c197aed71245dd958c001"
+      },
+      "trace": "38b5099ec97b7074dcbbf2c748ad2dec603a999c3129a991a9ecc8b3e4fc1edf",
+      "stats": {
+        "total": 244,
+        "verified": 232,
+        "recovered": 4,
+        "rate": 0.9508,
+        "optical": 244,
+        "seconds": {
+          "min": 0.0904,
+          "p50": 0.1072,
+          "p90": 0.1197,
+          "p95": 0.1353,
+          "p99": 0.2062,
+          "max": 0.2088
+        },
+        "largestGap": 1.467,
+        "last": 59.951,
+        "peakTranslation": 0.0411
+      }
+    },
+    {
+      "index": 18,
+      "seed": {
+        "eye": [
+          -2889.2619,
+          2393.7662,
+          10.2317
+        ],
+        "az": -0.7858925226162718,
+        "pitch": -0.2585239212205285,
+        "focal": 203.7963,
+        "anchor": 134,
+        "time": 4.396,
+        "observed": 5.247,
+        "ready": 7.0893,
+        "source": "22b91517bd84e5c096f4d6fdecbadb5f1310eba61fbfdb994c0ec14c46adb6a4",
+        "opening": "cda1c43ed1fa699e3d2cb92039e7f7546cc3dba3b92c197aed71245dd958c001"
+      },
+      "trace": "c9a4199544f31949c4383c55ec3cfaa67500bc220f7f36c1d2e9ac98fae80156",
+      "stats": {
+        "total": 248,
+        "verified": 137,
+        "recovered": 31,
+        "rate": 0.5524,
+        "optical": 247,
+        "seconds": {
+          "min": 0.0948,
+          "p50": 0.1127,
+          "p90": 0.207,
+          "p95": 0.2143,
+          "p99": 0.234,
+          "max": 0.2699
+        },
+        "largestGap": 3.975,
+        "last": 60.987,
+        "peakTranslation": 0.0685
+      }
+    },
+    {
+      "index": 19,
+      "seed": {
+        "eye": [
+          -2889.2878,
+          2393.7609,
+          10.2317
+        ],
+        "az": -1.7046139179475985,
+        "pitch": -0.2600958128262579,
+        "focal": 206.0584,
+        "anchor": 185,
+        "time": 6.056,
+        "observed": 6.056,
+        "ready": 7.8543,
+        "source": "dd090f15769711016ff4306d70a75e960e2b143589db06a41e6cf27f36282912",
+        "opening": "cda1c43ed1fa699e3d2cb92039e7f7546cc3dba3b92c197aed71245dd958c001"
+      },
+      "trace": "b78a7d8c2be5d8bba0790c68d23f9faffdb01108dc5937f2eb0b2fc72066958c",
+      "stats": {
+        "total": 243,
+        "verified": 238,
+        "recovered": 0,
+        "rate": 0.9794,
+        "optical": 242,
+        "seconds": {
+          "min": 0.0869,
+          "p50": 0.1055,
+          "p90": 0.1135,
+          "p95": 0.1225,
+          "p99": 0.173,
+          "max": 0.2184
+        },
+        "largestGap": 1.557,
+        "last": 61.768,
+        "peakTranslation": 0.0216
+      }
+    }
+  ],
+  "code": "70e2d677f0f7b81f9e9e0f0583b08245ce2739a8d85f7dba5881fd880a960cbc",
+  "permitMotion": false,
+  "limits": "Offline replay. Reacquire from the same seed only. Unconfirmed positions omitted. Times are per update, excluding video decoding. No movement truth, position or steering derived from the game server."
+}
