@@ -65,6 +65,10 @@ def recovery_permitted(history,metres):
     if len(history)>=3 and metres-history[-3]<=250.:return False
     return True
 
+def recovery_note(history,metres):
+    return dict(metres=scale(metres),previous=len(history),
+                recent=sum(1 for prev in history if metres-prev<=250.))
+
 def _ride(page,cam,v,line,name,rows,origin,changes,limit_s):
     # The lane is measured in world coordinates. Visual pose drives all steering and speed changes.
     held=set();s=0.;last=time.perf_counter();progress=0.;driving=0;free=origin;stopped=None
@@ -91,8 +95,7 @@ def _ride(page,cam,v,line,name,rows,origin,changes,limit_s):
                 driving=0
                 if getattr(cam,'damping',None):cam.damping.flush()
                 if v.fail>=5:
-                    row['recoveryAt']=dict(metres=scale(s),previous=len(recovery),
-                         recent=sum(s-prev<=250. for prev in recovery))
+                    row['recoveryAt']=recovery_note(recovery,s)
                     if not recovery_permitted(recovery,s):return 'repeated loss'
                     from Field.sa_recover import relock
                     row['inspection']=[]
