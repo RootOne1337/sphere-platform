@@ -5,7 +5,7 @@
   "countsByRole": {
     "ADR": 6,
     "CURRENT_ENTRYPOINT": 8,
-    "DATED_EVIDENCE": 520,
+    "DATED_EVIDENCE": 521,
     "DESIGN_SPECIFICATION": 91,
     "OPERATING_GUIDE": 93,
     "PROJECT_POLICY": 7,
@@ -2666,6 +2666,10 @@
     },
     {
       "file": "labs/navigation/records/NAV-20261221-050-status.md",
+      "role": "DATED_EVIDENCE"
+    },
+    {
+      "file": "labs/navigation/records/NAV-20261221-051-light.md",
       "role": "DATED_EVIDENCE"
     },
     {
