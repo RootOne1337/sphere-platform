@@ -118,7 +118,7 @@ def descriptor(images,calibrated=None):
     importance=np.array([.8,1,1.3,1.6,1.3,1.,.75,.65])
     q=norm.T*importance
     shifted=np.stack([q[::2],np.roll(q[1::2],1,axis=0)])
-    return np.ascontiguousarray(shifted/28800,dtype='f'),pitch
+    return np.ascontiguousarray(shifted/28800,dtype='f').reshape(144,8),pitch
 
 @dataclass(frozen=True)
 class Hit:
@@ -147,6 +147,13 @@ class Bank:
         self.scores=cl.Buffer(self.ctx,flags.WRITE_ONLY,n*4); self.yaw=cl.Buffer(self.ctx,flags.WRITE_ONLY,n)
         self.q=cl.Buffer(self.ctx,flags.READ_ONLY,144*8*4)
         self.host=np.empty(n,np.float32);self.heading=np.empty(n,np.uint8)
+        self.populate(encode,n,mode)
+        self.queue.finish()
+        self.init=time.perf_counter()-start
+        print(self.device,self.count,'vectors',self.bytes,'bytes','init',round(self.init,3),flush=True)
+
+    def populate(self,encode,n,mode):
+        flags=cl.mem_flags
         arrays=[np.load(WORLD/('world-'+name+'.npy'),mmap_mode='r')for name in ('rgb565','depth-cm')]
         chunk=65536
         buffers=[cl.Buffer(self.ctx,flags.READ_ONLY,chunk*1728)for _ in arrays]
@@ -156,10 +163,6 @@ class Bank:
                 view=a[self.ids[j:j+m]] if mode else a[j:j+m]
                 cl.enqueue_copy(self.queue,b,view)
             encode(self.queue,(m*72,),(144,),*buffers,self.gpu,np.int32(j))
-        self.queue.finish()
-        self.init=time.perf_counter()-start
-        print(self.device,self.count,'vectors',self.bytes,'bytes','init',round(self.init,3),flush=True)
-
     def evaluate(self,q):
         if q.shape!=(144,8) or q.dtype!=np.float32 or not q.flags.c_contiguous or not np.isfinite(q).all():
             raise ValueError('invalid_descriptor')
