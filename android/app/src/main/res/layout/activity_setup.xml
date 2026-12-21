@@ -166,6 +166,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:text="@string/setup_enroll_button"
+                    android:textColor="@color/brand_on_primary"
+                    app:backgroundTint="@color/brand_primary"
                     android:textSize="15sp"
                     android:letterSpacing="0.03"
                     app:cornerRadius="10dp" />

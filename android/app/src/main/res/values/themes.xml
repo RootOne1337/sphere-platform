@@ -1,13 +1,15 @@
 <resources>
 
     <!-- Main app theme — Material 3 dark enterprise -->
-    <style name="Theme.SphereAgent.Base" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/brand_primary</item>
-        <item name="colorOnPrimary">@color/brand_on_primary</item>
+    <style name="Theme.SphereAgent.Base" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/brand_primary_light</item>
+        <item name="colorOnPrimary">@color/brand_background</item>
         <item name="colorPrimaryContainer">@color/brand_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/brand_primary_light</item>
         <item name="colorSecondary">@color/brand_primary_light</item>
         <item name="colorSurface">@color/brand_surface</item>
+        <item name="colorSurfaceContainer">@color/brand_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/brand_surface_container</item>
         <item name="colorSurfaceVariant">@color/brand_surface_container</item>
         <item name="colorOnSurface">@color/brand_on_surface</item>
         <item name="colorOnSurfaceVariant">@color/brand_on_surface_muted</item>
