@@ -320,7 +320,8 @@ def following():
     from Field.archive import captures
     sources=captures()
     matrices=[]
-    for label,title in [('initial','По соседним кадрам'),('compass','С повторным поиском направления')]:
+    for label,title in [('initial','По соседним кадрам'),('compass','С повторным поиском направления'),
+                        ('guard-a','С проверкой объектива и крена')]:
         report=RESULTS/f'summary-sa-android-follow-{label}.json'
         if not report.exists():continue
         info=read(report)
@@ -332,7 +333,9 @@ def following():
             if digest(p)!=item['trace']:raise ValueError('Different follow-up trace')
             if not matrices and digest(sources[i])!=item['seed']['source']:raise ValueError('Mobile video changed')
             rows=[r for r in read(p) if r['public']]
-            timeline=[[r['t'],int(bool(r['pose'])),int(bool(r.get('relock'))),r['frame']] for r in rows]
+            timeline=[[r['t'],int(bool(r['pose'])),int(bool(r.get('relock'))),r['frame'],int(bool(r.get('blocked')))] for r in rows]
+            if sum(v[4]for v in timeline)!=item['stats'].get('blocked',0)or any(v[1]and v[4]for v in timeline):
+                raise ValueError('Unsafe tracking presentation')
             stats_=item['stats']
             if sum(v[1] for v in timeline)!=stats_['verified'] or len(rows)!=stats_['total']:
                 raise ValueError('Follow-up count changed')
@@ -341,6 +344,8 @@ def following():
             videos.append(dict(id=i,source=item['seed']['source'],url=sources[i].as_uri(),
                 start=item['seed']['ready'],points=timeline,stats=stats_))
         if matrices:
+            order=[q['id']for q in matrices[0]['clips']]
+            videos.sort(key=lambda q:order.index(q['id']))
             for a,b in zip(matrices[0]['clips'],videos,strict=True):
                 if a['id']!=b['id'] or a['start']!=b['start'] or a['source']!=b['source'] or [
                         (q[0],q[3])for q in a['points']]!=[(q[0],q[3])for q in b['points']]:

@@ -653,7 +653,7 @@ function following(){
         const [t,pass,relock]=clip.points[i];
         const left=project(Math.max(t-.118,i ? .5*(t+clip.points[i-1][0]):clip.start));
         const right=project(Math.min(t+.118,i<clip.points.length-1 ? .5*(t+clip.points[i+1][0]):t+.118));
-        ctx.fillStyle=pass?tint.right:tint.unknown;
+        ctx.fillStyle=clip.points[i][4]?tint.wrong:pass?tint.right:tint.unknown;
         ctx.fillRect(Math.floor(left),0,Math.ceil(right)-Math.floor(left),h);
         if(relock){ctx.fillStyle='#192e36';ctx.fillRect(left,0,6,h/3)}
       }
@@ -704,6 +704,7 @@ function following(){
     const a=first.clips[Number(key)],b=c.stats;
     const change=stages.length===1?'':(' Изменение за тот же отрезок '+(b.verified>a.stats.verified?'+':'')+(b.verified-a.stats.verified)+' кадров.');
     set($('followStory'),'Подтверждено '+num(100*b.verified/b.total,1)+'% кадров.'+change+
+      (b.blocked?' Крен камеры заблокировал '+num(b.blocked)+' измерений. Они входят в общий итог.':'')+
       (b.recovered?' Верхние отметки показывают повторный поиск направления. Успешных восстановлений '+b.recovered+'.':''));
     render(-1);
   }

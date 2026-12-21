@@ -101,7 +101,8 @@ def test(preview=False):
                 player=page.locator('#followPlayer')
                 page.wait_for_function('document.querySelector("#followPlayer").readyState>=1')
                 assert player.evaluate('v=>v.currentSrc')==page.locator('#followOpen').get_attribute('href')
-                assert page.locator('#followBars canvas').count() in (1,2)
+                assert page.locator('#followBars canvas').count()==3
+                if i==1:assert '200' in page.locator('#followStory').inner_text()
                 assert 'undefined' not in page.locator('#follow').inner_text()
                 bar=page.locator('#followBars canvas').last
                 assert bar.evaluate("v=>getComputedStyle(v).position==='static' && v.offsetHeight>=30 && v.offsetWidth>150")
@@ -110,6 +111,10 @@ def test(preview=False):
                 assert abs(float(bar.get_attribute('aria-valuenow'))-27)<.2
                 bar.press('ArrowLeft')
                 assert abs(float(bar.get_attribute('aria-valuenow'))-26)<.25
+                if preview and i==1:
+                    page.wait_for_function('!document.querySelector("#followPlayer").seeking&&document.querySelector("#followPlayer").readyState>=3')
+                    page.wait_for_timeout(830)
+                    page.locator('#follow').screenshot(path=str(CACHE/'board-tilt.jpg'),quality=92)
             if preview:
                 page.wait_for_function('document.querySelector("#followPlayer").readyState>=3')
                 page.wait_for_timeout(370)

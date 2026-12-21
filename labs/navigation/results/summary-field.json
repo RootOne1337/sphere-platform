@@ -1,6 +1,6 @@
 {
   "revision": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
-  "version": "0.19.0",
+  "version": "0.19.1",
   "runs": [
     {
       "id": "live-block-1-10-day",
