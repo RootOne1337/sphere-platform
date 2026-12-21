@@ -45,7 +45,7 @@ def check():
         r=[v for t in trials for v in t['rows']if v['control']==(mode=='control')]
         out[mode]=dict(queries=len(r),accepted=sum(q['accepted']for q in r),wrong=sum(q.get('correct')is False for q in r))
     print('Checks',out,flush=True)
-    save('sa-exit-grid',dict(method=digest(SOURCE/'sa_transfers.py'),context=digest(SOURCE/'sa_foot_witness.py'),
+    save('sa-exit-grid-joint',dict(method=digest(SOURCE/'sa_transfers.py'),context=digest(SOURCE/'sa_foot_witness.py'),
         summary=out,rows=trials,limits='16 known offline images. 32 small perturbations, 96 other positions. No live actuation.'))
 
 

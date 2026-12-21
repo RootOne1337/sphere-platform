@@ -45,7 +45,7 @@ def check():
         r=[v['rows'][i]for v in trials]
         out[mode]=dict(accepted=sum(q['accepted']for q in r),wrong=sum(q.get('correct')is False for q in r))
     print('Exit',out,flush=True)
-    save('sa-exit-scenes',dict(context=digest(SOURCE/'sa_foot_witness.py'),method=digest(SOURCE/'sa_transfers.py'),summary=out,rows=trials,
+    save('sa-exit-scenes-joint',dict(context=digest(SOURCE/'sa_foot_witness.py'),method=digest(SOURCE/'sa_transfers.py'),summary=out,rows=trials,
         limits='16 offline stills, including the development case. Two deliberately inconsistent rider positions per still. A new motion command requires an additional live observation for the new midpoint.'))
 
 

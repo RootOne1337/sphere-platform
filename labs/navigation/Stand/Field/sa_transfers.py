@@ -95,8 +95,8 @@ def relock_on_foot(scene,image,bike_eye,bike_yaw,*,midpoints=False):
             if not valid(result,True)or np.linalg.norm(dx[:3])>.085 or abs(dx[3])>.012:break
             if w==384 and result['sectors']>=3 and result['ratio']>=.78 and abs(q-PITCH)<.015:
                 if midpoints:
-                    from Field.sa_foot_witness import distinct
-                    row['context']=distinct(scene,image,eye,h,q)
+                    from Field.sa_foot_witness import corroborate
+                    row['context']=corroborate(scene,image,eye,h,q)
                     if not row['context']['confirmed']:break
                 v=Vision(scene,eye,h,q);v.prev=sensor_gray(image)
                 return v,dict(elapsed=scale(time.perf_counter()-start),attempts=attempts,pose=[*v.pos,h,q],midpoint=abs(d)==.47)
