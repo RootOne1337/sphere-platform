@@ -119,7 +119,8 @@ def navigation(*,world=True,network=True,metre=True,fast=True,crossings=True,spl
         yield bank,roads,nav,surface
 
 
-def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,metre=False,fast=False,crossings=False,damped=False,strips=False,split=False,adaptive=False,compact=False,*,resources=None,prepare_only=False):
+def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,metre=False,fast=False,crossings=False,damped=False,strips=False,split=False,adaptive=False,compact=False,*,resources=None,prepare_only=False,paced=False):
+    if paced:damped=True
     if compact:
         if not (world and network):raise ValueError('Single map requires the road network')
         adaptive=True
@@ -149,7 +150,10 @@ def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,
     with session as (bank,roads,nav,surface),run('range',overlay=setup,observe=obs,bone=True,materials=Ground())as page:
         page.keyboard.press('F8',delay=78);page.wait_for_timeout(720)
         select_lens(page,1);cam=WideCamera(page,1)
-        if damped:
+        if paced:
+            from Field.sa_paced import Paced
+            cam.damping=Paced()
+        elif damped:
             from Field.sa_damped import Damp
             cam.damping=Damp()
         if strips:
@@ -173,6 +177,7 @@ def delivery(name,zone,goals,hour,weather,video=False,world=False,network=False,
         data,clock=live_command(page,cam,bank,name,roads,nav,surface,positions,goals,video)
         if video:data['seed'].update(captureSetup=capture_setup)
         if damped:data['seed'].update(response=cam.damping.sha)
+        if paced:data['seed'].update(paced=digest(SOURCE/'sa_paced.py'))
         data['seed'].update(metre=metre,parallel=fast,roadTexture=strips,correctedRows=bank.metre.rebound if split else 0)
         if compact:data['seed'].update(singleMap=bank.load)
         if adaptive:
@@ -201,6 +206,7 @@ if __name__=='__main__':
     parser.add_argument('--network',action='store_true')
     parser.add_argument('--crossings',action='store_true')
     parser.add_argument('--damped',action='store_true')
+    parser.add_argument('--paced',action='store_true')
     parser.add_argument('--strips',action='store_true')
     parser.add_argument('--compact',action='store_true',help='Use a single resident map and calibrated fixed-patch verification')
     parser.add_argument('--adaptive',action='store_true',help='Use camera calibration, angular contours and corrected metre reference')
@@ -209,7 +215,7 @@ if __name__=='__main__':
     parser.add_argument('--fast',action='store_true')
     opt=parser.parse_args()
     if (opt.strips or opt.split or opt.adaptive or opt.compact)and opt.site is None:parser.error('Select a surveyed site for calibrated or texture trials')
-    if (opt.crossings or opt.damped)and opt.site is None:parser.error('Select a surveyed site for --crossings or --damped')
+    if (opt.crossings or opt.damped or opt.paced)and opt.site is None:parser.error('Select a surveyed site for --crossings or --damped')
     if opt.checkins:
         if opt.site is None or opt.go:raise ValueError('Select a single registered command')
         from Field.sa_multistop import command
@@ -217,7 +223,7 @@ if __name__=='__main__':
     if not re.fullmatch('[a-z0-9-]+',opt.name):raise ValueError('Invalid trial id')
     if opt.site is not None:
         if opt.zone:raise ValueError('Select one fixture')
-        delivery(opt.name,opt.site,opt.go,opt.hour,opt.weather,opt.video,True,True,opt.metre,opt.fast,opt.crossings,opt.damped,opt.strips,opt.split,opt.adaptive,opt.compact)
+        delivery(opt.name,opt.site,opt.go,opt.hour,opt.weather,opt.video,True,True,opt.metre,opt.fast,opt.crossings,opt.damped,opt.strips,opt.split,opt.adaptive,opt.compact,paced=opt.paced)
     elif not opt.zone:score_mission(opt.name)
     else:
         task=TASKS[opt.zone]
