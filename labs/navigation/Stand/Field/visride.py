@@ -39,12 +39,19 @@ class Observer(Tracker):
         q.xyz[2]+=self.slope*(self.metres-u)
         self.pose=q
 
-def sense(camera,observer,now,actual):
+def sense(camera,observer,now,actual,timing=None):
     start=time.perf_counter()
+    prep=readout=verification=0.
     for j,offset in enumerate((0.,-math.pi*.5,math.pi*.5)):
+        stage=time.perf_counter()
         observer.prepare(offset,observer.width if not offset else 400)
-        feedback=observer.observe(camera.pixels(offset))
+        ready=time.perf_counter()
+        frame=camera.pixels(offset)
+        encoded=time.perf_counter()
+        feedback=observer.observe(frame)
+        prep+=ready-stage;readout+=encoded-ready;verification+=time.perf_counter()-encoded
         if feedback.ok:break
+    if timing is not None:timing.append([now,prep,readout,verification])
     est=observer.pose
     return (now,feedback.ok,feedback.points,feedback.ratio,feedback.move,feedback.view,
             xy(actual.xyz,est.xyz),actual.xyz[2]-est.xyz[2],math.degrees(angle(actual.yaw-est.yaw)),
@@ -56,7 +63,7 @@ def loop(nav,cam,observer,line,road,marks,hz=6,top=TOP,terminal_solve=True,secon
     else:factory,plans=Pilot,[]
     pilot=factory(line,marks,top)
     length=near=peak=changed=0.;proofs=[]
-    trace=[];events=[];visits=[[0,0.,0.]];rejections=Counter()
+    trace=[];events=[];visits=[[0,0.,0.]];rejections=Counter();timing=[]
     next_tick=0;misses=0;holds=0;settled=0;reason='budget'
     cadence=round(30/hz)
     if cadence*hz!=30:raise ValueError('Observation rate must divide the physics rate')
@@ -67,8 +74,11 @@ def loop(nav,cam,observer,line,road,marks,hz=6,top=TOP,terminal_solve=True,secon
         now=DT*i;p=cam.body
         cam.clock(now)
         if i>=next_tick:
+            begin=time.perf_counter()
             cam.prepare()
-            event,why=sense(cam,observer,now,p)
+            warm=time.perf_counter()-begin
+            event,why=sense(cam,observer,now,p,timing)
+            timing[-1].append(warm)
             events.append(event)
             if event[1]:misses=0
             else:misses+=1;rejections[why]+=1
@@ -113,7 +123,11 @@ def loop(nav,cam,observer,line,road,marks,hz=6,top=TOP,terminal_solve=True,secon
     check=axis_audit.score(road,a)
     row.update(offside=check['negative'],axisOverlap=check['bodyOverlap'],axisOverlapOutsideJunction=check['outsideJunction'],
                right=check['axis'],body=check['body'],turns=check['observedTurns'])
-    return trace,events,row,check
+    times=np.asarray(timing)
+    names=('map','sense','verification','webglLoad')
+    row.update(stageTiming={name:dict(percentiles=stats(times[:,j]),late=int((times[:,j]>1/hz).sum()))
+                            for j,name in enumerate(names,1)},allLate=int((times[:,1:].sum(1)>1/hz).sum()))
+    return trace,events,row,check,times
 
 def drive(name,weather,tag,seed=610,hz=6,width=320,seconds=0.,camera_factory=CameraOnBike,
           bank=None,detector=cold,top=TOP,terrain=True):
@@ -145,11 +159,11 @@ def drive(name,weather,tag,seed=610,hz=6,width=320,seconds=0.,camera_factory=Cam
                 write(RUNS/(tag+'.json'),dict(**record,result='outside_route'));return
             if terrain:tracker.road_profile(line)
             result=loop(mesh,cam,tracker,line,road,marks,hz,top,terminal_solve=len(marks)>2,seconds=seconds)
-            trace,updates,summary,check=result
         finally:tracker.close()
+        trace,updates,summary,check,times=result
         if 'paint'in src:record['paint']=check_mark(trace,paint_fit(),1 if name.endswith('north')else -1)
         record.update(road=plain(road.p),widthFromAxis=src['widthFromAxis'])
-        np.savez_compressed(RUNS/(tag+'-observations.npz'),events=updates)
+        np.savez_compressed(RUNS/(tag+'-observations.npz'),events=updates,stages=times)
         run=save_run(tag,summary,trace,line.p,record)
         write(RUNS/(tag+'-axis.json'),dict(**check,trace=run['trace']))
         print(summary['result'],summary['distance'],len(summary['visits']),'max xy',summary['xyError']['max'],
