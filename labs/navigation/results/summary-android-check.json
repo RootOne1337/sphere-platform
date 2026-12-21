@@ -1,0 +1,61 @@
+{
+  "scopedTo": "com.br.top",
+  "source": {
+    "count": 177,
+    "bytes": 3533865091,
+    "folderSha256": "30cf698efe878d72868d1cb51fb95591fb7b3c057069a002bdee475f98f0b768",
+    "apk": "967a989823cfade0a02de9b978edce26f9ad779d34d6af018e1707a4d38fa1af",
+    "version": "16.116.0",
+    "equal": true
+  },
+  "apiWithVerifiedCache": [
+    30,
+    36
+  ],
+  "packages": [
+    {
+      "name": "emulator",
+      "filename": "emulator-windows_x64-16970787.zip",
+      "length": 456613348,
+      "sha256": "d069eab462ea1da4a18e21b0887c4f95ea240ffba26a1760db056a6f1b0c0338",
+      "url": "https://dl.google.com/android/repository/emulator-windows_x64-16970787.zip"
+    },
+    {
+      "name": "platform-tools",
+      "filename": "platform-tools_r37.0.3-win.zip",
+      "length": 8188601,
+      "sha256": "89d108360a3bf2924d3bea837239edaccc22fd6ff5befd3787c4348a9fe4f09d",
+      "url": "https://dl.google.com/android/repository/platform-tools_r37.0.3-win.zip"
+    },
+    {
+      "name": "system-images;android-30;google_apis;x86_64",
+      "filename": "x86_64-30_r16.zip",
+      "length": 1438186618,
+      "sha256": "daae27654be74ae83a484daea4db2c0c77b4f4ad661a645bd5f36d96ce03e4d5",
+      "url": "https://dl.google.com/android/repository/sys-img/google_apis/x86_64-30_r16.zip"
+    },
+    {
+      "name": "system-images;android-33;google_apis;x86_64",
+      "filename": "x86_64-33_r17.zip",
+      "length": 1707857511,
+      "sha256": "0455f853dcaf23e89b44f810e4b6391e8ef356326ec0e6c25b7f3f9de9ff5659",
+      "url": "https://dl.google.com/android/repository/sys-img/google_apis/x86_64-33_r17.zip"
+    },
+    {
+      "name": "system-images;android-36;google_apis;x86_64",
+      "filename": "x86_64-36_r07.zip",
+      "length": 1895447397,
+      "sha256": "b1bb0769d0bed7698e61f203d7dc9bf6e7c37cd01a39d0d8788a11186bc78160",
+      "url": "https://dl.google.com/android/repository/sys-img/google_apis/x86_64-36_r07.zip"
+    }
+  ],
+  "observations": {
+    "30": "ARM64 SIGILL. ARMv7 launched renderer, exited before scene. Same with full cache.",
+    "33": "INSTALL_FAILED_NO_MATCHING_ABIS",
+    "36": "ARM64. Offline launcher shows 405 before and after installing all 177 files. No in-world Android frame."
+  },
+  "screenshots": {
+    "start36-no-cache.png": "b926fde97d86fc61fcec918eae71c0c9d28936e8bf07a8dc552222c570096ff4",
+    "after36-full-cache.png": "b926fde97d86fc61fcec918eae71c0c9d28936e8bf07a8dc552222c570096ff4"
+  }
+}
