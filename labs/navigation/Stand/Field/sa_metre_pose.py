@@ -80,6 +80,9 @@ class AllWeather(Global):
         if not out['accept']and self.metre.sky is not None:
             from Field.sa_contour import verify
             verify(self.scene,sw,out)
+            if not out['accept']:
+                from Field.sa_verge import verify as verge
+                verge(self.scene,sw,out)
         if out.get('accept'):challenge(self.scene,sw,out)
     def supplement(self,sw):return prepare(self,sw)
     def rank(self,sw,data,src):return ranking(self.scene,sw,data,src)
