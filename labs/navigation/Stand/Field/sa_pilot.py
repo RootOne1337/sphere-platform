@@ -53,16 +53,17 @@ class Camera:
 
 def control(page,cam,v,path,duration,origin,changes,rows,index,service=None):
     held=set()
-    last=origin
+    # All observations keep the trip clock. Timers restart on each walk, including after parking.
+    start=last=time.perf_counter()
     drive=0
     line=PathLine(path)
     relocks=0
-    settle=origin
+    settle=start
     speed=1.56
-    last_release=origin
-    checkpoint=origin;progress=0.
+    last_release=start
+    checkpoint=start;progress=0.
     try:
-        while time.perf_counter()-origin<duration:
+        while time.perf_counter()-start<duration:
             begin=time.perf_counter()
             t,im=cam.get()
             dt=min(.32,max(0,t-last))
