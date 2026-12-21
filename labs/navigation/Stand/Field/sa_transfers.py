@@ -144,7 +144,11 @@ def traverse(page,cam,v,line,route,name,video):
                 if not bike.update(im,t-origin,set())or bike.last['inliers']<55 or bike.last['ratio']<=.68:continue
                 match=alignment(v.scene,im,bike.eye,bike.yaw,TILT,384)
                 if valid(match,True)and np.linalg.norm(match['shift'][:3])<.09:break
-            else:continue
+            else:
+                if getattr(cam,'observed',None) is None:continue
+                from Field.sa_parking import stopped
+                bike=stopped(cam,v.scene,origin,line.p[0],facing)
+                if bike is None:continue
             break
         else:
             cv2.imwrite(str(NATIVE/f'{name}-seat.jpg'),im)
@@ -156,7 +160,7 @@ def traverse(page,cam,v,line,route,name,video):
         if result!='arrived':return done(result)
         # Recheck standstill from pixels before allowing F.
         t,im=cam.get()
-        if not bike.update(im,t-origin,set()) or abs(bike.speed)>.52:return done('stop unconfirmed')
+        if not bike.update(im,t-origin,set(),getattr(cam,'observed',None)) or abs(bike.speed)>.52:return done('stop unconfirmed')
         data['stopped']=bike.last
         data['dismount']=scale(time.perf_counter()-origin)
         print('stop',bike.eye,bike.speed,flush=True)

@@ -1,0 +1,357 @@
+{
+  "name": "delivery-j",
+  "reason": "seat unconfirmed",
+  "arrived": false,
+  "duration": 14.0858,
+  "bike": {
+    "reason": "seat unconfirmed",
+    "label": "outer-city",
+    "start": 13.995744659004002,
+    "planned": 1209.067,
+    "approach": 8.8338,
+    "seconds": 14.0858,
+    "arrived": false,
+    "observations": 4,
+    "updates": 0,
+    "health": 100.1
+  },
+  "initialError": 0.0186,
+  "timeToFix": 8.8338,
+  "mode": "catalogue",
+  "health": 100.1,
+  "setup": {
+    "mode": "walk-ride-walk",
+    "source": "measured lane geometry",
+    "goal": [
+      [
+        -1355.81,
+        2572.66,
+        8.5
+      ],
+      [
+        -1341.66,
+        2744.49,
+        8.5
+      ],
+      [
+        -1402.04,
+        2800.24,
+        8.5
+      ],
+      [
+        -1478.02,
+        2851.77,
+        8.5
+      ],
+      [
+        -1635.87,
+        2865.83,
+        14.46
+      ],
+      [
+        -1918.14,
+        2903.68,
+        26.48
+      ],
+      [
+        -2017.79,
+        2909.57,
+        20.38
+      ],
+      [
+        -2212.69,
+        2880.6,
+        17.78
+      ]
+    ],
+    "vehicleIndex": 0,
+    "origin": [
+      -1370.7769153666336,
+      2524.7686256824272,
+      8.75
+    ],
+    "vehicle": [
+      -1360.818087621234,
+      2531.833206890779,
+      8.5
+    ],
+    "drop": [
+      -2205.5040007190196,
+      2879.1383782814555,
+      17.5
+    ],
+    "alternatives": 1,
+    "start": 13.995744659004002,
+    "end": 1222.9957465342811,
+    "road": "outer-city",
+    "drivingMarks": [
+      65.0007061042744,
+      238.99940881067593,
+      340.00244259245494,
+      440.0031918449241,
+      619.9991184318436,
+      929.9976616021438,
+      1029.9990612074362
+    ],
+    "approach": 12.9073,
+    "departure": 7.6769,
+    "estimate": 222.7913,
+    "planning": 0.0793,
+    "window": {
+      "prepare": 4.8194,
+      "span": [
+        876.315,
+        412.96645185489797,
+        19.3645877547213
+      ],
+      "textures": 90298488,
+      "arrays": 184458712,
+      "prefetched": true,
+      "wait": 0.0004
+    }
+  },
+  "conditions": [
+    [
+      -12.12947,
+      300,
+      8,
+      0,
+      9,
+      9,
+      9
+    ],
+    [
+      12.64972,
+      25029,
+      8,
+      25,
+      9,
+      9,
+      9
+    ]
+  ],
+  "entryPressed": 1,
+  "actions": 14,
+  "approach": {
+    "samples": 259,
+    "images": 97,
+    "located": 97,
+    "error": {
+      "min": 0.0047,
+      "p50": 0.0321,
+      "p90": 0.056,
+      "p95": 0.0622,
+      "p99": 0.0679,
+      "max": 0.0761
+    },
+    "finish": 0.915,
+    "onFoot": true,
+    "ground": {
+      "metres": 11.982,
+      "samples": 259,
+      "spacing": 0.34,
+      "halfWidth": 0.21,
+      "rays": 777,
+      "missing": 0,
+      "gapLength": 0.0,
+      "highSteps": 0,
+      "heightJump": {
+        "min": 0.0,
+        "p50": 0.0,
+        "p90": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.1
+      },
+      "centre": {
+        "metres": {
+          "footpath": 10.6507,
+          "road": 1.3313,
+          "paving": 0.0,
+          "other": 0.0,
+          "unsupported": 0.0,
+          "overlap": 0.0,
+          "confirmed": 10.6507
+        },
+        "segments": {
+          "footpath": 32,
+          "road": 4
+        },
+        "blocked": 0,
+        "roadSamples": [
+          10.65,
+          10.98,
+          11.32,
+          11.65
+        ],
+        "uncertainSamples": []
+      },
+      "left": {
+        "metres": {
+          "footpath": 10.6507,
+          "road": 1.3313,
+          "paving": 0.0,
+          "other": 0.0,
+          "unsupported": 0.0,
+          "overlap": 0.0,
+          "confirmed": 10.6507
+        },
+        "segments": {
+          "footpath": 32,
+          "road": 4
+        },
+        "blocked": 0,
+        "roadSamples": [
+          10.65,
+          10.98,
+          11.32,
+          11.65
+        ],
+        "uncertainSamples": []
+      },
+      "right": {
+        "metres": {
+          "footpath": 10.9835,
+          "road": 0.9985,
+          "paving": 0.0,
+          "other": 0.0,
+          "unsupported": 0.0,
+          "overlap": 0.0,
+          "confirmed": 10.9835
+        },
+        "segments": {
+          "footpath": 33,
+          "road": 3
+        },
+        "blocked": 0,
+        "roadSamples": [
+          10.98,
+          11.32,
+          11.65
+        ],
+        "uncertainSamples": []
+      }
+    }
+  },
+  "checkpoints": [],
+  "rideMetres": 1209.067,
+  "visits": [],
+  "requested": [
+    [
+      -1355.81,
+      2572.66,
+      8.5
+    ],
+    [
+      -1341.66,
+      2744.49,
+      8.5
+    ],
+    [
+      -1402.04,
+      2800.24,
+      8.5
+    ],
+    [
+      -1478.02,
+      2851.77,
+      8.5
+    ],
+    [
+      -1635.87,
+      2865.83,
+      14.46
+    ],
+    [
+      -1918.14,
+      2903.68,
+      26.48
+    ],
+    [
+      -2017.79,
+      2909.57,
+      20.38
+    ],
+    [
+      -2212.69,
+      2880.6,
+      17.78
+    ]
+  ],
+  "trace": "a2029fb20f9b7cfd9ab527828f10bb7b373e7a252bbc5af22eff81c87b4aa3a4",
+  "seed": {
+    "pose": [
+      -1370.5866488281251,
+      2524.8575,
+      10.287799465942383,
+      0.43698646691106463,
+      -0.2921153143350474
+    ],
+    "load": 0.4037,
+    "fromFirstFrame": 8.8338,
+    "inliers": 3157,
+    "landmarks": 225,
+    "mode": "catalogue",
+    "places": 9,
+    "scan": 3.6995,
+    "calibration": {
+      "method": "cylinders",
+      "count": 22,
+      "edges": 42,
+      "bridged": 0,
+      "coverageGap": 26.3456,
+      "residualDeg": {
+        "min": 0.0002,
+        "p50": 0.0105,
+        "p90": 0.0184,
+        "p95": 0.0224,
+        "p99": 0.0324,
+        "max": 0.0386
+      },
+      "firstSource": 0,
+      "measuredDegrees": [
+        0.0,
+        -0.07,
+        -9.92,
+        -27.36,
+        -44.91,
+        -66.75,
+        -84.46,
+        -98.59,
+        -120.36,
+        -132.7,
+        -158.99,
+        -176.56,
+        -194.16,
+        -211.72,
+        -229.22,
+        -251.88,
+        -272.99,
+        -281.74,
+        -308.09,
+        -325.64,
+        -339.54,
+        -355.55
+      ],
+      "seconds": 0.1636,
+      "prepared": 0.1882,
+      "lens": 1
+    },
+    "ratio": 0.9789,
+    "residual": 0.3195,
+    "candidates": 1,
+    "optics": 1,
+    "prepared": 8.961
+  },
+  "commandToMove": 11.0944,
+  "recoveries": [],
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "frames": 277,
+    "duration": 11.959,
+    "worstGapMs": 102.0,
+    "bytes": 12980320,
+    "sha256": "689a9745106c739c471f8d3eb83b2ef1770637ffe4039d22a5bc9c7751bad539"
+  }
+}

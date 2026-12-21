@@ -34,6 +34,7 @@ class Rider:
     def __init__(self,scene,eye,yaw):
         self.scene=scene;self.eye=np.array(eye,dtype=float);self.yaw=yaw
         self.pitch=TILT;self.speed=0.;self.rot=0.;self.prev=None;self.time=None
+        self.prefer_wide=False
         self.fail=0;self.tries=0;self.last={};self.delta=0.;self.qtime=None;self.raw=None;self.yaw_step=0.
     def update(self,im,t,keys,periphery=None):
         start=time.perf_counter()
@@ -59,7 +60,7 @@ class Rider:
         turn=self.yaw_step
         p=self.eye+bearing(self.yaw+turn*.5)*self.delta
         h=angle(self.yaw+turn)
-        peripheral=bool(periphery is not None and (abs(movement)>.045 or abs(self.rot)>.46 or self.fail))
+        peripheral=bool(periphery is not None and (self.prefer_wide or abs(movement)>.045 or abs(self.rot)>.46 or self.fail))
         def correct(e,h,q,w):
             if peripheral:
                 frame,field=periphery

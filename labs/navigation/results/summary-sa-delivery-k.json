@@ -1,0 +1,547 @@
+{
+  "name": "delivery-k",
+  "reason": "lost camera",
+  "arrived": false,
+  "duration": 184.4766,
+  "bike": {
+    "reason": "lost camera",
+    "label": "outer-city",
+    "start": 13.995744659004002,
+    "planned": 1209.067,
+    "approach": 8.9849,
+    "seconds": 184.4766,
+    "arrived": false,
+    "observations": 4301,
+    "updates": 2152,
+    "health": 100.1,
+    "seated": true,
+    "travel": 943.4731,
+    "endpoint": 261.8794,
+    "crossTrack": {
+      "min": 0.0,
+      "p50": 0.1048,
+      "p90": 0.3804,
+      "p95": 0.5042,
+      "p99": 0.7032,
+      "max": 0.8385
+    },
+    "speed": {
+      "min": 0.0,
+      "p50": 5.8434,
+      "p90": 7.1823,
+      "p95": 7.3833,
+      "p99": 7.8683,
+      "max": 8.1687
+    },
+    "endSpeed": 0.0002,
+    "furthest": 942.6183,
+    "vision": {
+      "valid": 2119,
+      "samples": 2152,
+      "error": {
+        "min": 0.0004,
+        "p50": 0.0426,
+        "p90": 0.2046,
+        "p95": 0.2856,
+        "p99": 0.362,
+        "max": 1.711
+      },
+      "heading": {
+        "min": 0.0001,
+        "p50": 0.0639,
+        "p90": 0.6262,
+        "p95": 1.4012,
+        "p99": 3.7136,
+        "max": 4.9613
+      },
+      "longestMiss": 5,
+      "gaps": {
+        "min": 0.0121,
+        "p50": 0.0829,
+        "p90": 0.1002,
+        "p95": 0.1151,
+        "p99": 0.1338,
+        "max": 1.8309
+      },
+      "processing": {
+        "min": 0.0179,
+        "p50": 0.0278,
+        "p90": 0.0544,
+        "p95": 0.0612,
+        "p99": 0.0757,
+        "max": 0.106
+      }
+    },
+    "steer": 223,
+    "plannedTurns": {
+      "left": 5,
+      "right": 1,
+      "absoluteDeg": 788,
+      "maxDeg": 49
+    },
+    "paint": {
+      "trip": 943.4731,
+      "dual": 676.7791,
+      "steady": 497.4357,
+      "transition": 118.9272,
+      "approach": 60.4162,
+      "visible": 414.9711,
+      "unknown": 82.4646,
+      "outside": 0.0,
+      "samples": 1799,
+      "crossed": 0,
+      "body": {
+        "min": 1.155,
+        "p50": 1.9938,
+        "p90": 2.0913,
+        "p95": 2.104,
+        "p99": 2.1264,
+        "max": 2.1961
+      },
+      "uncoveredCruise": 0.0,
+      "lateral": {
+        "min": 6.8666,
+        "p50": 7.7131,
+        "p90": 7.8652,
+        "p95": 7.9007,
+        "p99": 7.9448,
+        "max": 7.997
+      },
+      "examples": []
+    }
+  },
+  "initialError": 0.0179,
+  "timeToFix": 8.9849,
+  "mode": "catalogue",
+  "health": 100.1,
+  "setup": {
+    "mode": "walk-ride-walk",
+    "source": "measured lane geometry",
+    "goal": [
+      [
+        -1355.81,
+        2572.66,
+        8.5
+      ],
+      [
+        -1341.66,
+        2744.49,
+        8.5
+      ],
+      [
+        -1402.04,
+        2800.24,
+        8.5
+      ],
+      [
+        -1478.02,
+        2851.77,
+        8.5
+      ],
+      [
+        -1635.87,
+        2865.83,
+        14.46
+      ],
+      [
+        -1918.14,
+        2903.68,
+        26.48
+      ],
+      [
+        -2017.79,
+        2909.57,
+        20.38
+      ],
+      [
+        -2212.69,
+        2880.6,
+        17.78
+      ]
+    ],
+    "vehicleIndex": 0,
+    "origin": [
+      -1370.7763289046181,
+      2524.769240814595,
+      8.75
+    ],
+    "vehicle": [
+      -1360.818087621234,
+      2531.833206890779,
+      8.5
+    ],
+    "drop": [
+      -2205.5040007190196,
+      2879.1383782814555,
+      17.5
+    ],
+    "alternatives": 1,
+    "start": 13.995744659004002,
+    "end": 1222.9957465342811,
+    "road": "outer-city",
+    "drivingMarks": [
+      65.0007061042744,
+      238.99940881067593,
+      340.00244259245494,
+      440.0031918449241,
+      619.9991184318436,
+      929.9976616021438,
+      1029.9990612074362
+    ],
+    "approach": 12.9065,
+    "departure": 7.6769,
+    "estimate": 222.7908,
+    "planning": 0.0648,
+    "window": {
+      "prepare": 5.0116,
+      "span": [
+        876.315,
+        412.96645185489797,
+        19.3645877547213
+      ],
+      "textures": 90298488,
+      "arrays": 184458712,
+      "prefetched": true,
+      "wait": 0.0005
+    }
+  },
+  "conditions": [
+    [
+      -12.23281,
+      300,
+      8,
+      0,
+      9,
+      9,
+      9
+    ],
+    [
+      183.2742,
+      195006,
+      11,
+      15,
+      9,
+      9,
+      9
+    ]
+  ],
+  "entryPressed": 1,
+  "actions": 1560,
+  "approach": {
+    "samples": 206,
+    "images": 96,
+    "located": 96,
+    "error": {
+      "min": 0.0045,
+      "p50": 0.0292,
+      "p90": 0.0529,
+      "p95": 0.0615,
+      "p99": 0.0698,
+      "max": 0.0857
+    },
+    "finish": 0.8759,
+    "onFoot": true,
+    "ground": {
+      "metres": 12.0097,
+      "samples": 206,
+      "spacing": 0.34,
+      "halfWidth": 0.21,
+      "rays": 618,
+      "missing": 0,
+      "gapLength": 0.0,
+      "highSteps": 0,
+      "heightJump": {
+        "min": 0.0,
+        "p50": 0.0,
+        "p90": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.1
+      },
+      "centre": {
+        "metres": {
+          "footpath": 10.6753,
+          "road": 1.0008,
+          "unsupported": 0.3336,
+          "paving": 0.0,
+          "other": 0.0,
+          "overlap": 0.0,
+          "confirmed": 10.6753
+        },
+        "segments": {
+          "footpath": 32,
+          "unsupported": 1,
+          "road": 3
+        },
+        "blocked": 0,
+        "roadSamples": [
+          11.01,
+          11.34,
+          11.68
+        ],
+        "uncertainSamples": [
+          10.68
+        ]
+      },
+      "left": {
+        "metres": {
+          "footpath": 10.3417,
+          "road": 1.3344,
+          "unsupported": 0.3336,
+          "paving": 0.0,
+          "other": 0.0,
+          "overlap": 0.0,
+          "confirmed": 10.3417
+        },
+        "segments": {
+          "footpath": 31,
+          "unsupported": 1,
+          "road": 4
+        },
+        "blocked": 0,
+        "roadSamples": [
+          10.68,
+          11.01,
+          11.34,
+          11.68
+        ],
+        "uncertainSamples": [
+          10.34
+        ]
+      },
+      "right": {
+        "metres": {
+          "footpath": 11.3425,
+          "road": 0.6672,
+          "paving": 0.0,
+          "other": 0.0,
+          "unsupported": 0.0,
+          "overlap": 0.0,
+          "confirmed": 11.3425
+        },
+        "segments": {
+          "footpath": 34,
+          "road": 2
+        },
+        "blocked": 0,
+        "roadSamples": [
+          11.34,
+          11.68
+        ],
+        "uncertainSamples": []
+      }
+    }
+  },
+  "checkpoints": [
+    {
+      "at": 241.8134,
+      "seconds": 59.4891,
+      "error": 0.1174
+    },
+    {
+      "at": 483.6268,
+      "seconds": 104.0928,
+      "error": 0.098
+    },
+    {
+      "at": 725.4402,
+      "seconds": 146.6291,
+      "error": 0.0664
+    }
+  ],
+  "rideMetres": 1209.067,
+  "visits": [
+    {
+      "point": [
+        -1355.81,
+        2572.66,
+        8.5
+      ],
+      "distance": 0.3992,
+      "second": 23.7808
+    },
+    {
+      "point": [
+        -1341.66,
+        2744.49,
+        8.5
+      ],
+      "distance": 0.0352,
+      "second": 56.0281
+    },
+    {
+      "point": [
+        -1402.04,
+        2800.24,
+        8.5
+      ],
+      "distance": 0.0736,
+      "second": 75.7778
+    },
+    {
+      "point": [
+        -1478.02,
+        2851.77,
+        8.5
+      ],
+      "distance": 0.1351,
+      "second": 93.1548
+    },
+    {
+      "point": [
+        -1635.87,
+        2865.83,
+        14.46
+      ],
+      "distance": 0.1198,
+      "second": 127.6429
+    },
+    {
+      "point": [
+        -1918.14,
+        2903.68,
+        26.48
+      ],
+      "distance": 0.2406,
+      "second": 178.4193
+    }
+  ],
+  "requested": [
+    [
+      -1355.81,
+      2572.66,
+      8.5
+    ],
+    [
+      -1341.66,
+      2744.49,
+      8.5
+    ],
+    [
+      -1402.04,
+      2800.24,
+      8.5
+    ],
+    [
+      -1478.02,
+      2851.77,
+      8.5
+    ],
+    [
+      -1635.87,
+      2865.83,
+      14.46
+    ],
+    [
+      -1918.14,
+      2903.68,
+      26.48
+    ],
+    [
+      -2017.79,
+      2909.57,
+      20.38
+    ],
+    [
+      -2212.69,
+      2880.6,
+      17.78
+    ]
+  ],
+  "trace": "c2da71a44f9696b34530527dd27f0c5118f73f126f3db96d020ad8be222fe3a3",
+  "seed": {
+    "pose": [
+      -1370.586148828125,
+      2524.8583000000003,
+      10.288599465942381,
+      0.43795831321414974,
+      -0.29241531433504736
+    ],
+    "load": 0.3883,
+    "fromFirstFrame": 8.9849,
+    "inliers": 3085,
+    "landmarks": 225,
+    "mode": "catalogue",
+    "places": 9,
+    "scan": 3.7023,
+    "calibration": {
+      "method": "cylinders",
+      "count": 22,
+      "edges": 46,
+      "bridged": 0,
+      "coverageGap": 26.2871,
+      "residualDeg": {
+        "min": 0.0006,
+        "p50": 0.014,
+        "p90": 0.0322,
+        "p95": 0.038,
+        "p99": 0.0448,
+        "max": 0.0477
+      },
+      "firstSource": 0,
+      "measuredDegrees": [
+        0.0,
+        0.04,
+        -10.05,
+        -27.49,
+        -50.18,
+        -62.68,
+        -80.41,
+        -98.19,
+        -121.31,
+        -133.65,
+        -159.94,
+        -177.5,
+        -191.47,
+        -212.66,
+        -230.16,
+        -247.68,
+        -270.32,
+        -291.45,
+        -305.37,
+        -326.51,
+        -340.43,
+        -357.92
+      ],
+      "seconds": 0.1896,
+      "prepared": 0.2135,
+      "lens": 1
+    },
+    "ratio": 0.972,
+    "residual": 0.32,
+    "candidates": 1,
+    "optics": 1,
+    "prepared": 9.0978
+  },
+  "commandToMove": 9.1253,
+  "recoveries": [
+    {
+      "inliers": 234,
+      "ratio": 0.9323,
+      "residual": 0.3944,
+      "tried": 1,
+      "periphery": false,
+      "shift": 2.2415,
+      "search": 0.1299,
+      "seconds": 0.8,
+      "check": 197,
+      "along": 12.8463,
+      "lateral": -0.0003,
+      "interval": 0.3162
+    },
+    {
+      "inliers": 366,
+      "ratio": 0.9457,
+      "residual": 0.2509,
+      "tried": 1,
+      "periphery": false,
+      "shift": 4.07,
+      "search": 0.1442,
+      "seconds": 1.2511,
+      "check": 369,
+      "along": 82.1727,
+      "lateral": -0.6857,
+      "interval": 0.3
+    }
+  ]
+}
