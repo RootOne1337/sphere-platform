@@ -79,6 +79,24 @@ def dark(im):
     a=im[im.shape[0]*2//3::8,::8]
     return cv2.mean(a)[1]<36.
 
+def grade_seed(scene,previous,proposal,slope):
+    # Intersect the actual map beneath the two visual estimates. Preserve the
+    # observed seat height. Ignore kerbs, gaps and vertically stacked road decks.
+    points=np.linspace(previous,proposal,5).astype('f')
+    step=np.linalg.norm(proposal[:2]-previous[:2])
+    if step<.03:return proposal
+    _,depth=scene.sample(points,np.tile(np.array([0.,0.,-1.],'f'),(5,1)))
+    if min(depth)<1.17 or max(depth)>2.24:return
+    ground=points[:,2]-depth
+    dz=ground[-1]-ground[0]
+    if abs(dz)>step*.30+.022 or abs(dz-step*slope)>.085+step*.095:return
+    if abs(ground-np.linspace(ground[0],ground[-1],5)).max()>.035:return
+    return proposal+np.array([0.,0.,dz])
+
+def coast(speed,tick,keys,slope):
+    if speed<2.8 or slope>-.06 or 'w'in keys or 's'in keys or 'Space'in keys:return speed
+    return min(18.,speed+tick*min(3.6,max(0.,-18.*slope-.75)))
+
 def estimate(scene,frame,p,h,field):
     b,samples,f=part(scene,frame,p,h,field=field)
     if len(samples)<3400:return

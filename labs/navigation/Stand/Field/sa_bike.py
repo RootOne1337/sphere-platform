@@ -48,6 +48,7 @@ class Rider:
         self.qtime=t
         before=self.speed
         self.speed=predicted(before,tick,keys)
+        if self.strips is not None:self.speed=self.strips.coast(self.speed,tick,keys,self.slope)
         self.delta+=tick*(self.speed+before)*.5
         drive=1 if 'a'in keys else -1 if 'd'in keys else 0
         movement=None
@@ -91,12 +92,19 @@ class Rider:
         best=None
         used=False
         def surface():
-            return self.strips.estimate(self.scene,periphery[0],p,h,periphery[1])
+            origin=p
+            if abs(self.slope)>=.065:
+                origin=self.strips.grade_seed(self.scene,self.eye,p,self.slope)
+                if origin is None:return
+            item=self.strips.estimate(self.scene,periphery[0],origin,h,periphery[1])
+            if item and origin is not p:
+                item[-1]['strip']['rise']=scale(origin[2]-p[2])
+            return item
         # A tiling road surface can repeat several metres away. Never use it to start,
         # reacquire a lost track or jump forward after a delay.
         available=(self.strips is not None and periphery is not None
                    and self.time is not None and 0.<dt<.245 and abs(self.delta)<1.76
-                   and self.fail<3 and abs(turn)<.09 and abs(self.slope)<.075)
+                   and self.fail<3 and abs(turn)<.09 and abs(self.slope)<.24)
         if available and self.strips.dark(periphery[0]):
             used=True
             best=surface()
