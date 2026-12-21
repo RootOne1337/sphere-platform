@@ -1,0 +1,73 @@
+{
+  "map": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "drive": true,
+  "requests": [
+    {
+      "name": "delivery-closer",
+      "mode": "auto",
+      "site": 38,
+      "go": [
+        [
+          -2396.2311105353983,
+          267.6318972635505,
+          22.5
+        ]
+      ]
+    }
+  ],
+  "engine": "f27849c6f98a8a5b0eeeed5f0316ac80a5b65aebb0ab4803bf0b5497642187a7",
+  "rows": [
+    {
+      "name": "delivery-closer",
+      "mode": "walk",
+      "site": 38,
+      "hour": 12,
+      "weather": 1,
+      "arrived": true,
+      "planned": true,
+      "automatic": true,
+      "choice": {
+        "chosen": "walk",
+        "alternatives": {
+          "walk": {
+            "estimated": 7.8622,
+            "metres": 11.0071
+          },
+          "scooter": {
+            "skipped": "Slower direct estimate",
+            "optimistic": 13.6753
+          }
+        },
+        "speed": [
+          1.4,
+          6.1
+        ],
+        "transition": 6.8
+      },
+      "verifiedPavement": false,
+      "reason": "arrived",
+      "visits": 1,
+      "fix": 6.6239,
+      "ready": 6.7342,
+      "first": 6.7613,
+      "error": 0.0154,
+      "report": "b0842cf2233e21936f955483abea3f6796b52da28ddc50b0d71951116bfa2470",
+      "wall": 32.6699
+    }
+  ],
+  "exterior": "e17467ecee181d8d25fcae547ecef8b3fcd15031112df5f36ad03939bc3fd41c",
+  "paced": "d9c26698fd35af0124ec5624acc9a2b38c8e90f457cc7386854801a9febbbbae",
+  "limits": "One warm visual map, independent engine launches. Fixtures create the scene only. Command latency excludes engine launch and index setup. Rejections stay in the denominator.",
+  "setup": 18.9238,
+  "index": {
+    "gpuBytes": 7143389438,
+    "cpuGrowthMiB": 3557,
+    "mapLoad": 13.3827,
+    "metreLoad": 7.2151,
+    "stations": 3678365,
+    "patched": 41898,
+    "ready": 14.822
+  },
+  "complete": true,
+  "seconds": 51.9386
+}
