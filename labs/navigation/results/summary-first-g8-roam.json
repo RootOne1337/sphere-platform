@@ -1,0 +1,167 @@
+{
+  "version": "g8",
+  "tag": "roam",
+  "map": "2f3ffaae5470278f3a55022997abbd6681e79cd30127aabd22caa0acde781aae",
+  "proof": "7d316cf071e9d3d472ff6c755d379cc1b5e3e848911c9d143c3bfaed79aea1c3",
+  "result": "d269d474dfe2f89a4b2f3d5329f2869d8c87185a0fb12e4c59b39fc370dedde1",
+  "spool": "7ee1815a1a67948f63f6ed6abaa10c44974ee8a2b8b4a7db43e107b7c6531834",
+  "secondsToLoad": 6.2319,
+  "secondsWithInputAndIO": 316.9571,
+  "grade": {
+    "n": 80,
+    "right": 78,
+    "refused": 1,
+    "wrong": 1,
+    "in5": 58,
+    "in10": 78,
+    "allSeconds": {
+      "min": 2.4523,
+      "p50": 3.2443,
+      "p90": 5.6408,
+      "p95": 5.9159,
+      "p99": 7.0601,
+      "max": 7.7748
+    },
+    "acceptedSeconds": {
+      "min": 2.4523,
+      "p50": 3.2425,
+      "p90": 5.5402,
+      "p95": 5.738,
+      "p99": 6.8064,
+      "max": 6.8701
+    },
+    "metres": {
+      "min": 0.0001,
+      "p50": 0.0009,
+      "p90": 0.0023,
+      "p95": 0.0031,
+      "p99": 2.0515,
+      "max": 9.3082
+    },
+    "degrees": {
+      "min": 0.0005,
+      "p50": 0.014,
+      "p90": 0.0435,
+      "p95": 0.0502,
+      "p99": 0.1093,
+      "max": 0.1147
+    },
+    "evidence": "d269d474dfe2f89a4b2f3d5329f2869d8c87185a0fb12e4c59b39fc370dedde1",
+    "misses": [
+      "R027",
+      "R028"
+    ],
+    "errors": [
+      {
+        "id": "R028",
+        "label": "night",
+        "accepted": true,
+        "elapsed": 3.0436,
+        "distance": 9.3082,
+        "heading": 0.045,
+        "attempts": 1,
+        "nearest": 14.9813,
+        "kind": "ride",
+        "group": "dense",
+        "render": 0.37
+      }
+    ],
+    "weather": {
+      "day": {
+        "n": 20,
+        "right": 19,
+        "refused": 1,
+        "wrong": 0,
+        "in5": 17,
+        "in10": 19
+      },
+      "fog": {
+        "n": 20,
+        "right": 20,
+        "refused": 0,
+        "wrong": 0,
+        "in5": 15,
+        "in10": 20
+      },
+      "mobile-slot": {
+        "n": 20,
+        "right": 20,
+        "refused": 0,
+        "wrong": 0,
+        "in5": 9,
+        "in10": 20
+      },
+      "night": {
+        "n": 20,
+        "right": 19,
+        "refused": 0,
+        "wrong": 1,
+        "in5": 17,
+        "in10": 19
+      }
+    },
+    "kind": {
+      "ride": {
+        "n": 40,
+        "right": 39,
+        "refused": 0,
+        "wrong": 1,
+        "in5": 32,
+        "in10": 39
+      },
+      "walk": {
+        "n": 40,
+        "right": 39,
+        "refused": 1,
+        "wrong": 0,
+        "in5": 26,
+        "in10": 39
+      }
+    },
+    "density": {
+      "dense": {
+        "n": 40,
+        "right": 38,
+        "refused": 1,
+        "wrong": 1,
+        "in5": 27,
+        "in10": 38
+      },
+      "mixed": {
+        "n": 24,
+        "right": 24,
+        "refused": 0,
+        "wrong": 0,
+        "in5": 19,
+        "in10": 24
+      },
+      "open": {
+        "n": 16,
+        "right": 16,
+        "refused": 0,
+        "wrong": 0,
+        "in5": 12,
+        "in10": 16
+      }
+    },
+    "inputs": "e24d59737be63b09c5380e53becd6f999c019a155c03969b8719c6a3c4e144fa",
+    "capturePlusSearch": {
+      "min": 3.1629,
+      "p50": 4.4658,
+      "p90": 7.224,
+      "p95": 7.8295,
+      "p99": 8.756,
+      "max": 9.0746
+    },
+    "renderingSeconds": {
+      "min": 0.2783,
+      "p50": 0.9553,
+      "p90": 2.2355,
+      "p95": 2.3409,
+      "p99": 3.0705,
+      "max": 3.0923
+    },
+    "rightPlusCaptureIn10": 78
+  },
+  "utc": "2026-12-20T18:13:32.892141+00:00"
+}
