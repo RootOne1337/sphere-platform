@@ -3,6 +3,17 @@ from Field.sa_bike import Rider,TILT
 from Field.sa_vision import *
 from Field.sa_trial import buttons
 
+def restart(line,pos,h,s):
+    """Do not resume into an excursion before steering becomes effective."""
+    forward=bearing(h)
+    samples=[line.project(pos+(d-.16)*forward,near=s,back=2.,ahead=5.)
+             for d in (0.,.9,1.8,2.45)]
+    off=[scale(p[2]) for p in samples]
+    distance=max(p[0]for p in samples)
+    return dict(lateral=off,maxDistance=scale(distance),safe=bool(
+        distance<=2.15 and max(abs(x) for x in off[1:])<1.90 and
+        samples[-1][1]-samples[0][1]>min(1.40,.75*(line.total-s))))
+
 def estimate(scene,frame,eye,last_yaw,hint,travel,*,budget=.92,line=None,s=0.,full=None,rest=False):
     start=time.perf_counter();tests=0;best=None
     midpoint=last_yaw+(.96 if rest else .5)*angle(hint-last_yaw)
@@ -95,6 +106,10 @@ def relock(page,cam,v,line,s,held,origin,changes,trace,archive):
         distance,progress,lateral=line.project(pos-.16*bearing(h),near=s,back=2.,ahead=6.)
         rec.update(state='checked',offset=scale(distance),course=scale(abs(angle(h-line.heading(progress,3.)))))
         if distance>2.15 or abs(angle(h-line.heading(progress,3.)))>1.06:return
+        rec['runout']=restart(line,pos,h,progress)
+        if not rec['runout']['safe']:
+            rec['state']='unsafe restart'
+            return
         was_wide=v.prefer_wide
         v.__init__(v.scene,pos,h)
         v.prefer_wide=was_wide or proof['periphery']

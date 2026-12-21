@@ -69,7 +69,10 @@ def command(page,cam,v,line,name,rows,origin,changes,limit_s):
                     from Field.sa_recover import relock
                     row['inspection']=[]
                     log=relock(page,cam,v,line,s,held,origin,changes,row['inspection'],archive)
-                    if not log:return 'lost camera'
+                    if not log:
+                        if row['inspection']and row['inspection'][-1].get('state')=='unsafe restart':
+                            return 'unsafe restart'
+                        return 'lost camera'
                     row['recovered']=log;recovery.append(s)
                     last=free=time.perf_counter();progress=s;stopped=None
                     print('restored',log,flush=True)
