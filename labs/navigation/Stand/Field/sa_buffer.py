@@ -2,14 +2,15 @@
 from Field.arc import Arc
 from Field import *
 from Field.sa_clearance import shape,passes,Axis
-from Field.sa_checks import lateral,reference,samples
+from Field.sa_checks import reference,samples
+from Field.sa_passage import Passage
 from Field.sa_solids import volumes
 from scipy.ndimage import maximum_filter1d,gaussian_filter1d
 
 def stations(streets,line,meta):
     ref,survey=reference(streets,meta)
     axis=Axis(ref);p=samples(line,.35)
-    lat,s=lateral(axis,p)
+    lat,s=Passage(axis,p,complete=True)(axis,p)
     u=survey['s'];ix=np.clip(np.rint((s-u[0])/(u[1]-u[0])).astype(int),0,len(u)-1)
     known=survey['centerKnown'][ix]
     clearance=np.where(known,lat-np.maximum(0.,survey['axis'][ix]),lat)
