@@ -109,8 +109,13 @@ def walk_camera(nav,camera,observer,guide,marks,hz,limit_s):
         cacheWait=stats(observer.cache_wait),overBudget=int((ev[:,9]>1./hz).sum()))
     return trace,events,summary
 
-def run_trial(name,weather,tag,hz=3,width=288,duration=0,seed=5,camera_factory=Camera,bank=None,detector=cold):
-    guide,marks,spawn=load_course(name)
+def run_trial(name,weather,tag,hz=3,width=288,duration=0,seed=5,camera_factory=Camera,bank=None,detector=cold,planner=None):
+    if planner is None:guide,marks,spawn=load_course(name)
+    else:
+        # Simulation starts from a fixture. The planner is not supplied with that pose or trace.
+        fn=RUNS/(name+'.npz')
+        if digest(fn)!=read(RUNS/(name+'.json'))['trace']['sha256']:raise ValueError('Spawn trace changed')
+        spawn=np.load(fn)['pose'][0,1:5]
     start=Pose(spawn[:3].tolist(),float(spawn[3]))
     tilt=float(np.random.default_rng(seed).uniform(-.165,-.08))
     print(name,weather,tag,'hz',hz,'width',width,flush=True)
@@ -128,10 +133,17 @@ def run_trial(name,weather,tag,hz=3,width=288,duration=0,seed=5,camera_factory=C
         if not fix:
             write(RUNS/(tag+'.json'),dict(**record,result='rejected_start'));return
         tracker=Tracker(fix,scene,width);del scene
-        # The requested route starts at a named point. A remote estimate cannot command this route.
-        if xy(tracker.pose.xyz,guide.p[0])>1.0:
-            write(RUNS/(tag+'.json'),dict(**record,result='outside_route'));return
         try:
+            if planner is not None:
+                pt=time.perf_counter()
+                try:guide,marks,method=planner(nav,tracker.pose.xyz.copy())
+                except ValueError as ex:
+                    write(RUNS/(tag+'.json'),dict(**record,result='no_route',reason=str(ex)))
+                    print('planner refused',str(ex),flush=True);return
+                record['livePlan']=dict(**method,seconds=scale(time.perf_counter()-pt))
+                print('new plan',scale(guide.total),len(marks),record['livePlan']['seconds'],flush=True)
+            if xy(tracker.pose.xyz,guide.p[0])>1.0:
+                write(RUNS/(tag+'.json'),dict(**record,result='outside_route'));return
             trace,updates,summary=walk_camera(nav,camera,tracker,guide,marks,hz,duration)
         finally:tracker.close()
         if name=='quarter-material':
