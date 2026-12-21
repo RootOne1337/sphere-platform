@@ -200,7 +200,16 @@ def panel():
             raise ValueError('Unknown Android input')
         metrics['opening'][tag]=r
     metrics['districts']=districts()
-    metrics['paired']=[paired('mt-pair-1'),paired('fast-dev-c',replay=True),paired('real96-a')]
+    studies=[('mt-pair-1','1 · Исходный поиск','Первая съёмка в 24 местах',False),
+             ('fast-dev-c','1 · Повтор','Те же кадры после изменения порядка поиска',True),
+             ('real96-a','2 · Исходный поиск','Второй набор мест до проверки силуэтов',False),
+             ('adapt-old-a','2 · С калибровкой','Те же кадры с поправкой материалов, калибровкой и проверкой обочины',True),
+             ('adapt-new-a','3 · Новые места','Новый набор мест. Итог сверяется после записи всех решений',False)]
+    metrics['paired']=[]
+    for version,title,subtitle,known in studies:
+        if not (RESULTS/f'summary-sa-paired-{version}.json').exists():continue
+        values=paired(version,replay=version=='fast-dev-c')
+        metrics['paired'].append(dict(values,title=title,subtitle=subtitle,known=known))
     metrics['streets']=streets()
     return runs,metrics
 
@@ -270,7 +279,7 @@ def paired(version,replay=False):
             if not target.exists():
                 with target.open('xb') as f:f.write(raw)
             if target.is_symlink()or target.read_bytes()!=raw:raise ValueError('Different forward image')
-            views.append(dict(image='../results/field/'+target.name,fail=key in packet['acquisitionFailures'],
+            views.append(dict(image='../results/field/'+target.name,fail=key in packet['acquisitionFailures'],packet=blobs[key],
                 **{k:r.get(k)for k in ('id','onTime','accepted','accurate','combined','scan','processing','error','degrees')}))
         if sum(int(q['onTime']and not q['fail']) for q in views)!=group['completed']:raise ValueError('Different paired counts')
         data.append(dict(id=group['site'],count=group['completed'],views=views))

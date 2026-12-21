@@ -62,7 +62,10 @@ def test(preview=False):
                             media.evaluate('(v,t)=>v.currentTime=t',moment)
                             page.wait_for_function('t=>{const v=document.querySelector("#film");return !v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-t)<.1}',arg=moment)
             assert page.locator('#pairedPlace button').count()==24
-            series=read(RESULTS/'summary-sa-paired-real96-a.json')
+            groups=[read(RESULTS/f'summary-sa-paired-{tag}.json')for tag in
+                    ('mt-pair-1','fast-dev-c','real96-a','adapt-old-a','adapt-new-a')
+                    if (RESULTS/f'summary-sa-paired-{tag}.json').exists()]
+            series=groups[-1]
             assert str(series['first']['onTime'])+' / 96' in page.locator('#pairMain').inner_text()
             def photos():
                 page.wait_for_function('()=>document.querySelectorAll("#pairViews img").length===4&&[...document.querySelectorAll("#pairViews img")].every(i=>i.complete&&i.naturalWidth>700)')
@@ -79,9 +82,15 @@ def test(preview=False):
                     page.locator('#pairNext').click();photos()
                     assert ctl.first.get_attribute('aria-pressed')=='true'
             page.locator('#pairSelect button[value="all"]').click()
-            for num,expected in [(1,61),(0,55),(2,series['first']['onTime'])]:
+            assert page.locator('#pairedMethod button').count()==len(groups)
+            for num,trial in enumerate(groups):
+                expected=trial['first']['onTime']
                 page.locator(f'#pairedMethod button[value="{num}"]').click()
                 assert str(expected)+' / 96'in page.locator('#pairMain').inner_text()
+                assert page.locator('#lightStrip i').count()==96
+                assert page.locator('#repeatNote').is_visible()==(num in (1,3))
+                assert page.locator('#lightStrip b').all_inner_texts()==[
+                    str(slot['first']['onTime'])+' / 24'for slot in trial['exposures']]
                 assert page.locator('#pairedPlace button').count()==24
                 photos()
             assert page.locator('#streetGrid button').count()==48

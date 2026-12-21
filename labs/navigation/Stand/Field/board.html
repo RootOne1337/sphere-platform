@@ -11,7 +11,7 @@
 <nav><a href="#clips">Записи</a><a href="#paired">Точность</a><a href="#tracks">Траектории</a><a href="#search">Покрытие</a><a href="#client">Запись игры</a><a href="#log">Журнал</a></nav>
 <a href="overview.html" class="legacy">Архив 0.4 ↗</a></div></header>
 <main id="top" class="wrap">
-<div class="intro"><div><div class="kicker"><i></i>Лаборатория навигации &nbsp; / &nbsp; 0.16.0</div><h1>От первого лица</h1></div>
+<div class="intro"><div><div class="kicker"><i></i>Лаборатория навигации &nbsp; / &nbsp; 0.17.0</div><h1>От первого лица</h1></div>
 <p class="subtitle">21 декабря 2026<br>Офлайн-движок и архив Android</p></div>
 <section id="clips" class="viewer">
   <div class="cinema">
@@ -32,9 +32,11 @@
 <div class="sectionhead"><div><div class="kicker">Поиск по всей карте · 24 места × 4 режима</div><h2 id="pairTitle">Как меняется точность в одном месте</h2></div>
 <a class="legacy" id="pairedProtocol" href="../results/summary-sa-paired-mt-pair-1.json">Протокол ↗</a></div>
 <div class="line openingModes"><div class="seg" id="pairedMethod" aria-label="Группа обзоров">
- <button value="2">24 новых места</button><button value="0">Первая серия</button><button value="1">Повтор первой</button>
+
 </div><span class="fine" id="pairedModeText"></span></div>
 <div class="numbers" id="pairMain"></div>
+<div class="lightStrip" id="lightStrip" aria-label="Результаты по условиям съёмки"></div>
+<p class="fine" id="repeatNote" hidden></p>
 <div class="panel pairBox">
   <div class="line"><strong id="pairHeading">Точка обзора</strong>
     <div class="seg" id="pairSelect" aria-label="Какие точки показывать">
@@ -198,6 +200,14 @@
 </section>
 <section id="log"><div class="sectionhead"><div><div class="kicker">04 &nbsp; / &nbsp; Результаты</div><h2>Журнал испытаний</h2></div><p>Файлы хранятся локально. Полные исходные записи в отчёт не встроены.</p></div>
 <div class="resources">
+<a href="../records/NAV-20261221-032-validation.md"><b>32 &nbsp; Проверка без подсказок</b><span>Те же 96 обзоров и 24 незнакомых места ↗</span></a>
+<a href="../records/NAV-20261221-031-camera.md"><b>31 &nbsp; Силуэты и обочина</b><span>Как различать похожие дома и участки дороги ↗</span></a>
+<a href="../records/NAV-20261221-030-grades.md"><b>30 &nbsp; Скорость на склоне</b><span>Две остановки на длинном маршруте и проверка ускорения ↗</span></a>
+<a href="../records/NAV-20261220-029-crossing.md"><b>29 &nbsp; Через мост</b><span>Десять точек, повторный поиск и пеший финиш ↗</span></a>
+<a href="../records/NAV-20261220-028-dark.md"><b>28 &nbsp; Тёмные участки</b><span>Проверка положения на однородном покрытии ↗</span></a>
+<a href="../records/NAV-20261220-027-turns.md"><b>27 &nbsp; Два поворота</b><span>Повтор после изменения управления рулём ↗</span></a>
+<a href="../records/NAV-20261220-026-bridge.md"><b>26 &nbsp; Проезд по мосту</b><span>Как выбрать правильную высоту дороги ↗</span></a>
+<a href="../records/NAV-20261220-025-new96.md"><b>25 &nbsp; Вторая серия</b><span>Девяносто шесть обзоров в новых местах ↗</span></a>
 <a href="../records/NAV-20261220-001-field.md"><b>01 &nbsp; План и протокол</b><span>Контрольные опыты и ограничения ↗</span></a>
 <a href="../records/NAV-20261220-002-motion.md"><b>02 &nbsp; Движение</b><span>Модель движения, потеря изображения и движение вслепую ↗</span></a>
 <a href="../records/NAV-20261220-003-vision.md"><b>03 &nbsp; Локализация</b><span>Разбор отказов, участков карты и записи у вокзала ↗</span></a>
@@ -222,7 +232,7 @@
 <a href="../records/NAV-20261220-008-weather.md"><b>08 &nbsp; Сравнение света</b><span>Три места, погода, экспозиция и подтверждённые расхождения ↗</span></a>
 <a href="../results/summary-field.json"><b>Сводка и контрольные суммы</b><span>Маршруты и исходные видео · JSON ↗</span></a>
 </div></section>
-<footer><span>SPHERE &nbsp; / &nbsp; NAV &nbsp; · &nbsp; 0.16.0</span><a href="#top">Наверх ↑</a></footer>
+<footer><span>SPHERE &nbsp; / &nbsp; NAV &nbsp; · &nbsp; 0.17.0</span><a href="#top">Наверх ↑</a></footer>
 </main>
 <script>const report=/*SNAPSHOT*/;
 /*APP*/</script></body></html>

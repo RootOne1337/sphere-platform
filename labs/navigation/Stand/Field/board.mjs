@@ -430,14 +430,38 @@ function startDistricts(){
   highlight('districtRun',active.id);$('density').onchange=draw;draw();
 }
 startDistricts();
-function compareWeather(value='2'){
+function compareWeather(value=String(report.metrics.paired.length-1)){
   const data=report.metrics.paired[Number(value)];
   $('pairedProtocol').href='../results/summary-sa-paired-'+data.version+'.json';
   highlight('pairedMethod',value);
-  set($('pairedModeText'),data.replay?'Те же кадры после настройки поиска':value==='2'?'Другие места, впервые показаны алгоритму':'Первая проверка на исходных местах');
+  set($('pairedModeText'),data.subtitle);
   const g=data.first, all=data.sites;
   const groups={all,varies:all.filter(s=>s.count>0&&s.count<4),passed:all.filter(s=>s.count===4),none:all.filter(s=>!s.count)};
   const light={1:'День',4:'Сумерки',8:'Ночь',9:'Туман'};
+  const lightBox=$('lightStrip');lightBox.replaceChildren();
+  for(const slot of data.exposures){
+    const cell=make('div',lightBox),s=slot.first;
+    make('span',cell,light[slot.weather]+' · '+String(slot.hour).padStart(2,'0')+':00');
+    make('b',cell,s.onTime+' / '+slot.total);
+    const line=make('div',cell);
+    for(const site of all){
+      const k=data.exposures.indexOf(slot),shot=site.views[k];
+      make('i',line).style.background=shot.onTime&&!shot.fail?tint.right:shot.accepted&&!shot.accurate?tint.wrong:tint.unknown
+    }
+    const p=s.confirmedSeconds;
+    make('small',cell,p&&p.p50!=null?'Медиана '+num(p.p50,2)+' с':'Нет верных ответов')
+  }
+  const note=$('repeatNote');note.hidden=true;
+  const previous=report.metrics.paired[Number(value)-1];
+  if(data.known&&previous){
+    const baseline=new Map(previous.sites.flatMap(x=>x.views).map(x=>[x.packet,!!x.onTime&&!x.fail]));
+    const allShots=all.flatMap(x=>x.views);
+    if(allShots.every(x=>baseline.has(x.packet))){
+      const gain=allShots.filter(x=>!baseline.get(x.packet)&&x.onTime&&!x.fail).length;
+      const loss=allShots.filter(x=>baseline.get(x.packet)&&(!x.onTime||x.fail)).length;
+      note.hidden=false;set(note,'На тех же кадрах · раньше '+previous.first.onTime+' из 96, теперь '+g.onTime+' из 96. Новых успехов '+gain+', утрачено '+loss+'.')
+    }
+  }
   const index=i=>String(i+1).padStart(2,'0');
   const state=v=>v.fail?'Нет кадра':v.onTime?'Найдено':v.accurate?'Позже 10 с':v.accepted?'Ошибка':'Отказ';
   const colour=v=>tint[v.fail?'unknown':v.onTime?'right':v.accepted&&!v.accurate?'wrong':'unknown'];
@@ -484,8 +508,9 @@ function compareWeather(value='2'){
   segment('pairSelect',display);highlight('pairSelect','all');display('all');
   set($('pairTip'),'Полоски под номером соответствуют четырём режимам слева направо. Нажмите на кадр, чтобы открыть его.');
   const clock=g.confirmedSeconds, pace=clock&&clock.p50!=null?'Среди верных ответов медиана '+num(clock.p50,2)+' с, 95-й процентиль '+num(clock.p95,2)+' с. ':'';
-  set($('pairLimits'),pace+'Один старт и направление во всех четырёх обзорах. Проверка на офлайн-движке, погода и время менялись вместе. Для успеха нужны ошибка до 2 м и 5° и ответ за 10 с с начала съёмки. '+(data.replay?'Условия уже известны разработчикам. Этот прогон измеряет изменения на той же выборке. ':'Загрузка карты и прогрев заняли ещё '+num(data.startup,1)+' с перед серией. ')+'Зелёный означает успех, жёлтый — отказ или опоздание, красный — ложный адрес.');
+  set($('pairLimits'),pace+'Один старт и направление во всех четырёх обзорах. Проверка на офлайн-движке, погода и время менялись вместе. Для успеха нужны ошибка до 2 м и 5° и ответ за 10 с с начала съёмки. '+(data.known?'Эти записи использовались при настройке. ':'')+(data.startup!=null?'Загрузка карты и прогрев заняли ещё '+num(data.startup,1)+' с перед серией. ':'')+'Зелёный означает успех, жёлтый — отказ или опоздание, красный — ложный адрес.');
 }
+report.metrics.paired.forEach((s,i)=>{make('button',$('pairedMethod'),s.title).value=String(i)});
 segment('pairedMethod',compareWeather);compareWeather();
 function openingReport(){
   const data=report.metrics.opening;
