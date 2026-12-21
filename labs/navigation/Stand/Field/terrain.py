@@ -28,6 +28,9 @@ class Ridge(Atlas):
     additional=staticmethod(alternate)
 class Terrain(Ridge):
     profile=ExteriorMap
+    # An additional map raises the number of near-ties before translations are optimized.
+    per_channel=260
+    beam=(1056,768,384)
 
 def experiment(sets,version,cls=Terrain,selected=False):
     for tag in sets:

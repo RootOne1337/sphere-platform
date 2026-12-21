@@ -55,7 +55,7 @@ def broaden(bank,sweep,record,extra,n=140):
     pts=pools(record,roof,n)
     before=time.perf_counter()
     result,delay,samples=bank.map.locate(pts,sweep,return_samples=True)
-    candidates=cull(result,130)
+    candidates=cull(result,getattr(bank,'per_channel',130))
     stages,times=bank.warp.solve(candidates,sweep,extra=True,samples=samples,
                                 beam=getattr(bank,'beam',(112,40,40)))
     rows=stages[-1]
