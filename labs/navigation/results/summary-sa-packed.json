@@ -1,0 +1,48 @@
+{
+  "count": 703678,
+  "shared": 1181728440,
+  "expanded": 8646795264,
+  "load": 0.982,
+  "compared": [
+    {
+      "sky": 127,
+      "gradient": false,
+      "maximum": 0.0,
+      "factors": 0.0,
+      "changedHeading": 0,
+      "expanded": 0.1545,
+      "packed": 0.7008,
+      "setup": 0.6342
+    },
+    {
+      "sky": 72,
+      "gradient": false,
+      "maximum": 0.0,
+      "factors": 0.0,
+      "changedHeading": 0,
+      "expanded": 0.1553,
+      "packed": 0.699,
+      "setup": 0.2371
+    },
+    {
+      "sky": 218,
+      "gradient": true,
+      "maximum": 0.0,
+      "factors": 0.0,
+      "changedHeading": 0,
+      "expanded": 0.1541,
+      "packed": 0.8548,
+      "setup": 0.2727
+    },
+    {
+      "sky": 218,
+      "gradient": false,
+      "maximum": 0.0,
+      "factors": 0.0,
+      "changedHeading": 0,
+      "expanded": 0.1537,
+      "packed": 0.6962,
+      "setup": 0.235
+    }
+  ]
+}

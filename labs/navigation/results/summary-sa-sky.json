@@ -1,0 +1,97 @@
+{
+  "stations": 703678,
+  "compressed": 1572257442,
+  "original": 6485096448,
+  "comparisons": [
+    {
+      "sky": 218,
+      "query": 0,
+      "original": 0.1585,
+      "compressed": 0.3059,
+      "score": 0.0,
+      "norm": 0.0,
+      "different": 0,
+      "init": 0.8984
+    },
+    {
+      "sky": 218,
+      "query": 1,
+      "original": 0.1589,
+      "compressed": 0.3048,
+      "score": 0.0,
+      "norm": 0.0,
+      "different": 0,
+      "init": 0.8984
+    },
+    {
+      "sky": 218,
+      "query": 2,
+      "original": 0.16,
+      "compressed": 0.3051,
+      "score": 0.0,
+      "norm": 0.0,
+      "different": 0,
+      "init": 0.8984
+    },
+    {
+      "sky": 127,
+      "query": 0,
+      "original": 0.1523,
+      "compressed": 0.3049,
+      "score": 0.0,
+      "norm": 0.0,
+      "different": 0,
+      "init": 0.8985
+    },
+    {
+      "sky": 127,
+      "query": 1,
+      "original": 0.1572,
+      "compressed": 0.3039,
+      "score": 0.0,
+      "norm": 0.0,
+      "different": 0,
+      "init": 0.8985
+    },
+    {
+      "sky": 127,
+      "query": 2,
+      "original": 0.1592,
+      "compressed": 0.3046,
+      "score": 0.0,
+      "norm": 0.0,
+      "different": 0,
+      "init": 0.8985
+    },
+    {
+      "sky": 72,
+      "query": 0,
+      "original": 0.1556,
+      "compressed": 0.3057,
+      "score": 0.0,
+      "norm": 0.0,
+      "different": 0,
+      "init": 0.8974
+    },
+    {
+      "sky": 72,
+      "query": 1,
+      "original": 0.1599,
+      "compressed": 0.3047,
+      "score": 0.0,
+      "norm": 0.0,
+      "different": 0,
+      "init": 0.8974
+    },
+    {
+      "sky": 72,
+      "query": 2,
+      "original": 0.1599,
+      "compressed": 0.3054,
+      "score": 0.0,
+      "norm": 0.0,
+      "different": 0,
+      "init": 0.8974
+    }
+  ]
+}
