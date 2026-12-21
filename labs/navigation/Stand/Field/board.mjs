@@ -213,7 +213,7 @@ function chooseRoute(name,at=0){
     const coverage=route.floor?' Покрытие сверено по центральной линии фактического пути.':'';
     const mode=({route:'Готовая линия и локальный индекс.',world:'Старт без подсказки района.',catalogue:'Поиск среди семи заданных мест.'})[route.mode];
     set($('limitations'),mode+' Позиция сверяется с журналом движка после испытания.'+why+coverage)
-    if(route.transfer)set($('limitations'),(route.mode==='world'?'Поиск по всей карте.':'Поиск среди '+route.places+' зон.')+' Заданы координаты скутера, промежуточные точки и цель. Выбор высадки по тротуару. Доступны два обследованных направления. Пешком сверяется положение тела, на скутере — камеры. Во время посадки и высадки есть пропуск измерений.');
+    if(route.transfer)set($('limitations'),(route.mode==='world'?'Поиск по всей карте.':'Поиск среди '+route.places+' зон.')+' Заданы координаты скутера, промежуточные точки и цель. Выбор высадки по тротуару. '+(route.network?'Путь рассчитан по графу дорог с направлениями движения. ':'Доступны два обследованных направления. ')+'На пешем участке сверяется положение тела, в поездке отслеживается камера. Во время посадки и высадки есть пропуск измерений.');
   }
   $('slider').max=route.path.length-1;$('slider').value=Math.max(0,route.path.findIndex(p=>p[0]>=at*10));baseMap()
 }
@@ -390,3 +390,56 @@ function startDistricts(){
   highlight('districtRun',active.id);$('density').onchange=draw;draw();
 }
 startDistricts();
+function compareWeather(){
+  const data=report.metrics.paired;
+  const g=data.first, all=data.sites;
+  const groups={all,varies:all.filter(s=>s.count>0&&s.count<4),passed:all.filter(s=>s.count===4),none:all.filter(s=>!s.count)};
+  const light={1:'День',4:'Сумерки',8:'Ночь',9:'Туман'};
+  const index=i=>String(i+1).padStart(2,'0');
+  const state=v=>v.fail?'Нет кадра':v.onTime?'Найдено':v.accurate?'Позже 10 с':v.accepted?'Ошибка':'Отказ';
+  const colour=v=>tint[v.fail?'unknown':v.onTime?'right':v.accepted&&!v.accurate?'wrong':'unknown'];
+  let shown=all, active=groups.varies[0]||all[0];
+  facts($('pairMain'),[['Верно за 10 с',g.onTime+' / 96'],['Ложных адресов',g.wrong],['Все четыре режима',data.always+' / 24'],['Ни одного успеха',data.never+' / 24']]);
+  function pick(id){
+    active=all.find(p=>p.id===Number(id));
+    highlight('pairedPlace',String(active.id));
+    set($('pairHeading'),'Место '+index(active.id)+' · '+active.count+' из 4');
+    const box=$('pairViews');
+    box.replaceChildren();
+    for(const [j,v]of active.views.entries()){
+      const c=data.exposures[j],label=light[c.weather]+' · '+String(c.hour).padStart(2,'0')+':00';
+      const card=make('article',box);
+      make('h3',card,label);
+      const a=make('a',card);a.href=v.image;a.target='_blank';a.rel='noopener';
+      const image=make('img',a);image.src=v.image;image.alt='Первый кадр обзора '+index(active.id)+' · '+label;
+      const title=make('strong',card,state(v)+' · '+num(v.combined,2)+' с');
+      title.style.color=colour(v);
+      make('p',card,v.accepted?'Ошибка '+num(v.error,2)+' м · '+num(v.degrees,2)+'°':'Координаты не выданы');
+      make('p',card,'Обзор '+num(v.scan,2)+' с · поиск '+num(v.processing,2)+' с');
+      const p=make('p',card,'По серии '+c.first.onTime+' из '+c.total);p.className='pTotal';
+      const bar=make('span',p);bar.className='pBar';make('span',bar).style.width=(100*c.first.onTime/c.total)+'%';
+    }
+    $('pairNext').hidden=shown.length<2;
+  }
+  function display(mode){
+    shown=groups[mode];
+    $('pairedPlace').replaceChildren();
+    for(const s of shown){
+      const b=make('button',$('pairedPlace'),index(s.id));b.value=String(s.id);
+      b.setAttribute('aria-label','Место '+index(s.id)+', успешно '+s.count+' из 4');
+      const dots=make('span',b);
+      for(const row of s.views)make('i',dots).style.background=colour(row);
+    }
+    segment('pairedPlace',pick);
+    pick(shown.includes(active)?active.id:shown[0].id);
+  }
+  for(const b of $('pairSelect').querySelectorAll('button')){
+    const count=groups[b.value].length;
+    b.disabled=!count;b.textContent+=' · '+count;
+  }
+  $('pairNext').onclick=e=>{e.preventDefault();pick(shown[(shown.indexOf(active)+1)%shown.length].id)};
+  segment('pairSelect',display);highlight('pairSelect','all');display('all');
+  set($('pairTip'),'Полоски под номером соответствуют четырём режимам слева направо. Нажмите на кадр, чтобы открыть его.');
+  set($('pairLimits'),'Один старт и направление во всех четырёх обзорах. Проверка на офлайн-движке, погода и время менялись вместе. Для успеха нужны ошибка до 2 м и 5° и ответ за 10 с с начала съёмки. Загрузка карты и прогрев заняли ещё '+num(data.startup,1)+' с перед серией. Зелёный означает успех, жёлтый — отказ или опоздание, красный — ложный адрес.');
+}
+compareWeather();

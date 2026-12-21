@@ -103,7 +103,7 @@ def delivery_view(name,title):
                        error[j]*1000,ok,j+1,mode[ix]]).astype(int)
     a=r['setup'];seed=r['seed'];bike=r['bike']
     met=r['approach']['ground']['metres']+bike['travel']+r['departure']['ground']['metres']
-    view=dict(name=name,title=title,kind='engine',transfer=True,metres=scale(met),duration=r['duration'],
+    view=dict(name=name,title=title,kind='engine',transfer=True,network=record['label']=='network',metres=scale(met),duration=r['duration'],
               first=r['timeToFix'],plan=a['planning'],status='arrived'if r['arrived']else 'stopped',
               preset={1:'day',4:'twilight',8:'night',9:'fog'}.get(r['conditions'][0][4],'mobile-slot'),preload=seed['load'],
               sceneLoad=a['window'].get('prepare'),expected=len(r['requested']),matched=int(passed.sum()),images=len(rows),
@@ -139,6 +139,7 @@ def panel():
         meta=item['meta']
         if digest(HOME/'reports'/(meta['tag']+'.png'))!=meta['sha256']:raise ValueError(meta['tag'])
     metrics['districts']=districts()
+    metrics['paired']=paired('mt-pair-1')
     return runs,metrics
 
 def districts():
@@ -178,3 +179,36 @@ def districts():
                 drift=explained['driftZ'],first=explained['firstCapture']))
         runs.append(dict(id=tag,rows=rows,verdict=verdict,title=title,explanation=explanation))
     return runs
+
+def paired(version):
+    packet=result('paired-'+version)
+    registry=RESULTS/f'summary-registered-{version}.json'
+    if packet['registration']!=digest(registry):raise ValueError('Different crossover registration')
+    blobs={}
+    for group in read(registry)['blocks']:
+        path=RESULTS/group['source']
+        if path.name!=group['source']or digest(path)!=group['digest']:raise ValueError('Crossover source mismatch')
+        blobs.update({q['id']:q['sha256']for q in read(path)['packets']})
+    shots={q['id']:q for q in result('global-'+version)['trials']}
+    if set(shots)!=set(blobs)or len(shots)!=96:raise ValueError('Missing crossover images')
+    data=[]
+    for group in packet['siteResults']:
+        views=[]
+        for key in group['ids']:
+            r=shots[key]
+            source=NATIVE/f'{key}-ring.npz'
+            if r['packet']!=blobs[key]or digest(source)!=blobs[key]:raise ValueError('Changed first view')
+            with np.load(source,allow_pickle=False)as f:
+                raw=f['v0'].tobytes()
+            ext='.jpg'if raw.startswith(b'\xff\xd8')else '.png'if raw.startswith(b'\x89PNG')else None
+            if not ext:raise ValueError('Unrecognised sensor format')
+            target=RUNS/(key+'-forward'+ext)
+            if not target.exists():
+                with target.open('xb') as f:f.write(raw)
+            if target.is_symlink()or target.read_bytes()!=raw:raise ValueError('Different forward image')
+            views.append(dict(image='../results/field/'+target.name,fail=key in packet['acquisitionFailures'],
+                **{k:r.get(k)for k in ('id','onTime','accepted','accurate','combined','scan','processing','error','degrees')}))
+        if sum(int(q['onTime']and not q['fail']) for q in views)!=group['completed']:raise ValueError('Different paired counts')
+        data.append(dict(id=group['site'],count=group['completed'],views=views))
+    return dict(sites=data,exposures=packet['exposures'],first=packet['first'],always=packet['always'],never=packet['never'],
+                startup=packet['startup'],version=version)

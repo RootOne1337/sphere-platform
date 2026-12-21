@@ -39,6 +39,24 @@ def test(preview=False):
                         for moment in (232.,4.,124.,196.):
                             media.evaluate('(v,t)=>v.currentTime=t',moment)
                             page.wait_for_function('t=>{const v=document.querySelector("#film");return !v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-t)<.1}',arg=moment)
+            assert page.locator('#pairedPlace button').count()==24
+            series=read(RESULTS/'summary-sa-paired-mt-pair-1.json')
+            assert str(series['first']['onTime'])+' / 96' in page.locator('#pairMain').inner_text()
+            def photos():
+                page.wait_for_function('()=>document.querySelectorAll("#pairViews img").length===4&&[...document.querySelectorAll("#pairViews img")].every(i=>i.complete&&i.naturalWidth>700)')
+            photos()
+            assert 'undefined' not in page.locator('#paired').inner_text()
+            if preview:page.locator('#paired').screenshot(path=str(CACHE/'board-paired.jpg'),quality=92)
+            for btn in page.locator('#pairSelect button').all():
+                if not btn.is_enabled():continue
+                btn.click()
+                ctl=page.locator('#pairedPlace button')
+                assert ctl.count()==int(btn.inner_text().split(' · ')[-1])
+                ctl.last.click();photos()
+                if ctl.count()>1:
+                    page.locator('#pairNext').click();photos()
+                    assert ctl.first.get_attribute('aria-pressed')=='true'
+            page.locator('#pairSelect button[value="all"]').click()
             assert page.locator('#districtCells button').count()==24
             assert page.locator('#districtCells button[value^="hold-"]').count()==24
             assert 'новых обзорах' in page.locator('#districtLimits').inner_text()
