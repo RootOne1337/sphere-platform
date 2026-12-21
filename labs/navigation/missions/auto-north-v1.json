@@ -1,0 +1,11 @@
+[
+  {
+    "name": "delivery-northday",
+    "mode": "auto",
+    "site": 14,
+    "registered": true,
+    "video": false,
+    "hour": 12,
+    "weather": 1
+  }
+]
