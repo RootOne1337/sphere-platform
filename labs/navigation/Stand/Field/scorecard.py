@@ -3,7 +3,7 @@ from Field.validation import labels,grade_all,packets
 from Field import *
 from collections import Counter
 
-SETS=dict(departures=16,survey=72,classic=36,**{'blind-v2':24,'holdout-v3':6},retained=5,unseen=72)
+SETS=dict(departures=16,survey=72,classic=36,**{'blind-v2':24,'holdout-v3':6},retained=5,unseen=72,far=160)
 def success(v):
     return v['accepted']and v['distance']<=.5 and v['heading']<=3.
 def metrics(rows):
@@ -35,16 +35,17 @@ def report(version='g5',tags=None):
         if read(fn.with_name(fn.stem+'-scores.json'))!=rows:raise ValueError('Scorer discrepancy')
         c=out['cases'][tag]=dict(**metrics(rows),evidence=digest(fn),misses=[q['id']for q in rows if not success(q)],
             errors=[q for q in rows if q['accepted']and not success(q)])
-        if tag in ('unseen','survey','departures'):c.update(weather=groups(rows,'label'))
-        if tag=='unseen':
+        if tag in ('unseen','survey','departures','far'):c.update(weather=groups(rows,'label'))
+        if tag in ('unseen','far'):
             roster=RUNS/tag
-            if digest(roster/'plan.json')!=read(RESULTS/'summary-unseen-plan.json')['plan']:raise ValueError('Plan changed')
+            if digest(roster/'plan.json')!=read(RESULTS/f'summary-{tag}-plan.json')['plan']:raise ValueError('Plan changed')
             if list(lab)!=[name for name,_ in packets(roster)]:raise ValueError('Invalid capture roster')
             for q in rows:
                 name=q['id'];m=read(roster/(name+'.json'))
                 if m['source']!=lab[name]or m['digest']!=digest(roster/(name+'.npz')):raise ValueError(name)
                 q.update(kind=lab[name]['kind'],group=lab[name]['group'],render=m['seconds'])
             c.update(kind=groups(rows,'kind'),density=groups(rows,'group'),inputs=digest(roster/'inputs.json'),
+                     capturePlusSearch=stats([q['elapsed']+q['render']for q in rows]),
                      renderingSeconds=stats([q['render']for q in rows]),rightPlusCaptureIn10=sum(success(q)and q['elapsed']+q['render']<=10. for q in rows))
         print(tag,c['right'],c['refused'],c['wrong'],c['in5'],c['allSeconds']['p50'],flush=True)
     save('blind-'+version,out)
