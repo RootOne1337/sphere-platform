@@ -24,7 +24,7 @@ READ_STATE = (
     "echo SPHERE_SERVICES; "
     f"services=$(dumpsys activity services {PACKAGE} | "
     "grep -E 'ServiceRecord|isForeground=|ACTIVITY MANAGER SERVICES'); "
-    "printf '%s\\n' \"$services\"; "
+    'echo "$services"; '
     # Avoid an additional dumpsys on devices without a screen session. Filter the
     # display name and its owner on the device. Never export other display details.
     f'case "$services" in *{PROJECTION}*) '
