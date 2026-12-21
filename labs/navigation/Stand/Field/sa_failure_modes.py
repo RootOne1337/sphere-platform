@@ -10,20 +10,25 @@ from Field.sa_landmarks import verify,evidence
 from Field.sa_twins import challenge
 from Field.sa_relief import inspect as structure_check,verify as relief
 
-def hypothesis(scene,sw,row,*,calibrated=False):
+def hypothesis(scene,sw,row,*,calibrated=False,single=False):
     q=prove(scene,sw,row)
     separated(scene,sw,q)
     longitudinal(scene,sw,q)
     repeat_check(scene,sw,q)
-    if q.get('hold')and clear_body(q):confirm(scene,sw,q)
-    if not q['accept']:verify(scene,sw,q)
-    if not q['accept']:relief(scene,sw,q)
-    if calibrated and not q['accept']:
-        from Field.sa_contour import verify as contour
-        from Field.sa_verge import verify as verge
-        contour(scene,sw,q)
-        if not q['accept']:verge(scene,sw,q)
-    if q['accept']:challenge(scene,sw,q)
+    if single:
+        from types import SimpleNamespace
+        from Field.sa_compact import Compact
+        Compact.evidence(SimpleNamespace(scene=scene,metre=SimpleNamespace(sky=True)),sw,q)
+    else:
+        if q.get('hold')and clear_body(q):confirm(scene,sw,q)
+        if not q['accept']:verify(scene,sw,q)
+        if not q['accept']:relief(scene,sw,q)
+        if calibrated and not q['accept']:
+            from Field.sa_contour import verify as contour
+            from Field.sa_verge import verify as verge
+            contour(scene,sw,q)
+            if not q['accept']:verge(scene,sw,q)
+        if q['accept']:challenge(scene,sw,q)
     if q['accept']:
         check=q['test']['checks'][-1]
         if not check or check['ratio']<.86 or check['residual']>.40:q.update(accept=False,driveQuality=False)
@@ -42,9 +47,10 @@ def classify(name,tag):
         angle=scale(math.degrees(h)),pose=[scale(v)for v in x])
     return np.array([*x,h,0.,0.]),outcome
 
-def run(tag='real96-a',*,calibrated=False):
+def run(tag='real96-a',*,calibrated=False,single=False):
     from Field.sa_benchmark import grade
     from collections import Counter
+    if single:calibrated=True
     path=RESULTS/f'summary-sa-global-{tag}.json'
     saved=read(path)
     cases=[]
@@ -57,11 +63,14 @@ def run(tag='real96-a',*,calibrated=False):
             name=record['id']
             grade(name,tag)
             point,row=classify(name,tag)
-            try:sw,cal=raw_sweep(*packet(name),1)
+            images,times=packet(name)
+            try:sw,cal=raw_sweep(images,times,1)
             except ValueError as ex:
-                row.update(stage='camera',reason=str(ex))
+                maxima=[int(im.max())for im in images]
+                row.update(stage='black frames' if not max(maxima) else 'camera',reason=str(ex),
+                    frames=len(images),peak=max(maxima))
             else:
-                q=hypothesis(scene,sw,point,calibrated=calibrated)
+                q=hypothesis(scene,sw,point,calibrated=calibrated,single=single)
                 pose=q['test']
                 solved=bool(q['accept']and xy(pose['eye'],point)<.5 and abs(angle(pose['heading']-point[3]))<.045)
                 row.update(oracleSolved=solved,decision=q,angles=cal['coverageGap'])
@@ -82,7 +91,7 @@ def run(tag='real96-a',*,calibrated=False):
             print(name,row['stage'],row.get('nearest'),row.get('best'),flush=True)
     stats=dict(Counter(r['stage']for r in cases))
     print(stats)
-    return dict(observed=digest(path),stage=stats,cases=cases,method=digest(Path(__file__)),calibrated=calibrated,
+    return dict(observed=digest(path),stage=stats,cases=cases,method=digest(Path(__file__)),calibrated=calibrated,single=single,
         limits='Observer hints used only after grade. This is diagnostic work on known failures and cannot count toward successful starts.')
 if __name__=='__main__':
     import psutil
@@ -91,4 +100,4 @@ if __name__=='__main__':
     tag=sys.argv[1]if len(sys.argv)>1 else 'real96-a'
     if not re.fullmatch('[a-z0-9-]+',tag):raise ValueError('Run ID')
     if (RESULTS/f'summary-sa-post-{tag}.json').exists():raise FileExistsError(tag)
-    save('sa-post-'+tag,run(tag,calibrated='--calibrated'in sys.argv[2:]))
+    save('sa-post-'+tag,run(tag,calibrated='--calibrated'in sys.argv[2:],single='--single'in sys.argv[2:]))
