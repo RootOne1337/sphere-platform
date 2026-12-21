@@ -34,6 +34,7 @@ class Rider:
     def __init__(self,scene,eye,yaw):
         self.scene=scene;self.eye=np.array(eye,dtype=float);self.yaw=yaw
         self.pitch=TILT;self.speed=0.;self.rot=0.;self.prev=None;self.time=None
+        self.ground_frame=None
         self.prefer_wide=False
         self.slope=0.
         self.strips=getattr(self,'strips',None)
@@ -60,6 +61,18 @@ class Rider:
         if movement is None and self.prev is not None:movement=angular_motion(self.prev,g)
         self.prev=g
         if movement is None or abs(movement)>.54:movement=(self.rot+.22*drive)*tick
+        metric=None
+        step=tick*(self.speed+before)*.5
+        if (periphery is not None and hasattr(self.strips,'advance') and self.time is not None
+                and self.fail<2 and .0<dt<.245):
+            self.ground_frame,metric=self.strips.advance(self.ground_frame,periphery[0],periphery[1],movement,self.slope,step,tick)
+            if metric:
+                # The last camera interval can contain more or fewer physical
+                # steps than the wall clock suggests. A proposal must still
+                # pass the usual independent map checks before it can steer.
+                self.delta+=metric['metres']-step
+                movement=metric['radians']
+        else:self.ground_frame=None
         self.yaw_step+=movement
         turn=self.yaw_step
         p=self.eye+bearing(self.yaw+turn*.5)*self.delta
@@ -147,7 +160,9 @@ class Rider:
             x,az,b,r=best
             if dt>.026:
                 err=angle(az-self.yaw)
-                dv=float((x-p)@bearing(self.yaw+.5*err))/dt
+                net=float((x-p)@bearing(self.yaw+.5*err))
+                if metric:net+=metric['metres']-step
+                dv=net/dt
                 self.speed=limit(self.speed+.33*limit(dv,-4.,4.),-2.,18.)
                 self.rot=limit(.50*self.rot+.5*err/dt,-2.1,2.1)
             self.recent=[(when,u)for when,u in self.recent if t-when<=.85]
@@ -166,6 +181,7 @@ class Rider:
             pitch=scale(self.pitch),speed=scale(self.speed),turn=scale(self.rot),fail=self.fail,wide=wide,incline=incline,slope=scale(self.slope),periphery=peripheral,flow=scale(movement),
             inliers=r['inliers']if r else 0,ratio=r['ratio']if r else 0,processing=scale(time.perf_counter()-start))
         if measured is not None:self.last['terrainStep']=scale(measured[2]-p[2])
+        if metric:self.last['pavementFlow']=metric
         if r and 'strip' in r:self.last.update(strip=r['strip'])
         return bool(best)
 
