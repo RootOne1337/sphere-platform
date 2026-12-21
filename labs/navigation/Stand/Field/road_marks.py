@@ -47,12 +47,9 @@ class PaintMap:
         center,h0=find(0,1.05);mid,h1=find(1,1.05);edge,h2=find(2,1.12)
         vis=(h1>=3.3)&(h2>=3.3)&(abs(edge-mid-5.1)<.47)&(abs(2*mid-edge)<.62)
         full=vis&(h0>=3.)&(abs(mid-center-5.1)<.47)
-        pos=np.asarray([ref.at(m)for m in s])
-        h=np.asarray([ref.heading(m,1.2)for m in s])
-        side=np.c_[np.sin(h),-np.cos(h),np.zeros_like(s)]
-        def support(offset):
-            return np.array([level(mesh,p)is not None for p in pos+side*offset])
-        ground=support(7.)&support(8.35)
+        from Field.sa_road_bulk import axes,supported
+        pos,side=axes(ref,s,1.2)
+        ground=supported(mesh,pos+side*7.)&supported(mesh,pos+side*8.35)
         survey=dict(s=s,axis=center,middle=mid,edge=edge,visible=vis,full=full,ground=ground,
                     middleKnown=h1>=3.3,outerKnown=h2>=3.3,centerKnown=h0>=3.,strength=h2)
         return ref,survey,characterize(ref,survey)

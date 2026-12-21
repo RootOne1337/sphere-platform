@@ -81,19 +81,9 @@ def offset_fillet(ref,width=2.48,left_r=4.5,right_r=4.9):
 def adapt(nav,path):
     # Require support across a wider corridor than just the centre. Route preflight uses no feedback.
     x=np.linspace(0,path.total,1+math.ceil(path.total/.48))
-    positions=np.array([path.at(s)for s in x])
-    course=np.array([path.heading(s,1.3)for s in x])
-    normal=np.column_stack([np.sin(course),-np.cos(course),np.zeros_like(x)])
-    def supported(p,n,offset):
-        return level(nav,p+n*offset) is not None
-    a=np.zeros(len(x));b=np.zeros(len(x))
-    for j,(p,n)in enumerate(zip(positions,normal)):
-        for sign,arr in ((1,b),(-1,a)):
-            if supported(p,n,sign*.84):arr[j]=sign*.84;continue
-            for r in (.64,.42,.20,0.,-.25,-.5,-.75,-1.,-1.25,-1.5,-1.75):
-                if supported(p,n,sign*r):
-                    arr[j]=sign*r;break
-            else:arr[j]=-2*sign
+    from Field.sa_road_bulk import axes,borders
+    positions,normal=axes(path,x,1.3)
+    a,b=borders(nav,positions,normal)
     lo=maximum_filter1d(a+.73,7)
     hi=minimum_filter1d(b-.73,7)
     # A missing side pushes the corridor inward. Never widen the driving surface.
