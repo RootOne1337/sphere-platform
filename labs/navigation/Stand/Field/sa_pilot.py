@@ -51,7 +51,7 @@ class Camera:
             self.page.wait_for_timeout(9)
         raise TimeoutError('No fresh frame')
 
-def control(page,cam,v,path,duration,origin,changes,rows,index):
+def control(page,cam,v,path,duration,origin,changes,rows,index,service=None):
     held=set()
     last=origin
     drive=0
@@ -72,6 +72,7 @@ def control(page,cam,v,path,duration,origin,changes,rows,index):
             lag=time.perf_counter()-t
             if ok:
                 s,xte=line.project(v.pos)
+                if service:service.update(v,s,xte,im)
                 bend=abs(angle(longitude(line.at(s+1.35),line.at(s+2.25))-longitude(line.at(s-.40),line.at(s+.60))))
                 aim=2.9-limit(bend/.44,0,1)*1.48
                 angle_to=longitude(v.pos,line.at(s+aim))
@@ -95,18 +96,25 @@ def control(page,cam,v,path,duration,origin,changes,rows,index):
             row=dict(t=scale(t-origin),pose=[*map(scale,v.pos),scale(v.yaw),scale(v.pitch)],drive=drive,lag=scale(lag),**v.last)
             if ok:row.update(s=scale(s),lateral=scale(xte),error=scale(e))
             rows.append(row)
-            if len(rows)%20==1 or (not ok and v.fails==1):
+            if len(rows)%(200 if service else 20)==1 or (not ok and v.fails==1):
                 print('follow',row['t'],row['pose'][:2],round(math.degrees(v.yaw),1),row.get('s'),row.get('lateral'),drive,row['points'],row['lag'],flush=True)
             if v.fails>4 or time.perf_counter()-last>1.3:
                 buttons(page,[],held,origin,changes);drive=0
                 page.wait_for_timeout(330)
                 _,im=cam.get()
                 cv2.imwrite(str(NATIVE/'last-loss.png'),im)
-                if relocks>=3:return 'no fix'
                 if v.rescue(im):
                     row['stillRecovery']=v.last['duration']
                     checkpoint=last=time.perf_counter()
                     continue
+                if service:
+                    recovered=service.look(page,cam,v)
+                    if recovered:
+                        row['localScan']=recovered
+                        checkpoint=last=time.perf_counter()
+                        continue
+                    return 'no fix'
+                if relocks>=3:return 'no fix'
                 try:recover,info=Vision.start(index,im)
                 except ValueError:return 'no fix'
                 if xy(v.pos,recover.pos)>2.25:return 'conflicting fixes'
