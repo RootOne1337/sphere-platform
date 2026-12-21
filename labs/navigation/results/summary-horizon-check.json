@@ -1,0 +1,20 @@
+{
+  "count": 703678,
+  "rows": 516,
+  "queries": 3,
+  "headings": 192,
+  "comparisons": 297216,
+  "badWinners": 0,
+  "peakValueError": 2.60770320892334e-08,
+  "worstGap": 0.0,
+  "factorError": 1.1920928955078125e-07,
+  "duration": {
+    "min": 0.1572,
+    "p50": 0.1591,
+    "p90": 0.169,
+    "p95": 0.1703,
+    "p99": 0.1713,
+    "max": 0.1715
+  },
+  "device": "gfx1201"
+}
