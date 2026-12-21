@@ -1,0 +1,872 @@
+{
+  "source": "0bdd3b57fd6366906b709423fe19939a8d5aed06e337136b22a376d265a3065c",
+  "observations": 96,
+  "cases": [
+    {
+      "id": "trial-a-00",
+      "vertical": 0.0006,
+      "horizontal": 0.0138,
+      "groundDelta": 0.9014,
+      "stable": true,
+      "attempts": 21,
+      "accepted": false
+    },
+    {
+      "id": "trial-a-01",
+      "vertical": 0.0005,
+      "horizontal": 0.0194,
+      "groundDelta": 0.9073,
+      "stable": true,
+      "attempts": 22,
+      "accepted": false
+    },
+    {
+      "id": "trial-a-02",
+      "vertical": 0.0005,
+      "horizontal": 0.0243,
+      "groundDelta": 0.8734,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-a-03",
+      "vertical": 0.0006,
+      "horizontal": 0.0152,
+      "groundDelta": 0.9633,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-a-04",
+      "vertical": 0.0005,
+      "horizontal": 0.0183,
+      "groundDelta": 0.8828,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-a-05",
+      "vertical": 0.0006,
+      "horizontal": 0.0151,
+      "groundDelta": 0.9912,
+      "stable": true,
+      "attempts": 12,
+      "accepted": false
+    },
+    {
+      "id": "trial-a-06",
+      "vertical": 0.0005,
+      "horizontal": 0.0168,
+      "groundDelta": 0.8957,
+      "stable": true,
+      "attempts": 26,
+      "accepted": false
+    },
+    {
+      "id": "trial-a-07",
+      "vertical": 0.0006,
+      "horizontal": 0.0264,
+      "groundDelta": 0.966,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-a-08",
+      "vertical": 0.0006,
+      "horizontal": 0.0136,
+      "groundDelta": 0.8416,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-a-09",
+      "vertical": 0.0005,
+      "horizontal": 0.0169,
+      "groundDelta": 0.9424,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-a-10",
+      "vertical": 0.0006,
+      "horizontal": 0.0249,
+      "groundDelta": 0.8992,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-a-11",
+      "vertical": 0.0005,
+      "horizontal": 0.0226,
+      "groundDelta": 0.875,
+      "stable": true,
+      "attempts": 3,
+      "accepted": true
+    },
+    {
+      "id": "trial-a-12",
+      "vertical": 0.0006,
+      "horizontal": 0.0229,
+      "groundDelta": 0.8128,
+      "stable": true,
+      "attempts": 19,
+      "accepted": false
+    },
+    {
+      "id": "trial-a-13",
+      "vertical": 0.0005,
+      "horizontal": 0.0237,
+      "groundDelta": 0.9841,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-a-14",
+      "vertical": 0.0005,
+      "horizontal": 0.0231,
+      "groundDelta": 0.98,
+      "stable": true,
+      "attempts": 11,
+      "accepted": true
+    },
+    {
+      "id": "trial-a-15",
+      "vertical": 0.0005,
+      "horizontal": 0.0228,
+      "groundDelta": 0.9922,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-a-16",
+      "vertical": 0.0006,
+      "horizontal": 0.0164,
+      "groundDelta": 0.8901,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-a-17",
+      "vertical": 0.0006,
+      "horizontal": 0.0221,
+      "groundDelta": 0.8744,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-a-18",
+      "vertical": 0.0005,
+      "horizontal": 0.0219,
+      "groundDelta": 0.905,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-a-19",
+      "vertical": 0.0005,
+      "horizontal": 0.0264,
+      "groundDelta": 0.955,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-a-20",
+      "vertical": 0.0005,
+      "horizontal": 0.0138,
+      "groundDelta": 0.9535,
+      "stable": true,
+      "attempts": 17,
+      "accepted": false
+    },
+    {
+      "id": "trial-a-21",
+      "vertical": 0.0006,
+      "horizontal": 0.0168,
+      "groundDelta": 0.8884,
+      "stable": true,
+      "attempts": 20,
+      "accepted": false
+    },
+    {
+      "id": "trial-a-22",
+      "vertical": 0.0005,
+      "horizontal": 0.0145,
+      "groundDelta": 0.8827,
+      "stable": true,
+      "attempts": 28,
+      "accepted": false
+    },
+    {
+      "id": "trial-a-23",
+      "vertical": 0.0006,
+      "horizontal": 0.0188,
+      "groundDelta": 0.906,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-b-00",
+      "vertical": 0.0006,
+      "horizontal": 0.0186,
+      "groundDelta": 0.9014,
+      "stable": true,
+      "attempts": 18,
+      "accepted": true
+    },
+    {
+      "id": "trial-b-01",
+      "vertical": 0.0005,
+      "horizontal": 0.0181,
+      "groundDelta": 0.8454,
+      "stable": true,
+      "attempts": 2,
+      "accepted": true
+    },
+    {
+      "id": "trial-b-02",
+      "vertical": 0.0005,
+      "horizontal": 0.0235,
+      "groundDelta": 0.8734,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-b-03",
+      "vertical": 0.0005,
+      "horizontal": 0.0244,
+      "groundDelta": 0.962,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-b-04",
+      "vertical": 0.0006,
+      "horizontal": 0.0251,
+      "groundDelta": 0.8828,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-b-05",
+      "vertical": 0.0006,
+      "horizontal": 0.0234,
+      "groundDelta": 0.9912,
+      "stable": true,
+      "attempts": 21,
+      "accepted": false
+    },
+    {
+      "id": "trial-b-06",
+      "vertical": 0.0006,
+      "horizontal": 0.0199,
+      "groundDelta": 0.8899,
+      "stable": true,
+      "attempts": 18,
+      "accepted": true
+    },
+    {
+      "id": "trial-b-07",
+      "vertical": 0.0006,
+      "horizontal": 0.0263,
+      "groundDelta": 0.966,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-b-08",
+      "vertical": 0.0006,
+      "horizontal": 0.0151,
+      "groundDelta": 0.8416,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-b-09",
+      "vertical": 0.0006,
+      "horizontal": 0.0239,
+      "groundDelta": 0.9424,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-b-10",
+      "vertical": 0.0006,
+      "horizontal": 0.0264,
+      "groundDelta": 0.8992,
+      "stable": true,
+      "attempts": 15,
+      "accepted": true
+    },
+    {
+      "id": "trial-b-11",
+      "vertical": 0.0005,
+      "horizontal": 0.0185,
+      "groundDelta": 0.875,
+      "stable": true,
+      "attempts": 10,
+      "accepted": false
+    },
+    {
+      "id": "trial-b-12",
+      "vertical": 0.0006,
+      "horizontal": 0.018,
+      "groundDelta": 0.7964,
+      "stable": true,
+      "attempts": 23,
+      "accepted": false
+    },
+    {
+      "id": "trial-b-13",
+      "vertical": 0.0005,
+      "horizontal": 0.014,
+      "groundDelta": 0.9841,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-b-14",
+      "vertical": 0.0005,
+      "horizontal": 0.0245,
+      "groundDelta": 0.98,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-b-15",
+      "vertical": 0.0005,
+      "horizontal": 0.0249,
+      "groundDelta": 0.9922,
+      "stable": true,
+      "attempts": 25,
+      "accepted": false
+    },
+    {
+      "id": "trial-b-16",
+      "vertical": 0.0006,
+      "horizontal": 0.0207,
+      "groundDelta": 0.8901,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-b-17",
+      "vertical": 0.0006,
+      "horizontal": 0.0153,
+      "groundDelta": 0.8744,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-b-18",
+      "vertical": 0.0005,
+      "horizontal": 0.0215,
+      "groundDelta": 0.905,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-b-19",
+      "vertical": 0.0005,
+      "horizontal": 0.022,
+      "groundDelta": 0.955,
+      "stable": true,
+      "attempts": 20,
+      "accepted": true
+    },
+    {
+      "id": "trial-b-20",
+      "vertical": 0.0005,
+      "horizontal": 0.0242,
+      "groundDelta": 0.9535,
+      "stable": true,
+      "attempts": 22,
+      "accepted": false
+    },
+    {
+      "id": "trial-b-21",
+      "vertical": 0.0006,
+      "horizontal": 0.0157,
+      "groundDelta": 0.8884,
+      "stable": true,
+      "attempts": 32,
+      "accepted": false
+    },
+    {
+      "id": "trial-b-22",
+      "vertical": 0.0005,
+      "horizontal": 0.022,
+      "groundDelta": 0.8827,
+      "stable": true,
+      "attempts": 25,
+      "accepted": false
+    },
+    {
+      "id": "trial-b-23",
+      "vertical": 0.0006,
+      "horizontal": 0.0173,
+      "groundDelta": 0.906,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-c-00",
+      "vertical": 0.0006,
+      "horizontal": 0.0224,
+      "groundDelta": 0.9014,
+      "stable": true,
+      "attempts": 26,
+      "accepted": false
+    },
+    {
+      "id": "trial-c-01",
+      "vertical": 0.0005,
+      "horizontal": 0.014,
+      "groundDelta": 0.8454,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-c-02",
+      "vertical": 0.0005,
+      "horizontal": 0.0232,
+      "groundDelta": 0.8734,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-c-03",
+      "vertical": 0.0006,
+      "horizontal": 0.0233,
+      "groundDelta": 0.9633,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-c-04",
+      "vertical": 0.0006,
+      "horizontal": 0.0249,
+      "groundDelta": 0.8828,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-c-05",
+      "vertical": 0.0006,
+      "horizontal": 0.0188,
+      "groundDelta": 0.9912,
+      "stable": true,
+      "attempts": 27,
+      "accepted": false
+    },
+    {
+      "id": "trial-c-06",
+      "vertical": 0.0006,
+      "horizontal": 0.0138,
+      "groundDelta": 0.8899,
+      "stable": true,
+      "attempts": 23,
+      "accepted": false
+    },
+    {
+      "id": "trial-c-07",
+      "vertical": 0.0006,
+      "horizontal": 0.0269,
+      "groundDelta": 0.966,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-c-08",
+      "vertical": 0.0005,
+      "horizontal": 0.0163,
+      "groundDelta": 0.8416,
+      "stable": true,
+      "attempts": 7,
+      "accepted": true
+    },
+    {
+      "id": "trial-c-09",
+      "vertical": 0.0006,
+      "horizontal": 0.0219,
+      "groundDelta": 0.9424,
+      "stable": true,
+      "attempts": 21,
+      "accepted": false
+    },
+    {
+      "id": "trial-c-10",
+      "vertical": 0.0005,
+      "horizontal": 0.0158,
+      "groundDelta": 0.8994,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-c-11",
+      "vertical": 0.0005,
+      "horizontal": 0.0139,
+      "groundDelta": 0.875,
+      "stable": true,
+      "attempts": 5,
+      "accepted": false
+    },
+    {
+      "id": "trial-c-12",
+      "vertical": 0.0005,
+      "horizontal": 0.0207,
+      "groundDelta": 0.8128,
+      "stable": true,
+      "attempts": 17,
+      "accepted": false
+    },
+    {
+      "id": "trial-c-13",
+      "vertical": 0.0005,
+      "horizontal": 0.0189,
+      "groundDelta": 0.9841,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-c-14",
+      "vertical": 0.0005,
+      "horizontal": 0.0179,
+      "groundDelta": 0.98,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-c-15",
+      "vertical": 0.0005,
+      "horizontal": 0.0151,
+      "groundDelta": 0.9922,
+      "stable": true,
+      "attempts": 11,
+      "accepted": false
+    },
+    {
+      "id": "trial-c-16",
+      "vertical": 0.0006,
+      "horizontal": 0.0175,
+      "groundDelta": 0.8901,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-c-17",
+      "vertical": 0.0006,
+      "horizontal": 0.0219,
+      "groundDelta": 0.8744,
+      "stable": true,
+      "attempts": 27,
+      "accepted": false
+    },
+    {
+      "id": "trial-c-18",
+      "vertical": 0.0005,
+      "horizontal": 0.023,
+      "groundDelta": 0.905,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-c-19",
+      "vertical": 0.0005,
+      "horizontal": 0.0158,
+      "groundDelta": 0.955,
+      "stable": true,
+      "attempts": 21,
+      "accepted": false
+    },
+    {
+      "id": "trial-c-20",
+      "vertical": 0.0005,
+      "horizontal": 0.0247,
+      "groundDelta": 0.9535,
+      "stable": true,
+      "attempts": 25,
+      "accepted": false
+    },
+    {
+      "id": "trial-c-21",
+      "vertical": 0.0006,
+      "horizontal": 0.0231,
+      "groundDelta": 0.8884,
+      "stable": true,
+      "attempts": 29,
+      "accepted": false
+    },
+    {
+      "id": "trial-c-22",
+      "vertical": 0.0005,
+      "horizontal": 0.0218,
+      "groundDelta": 0.8827,
+      "stable": true,
+      "attempts": 28,
+      "accepted": false
+    },
+    {
+      "id": "trial-c-23",
+      "vertical": 0.0006,
+      "horizontal": 0.0205,
+      "groundDelta": 0.906,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-d-00",
+      "vertical": 0.0006,
+      "horizontal": 0.0269,
+      "groundDelta": 0.9014,
+      "stable": true,
+      "attempts": 23,
+      "accepted": false
+    },
+    {
+      "id": "trial-d-01",
+      "vertical": 0.0005,
+      "horizontal": 0.0219,
+      "groundDelta": 0.8454,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-d-02",
+      "vertical": 0.0005,
+      "horizontal": 0.0149,
+      "groundDelta": 0.8734,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-d-03",
+      "vertical": 0.0006,
+      "horizontal": 0.0149,
+      "groundDelta": 0.9633,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-d-04",
+      "vertical": 0.0005,
+      "horizontal": 0.0238,
+      "groundDelta": 0.8828,
+      "stable": true,
+      "attempts": 19,
+      "accepted": true
+    },
+    {
+      "id": "trial-d-05",
+      "vertical": 0.0006,
+      "horizontal": 0.0215,
+      "groundDelta": 0.9912,
+      "stable": true,
+      "attempts": 26,
+      "accepted": false
+    },
+    {
+      "id": "trial-d-06",
+      "vertical": 0.0006,
+      "horizontal": 0.0215,
+      "groundDelta": 0.8899,
+      "stable": true,
+      "attempts": 27,
+      "accepted": false
+    },
+    {
+      "id": "trial-d-07",
+      "vertical": 0.0005,
+      "horizontal": 0.0169,
+      "groundDelta": 0.9658,
+      "stable": true,
+      "attempts": 6,
+      "accepted": true
+    },
+    {
+      "id": "trial-d-08",
+      "vertical": 0.0006,
+      "horizontal": 0.0159,
+      "groundDelta": 0.8416,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-d-09",
+      "vertical": 0.0006,
+      "horizontal": 0.0153,
+      "groundDelta": 0.9408,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-d-10",
+      "vertical": 0.0006,
+      "horizontal": 0.0152,
+      "groundDelta": 0.8992,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-d-11",
+      "vertical": 0.0005,
+      "horizontal": 0.0154,
+      "groundDelta": 0.875,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-d-12",
+      "vertical": 0.0006,
+      "horizontal": 0.0257,
+      "groundDelta": 0.8128,
+      "stable": true,
+      "attempts": 28,
+      "accepted": false
+    },
+    {
+      "id": "trial-d-13",
+      "vertical": 0.0005,
+      "horizontal": 0.0213,
+      "groundDelta": 0.9841,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-d-14",
+      "vertical": 0.0005,
+      "horizontal": 0.0186,
+      "groundDelta": 0.9802,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-d-15",
+      "vertical": 0.0005,
+      "horizontal": 0.0216,
+      "groundDelta": 0.9922,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-d-16",
+      "vertical": 0.0006,
+      "horizontal": 0.0233,
+      "groundDelta": 0.8901,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-d-17",
+      "vertical": 0.0006,
+      "horizontal": 0.0139,
+      "groundDelta": 0.8744,
+      "stable": true,
+      "attempts": 4,
+      "accepted": false
+    },
+    {
+      "id": "trial-d-18",
+      "vertical": 0.0005,
+      "horizontal": 0.0243,
+      "groundDelta": 0.905,
+      "stable": true,
+      "attempts": 2,
+      "accepted": true
+    },
+    {
+      "id": "trial-d-19",
+      "vertical": 0.0005,
+      "horizontal": 0.0153,
+      "groundDelta": 0.9565,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    },
+    {
+      "id": "trial-d-20",
+      "vertical": 0.0005,
+      "horizontal": 0.0155,
+      "groundDelta": 0.9535,
+      "stable": true,
+      "attempts": 19,
+      "accepted": true
+    },
+    {
+      "id": "trial-d-21",
+      "vertical": 0.0006,
+      "horizontal": 0.0215,
+      "groundDelta": 0.8884,
+      "stable": true,
+      "attempts": 30,
+      "accepted": false
+    },
+    {
+      "id": "trial-d-22",
+      "vertical": 0.0005,
+      "horizontal": 0.02,
+      "groundDelta": 0.8827,
+      "stable": true,
+      "attempts": 30,
+      "accepted": false
+    },
+    {
+      "id": "trial-d-23",
+      "vertical": 0.0006,
+      "horizontal": 0.0216,
+      "groundDelta": 0.906,
+      "stable": true,
+      "attempts": 1,
+      "accepted": true
+    }
+  ],
+  "unstable": [],
+  "limits": "Post-grade diagnostic. Observer only. No requests removed and no simulator pose passed to search."
+}
