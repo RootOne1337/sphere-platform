@@ -54,16 +54,21 @@ class ServiceWatchdog : BroadcastReceiver() {
          *   - [com.sphereplatform.agent.SphereApp.onCreate]
          */
         fun schedule(context: Context) {
-            val alarmManager = androidx.core.content.ContextCompat.getSystemService(context, AlarmManager::class.java) ?: return
-            val pendingIntent = buildPendingIntent(context)
-
-            alarmManager.setInexactRepeating(
-                AlarmManager.ELAPSED_REALTIME_WAKEUP,
-                SystemClock.elapsedRealtime() + WATCHDOG_INTERVAL_MS,
-                WATCHDOG_INTERVAL_MS,
-                pendingIntent,
-            )
-            Timber.i("ServiceWatchdog: alarm запланирован (каждые ${WATCHDOG_INTERVAL_MS / 60_000} мин)")
+            try {
+                val alarmManager = androidx.core.content.ContextCompat.getSystemService(
+                    context, AlarmManager::class.java,
+                ) ?: return
+                alarmManager.setInexactRepeating(
+                    AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                    SystemClock.elapsedRealtime() + WATCHDOG_INTERVAL_MS,
+                    WATCHDOG_INTERVAL_MS,
+                    buildPendingIntent(context),
+                )
+            } catch (e: RuntimeException) {
+                // This optional recovery path is also scheduled from Application,
+                // enrollment and the dashboard. Never abort their startup.
+                Timber.w("ServiceWatchdog alarm unavailable (%s)", e.javaClass.simpleName)
+            }
         }
 
         /** Отменяет watchdog alarm (для тестов или полного отключения агента). */

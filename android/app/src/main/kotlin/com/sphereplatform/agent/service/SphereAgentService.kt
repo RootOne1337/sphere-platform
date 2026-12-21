@@ -111,7 +111,7 @@ class SphereAgentService : Service() {
             configWatchdog.run()
         }
 
-        // 6. ServiceWatchdog — AlarmManager гарантирует перезапуск после OOM kill
+        // 6. Ask Android for best-effort recovery after process eviction.
         ServiceWatchdog.schedule(this)
         running = true
     }

@@ -80,5 +80,7 @@ class SphereApp : Application(), Configuration.Provider {
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
             .setWorkerFactory(workerFactory)
+            // Reserve both native boot job IDs outside WorkManager's allocation range.
+            .setJobSchedulerJobIdRange(0, BootRecoveryJobService.FIRST_JOB_ID - 1)
             .build()
 }
