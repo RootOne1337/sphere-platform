@@ -1,0 +1,245 @@
+{
+  "samples": 3678365,
+  "bytes": 1445598981,
+  "tests": [
+    {
+      "id": "trial-a-00",
+      "best": 0.5116,
+      "actual": 0.4457,
+      "rank": 142,
+      "latency": 0.0767
+    },
+    {
+      "id": "trial-a-01",
+      "best": 0.4105,
+      "actual": 0.3572,
+      "rank": 326,
+      "latency": 0.0729
+    },
+    {
+      "id": "trial-a-05",
+      "best": 0.3318,
+      "actual": 0.2922,
+      "rank": 9,
+      "latency": 0.0752
+    },
+    {
+      "id": "trial-a-06",
+      "best": 0.2813,
+      "actual": 0.1714,
+      "rank": 138807,
+      "latency": 0.0716
+    },
+    {
+      "id": "trial-a-12",
+      "best": 0.3768,
+      "actual": 0.2879,
+      "rank": 1998,
+      "latency": 0.0754
+    },
+    {
+      "id": "trial-a-20",
+      "best": 0.5619,
+      "actual": 0.5619,
+      "rank": 1,
+      "latency": 0.0733
+    },
+    {
+      "id": "trial-a-21",
+      "best": 0.4642,
+      "actual": 0.2577,
+      "rank": 65935,
+      "latency": 0.0705
+    },
+    {
+      "id": "trial-a-22",
+      "best": 0.3387,
+      "actual": 0.2598,
+      "rank": 75,
+      "latency": 0.0759
+    },
+    {
+      "id": "trial-b-05",
+      "best": 0.3106,
+      "actual": 0.1585,
+      "rank": 255499,
+      "latency": 0.0698
+    },
+    {
+      "id": "trial-b-11",
+      "best": 0.4113,
+      "actual": 0.4068,
+      "rank": 3,
+      "latency": 0.0701
+    },
+    {
+      "id": "trial-b-12",
+      "best": 0.3555,
+      "actual": 0.3555,
+      "rank": 1,
+      "latency": 0.073
+    },
+    {
+      "id": "trial-b-15",
+      "best": 0.397,
+      "actual": 0.397,
+      "rank": 1,
+      "latency": 0.0729
+    },
+    {
+      "id": "trial-b-20",
+      "best": 0.3879,
+      "actual": 0.3632,
+      "rank": 7,
+      "latency": 0.076
+    },
+    {
+      "id": "trial-b-21",
+      "best": 0.4655,
+      "actual": 0.3199,
+      "rank": 2196,
+      "latency": 0.0762
+    },
+    {
+      "id": "trial-b-22",
+      "best": 0.3531,
+      "actual": 0.31,
+      "rank": 15,
+      "latency": 0.0756
+    },
+    {
+      "id": "trial-c-00",
+      "best": 0.3947,
+      "actual": 0.3476,
+      "rank": 8,
+      "latency": 0.0729
+    },
+    {
+      "id": "trial-c-05",
+      "best": 0.4995,
+      "actual": 0.4995,
+      "rank": 1,
+      "latency": 0.0766
+    },
+    {
+      "id": "trial-c-06",
+      "best": 0.4773,
+      "actual": 0.4773,
+      "rank": 1,
+      "latency": 0.0734
+    },
+    {
+      "id": "trial-c-09",
+      "best": 0.3542,
+      "actual": 0.3542,
+      "rank": 1,
+      "latency": 0.071
+    },
+    {
+      "id": "trial-c-11",
+      "best": 0.4508,
+      "actual": 0.4508,
+      "rank": 1,
+      "latency": 0.0753
+    },
+    {
+      "id": "trial-c-12",
+      "best": 0.6396,
+      "actual": 0.6396,
+      "rank": 1,
+      "latency": 0.075
+    },
+    {
+      "id": "trial-c-15",
+      "best": 0.3753,
+      "actual": 0.3613,
+      "rank": 6,
+      "latency": 0.0706
+    },
+    {
+      "id": "trial-c-17",
+      "best": 0.4964,
+      "actual": 0.4856,
+      "rank": 8,
+      "latency": 0.0738
+    },
+    {
+      "id": "trial-c-19",
+      "best": 0.3085,
+      "actual": 0.1683,
+      "rank": 166067,
+      "latency": 0.0758
+    },
+    {
+      "id": "trial-c-20",
+      "best": 0.2825,
+      "actual": 0.0902,
+      "rank": 3186753,
+      "latency": 0.0734
+    },
+    {
+      "id": "trial-c-21",
+      "best": 0.5125,
+      "actual": 0.5125,
+      "rank": 1,
+      "latency": 0.0755
+    },
+    {
+      "id": "trial-c-22",
+      "best": 0.3884,
+      "actual": 0.3625,
+      "rank": 6,
+      "latency": 0.076
+    },
+    {
+      "id": "trial-d-00",
+      "best": 0.2733,
+      "actual": null,
+      "rank": null,
+      "latency": 0.0697
+    },
+    {
+      "id": "trial-d-05",
+      "best": 0.5584,
+      "actual": 0.5584,
+      "rank": 1,
+      "latency": 0.0758
+    },
+    {
+      "id": "trial-d-06",
+      "best": 0.461,
+      "actual": 0.2329,
+      "rank": 110054,
+      "latency": 0.0733
+    },
+    {
+      "id": "trial-d-12",
+      "best": 0.6404,
+      "actual": 0.6404,
+      "rank": 1,
+      "latency": 0.072
+    },
+    {
+      "id": "trial-d-17",
+      "best": 0.3331,
+      "actual": 0.1829,
+      "rank": 153025,
+      "latency": 0.0757
+    },
+    {
+      "id": "trial-d-21",
+      "best": 0.5345,
+      "actual": 0.5345,
+      "rank": 1,
+      "latency": 0.0736
+    },
+    {
+      "id": "trial-d-22",
+      "best": 0.385,
+      "actual": 0.3648,
+      "rank": 7,
+      "latency": 0.0708
+    }
+  ],
+  "scope": "Full reference retrieval only, not a confirmed camera pose. Previously rejected development cases."
+}
