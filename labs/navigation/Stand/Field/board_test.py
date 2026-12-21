@@ -57,6 +57,11 @@ def test(preview=False):
                     page.locator('#pairNext').click();photos()
                     assert ctl.first.get_attribute('aria-pressed')=='true'
             page.locator('#pairSelect button[value="all"]').click()
+            for num,expected in [(1,61),(0,55),(1,61)]:
+                page.locator(f'#pairedMethod button[value="{num}"]').click()
+                assert str(expected)+' / 96'in page.locator('#pairMain').inner_text()
+                assert page.locator('#pairedPlace button').count()==24
+                photos()
             assert page.locator('#districtCells button').count()==24
             assert page.locator('#districtCells button[value^="hold-"]').count()==24
             assert 'новых обзорах' in page.locator('#districtLimits').inner_text()
@@ -94,7 +99,7 @@ def test(preview=False):
                 page.evaluate('document.querySelector("#measure").scrollIntoView()')
                 page.screenshot(path=str(CACHE/'board-measures.jpg'),quality=85)
             assert page.locator('#openingGrid button').count()==21
-            for key in ('first','second'):
+            for key in ('first','second','third'):
                 page.locator(f'#openingMode button[value="{key}"]').click()
                 assert key in page.locator('#openReceipt').get_attribute('href')
                 for idx in (0,1,6):

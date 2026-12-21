@@ -157,14 +157,14 @@ def panel():
         meta=item['meta']
         if digest(HOME/'reports'/(meta['tag']+'.png'))!=meta['sha256']:raise ValueError(meta['tag'])
     metrics['opening']={}
-    for tag in ['first','second']:
+    for tag in ['first','second','third']:
         r=result('opening-'+tag)
         if r['count']!=len(r['observations'])or r['permitMotion']:raise ValueError('Unexpected opening report')
         if any(row['source']!=read(RUNS/f"archive-{row['index']:02}.json")['sha256']for row in r['observations']):
             raise ValueError('Unknown Android input')
         metrics['opening'][tag]=r
     metrics['districts']=districts()
-    metrics['paired']=paired('mt-pair-1')
+    metrics['paired']=[paired('mt-pair-1'),paired('fast-dev-c',replay=True)]
     return runs,metrics
 
 def districts():
@@ -205,10 +205,12 @@ def districts():
         runs.append(dict(id=tag,rows=rows,verdict=verdict,title=title,explanation=explanation))
     return runs
 
-def paired(version):
+def paired(version,replay=False):
     packet=result('paired-'+version)
-    registry=RESULTS/f'summary-registered-{version}.json'
-    if packet['registration']!=digest(registry):raise ValueError('Different crossover registration')
+    original='mt-pair-1'if replay else version
+    registry=RESULTS/f'summary-registered-{original}.json'
+    if replay and packet['source']!=digest(RESULTS/f'summary-sa-global-{version}.json'):raise ValueError('Different replay inputs')
+    if result('paired-'+original)['registration']!=digest(registry):raise ValueError('Different crossover registration')
     blobs={}
     for group in read(registry)['blocks']:
         path=RESULTS/group['source']
@@ -236,4 +238,4 @@ def paired(version):
         if sum(int(q['onTime']and not q['fail']) for q in views)!=group['completed']:raise ValueError('Different paired counts')
         data.append(dict(id=group['site'],count=group['completed'],views=views))
     return dict(sites=data,exposures=packet['exposures'],first=packet['first'],always=packet['always'],never=packet['never'],
-                startup=packet['startup'],version=version)
+                startup=packet.get('startup'),version=version,replay=replay)

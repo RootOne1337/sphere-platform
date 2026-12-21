@@ -391,8 +391,11 @@ function startDistricts(){
   highlight('districtRun',active.id);$('density').onchange=draw;draw();
 }
 startDistricts();
-function compareWeather(){
-  const data=report.metrics.paired;
+function compareWeather(value='0'){
+  const data=report.metrics.paired[Number(value)];
+  $('pairedProtocol').href='../results/summary-sa-paired-'+data.version+'.json';
+  highlight('pairedMethod',value);
+  set($('pairedModeText'),data.replay?'Те же изображения после настройки поиска':'Серия до настройки на этих изображениях');
   const g=data.first, all=data.sites;
   const groups={all,varies:all.filter(s=>s.count>0&&s.count<4),passed:all.filter(s=>s.count===4),none:all.filter(s=>!s.count)};
   const light={1:'День',4:'Сумерки',8:'Ночь',9:'Туман'};
@@ -436,17 +439,17 @@ function compareWeather(){
   }
   for(const b of $('pairSelect').querySelectorAll('button')){
     const count=groups[b.value].length;
-    b.disabled=!count;b.textContent+=' · '+count;
+    b.disabled=!count;b.textContent=b.textContent.split(' · ')[0]+' · '+count;
   }
   $('pairNext').onclick=e=>{e.preventDefault();pick(shown[(shown.indexOf(active)+1)%shown.length].id)};
   segment('pairSelect',display);highlight('pairSelect','all');display('all');
   set($('pairTip'),'Полоски под номером соответствуют четырём режимам слева направо. Нажмите на кадр, чтобы открыть его.');
-  set($('pairLimits'),'Один старт и направление во всех четырёх обзорах. Проверка на офлайн-движке, погода и время менялись вместе. Для успеха нужны ошибка до 2 м и 5° и ответ за 10 с с начала съёмки. Загрузка карты и прогрев заняли ещё '+num(data.startup,1)+' с перед серией. Зелёный означает успех, жёлтый — отказ или опоздание, красный — ложный адрес.');
+  set($('pairLimits'),'Один старт и направление во всех четырёх обзорах. Проверка на офлайн-движке, погода и время менялись вместе. Для успеха нужны ошибка до 2 м и 5° и ответ за 10 с с начала съёмки. '+(data.replay?'Условия уже известны разработчикам. Этот прогон измеряет изменения на той же выборке. ':'Загрузка карты и прогрев заняли ещё '+num(data.startup,1)+' с перед серией. ')+'Зелёный означает успех, жёлтый — отказ или опоздание, красный — ложный адрес.');
 }
-compareWeather();
+segment('pairedMethod',compareWeather);compareWeather();
 function openingReport(){
   const data=report.metrics.opening;
-  const title={first:'Первый прогон',second:'С калибровкой'};
+  const title={first:'165 мс',second:'270 мс',third:'270 мс и объекты'};
   const mode=$('openingMode');
   let chosen=6;
   for(const name of Object.keys(data)){
@@ -469,7 +472,7 @@ function openingReport(){
       const reason=wasShort?'Недостаточный поворот':code==='Disconnected bearing graph'?'Потеря связи между кадрами':code==='view already stale'?'Обзор устарел':code==='unconfirmed'?'Позиция не подтвердилась':'Нет пригодной калибровки';
       set($('openingTag'),label+'   /   '+num(row.peak,1)+'° максимальный охват   ·   '+row.scanned+' кадров');
       set($('openingResult'),fix?'Положение камеры за '+num(row.elapsed,2)+' с':reason);
-      let text=fix?'Оценка XYZ  '+fix.cameraXYZ.map(q=>num(q,2)).join('  ·  ')+' м. Совпало ракурсов '+fix.frames.length+' при разбросе '+num(fix.diameter*100,1)+' см. Это согласованность кадров одной записи.':
+      let text=fix?'Оценка XYZ  '+fix.cameraXYZ.map(q=>num(q,2)).join('  ·  ')+' м. Совпало ракурсов '+fix.frames.length+' при разбросе '+num(fix.diameter*100,1)+' см. Это согласованность кадров одной записи.'+(fix.instances?' Совпали '+fix.points+' деталей на объектах, число моделей '+fix.families+'.':''):
         wasShort?'В начале записи не хватило разных направлений для поиска по карте. Координаты не выдавались.':
         code==='unconfirmed'?'Проверка по независимым углам не дала единственного надёжного результата. Координаты не выдавались.':'Кадры не образовали надёжный обзор. Поиск по карте не запускался.';
       set($('openingText'),text);
@@ -493,7 +496,7 @@ function openingReport(){
       cell.onclick=()=>detail(row);
     }
     detail(rows.find(r=>r.index===chosen)||rows[0]);
-    set($('openingScope'),'Шаг чтения '+num(group.step*1000)+' мс. Поиск получает кадры по порядку. Время подготовки карты '+num(group.warmUp,1)+' с вынесено отдельно. Видео повторяются в обеих сериях, в них встречаются одни и те же места. Разброс оценок одной камеры не измеряет точность на сервере.');
+    set($('openingScope'),'Шаг чтения '+num(group.step*1000)+' мс. Поиск получает кадры по порядку. Время подготовки карты '+num(group.warmUp,1)+' с вынесено отдельно. Во всех сериях повторяются записи, в них встречаются одни и те же места. Разброс оценок одной камеры не измеряет точность на сервере.');
   }
   segment('openingMode',show);show(Object.keys(data).at(-1))
 }
