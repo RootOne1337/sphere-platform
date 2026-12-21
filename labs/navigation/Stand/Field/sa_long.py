@@ -125,11 +125,22 @@ def plan(nav,surface,graphs,goals,start):
     try:preferred=solid.plan(request)
     except ValueError:preferred=graph.plan(request)
     arc,marks,details=splice(nav,surface,*preferred,solid,tiles=tiles)
+    from Field.sa_solids import volumes
+    volumes().require(arc.samples(.85))
     if any(xy(arc.at(s),point)>1.1 for point,s in zip(request,marks)):raise ValueError('Waypoint changed')
     return arc,marks,dict(time=scale(time.perf_counter()-tic),length=scale(arc.total),read=tiles.hits,new=tiles.loads,marks=marks,support=delay,detours=len(details['repairs']))
 
 def visual_bank(shortlist,optics,points=None):
-    if not shortlist:return World()
+    if not shortlist:
+        if optics==1:
+            from Field.sa_warm import Global,prime
+            bank=Global()
+            try:prime(bank)
+            except BaseException:
+                bank.close()
+                raise
+            return bank
+        return World()
     if optics==1:
         from Field.sa_geometry import VerifiedCells
         return VerifiedCells(points)

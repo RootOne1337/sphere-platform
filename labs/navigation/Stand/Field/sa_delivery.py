@@ -1,6 +1,7 @@
 """Invoke the physical lab using coordinate commands. Fixture construction is separate from route solving."""
 from Field.sa_transfers import *
 from Field.sa_dispatch import dispatch,road_index
+from Field.sa_solids import volumes
 from Field.sa_corridor import ahead,select as select_region
 from concurrent.futures import ThreadPoolExecutor
 from Field.sa_wide import select_lens,WideCamera
@@ -54,7 +55,7 @@ def live_command(page,cam,bank,name,roads,nav,surface,vehicles,goals,video):
     with ThreadPoolExecutor(max_workers=1)as loader:
         def start_loader():
             nonlocal pending
-            pending=loader.submit(ahead,roads,vehicles,goals)
+            if not hasattr(bank,'scene'):pending=loader.submit(ahead,roads,vehicles,goals)
         pending=None
         found=locate(bank,page,cam,name,after_capture=start_loader)
         if not found:raise ValueError('Unconfirmed starting location')
@@ -62,7 +63,10 @@ def live_command(page,cam,bank,name,roads,nav,surface,vehicles,goals,video):
         origin=foot.pos.copy()
         origin[2]-=1.56
         path,line,meta=dispatch(nav,surface,roads,origin.tolist(),vehicles,goals)
-        foot.scene=select_region(pending,path)
+        if hasattr(bank,'scene'):
+            if foot.scene is not bank.scene:raise ValueError('Different map references')
+            foot.scene.corridor=dict(prefetched=False,wait=0.,reuse='resident world')
+        else:foot.scene=select_region(pending,path)
     meta.update(window=foot.scene.corridor)
     seed['prepared']=scale(time.perf_counter()-tick)
     print('chosen',meta['road'],meta['vehicleIndex'],meta['drop'],'ready',seed['prepared'],flush=True)
@@ -81,9 +85,12 @@ def delivery(name,zone,goals,hour,weather,video=False,world=False):
     # Dispose of all fixture paths and labels before the first image is captured.
     del stocks
     roads=road_index()
-    bank=visual_bank(not world,1,np.vstack([fixtures(),STANDS]))
+    volumes()
+    bank=visual_bank(not world,1,None if world else np.vstack([fixtures(),STANDS]))
     obs=Observer()
-    with walking_mesh()as nav,pavement(nav)as surface,run('range',overlay=setup,observe=obs,bone=True,materials=Ground())as page:
+    import contextlib
+    life=contextlib.closing(bank)if hasattr(bank,'close')else contextlib.nullcontext()
+    with life,walking_mesh()as nav,pavement(nav)as surface,run('range',overlay=setup,observe=obs,bone=True,materials=Ground())as page:
         page.keyboard.press('F8',delay=78);page.wait_for_timeout(720)
         select_lens(page,1);cam=WideCamera(page,1)
         data,clock=live_command(page,cam,bank,name,roads,nav,surface,positions,goals,video)
