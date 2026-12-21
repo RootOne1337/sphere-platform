@@ -75,6 +75,18 @@ def test(preview=False):
                 page.locator('#material button[value="leaf"]').click()
                 page.evaluate('document.querySelector("#measure").scrollIntoView()')
                 page.screenshot(path=str(CACHE/'board-measures.jpg'),quality=85)
+            for name,count,first in [('delivery-o',8,'7,48'),('delivery-p',6,'8,56')]:
+                page.locator('#track').select_option(value=name)
+                assert page.locator('#stops button').count()==count
+                assert 'Поиск по всей карте' in page.locator('#limitations').inner_text()
+                assert first in page.locator('#routeFacts').inner_text()
+                page.locator('#stops button').nth(3).click()
+                assert 'Скутер' in page.locator('#sceneType').inner_text()
+                if preview and name=='delivery-o':
+                    page.evaluate('document.querySelector("#tracks").scrollIntoView()')
+                    page.screenshot(path=str(CACHE/'board-global.jpg'),quality=88)
+                page.locator('#stops button').last.click()
+                assert 'К цели' in page.locator('#sceneType').inner_text()
             page.locator('#track').select_option(value='delivery-c')
             assert page.locator('#stops button').count()==6
             page.locator('#stops button').nth(3).click()

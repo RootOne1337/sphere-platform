@@ -50,7 +50,7 @@ def dossier():
         summaries.append(row)
     videos=movies()+originals()
     live=[x for x in summaries if x.get('planner')is not None]
-    d=dict(revision=REV,version='0.10.0',runs=summaries,media=videos,missions=dict(
+    d=dict(revision=REV,version='0.11.0',runs=summaries,media=videos,missions=dict(
         ids=[a['id']for a in live],distance=scale(sum(s['metres']for s in live)),rays=sum(s['footing']['rays']for s in live),
         steps=sum(s['tickCount']for s in live),observations=sum(s['images']for s in live),matched=sum(s['matched']for s in live),
         stops=sum(s['visited']for s in live),planned=sum(s['stops']for s in live),

@@ -106,7 +106,7 @@ def delivery_view(name,title):
     view=dict(name=name,title=title,kind='engine',transfer=True,metres=scale(met),duration=r['duration'],
               first=r['timeToFix'],plan=a['planning'],status='arrived'if r['arrived']else 'stopped',
               preset={1:'day',4:'twilight',8:'night',9:'fog'}.get(r['conditions'][0][4],'mobile-slot'),preload=seed['load'],
-              sceneLoad=a['window']['prepare'],expected=len(r['requested']),matched=int(passed.sum()),images=len(rows),
+              sceneLoad=a['window'].get('prepare'),expected=len(r['requested']),matched=int(passed.sum()),images=len(rows),
               p95=scale(np.quantile(error[passed],.95)),maximum=scale(error[passed].max()),
               rate=round(len(rows)/max(.1,r['duration']-(record['transition']-record['mount'])-(record['depart']-record['dismount'])),1),
               worstStop=max([u['distance']for u in r['visits']]+[r['departure']['finish']]),stops=np.searchsorted(ix,markers).tolist(),
@@ -121,7 +121,8 @@ def panel():
               ('journey-h','Без каталога · закат'),('journey-d','До исправления · город'),
               ('journey-c','До исправления · за городом')]
     runs=[trajectory(result(n),n,title)for n,title in examples if (RESULTS/f'summary-sa-{n}.json').exists()]
-    mixed=[('delivery-l','Туман · 7 точек и пеший финиш'),('delivery-i','Город · 7 точек и пеший финиш'),('delivery-c','Запад · 5 точек и пеший финиш'),('delivery-a','Город · 3 точки и пеший финиш')]
+    mixed=[('delivery-o','По всей карте · город · 7 точек и финиш'),('delivery-p','По всей карте · запад · 5 точек и финиш'),
+           ('delivery-l','Туман · 7 точек и пеший финиш'),('delivery-i','Город · 7 точек и пеший финиш'),('delivery-c','Запад · 5 точек и пеший финиш'),('delivery-a','Город · 3 точки и пеший финиш')]
     runs=[delivery_view(n,title)for n,title in mixed]+runs
     for r,time_ in zip(result('layered')['runs'],('день','туман','ночь')):
         runs.append(trajectory(r,r['id'],f'Два поворота · {time_}'))
