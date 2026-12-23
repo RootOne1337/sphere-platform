@@ -74,4 +74,51 @@ class ScreenShareSessionTest {
         session.detach(replacement)
         assertFalse(session.viewerRequested())
     }
+
+    @Test fun delayedPermissionCannotAttachToAnotherViewer() {
+        assertEquals(null, session.reserveRequest())
+        session.viewer(true)
+        val old = checkNotNull(session.reserveRequest())
+        assertEquals(null, session.reserveRequest())
+        session.viewer(false)
+        session.viewer(true)
+        val next = checkNotNull(session.reserveRequest())
+        assertFalse(session.awaiting(old))
+        assertFalse(session.attach(Any(), old) {})
+        assertTrue(session.attach(localService, next) {})
+        assertFalse(session.awaiting(next))
+        assertFalse(session.releaseIfIdle(localService))
+        assertTrue(session.isOpen())
+        session.viewer(false)
+        assertTrue(session.releaseIfIdle(localService))
+        assertFalse(session.isOpen())
+    }
+
+    @Test fun delayedTeardownAndExpiredRequestDoNotConsumeLaterDemand() {
+        repeat(300) {
+            session.viewer(true)
+            val first = checkNotNull(session.reserveRequest())
+            assertTrue(session.cancelRequest(first))
+            val current = checkNotNull(session.reserveRequest())
+            assertFalse(session.cancelRequest(first))
+            val owner = Any()
+            assertTrue(session.attach(owner, current) {})
+            session.viewer(false)
+            assertFalse(session.releaseIfIdle(Any()))
+            assertTrue(session.releaseIfIdle(owner))
+            session.viewer(true)
+            session.detach(owner)
+            assertTrue(session.viewerRequested())
+            session.viewer(false)
+        }
+    }
+
+    @Test fun explicitRevocationInvalidatesWaitingResult() {
+        session.viewer(true)
+        val ticket = checkNotNull(session.reserveRequest())
+        session.cancelPending()
+        assertFalse(session.attach(localService, ticket) {})
+        assertFalse(session.isOpen())
+    }
+
 }

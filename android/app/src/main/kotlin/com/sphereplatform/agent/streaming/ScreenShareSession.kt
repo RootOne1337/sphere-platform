@@ -15,6 +15,30 @@ class ScreenShareSession @Inject constructor() {
     private var owner: Any? = null
     private var signal: (() -> Unit)? = null
     private var request = false
+    private var generation = 0L
+    private var pending = false
+
+    /** A local request may service only the currently connected viewer. */
+    @Synchronized fun reserveRequest(): Long? {
+        if (owner != null || !request || pending) return null
+        pending = true
+        return generation
+    }
+
+    @Synchronized fun awaiting(id: Long): Boolean =
+        pending && id == generation && request && owner == null
+
+    @Synchronized fun cancelRequest(id: Long): Boolean {
+        if (!awaiting(id)) return false
+        pending = false
+        ++generation
+        return true
+    }
+
+    @Synchronized fun cancelPending() {
+        ++generation
+        pending = false
+    }
 
     @Synchronized fun isOpen(): Boolean = owner != null
     @Synchronized fun viewerRequested(): Boolean = request
@@ -22,6 +46,7 @@ class ScreenShareSession @Inject constructor() {
     /** Return true if a local session will service this request. */
     @Synchronized fun viewer(connected: Boolean): Boolean {
         if (connected != request) {
+            cancelPending()
             request = connected
             signal?.invoke()
         }
@@ -29,8 +54,9 @@ class ScreenShareSession @Inject constructor() {
     }
 
     /** Only the service holding a fresh, explicit local approval may attach. */
-    @Synchronized fun attach(identity: Any, notify: () -> Unit): Boolean {
-        if (owner != null) return false
+    @Synchronized fun attach(identity: Any, requestId: Long? = null, notify: () -> Unit): Boolean {
+        if (owner != null || (requestId != null && !awaiting(requestId))) return false
+        cancelPending()
         signal = notify
         owner = identity
         return true
@@ -41,6 +67,14 @@ class ScreenShareSession @Inject constructor() {
         request && !sending -> Next.SEND
         !request && sending -> Next.PAUSE
         else -> Next.KEEP
+    }
+
+    /** Return the service to idle without consuming a concurrent reconnect. */
+    @Synchronized fun releaseIfIdle(identity: Any): Boolean {
+        if (owner !== identity || request) return false
+        owner = null
+        signal = null
+        return true
     }
 
     @Synchronized fun detach(identity: Any) {
