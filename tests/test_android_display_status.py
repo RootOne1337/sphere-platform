@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import subprocess
 from pathlib import Path
 from unittest.mock import patch
@@ -134,3 +135,35 @@ def test_simulated_fleet_is_bounded():
         with pytest.raises(ValueError):
             status.survey(Path("adb"), targets, workers=7)
     assert call.call_count == 500
+
+
+def test_counts_only_omits_serials_and_keeps_failures_visible(tmp_path, capsys):
+    adb = tmp_path / "adb.exe"
+    adb.touch()
+    argv = ["check", "--adb", str(adb), "--counts-only", "--workers", "1"]
+    for serial in ("emulator-5554", "127.0.0.1:5561", "emulator-5558", "emulator-5554"):
+        argv.extend(["--serial", serial])
+    idle = dump(screen=True).replace("SPHERE_END", "SPHERE_DISPLAY\nstate OFF,\nSPHERE_END")
+    states = [idle, dump(api=28).replace("10302", "10306"), OSError("private-error")]
+    with patch("sys.argv", argv), patch.object(status, "invoke", side_effect=states) as call:
+        assert status.main() == 1
+    result = capsys.readouterr()
+    assert call.call_count == 3 and not result.err
+    assert json.loads(result.out) == {
+        "total": 3,
+        "counts": {"screen_session": 1, "no_screen_session": 1, "unreachable": 1},
+        "display_counts": {"OFF": 1},
+        "api_counts": {"34": 1, "28": 1, "unknown": 1},
+        "version_counts": {"10302": 1, "10306": 1, "unknown": 1},
+    }
+
+
+def test_default_cli_still_reports_individual_emulators(tmp_path, capsys):
+    adb = tmp_path / "adb.exe"
+    adb.touch()
+    argv = ["check", "--adb", str(adb), "--serial", "emulator-5554"]
+    with patch("sys.argv", argv), patch.object(status, "invoke", return_value=dump()):
+        assert status.main() == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["emulators"][0]["serial"] == "emulator-5554"
+    assert report["display_counts"] == {}

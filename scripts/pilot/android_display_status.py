@@ -136,9 +136,24 @@ def survey(adb: Path, serials: list[str], workers: int = 3) -> dict:
     }
 
 
+def totals(report: dict) -> dict:
+    """Return only independent fleet counts, without serials or per-device records."""
+    devices = report["emulators"]
+    return {
+        "total": len(devices),
+        "counts": report["counts"],
+        "display_counts": report["display_counts"],
+        "api_counts": dict(Counter(str(row.get("api", "unknown")) for row in devices)),
+        "version_counts": dict(Counter(str(row.get("version_code", "unknown")) for row in devices)),
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--adb", type=Path, required=True, help="Path to Android SDK adb")
+    parser.add_argument(
+        "--counts-only", action="store_true", help="Omit device identifiers and individual records"
+    )
     parser.add_argument("--workers", type=int, default=3, choices=range(1, 7))
     selection = parser.add_mutually_exclusive_group(required=True)
     selection.add_argument("--serial", action="append", type=local_serial)
@@ -153,7 +168,7 @@ def main() -> int:
         report = survey(args.adb.resolve(), serials, args.workers)
     except (OSError, ValueError, subprocess.SubprocessError, argparse.ArgumentTypeError):
         parser.error("Check the adb path and select 1–500 connected local emulators")
-    print(json.dumps(report, ensure_ascii=True, indent=2))
+    print(json.dumps(totals(report) if args.counts_only else report, ensure_ascii=True, indent=2))
     return int(any(k in report["counts"] for k in ("unknown", "unreachable")))
 
 
