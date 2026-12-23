@@ -677,7 +677,7 @@ class CommandDispatcher @Inject constructor(
             require(request.requestId.toString() == cmd.command_id && (request.action == "status") == (cmd.type == CommandType.VPN_APP_STATUS)) { "vpn_request_identity_invalid" }
             val snapshot = scopedVpnClient.request(body)
             buildJsonObject {
-                put("success", snapshot.phase !in setOf("CONSENT_REQUIRED", "OPERATION_REJECTED", "OUTCOME_UNKNOWN", "RECONCILIATION_REQUIRED", "STATUS_UNKNOWN"))
+                put("success", snapshot.commandSucceeded)
                 put("vpn", com.sphereplatform.agent.vpn.AppVpnWire.json.encodeToJsonElement(snapshot))
             }
         }

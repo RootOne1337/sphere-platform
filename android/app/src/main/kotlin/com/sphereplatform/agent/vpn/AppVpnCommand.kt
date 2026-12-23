@@ -86,7 +86,16 @@ internal data class AppVpnSnapshot(
     val sampledAtEpochMs: Long = System.currentTimeMillis(),
     val providerPid: Int = android.os.Process.myPid(),
     val trafficMode: String? = null,
-)
+) {
+    // Successful lifecycle responses are distinct from an established peer.
+    // Unknown, revoked and failed guard states must never present as success.
+    val commandSucceeded: Boolean
+        get() = when (phase) {
+            "IDLE", "TRANSPORT_READY", "AWAITING_HANDSHAKE", "HANDSHAKE_CONFIRMED",
+            "PAUSED_GUARD_HELD", "DISCONNECTED_CONFIRMED" -> true
+            else -> false
+        }
+}
 
 /** Process identity and sample time must be explicit on the wire. Omitting
  * defaults would reconstruct them in the management process at receive time.

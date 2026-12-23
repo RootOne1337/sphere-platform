@@ -48,4 +48,16 @@ class AppVpnCommandTest {
         assertEquals("null", encoded.getValue("rxBytes").toString())
         assertEquals("null", encoded.getValue("handshakeEpochSeconds").toString())
     }
+
+    @Test fun anUnconfirmedOrUnknownGuardNeverReturnsSuccess() {
+        for (phase in listOf("GUARD_UNCONFIRMED", "UNKNOWN_GUARD_HELD", "FAILED_GUARD_HELD",
+            "REVOKED_GUARD_HELD", "CONSENT_REQUIRED", "RECONCILIATION_REQUIRED", "STATUS_UNKNOWN",
+            "APPLYING", "OPERATION_REJECTED", "OUTCOME_UNKNOWN", "FUTURE_PHASE")) {
+            assertFalse(phase, AppVpnSnapshot(phase = phase, providerPid = 77).commandSucceeded)
+        }
+        for (phase in listOf("IDLE", "PAUSED_GUARD_HELD", "TRANSPORT_READY", "AWAITING_HANDSHAKE",
+            "HANDSHAKE_CONFIRMED", "DISCONNECTED_CONFIRMED")) {
+            assertTrue(phase, AppVpnSnapshot(phase = phase, providerPid = 77).commandSucceeded)
+        }
+    }
 }

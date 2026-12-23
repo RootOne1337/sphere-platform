@@ -70,7 +70,7 @@ class AppVpnCanaryActivity : ComponentActivity() {
                 input.delete()
                 if (AppVpnCommand.parse(body.toString()).requestId != id) throw VpnPreparationException("vpn_request_identity_invalid")
                 val result = client.request(body)
-                val failed = result.phase in setOf("CONSENT_REQUIRED", "OPERATION_REJECTED", "OUTCOME_UNKNOWN", "RECONCILIATION_REQUIRED", "STATUS_UNKNOWN")
+                val failed = !result.commandSucceeded
                 val receipt = commands.complete(id.toString(), if (failed) "failed" else "completed", if (failed) result.reason else null,
                     buildJsonObject { put("success", !failed); put("vpn", AppVpnWire.json.encodeToJsonElement(result)) })
                 File(directory, "reply-$id.json").writeText(receipt.toString())
