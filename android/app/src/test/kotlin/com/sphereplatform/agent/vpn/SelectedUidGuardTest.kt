@@ -245,4 +245,79 @@ class SelectedUidGuardTest {
         val same = SelectedUidGuard(journal, SocketRoot()) { boot }
         assertEquals(6, same.restoreAfterBoot(operation, apps, 10001).planVersion)
     }
+
+    private fun interrupted() = UidGuardRecord(operation.toString(), listOf(10002), 10001, "UNKNOWN",
+        lastMutation = "INTENT", bootId = UUID.randomUUID().toString())
+
+    @Test fun explicitRecoveryProvesAnInactiveTargetAndExactOwnershipBeforeMutating() = runBlocking {
+        val journal = UidGuardJournal(file)
+        val record = interrupted()
+        journal.write(record)
+        val scripts = mutableListOf<String>()
+        val guard = SelectedUidGuard(journal, GuardRootExecutor { script, marker ->
+            val stage = if (scripts.isEmpty()) "UNKNOWN" else "RELEASING"
+            assertEquals(stage, journal.read()!!.phase)
+            assertTrue(marker.endsWith(stage))
+            scripts.add(script)
+        }) { record.bootId }
+        val result = guard.reconcileInterruptedBlock(operation, record.ownerUid)
+        assertEquals("RELEASED", result.phase)
+        assertEquals(2, scripts.size)
+        val first = scripts.first()
+        assertTrue("ps -A -o UID" in first)
+        assertTrue("ip6tables -w 2 -t filter -S" in first)
+        assertTrue("ip -6 rule show" in first)
+        assertTrue("ip -6 route show table" in first)
+        assertTrue("uidrange 10002-10002" in first)
+        assertTrue("blackhole default metric 32760" in first)
+        assertTrue("route del" !in first && "rule del" !in first && "-D " !in first && "-X " !in first)
+        val release = scripts.last()
+        assertTrue(release.indexOf("ps -A -o UID") in 1 until release.indexOf("-D "))
+        assertTrue(release.lastIndexOf("ip -4 rule show") > release.indexOf("route del"))
+        assertTrue("-D OUTPUT" !in release && "-F " !in release && "ip -6 rule del" !in release)
+        assertTrue("ip6tables -w 2 -t filter -D" !in release)
+    }
+
+    @Test fun interruptedRecoveryDoesNotClearUnprovedOrChangedState() = runBlocking {
+        val journal = UidGuardJournal(file)
+        val record = interrupted()
+        journal.write(record)
+        val reject = SelectedUidGuard(journal, GuardRootExecutor { _, _ ->
+            throw java.io.IOException("no proof")
+        }) { record.bootId }
+        denied("vpn_guard_reconciliation_required") { reject.reconcileInterruptedBlock(operation, record.ownerUid) }
+        assertEquals(record, journal.read())
+        val changed = record.copy(phase = "BLOCKED")
+        val race = SelectedUidGuard(journal, GuardRootExecutor { _, _ -> journal.write(changed) }) { record.bootId }
+        denied("vpn_guard_reconciliation_required") { race.reconcileInterruptedBlock(operation, record.ownerUid) }
+        assertEquals(changed, journal.read())
+    }
+
+    @Test fun recoveryNeverTouchesAnOpenTunnelForeignUidOrLaterMutation() = runBlocking {
+        val journal = UidGuardJournal(file)
+        val record = interrupted()
+        val guard = SelectedUidGuard(journal, GuardRootExecutor { _, _ -> fail("unexpected root access") }) { record.bootId }
+        val bad = listOf(record.copy(bootId = null), record.copy(bootId = UUID.randomUUID().toString()),
+            record.copy(planVersion = 3), record.copy(planVersion = 6), record.copy(selectedUids = listOf(10002,10003)),
+            record.copy(lastMutation = "ALLOWING"), record.copy(lastMutation = "RELEASING"),
+            record.copy(allowRules = true), record.copy(interfaceName = "tun2", interfaceIndex = 5),
+            record.copy(ownerUid = 10003), record.copy(operationId = UUID.randomUUID().toString()))
+        for (invalid in bad) {
+            journal.write(invalid)
+            denied("vpn_guard_reconciliation_required") { guard.reconcileInterruptedBlock(operation, record.ownerUid) }
+            assertEquals(invalid, journal.read())
+        }
+    }
+
+    @Test fun interruptedRecoveryFailureAfterReleaseIntentRemainsUncertain() = runBlocking {
+        val journal = UidGuardJournal(file)
+        val record = interrupted()
+        journal.write(record)
+        val guard = SelectedUidGuard(journal, GuardRootExecutor { _, marker ->
+            if (marker.endsWith("RELEASING")) throw java.io.IOException("partial")
+        }) { record.bootId }
+        denied("vpn_guard_outcome_unknown") { guard.reconcileInterruptedBlock(operation, record.ownerUid) }
+        assertEquals(record.copy(lastMutation = "RELEASING"), journal.read())
+        denied("vpn_guard_reconciliation_required") { guard.reconcileInterruptedBlock(operation, record.ownerUid) }
+    }
 }

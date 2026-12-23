@@ -229,7 +229,9 @@ class AppScopedVpnService : VpnService() {
                         if (record.operationId != command.sessionId.toString()) throw VpnPreparationException("vpn_session_reconciliation_required")
                         restart.disable()
                         beginMutation()
-                        guard.release(command.sessionId)
+                        if (record.phase == "UNKNOWN") {
+                            guard.reconcileInterruptedBlock(command.sessionId, Process.myUid())
+                        } else guard.release(command.sessionId)
                         AppTunnelReceipt(command.sessionId.toString(), "DISCONNECTED_CONFIRMED", null)
                     }
                     runtime = null; prepared = null; preparedCommand = null; activeId = null

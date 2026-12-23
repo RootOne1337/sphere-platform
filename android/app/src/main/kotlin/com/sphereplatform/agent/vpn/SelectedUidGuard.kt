@@ -181,6 +181,60 @@ internal class UidGuardPlan private constructor(val record: UidGuardRecord, val 
         return listOf("test \"$(cat /sys/class/net/${record.interfaceName}/ifindex)\" = '${record.interfaceIndex}'")
     }
 
+
+    /**
+     * Recovery for two known v4 outcomes of an interrupted first block only.
+     * Re-read both families, reject a live target and every chain reference.
+     * The only accepted prefix has one unreachable v4 route, its one rule and
+     * an unreferenced private DROP chain. No global rule or policy is touched.
+     */
+    fun interruptedBlock(release: Boolean): String {
+        require(record.phase == if (release) "RELEASING" else "UNKNOWN")
+        require(record.planVersion == 4 && !record.allowRules && record.interfaceName == null &&
+            record.bootId != null && record.selectedUids.size == 1)
+        val uid = record.selectedUids.single()
+        val expectedRule = "$priority: from all uidrange $uid-$uid lookup $table"
+        val inactive = listOf(
+            "test \"$(cat /proc/sys/kernel/random/boot_id)\" = '${record.bootId}'",
+            "users=$(ps -A -o UID)",
+            "set -f; set -- \$users; test \"\$1\" = UID; shift; seen=0",
+            "for process_uid do",
+            "case \"\$process_uid\" in ''|*[!0-9]*|$uid) exit 1 ;; ${record.ownerUid}) seen=1 ;; esac",
+            "done",
+            "test \"\$seen\" = 1",
+        )
+        val inspect = families.flatMap { tool ->
+            val n = if (tool == "iptables") 4 else 6
+            listOf(
+                "routes=$(${ip(tool)} route show table $table)",
+                "r$n=$(printf '%s\\n' \"\$routes\" | sed 's/[[:space:]]*$//')",
+                "rules=$(${ip(tool)} rule show)",
+                "printf '%s\\n' \"\$rules\" | grep -Eq '^0:.*lookup local[[:space:]]*$'",
+                "u$n=$(printf '%s\\n' \"\$rules\" | sed -n '/$table/{s/[[:space:]][[:space:]]*/ /g;s/ $//;p;}')",
+                "filter=$(${command(tool, "-S")})",
+                "printf '%s\\n' \"\$filter\" | grep -q '^-P OUTPUT '",
+                "f$n=$(printf '%s\\n' \"\$filter\" | sed -n '/$chain/p')",
+            )
+        } + "test -z \"\$r6\$u6\$f6\""
+        val empty = "test -z \"\$r4\$u4\$f4\""
+        val verify = inactive + inspect + listOf(
+            "if ! $empty; then",
+            "test \"\$r4\" = 'blackhole default metric 32760'",
+            "test \"\$u4\" = '$expectedRule'",
+            "test \"\$f4\" = \"$(printf '%s\\n' '-N $chain' '-A $chain -j DROP')\"",
+            "fi",
+        )
+        if (!release) return script(verify)
+        return script(verify + listOf(
+            "if ! $empty; then",
+            command("iptables", "-D $chain -j DROP"),
+            command("iptables", "-X $chain"),
+            "ip -4 rule del pref $priority uidrange $uid-$uid lookup $table",
+            "ip -4 route del blackhole default table $table metric 32760",
+            "fi",
+        ) + inspect + empty)
+    }
+
     fun release(): String {
         require(record.phase == "RELEASING")
         val closedCheck = if (record.interfaceName == null) emptyList() else listOf(
@@ -394,6 +448,25 @@ internal class SelectedUidGuard(private val journal: UidGuardJournal, private va
         val previous = journal.read() ?: throw VpnPreparationException("vpn_guard_not_found")
         if (previous.operationId != operation.toString() || previous.phase !in setOf("BLOCKED", "ALLOWED")) throw VpnPreparationException("vpn_guard_reconciliation_required")
         mutate(previous.copy(phase = "RELEASING"), "RELEASED") { it.release() }
+    }
+    /** Explicit disconnect after process replacement. Never called by restore or apply. */
+    suspend fun reconcileInterruptedBlock(operation: UUID, ownerUid: Int): UidGuardRecord = lock.withLock {
+        val record = owned(operation, "UNKNOWN")
+        if (record.lastMutation != "INTENT" || record.planVersion != 4 ||
+            record.ownerUid != ownerUid || ownerUid !in 10000..19999 ||
+            record.selectedUids.singleOrNull()?.let { it in 10000..19999 } != true ||
+            record.allowRules || record.interfaceName != null ||
+            record.bootId == null || record.bootId != bootIdentity()) {
+            throw VpnPreparationException("vpn_guard_reconciliation_required")
+        }
+        val proof = UidGuardPlan.from(record)
+        try {
+            root.execute(proof.interruptedBlock(release = false), proof.expectedMarker())
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) { throw VpnPreparationException("vpn_guard_reconciliation_required") }
+        // Recheck the full fingerprint inside the mutation after recording intent.
+        if (journal.read() != record) throw VpnPreparationException("vpn_guard_reconciliation_required")
+        mutate(record.copy(phase = "RELEASING"), "RELEASED") { it.interruptedBlock(release = true) }
     }
     private fun owned(operation: UUID, phase: String): UidGuardRecord {
         val record = journal.read() ?: throw VpnPreparationException("vpn_guard_not_found")
