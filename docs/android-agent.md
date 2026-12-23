@@ -1,6 +1,6 @@
 # Android Agent
 
-**21 декабря 2026 · Sphere Agent 1.3.5 / 10305.** [Первый запуск, автозапуск и диагностика](operations/ANDROID-AGENT-1.3.5.md). Для LDPlayer используется отдельная сборка devDebug. Исторические результаты ниже относятся к указанным в них версиям.
+**21 декабря 2026 · Sphere Agent 1.3.6 / 10306.** [Первый запуск, автозапуск и диагностика](operations/ANDROID-AGENT-1.3.6.md). Для LDPlayer используется отдельная сборка devDebug. Исторические результаты ниже относятся к указанным в них версиям.
 
 **Исторический адресный canary, 22 октября 2026:** APK **1.2.85-dev / 10285** был
 установлен на PH010/PH011/PH025/PH030: completed OTA и независимый SHA подтверждены на каждом в этом срезе.
@@ -142,7 +142,7 @@ mechanisms, not an uptime guarantee.
 The current build declares **minSdk 21**, **targetSdk/compileSdk 35**.
 The app-scoped VPN requires API 23+ for Android Keystore and the verified
 native provider. The optional privileged operations require a separately
-authorized device. Check the [1.3.5 compatibility notes](operations/ANDROID-AGENT-1.3.5.md)
+authorized device. Check the [1.3.6 compatibility notes](operations/ANDROID-AGENT-1.3.6.md)
 for test scope, enrollment, recovery and release limitations.
 
 ## 2. Architecture
@@ -477,7 +477,7 @@ ownership changes or the screen session ends. The notification and Android
 privacy indicator can remain visible during a pause. Check the display state and
 browser counters to distinguish an approved session from delivered frames.
 
-Isolated viewer and reboot tests cover the [listed configurations](operations/ANDROID-AGENT-1.3.5-QA.md).
+Isolated viewer and reboot tests cover the [listed configurations](operations/ANDROID-AGENT-1.3.6-QA.md).
 Codec backpressure, extended recovery and physical device testing remain open. No verified FPS,
 bitrate capacity, per-device RAM/CPU, battery usage or 10–64-emulator host capacity
 is established as a general fleet guarantee by this audit. Historical per-device
@@ -539,7 +539,7 @@ The local rotating log holds five 512 KiB segments. The separate lifecycle
 log is capped at 64 KiB and the crash log at 256 KiB. Queue overflow and
 write errors have independent process counters. Common credential fields
 are masked before storage and upload. Treat log tails as sensitive even
-after filtering. See [retention and diagnostic scope](operations/ANDROID-AGENT-1.3.5.md).
+after filtering. See [retention and diagnostic scope](operations/ANDROID-AGENT-1.3.6.md).
 
 ## 10. Troubleshooting
 
