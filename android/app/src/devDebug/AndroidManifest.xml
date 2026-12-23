@@ -3,6 +3,7 @@
     <!-- A package query does not grant access to data or start the target. -->
     <queries>
         <package android:name="com.br.top" />
+        <package android:name="com.android.chrome" />
     </queries>
     <!-- Declare the optional owner-managed root request to LDPlayer's permission UI. -->
     <uses-permission android:name="android.permission.ACCESS_SUPERUSER" />
