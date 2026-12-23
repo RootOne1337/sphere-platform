@@ -146,7 +146,53 @@ val serverPublicUrl: String = System.getenv("SPHERE_SERVER_URL") ?: if (dotEnvFi
     "http://10.0.2.2:8000"
 }
 
+// Optional, debug-only UID firewall matcher for Android kernels without xt_owner.
+// Build it from this checkout for each Android ABI. Never accept prebuilt executables.
+val vpnUidBpf = System.getenv("SPHERE_VPN_UID_BPF") == "true"
+require(!vpnUidBpf || (appScopedVpnCanary && !releaseArtifactRequested)) {
+    "The socket UID matcher is restricted to app-scoped VPN debug builds"
+}
+val guardJni = layout.buildDirectory.dir("generated/uid-guard/jniLibs")
+if (vpnUidBpf) {
+    val directory = file(requireNotNull(System.getenv("SPHERE_VPN_GUARD_NDK")) {
+        "Set SPHERE_VPN_GUARD_NDK to Android NDK r26d"
+    })
+    val revision = Properties().apply { directory.resolve("source.properties").inputStream().use(::load) }
+    require(revision.getProperty("Pkg.Revision") == "26.3.11579264") { "Use NDK r26d for the UID matcher" }
+    val host = System.getProperty("os.name").lowercase()
+    val compiler = when {
+        "windows" in host -> "windows-x86_64/bin/clang.exe"
+        "mac" in host -> "darwin-x86_64/bin/clang"
+        "linux" in host -> "linux-x86_64/bin/clang"
+        else -> error("Unsupported NDK host")
+    }
+    val clang = directory.resolve("toolchains/llvm/prebuilt/$compiler")
+    val source = file("src/uidGuard/uid_matcher.c")
+    val compilers = mapOf(
+        "armeabi-v7a" to "armv7a-linux-androideabi", "arm64-v8a" to "aarch64-linux-android",
+        "x86" to "i686-linux-android", "x86_64" to "x86_64-linux-android",
+    ).map { (abi, triple) ->
+        val output = guardJni.get().file("$abi/librequire-vpn-uid.so").asFile
+        tasks.register<Exec>("compileUidGuard" + abi.replace("-", "").replace("_", "")) {
+            inputs.files(source, directory.resolve("source.properties"))
+            inputs.property("target", triple)
+            outputs.file(output)
+            doFirst { output.parentFile.mkdirs() }
+            commandLine(clang, "--target=$triple" + "28", "-std=c11", "-D_GNU_SOURCE",
+                "-Wall", "-Wextra", "-Werror", "-Os", "-fPIE", "-pie", "-fstack-protector-strong",
+                "-D_FORTIFY_SOURCE=2", "-Wl,-z,max-page-size=16384,-z,relro,-z,now,-z,noexecstack",
+                "-s", "-o", output, source)
+        }
+    }
+    tasks.matching { it.name.matches(Regex("merge.*DebugJniLibFolders")) }.configureEach { dependsOn(compilers) }
+}
+
 android {
+    // Execute only from the OS-installed, package-signed native library directory.
+    if (vpnUidBpf) {
+        sourceSets.getByName("debug").jniLibs.srcDir(guardJni)
+        packaging.jniLibs.useLegacyPackaging = true
+    }
     namespace = "com.sphereplatform.agent"
     compileSdk = 35
     sourceSets.getByName("main").java.srcDir(
@@ -170,6 +216,7 @@ android {
         buildConfigField("boolean", "STREAM_GPU_PLANAR_INPUT", gpuPlanarInputCanary.toString())
         buildConfigField("boolean", "CONTINUOUS_INPUT_CANARY", (System.getenv("SPHERE_CONTINUOUS_INPUT_CANARY") == "true").toString())
         buildConfigField("boolean", "APP_SCOPED_VPN_CANARY", appScopedVpnCanary.toString())
+        buildConfigField("boolean", "VPN_UID_BPF", vpnUidBpf.toString())
         manifestPlaceholders["appScopedVpnEnabled"] = appScopedVpnCanary.toString()
         buildConfigField("String", "DIRECT_PROBE_STUN_URL", javaString(directProbeStunUrl))
         buildConfigField("String", "BUILD_TIME", "\"${System.currentTimeMillis()}\"")

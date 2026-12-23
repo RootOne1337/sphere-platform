@@ -58,7 +58,10 @@ class AppScopedVpnService : VpnService() {
         check(VpnProcessIdentity.isVpnProcess(this)) { "vpn_process_isolation_required" }
         val directory = File(filesDir, "app-vpn-v1")
         journal = UidGuardJournal(File(directory, "guard.json"))
-        guard = SelectedUidGuard(journal, BoundedGuardRootExecutor(File(directory, "scripts")), ::currentVpnBootId)
+        val uidMatcher = if (BuildConfig.VPN_UID_BPF && Build.VERSION.SDK_INT >= 28) {
+            File(applicationInfo.nativeLibraryDir, "librequire-vpn-uid.so")
+        } else null
+        guard = SelectedUidGuard(journal, BoundedGuardRootExecutor(File(directory, "scripts"), nativeMatcher = uidMatcher), ::currentVpnBootId)
         restart = AppVpnRestartStore(directory, AndroidVpnRestartCipher(packageName))
         try {
             journal.read()?.takeIf { it.phase != "RELEASED" }?.let {

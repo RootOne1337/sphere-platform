@@ -179,4 +179,70 @@ class SelectedUidGuardTest {
         try { UidGuardPlan.from(UidGuardRecord(operation.toString(), listOf(10002), 10001, "BLOCKED", planVersion = 2)); fail() }
         catch (_: IllegalArgumentException) { }
     }
+
+    private class SocketRoot : GuardRootExecutor {
+        val commands = mutableListOf<String>()
+        override suspend fun selectedVersion() = 6
+        override suspend fun execute(script: String, expectedMarker: String) {
+            assertTrue(script.endsWith("'$expectedMarker'"))
+            commands.add(script)
+        }
+    }
+
+    @Test fun socketMatcherIsBoundToTheJournalThroughTheWholeSession() = runBlocking {
+        val root = SocketRoot()
+        val journal = UidGuardJournal(file)
+        val guard = SelectedUidGuard(journal, root)
+        val blocked = guard.block(operation, apps, 10001)
+        assertEquals(6, blocked.planVersion)
+        val scope = operation.toString().replace("-", "").take(20)
+        val initial = root.commands.single()
+        for (uid in apps.uids) {
+            assertTrue(initial.indexOf(" pin $scope $uid") in 1 until initial.indexOf("route add blackhole"))
+            assertTrue(initial.contains(" verify $scope $uid"))
+            for (tool in listOf("iptables", "ip6tables")) {
+                assertTrue(initial.contains("$tool -w 2 -t filter -I OUTPUT 1 -m bpf --object-pinned /sys/fs/bpf/sphere_v6_${scope}_$uid "))
+            }
+        }
+        guard.allow(operation, "tun0", 8)
+        guard.pause(operation)
+        val restored = SelectedUidGuard(UidGuardJournal(file), root)
+        restored.release(operation)
+        assertEquals("RELEASED", journal.read()!!.phase)
+        assertTrue(root.commands.all { " verify $scope " in it && "-m owner" !in it && "${scope}_10001" !in it })
+        assertTrue(root.commands.drop(1).all { " pin " !in it })
+        assertTrue(root.commands.dropLast(1).all { " unpin " !in it })
+        val last = root.commands.last()
+        assertTrue(last.indexOf(" unpin $scope ") > last.lastIndexOf("route del blackhole"))
+        assertTrue(last.indexOf(" verify $scope ") < last.indexOf("-D OUTPUT"))
+        assertFalse(last.contains("rm -"))
+    }
+
+    @Test fun matcherProbeFailureHasNoDurableMutationOrAutomaticFallback() = runBlocking {
+        val journal = UidGuardJournal(file)
+        val root = object : GuardRootExecutor {
+            override suspend fun selectedVersion(): Int = throw VpnPreparationException("vpn_guard_probe_unavailable")
+            override suspend fun execute(script: String, expectedMarker: String) = fail("mutation attempted")
+        }
+        denied("vpn_guard_probe_unavailable") { SelectedUidGuard(journal, root).block(operation, apps, 10001) }
+        assertNull(journal.read())
+    }
+
+    @Test fun matcherRejectsForeignUsersAndNeverChangesBackendOnReboot() = runBlocking {
+        val priorBoot = UUID.randomUUID().toString()
+        val baseline = UidGuardRecord(operation.toString(), apps.uids.sorted(), 10001, "BLOCKED",
+            bootId = priorBoot, planVersion = 6)
+        for (bad in listOf(baseline.copy(selectedUids = listOf(110002)), baseline.copy(ownerUid = 110001),
+            baseline.copy(selectedUids = listOf(20000)), baseline.copy(selectedUids = listOf(10001)))) {
+            try { UidGuardPlan.from(bad); fail("Invalid UID") } catch (_: IllegalArgumentException) { }
+        }
+        val journal = UidGuardJournal(file)
+        journal.write(baseline)
+        val boot = UUID.randomUUID().toString()
+        val mismatch = SelectedUidGuard(journal, GuardRootExecutor { _, _ -> fail("unexpected root script") }) { boot }
+        denied("vpn_boot_reconciliation_required") { mismatch.restoreAfterBoot(operation, apps, 10001) }
+        assertEquals(baseline, journal.read())
+        val same = SelectedUidGuard(journal, SocketRoot()) { boot }
+        assertEquals(6, same.restoreAfterBoot(operation, apps, 10001).planVersion)
+    }
 }

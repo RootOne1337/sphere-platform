@@ -85,6 +85,17 @@ internal class UidGuardPlan private constructor(val record: UidGuardRecord, val 
     // Version 3 is retained only to verify/release its exact persisted rules.
     // Even nominally unused fwmark bits break egress on some Android kernels.
     private val legacyMarks = record.planVersion == 3
+    private val bySocketUid = record.planVersion == 6
+    private val pinScope = chain.removePrefix("SPV2F_")
+    private fun pin(range: GuardUidRange) = "/sys/fs/bpf/sphere_v6_${pinScope}_${range.first}"
+    private fun match(range: GuardUidRange): String = if (bySocketUid) {
+        "-m bpf --object-pinned ${pin(range)}"
+    } else "-m owner --uid-owner ${ownerUid(range)}"
+    private fun pinCommands(action: String): List<String> {
+        if (!bySocketUid) return emptyList()
+        require(action in setOf("pin", "verify", "unpin"))
+        return ranges.map { "\"\$SPHERE_UID_MATCHER\" $action $pinScope ${it.first}" }
+    }
     private val ranges = if (record.planVersion == 5) record.uidRanges else record.selectedUids.map { GuardUidRange(it, it) }
     private fun routeUid(range: GuardUidRange) = "${range.first}-${range.last}"
     private fun ownerUid(range: GuardUidRange) = if (range.first == range.last) "${range.first}" else routeUid(range)
@@ -122,11 +133,11 @@ internal class UidGuardPlan private constructor(val record: UidGuardRecord, val 
             "test -z \"\$routes\"",
             "rules=$(${ip(tool)} rule show)",
             "test \"$(printf '%s\\n' \"\$rules\" | grep -c -- 'lookup $table' || :)\" = '0'",
-        ) } + families.flatMap { tool ->
+        ) } + pinCommands("pin") + families.flatMap { tool ->
             listOf("${ip(tool)} route add blackhole default table $table metric 32760") +
                 ranges.map { "${ip(tool)} rule add pref $priority uidrange ${routeUid(it)} lookup $table" } +
                 listOf(command(tool, "-N $chain"), command(tool, "-A $chain -j DROP")) +
-                ranges.map { command(tool, "-I OUTPUT 1 -m owner --uid-owner ${ownerUid(it)} -j $chain") }
+                ranges.map { command(tool, "-I OUTPUT 1 ${match(it)} -j $chain") }
         } + proof(allowed = false)
 
     fun allow(): String {
@@ -177,7 +188,7 @@ internal class UidGuardPlan private constructor(val record: UidGuardRecord, val 
             "if test -e /sys/class/net/${record.interfaceName}/ifindex; then test \"$(cat /sys/class/net/${record.interfaceName}/ifindex)\" != '${record.interfaceIndex}'; fi",
         )
         return script(closedCheck + proof(allowed = record.allowRules, closed = true) + families.flatMap { tool ->
-            ranges.flatMap { listOf(command(tool, "-D OUTPUT -m owner --uid-owner ${ownerUid(it)} -j $chain")) +
+            ranges.flatMap { listOf(command(tool, "-D OUTPUT ${match(it)} -j $chain")) +
                 legacy(listOf(command(tool, "-D OUTPUT -m owner --uid-owner ${ownerUid(it)} -j $mangle", "mangle"))) } +
                 listOf(command(tool, "-F $chain"), command(tool, "-X $chain")) +
                 legacy(listOf(command(tool, "-F $mangle", "mangle"), command(tool, "-X $mangle", "mangle"))) +
@@ -191,10 +202,10 @@ internal class UidGuardPlan private constructor(val record: UidGuardRecord, val 
                     "rules=$(${ip(tool)} rule show)",
                     "test \"$(printf '%s\\n' \"\$rules\" | grep -c -- 'lookup $table' || :)\" = '0'",
                     "routes=$(${ip(tool)} route show table $table)", "test -z \"\$routes\"")
-        })
+        } + pinCommands("unpin"))
     }
 
-    private fun proof(allowed: Boolean, closed: Boolean = false): List<String> = families.flatMap { tool ->
+    private fun proof(allowed: Boolean, closed: Boolean = false): List<String> = pinCommands("verify") + families.flatMap { tool ->
         val familyAllowed = allowed && (tool == "iptables" || record.ipv6 == "tunnel")
         listOf(command(tool, "-C $chain -j DROP")) + legacy(listOf(
             command(tool, "-C $mangle -j MARK --set-xmark $mark/0x1fe00000", "mangle"),
@@ -208,7 +219,7 @@ internal class UidGuardPlan private constructor(val record: UidGuardRecord, val 
             "rules=$(${ip(tool)} rule show)",
             "test \"$(printf '%s\\n' \"\$rules\" | grep -c -- 'lookup $table')\" = '${ranges.size}'") +
             ranges.map { "test \"$(printf '%s\\n' \"\$rules\" | grep -Ec -- '^$priority:.*uidrange ${routeUid(it)} .*lookup $table([[:space:]]|$)')\" = '1'" } +
-            ranges.flatMap { listOf(command(tool, "-C OUTPUT -m owner --uid-owner ${ownerUid(it)} -j $chain")) +
+            ranges.flatMap { listOf(command(tool, "-C OUTPUT ${match(it)} -j $chain")) +
                 legacy(listOf(command(tool, "-C OUTPUT -m owner --uid-owner ${ownerUid(it)} -j $mangle", "mangle"))) } +
             listOf(
                 "rules=$(${command(tool, "-S $chain")})",
@@ -226,7 +237,7 @@ internal class UidGuardPlan private constructor(val record: UidGuardRecord, val 
 
     companion object {
         fun from(record: UidGuardRecord): UidGuardPlan {
-            require(record.planVersion in setOf(3, 4, 5))
+            require(record.planVersion in setOf(3, 4, 5, 6))
             val id = UUID.fromString(record.operationId)
             require(id.toString() == record.operationId)
             require(record.ownerUid >= 10000)
@@ -235,6 +246,9 @@ internal class UidGuardPlan private constructor(val record: UidGuardRecord, val 
             } else {
                 require(record.uidRanges.isEmpty())
                 require(record.selectedUids.size in 1..64 && record.selectedUids.toSet().size == record.selectedUids.size)
+            }
+            if (record.planVersion == 6) {
+                require(record.ownerUid in 10000..19999 && record.selectedUids.all { it in 10000..19999 })
             }
             require(record.selectedUids.all { it > 0 && it % 100000 >= 10000 && it != record.ownerUid })
             require(record.phase in setOf("INTENT", "BLOCKED", "ALLOWING", "ALLOWED", "BLOCKING", "RELEASING", "RELEASED", "UNKNOWN"))
@@ -257,10 +271,53 @@ internal class UidGuardPlan private constructor(val record: UidGuardRecord, val 
     }
 }
 
-internal fun interface GuardRootExecutor { suspend fun execute(script: String, expectedMarker: String) }
+internal fun interface GuardRootExecutor {
+    suspend fun execute(script: String, expectedMarker: String)
+    suspend fun selectedVersion(): Int = 4
+}
 
-internal class BoundedGuardRootExecutor(private val privateDirectory: File, private val diagnosticResult: ((Int, String, String) -> Unit)? = null) : GuardRootExecutor {
+internal class BoundedGuardRootExecutor(private val privateDirectory: File, private val nativeMatcher: File? = null,
+    private val diagnosticResult: ((Int, String, String) -> Unit)? = null) : GuardRootExecutor {
     private val runner = BoundedProcessRunner()
+
+    private fun installedMatcher(): String {
+        val file = nativeMatcher ?: throw VpnPreparationException("vpn_guard_matcher_unavailable")
+        val path = file.canonicalPath
+        if (!path.matches(Regex("""/data/app/[A-Za-z0-9._~=/+-]+/lib/(arm|arm64|x86|x86_64)/librequire-vpn-uid\.so"""))
+            || !file.isFile || !file.canExecute() || file.canWrite()) {
+            throw VpnPreparationException("vpn_guard_matcher_unavailable")
+        }
+        return path
+    }
+
+    override suspend fun selectedVersion(): Int {
+        if (nativeMatcher == null) return 4
+        // Determine the kernel's capabilities before the write-ahead record.
+        // iptables --help only tests the userspace extension on LDPlayer.
+        val capabilities = """
+            set -eu
+            test "$(id -u)" = 0
+            for matches in /proc/net/ip_tables_matches /proc/net/ip6_tables_matches; do
+                items=$(cat "${'$'}matches")
+                if printf '%s\n' "${'$'}items" | grep -qx owner; then echo owner
+                elif printf '%s\n' "${'$'}items" | grep -qx bpf; then echo bpf
+                else exit 1; fi
+            done
+        """.trimIndent()
+        val result = try {
+            runner.run({ Runtime.getRuntime().exec(arrayOf("su", "-c", capabilities)) }, 8000, 256, 256)
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) { throw VpnPreparationException("vpn_guard_probe_unavailable") }
+        if (result.exitCode != 0 || result.stdout.truncated || result.stderr.truncated) {
+            throw VpnPreparationException("vpn_guard_probe_unavailable")
+        }
+        return when (result.stdout.bytes.toString(Charsets.UTF_8).trim().lines()) {
+            listOf("owner", "owner") -> 4
+            listOf("bpf", "bpf") -> { installedMatcher(); 6 }
+            else -> throw VpnPreparationException("vpn_guard_matcher_unsupported")
+        }
+    }
+
     override suspend fun execute(script: String, expectedMarker: String) {
         // Some emulator su daemons cap a single argument at 4 KiB. The complete
         // verified plan can exceed that; run a short argv against an owned file.
@@ -277,7 +334,8 @@ internal class BoundedGuardRootExecutor(private val privateDirectory: File, priv
         try {
             if (!file.setReadable(false, false) || !file.setWritable(false, false)
                 || !file.setReadable(true, true) || !file.setWritable(true, true)) throw VpnPreparationException("vpn_guard_script_permissions")
-            java.io.FileOutputStream(file).use { it.write(script.toByteArray(Charsets.UTF_8)); it.fd.sync() }
+            val prologue = if ("SPHERE_UID_MATCHER" in script) "SPHERE_UID_MATCHER='${installedMatcher()}'\n" else ""
+            java.io.FileOutputStream(file).use { it.write((prologue + script).toByteArray(Charsets.UTF_8)); it.fd.sync() }
             val path = "'" + file.path.replace("'", "'\\''") + "'"
             val result = runner.run({ Runtime.getRuntime().exec(arrayOf("su", "-c", "sh $path")) }, 15000, 16384, 4096)
             diagnosticResult?.invoke(result.exitCode, result.stdout.bytes.toString(Charsets.UTF_8), result.stderr.bytes.toString(Charsets.UTF_8))
@@ -305,7 +363,7 @@ internal class SelectedUidGuard(private val journal: UidGuardJournal, private va
         require(apps.mode in setOf("selected_apps", "all_apps_except_control"))
         val broad = apps.mode == "all_apps_except_control"
         val intent = UidGuardRecord(operation.toString(), apps.uids.sorted(), ownerUid, "INTENT", ipv6 = apps.ipv6,
-            planVersion = if (broad) 5 else 4, uidRanges = if (broad) allAppUidRanges(ownerUid) else emptyList(), bootId = bootIdentity())
+            planVersion = if (broad) 5 else root.selectedVersion(), uidRanges = if (broad) allAppUidRanges(ownerUid) else emptyList(), bootId = bootIdentity())
         mutate(intent, "BLOCKED") { it.block() }
     }
     suspend fun restoreAfterBoot(operation: UUID, apps: ResolvedAppSelection, ownerUid: Int): UidGuardRecord = lock.withLock {
@@ -314,8 +372,11 @@ internal class SelectedUidGuard(private val journal: UidGuardJournal, private va
         val broad = apps.mode == "all_apps_except_control"
         if (previous.operationId != operation.toString() || previous.phase !in setOf("BLOCKED", "ALLOWED")
             || previous.bootId == null || previous.bootId == currentBoot || previous.ownerUid != ownerUid
-            || previous.planVersion != (if (broad) 5 else 4) || previous.selectedUids != apps.uids.sorted()
+            || previous.planVersion !in (if (broad) setOf(5) else setOf(4, 6)) || previous.selectedUids != apps.uids.sorted()
             || previous.uidRanges != (if (broad) allAppUidRanges(ownerUid) else emptyList()) || previous.ipv6 != apps.ipv6) {
+            throw VpnPreparationException("vpn_boot_reconciliation_required")
+        }
+        if (!broad && root.selectedVersion() != previous.planVersion) {
             throw VpnPreparationException("vpn_boot_reconciliation_required")
         }
         val intent = previous.copy(phase = "INTENT", interfaceName = null, interfaceIndex = null,
