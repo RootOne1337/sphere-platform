@@ -14,6 +14,8 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.sphereplatform.agent.R
 import com.sphereplatform.agent.ui.SetupActivity
+import com.sphereplatform.agent.streaming.RememberedViewing
+import com.sphereplatform.agent.streaming.ScreenCaptureRequestActivity
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -67,11 +69,14 @@ class ConsentRequests @Inject constructor(@ApplicationContext private val contex
             }
             val open = PendingIntent.getActivity(
                 context, kind.id,
-                Intent(context, SetupActivity::class.java).apply {
-                    if (kind == Kind.SCREEN) action = SetupActivity.REVIEW_SCREEN
-                }.addFlags(
-                    Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                ),
+                if (kind == Kind.SCREEN) {
+                    Intent(context, ScreenCaptureRequestActivity::class.java)
+                        .setAction(RememberedViewing.REVIEW).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                } else {
+                    Intent(context, SetupActivity::class.java).addFlags(
+                        Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    )
+                },
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
             notifications.notify(kind.id, NotificationCompat.Builder(context, CHANNEL)

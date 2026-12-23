@@ -33,7 +33,7 @@
     <string name="dashboard_screen_inactive">Разрешить повторные подключения с сайта</string>
     <string name="dashboard_screen_active">Идёт трансляция на сайт</string>
     <string name="dashboard_screen_request">Запрос показа экрана</string>
-    <string name="dashboard_screen_action">Нажмите «Показ экрана» в агенте и подтвердите доступ Android</string>
+    <string name="dashboard_screen_action">Нажмите это уведомление, чтобы открыть системное подтверждение показа экрана.</string>
     <string name="dashboard_vpn">VPN приложений</string>
     <string name="dashboard_vpn_na">Нужен Android 6 или новее</string>
     <string name="dashboard_vpn_disabled">Нет в этой сборке</string>
