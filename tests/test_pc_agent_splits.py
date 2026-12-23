@@ -38,11 +38,11 @@ def _patch_env(monkeypatch):
 # ---------------------------------------------------------------------------
 
 LIST2_OUTPUT = """\
-0,Simulator0,0,0,1,0
-1,Simulator1,1234,0,1,0
-2,Simulator2,0,0,0,0
+0,Simulator0,498213,502122,1,1024,2228
+1,Simulator1,800244,500123,1,1234,4567
+2,Simulator2,0,0,0,-1,-1
 """
-#  cols: index, name, pid, ?, running(1/0), ?
+# index, name, top HWND, child HWND, Android started, player PID, VM PID
 
 
 @pytest.fixture()
@@ -71,6 +71,24 @@ class TestLDPlayerListInstances:
             instances = await ldplayer.list_instances()
         i1 = next(i for i in instances if i.index == 1)
         assert i1.pid == 1234
+
+    async def test_ld14_handles_and_extra_columns_are_not_the_pid(self, ldplayer):
+        row = '0,"Lab, Android 14",1247178,1444544,1,16584,16044,1920,1080,240'
+        with patch.object(ldplayer, "_run", AsyncMock(return_value=row)):
+            [item] = await ldplayer.list_instances()
+        assert (item.name, item.pid) == ("Lab, Android 14", 16584)
+
+    @pytest.mark.parametrize("suffix", ["", ",-1", ",0", ",bad"])
+    async def test_missing_pid_does_not_fall_back_to_hwnd(self, ldplayer, suffix):
+        with patch.object(ldplayer, "_run", AsyncMock(return_value=f"0,Sim,823,991,0{suffix}")):
+            [item] = await ldplayer.list_instances()
+        assert item.pid is None
+
+    async def test_invalid_rows_do_not_hide_next_valid_instance(self, ldplayer):
+        rows = 'broken\n-1,x,1,1,1,331\n0,"bad\n0,Sim,1,1,9,662\n1,OK,0,0,1,900,400'
+        with patch.object(ldplayer, "_run", AsyncMock(return_value=rows)):
+            [item] = await ldplayer.list_instances()
+        assert (item.index, item.pid) == (1, 900)
 
     async def test_adb_port_formula(self, ldplayer):
         with patch.object(ldplayer, "_run", AsyncMock(return_value=LIST2_OUTPUT)):

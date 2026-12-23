@@ -5,6 +5,7 @@ SPHERE-042  TZ-08 SPLIT-2
 from __future__ import annotations
 
 import asyncio
+import csv
 from typing import Optional
 
 from loguru import logger
@@ -55,21 +56,25 @@ class LDPlayerManager:
         for line in output.splitlines():
             if not line.strip():
                 continue
-            parts = line.split(",")
-            if len(parts) < 3:
-                continue
             try:
+                # list2: index, title, top HWND, child HWND, Android ready,
+                # player PID, VM PID. LDPlayer 14 appends more fields.
+                parts = next(csv.reader([line], skipinitialspace=True, strict=True))
+                if len(parts) < 5:
+                    continue
                 idx = int(parts[0])
                 name = parts[1].strip()
-                pid_str = parts[2].strip()
-                status_str = parts[4].strip() if len(parts) > 4 else "0"
+                status_str = parts[4].strip()
+                if idx < 0 or status_str not in {"0", "1"}:
+                    continue
+                pid_str = parts[5].strip() if len(parts) > 5 else ""
 
                 status = (
                     InstanceStatus.RUNNING
                     if status_str == "1"
                     else InstanceStatus.STOPPED
                 )
-                pid = int(pid_str) if pid_str.isdigit() and int(pid_str) > 0 else None
+                pid = int(pid_str) if pid_str.isdecimal() and int(pid_str) > 0 else None
 
                 instances.append(
                     LDPlayerInstance(
@@ -80,8 +85,8 @@ class LDPlayerManager:
                         adb_port=self.BASE_ADB_PORT + idx * 2,
                     )
                 )
-            except (ValueError, IndexError) as exc:
-                logger.debug(f"Cannot parse ldconsole line: {line!r} — {exc}")
+            except (ValueError, csv.Error):
+                logger.debug("Skipping malformed LDPlayer list2 row")
         return instances
 
     async def get_instance(self, index: int) -> Optional[LDPlayerInstance]:
