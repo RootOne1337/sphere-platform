@@ -29,6 +29,7 @@ import com.sphereplatform.agent.root.RootCheck
 import com.sphereplatform.agent.service.ConsentRequests
 import com.sphereplatform.agent.store.AuthTokenStore
 import com.sphereplatform.agent.streaming.ScreenCaptureRequestActivity
+import com.sphereplatform.agent.streaming.RememberedViewing
 import com.sphereplatform.agent.streaming.ScreenCaptureService
 import com.sphereplatform.agent.streaming.ScreenShareSession
 import com.sphereplatform.agent.ui.InitialAccessPlan.Step
@@ -197,7 +198,7 @@ class InitialAccessActivity : AppCompatActivity() {
         serviceWaitStarted = true
         lifecycleScope.launch {
             repeat(40) {
-                if (sharing.isOpen()) {
+                if (sharing.isOpen() || RememberedViewing.enabled(this@InitialAccessActivity, auth)) {
                     setResult(Activity.RESULT_OK)
                     finish()
                     return@launch

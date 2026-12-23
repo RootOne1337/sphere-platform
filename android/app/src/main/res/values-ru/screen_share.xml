@@ -10,4 +10,11 @@
     <string name="health_ev_capture_paused">Видео приостановлено</string>
     <string name="capture_requested">Сайт запрашивает экран · Разрешить повторные подключения</string>
     <string name="capture_access_info">Пользователи Sphere с доступом к устройству могут подключаться повторно. Когда последний зритель закроет просмотр, передача видео прекратится.\n\nЕсли отозвать доступ, Android снова запросит разрешение при следующем подключении.</string>
+    <string name="capture_remember_title">Показ экрана по запросу</string>
+    <string name="capture_remember_body">Разрешить зрителям Sphere с доступом к устройству подключаться после перезагрузки? Android должен запомнить ваш выбор. Когда зрители отключатся, показ завершится. Отозвать доступ можно в приложении или в уведомлении во время показа.</string>
+    <string name="capture_remember_yes">Разрешить повторно</string>
+    <string name="capture_remember_once">Только сейчас</string>
+    <string name="capture_once_only">Android разрешил только текущий сеанс</string>
+    <string name="capture_available_row">По запросу · Показ выключен</string>
+    <string name="capture_remember_active">Вы разрешили подключение зрителей Sphere после перезагрузки. При отключении последнего зрителя сеанс завершается. Отзыв отключит повторное подключение и завершит текущий показ.</string>
 </resources>

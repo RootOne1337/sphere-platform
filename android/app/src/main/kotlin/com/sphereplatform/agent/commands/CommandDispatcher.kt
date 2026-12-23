@@ -15,6 +15,7 @@ import com.sphereplatform.agent.service.AgentHealth
 import com.sphereplatform.agent.service.monotonicMs
 import com.sphereplatform.agent.service.ConsentRequests
 import com.sphereplatform.agent.service.ConsentRequests.Kind
+import com.sphereplatform.agent.streaming.RememberedViewing
 import com.sphereplatform.agent.streaming.ScreenShareSession
 import com.sphereplatform.agent.streaming.StreamingManager
 import com.sphereplatform.agent.vpn.KillSwitchManager
@@ -160,7 +161,7 @@ class CommandDispatcher @Inject constructor(
                 val attached = sharing.viewer(start)
                 if (!start || attached || streamingManager.isActive()) {
                     consent.clear(Kind.SCREEN)
-                } else {
+                } else if (!RememberedViewing.request(appContext, authStore, sharing, consent)) {
                     consent.request(Kind.SCREEN)
                 }
                 Timber.i("Screen viewer request=%s local_session=%s", start, attached)

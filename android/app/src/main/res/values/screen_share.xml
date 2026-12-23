@@ -10,4 +10,11 @@
     <string name="health_ev_capture_paused">Video paused</string>
     <string name="capture_requested">Viewer waiting · Allow repeated access from Sphere</string>
     <string name="capture_access_info">Authorized Sphere viewers can reconnect. Video stops when the last viewer leaves.\n\nRevoking access requires new approval before the next connection.</string>
+    <string name="capture_remember_title">Share screen on demand</string>
+    <string name="capture_remember_body">Allow authorized Sphere viewers to reconnect after restart? Android must remember your choice. Sharing ends when the last viewer leaves. You can revoke access here or in the sharing notification.</string>
+    <string name="capture_remember_yes">Allow reconnects</string>
+    <string name="capture_remember_once">This session only</string>
+    <string name="capture_once_only">Android only approved the current session</string>
+    <string name="capture_available_row">On demand · Sharing off</string>
+    <string name="capture_remember_active">You allowed Sphere viewers to reconnect after restart. Each session ends when the last viewer leaves. Revoking access disables reconnects and ends the current session.</string>
 </resources>

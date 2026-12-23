@@ -36,6 +36,7 @@ import com.sphereplatform.agent.service.ConsentRequests.Kind
 import com.sphereplatform.agent.service.SphereAgentService
 import com.sphereplatform.agent.store.AuthTokenStore
 import com.sphereplatform.agent.streaming.ScreenCaptureRequestActivity
+import com.sphereplatform.agent.streaming.RememberedViewing
 import com.sphereplatform.agent.streaming.ScreenCaptureService
 import com.sphereplatform.agent.streaming.ScreenShareSession
 import com.sphereplatform.agent.streaming.StreamingManager
@@ -104,7 +105,7 @@ class AgentDashboard @Inject constructor(
         serviceValue = detail(R.string.dashboard_service)
         screenRow = row(R.drawable.home_screen, R.string.dashboard_screen) {
             when {
-                sharing.isOpen() || stream.isActive() ->
+                sharing.isOpen() || stream.isActive() || RememberedViewing.enabled(activity, auth) ->
                     manageScreenAccess()
                 socket.isConnected -> enableWebViewing(notifications)
                 else -> Toast.makeText(owner, R.string.dashboard_offline, Toast.LENGTH_SHORT).show()
@@ -252,6 +253,7 @@ class AgentDashboard @Inject constructor(
         else serviceValue.label(R.string.dashboard_inactive, WARNING)
         if (stream.isActive()) screenRow.label(R.string.dashboard_screen_active, GOOD)
         else if (sharing.isOpen()) screenRow.label(R.string.capture_waiting_row, GOOD)
+        else if (RememberedViewing.enabled(activity, auth)) screenRow.label(R.string.capture_available_row, GOOD)
         else if (connected && sharing.viewerRequested()) screenRow.label(R.string.capture_requested, WARNING)
         else screenRow.label(R.string.dashboard_screen_inactive)
         renderTunnel()
@@ -355,10 +357,13 @@ class AgentDashboard @Inject constructor(
     private fun manageScreenAccess() {
         MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.capture_title)
-            .setMessage(R.string.capture_access_info)
+            .setMessage(if (RememberedViewing.enabled(activity, auth)) R.string.capture_remember_active else R.string.capture_access_info)
             .setPositiveButton(android.R.string.ok, null)
             .setNegativeButton(R.string.dashboard_capture_stop) { _, _ ->
+                sharing.cancelPending()
+                if (RememberedViewing.supported()) auth.rememberViewing(false)
                 activity.stopService(Intent(activity, ScreenCaptureService::class.java))
+                render()
             }.create().showFor(activity)
     }
 

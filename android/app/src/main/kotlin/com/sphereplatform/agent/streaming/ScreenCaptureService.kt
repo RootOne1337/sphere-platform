@@ -25,6 +25,7 @@ import com.sphereplatform.agent.service.AgentHealth
 import com.sphereplatform.agent.service.ConsentRequests
 import com.sphereplatform.agent.service.notificationContext
 import com.sphereplatform.agent.ui.SetupActivity
+import com.sphereplatform.agent.store.AuthTokenStore
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
@@ -48,6 +49,7 @@ class ScreenCaptureService : Service() {
         }.getOrDefault(false)
     }
 
+    @Inject lateinit var auth: AuthTokenStore
     @Inject lateinit var health: AgentHealth
     @Inject lateinit var streamingManager: StreamingManager
     @Inject lateinit var session: ScreenShareSession
@@ -55,6 +57,7 @@ class ScreenCaptureService : Service() {
 
     private val main by lazy { Handler(Looper.getMainLooper()) }
     private val queued = AtomicBoolean()
+    private var endWhenIdle = false
     private var projection: MediaProjection? = null
     private var owner: Any? = null
 
@@ -63,7 +66,10 @@ class ScreenCaptureService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_START -> handleStart(intent)
-            ACTION_STOP -> end()
+            ACTION_STOP -> {
+                revokeRepeatAccess()
+                end()
+            }
             else -> if (projection == null) stopSelf()
         }
         // Never replay an intent carrying a MediaProjection token.
@@ -80,7 +86,14 @@ class ScreenCaptureService : Service() {
             return
         }
         val identity = Any()
+        val ticket = intent.getLongExtra(RememberedViewing.VIEWER, -1L).takeIf { it >= 0 }
+        endWhenIdle = intent.getBooleanExtra(RememberedViewing.REMEMBERED, false)
         try {
+            if (endWhenIdle && !RememberedViewing.available(this, auth)) {
+                if (ticket != null) session.cancelRequest(ticket)
+                stopSelf()
+                return
+            }
             ensureChannel()
             if (!notificationsAvailable(this)) {
                 Timber.w("Capture standby requires visible notifications")
@@ -90,7 +103,7 @@ class ScreenCaptureService : Service() {
             val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(R.string.capture_starting),
                 if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION else 0)
-            if (!session.attach(identity) { scheduleUpdate(identity) }) {
+            if (!session.attach(identity, ticket) { scheduleUpdate(identity) }) {
                 end()
                 return
             }
@@ -125,6 +138,11 @@ class ScreenCaptureService : Service() {
         if (owner !== identity || projection == null) return
         try {
             if (!notificationsAvailable(this)) {
+                end()
+                return
+            }
+            if (endWhenIdle && session.releaseIfIdle(identity)) {
+                // Detach the prior owner first so a new viewer cannot be lost.
                 end()
                 return
             }
@@ -180,9 +198,17 @@ class ScreenCaptureService : Service() {
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
     }
 
+    private fun revokeRepeatAccess() {
+        session.cancelPending()
+        if (RememberedViewing.supported()) runCatching { auth.rememberViewing(false) }
+    }
+
     private val projectionCallback = object : MediaProjection.Callback() {
         override fun onStop() {
-            if (projection != null) end()
+            if (projection != null) {
+                revokeRepeatAccess()
+                end()
+            }
         }
     }
 
