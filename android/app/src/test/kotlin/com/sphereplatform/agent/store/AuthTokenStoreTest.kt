@@ -287,4 +287,35 @@ class AuthTokenStoreTest {
         assertNull(store.getDeviceId())
         verify { editor.remove("device_id") }
     }
+
+    @Test fun localViewingChoiceDoesNotTransferToAnotherEnrollment() {
+        assertFalse(store.permitsRememberedViewing())
+        assertFalse(store.rememberViewing(true))
+        store.saveServerUrl("https://control.example.test")
+        store.saveDeviceId("10000000-0000-4000-8000-000000000001")
+        store.saveApiKey("local-qa")
+        assertTrue(store.rememberViewing(true))
+        assertTrue(store.permitsRememberedViewing())
+        store.saveDeviceId("20000000-0000-4000-8000-000000000002")
+        assertFalse(store.permitsRememberedViewing())
+        assertTrue(store.rememberViewing(true))
+        store.saveServerUrl("https://another.example.test")
+        assertFalse(store.permitsRememberedViewing())
+        assertTrue(store.rememberViewing(true))
+        store.clearTokens()
+        assertFalse(store.permitsRememberedViewing())
+    }
+
+    @Test fun viewingPreferenceRequiresOwnerChoiceAndDurableCommit() {
+        store.saveServerUrl("https://control.example.test")
+        store.saveDeviceId("10000000-0000-4000-8000-000000000001")
+        store.saveApiKey("local-qa")
+        assertTrue(store.rememberViewing(true))
+        assertTrue(store.rememberViewing(false))
+        assertFalse(store.permitsRememberedViewing())
+        every { editor.commit() } returns false
+        assertFalse(store.rememberViewing(true))
+        assertFalse(store.permitsRememberedViewing())
+    }
+
 }

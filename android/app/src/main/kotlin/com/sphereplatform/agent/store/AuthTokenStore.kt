@@ -59,6 +59,7 @@ class AuthTokenStore @Inject constructor(
         private const val KEY_PRIMARY_SERVER_URL = "primary_server_url"
         private const val KEY_FALLBACK_SERVER_URL = "fallback_server_url"
         private const val KEY_DEVICE_ID = "device_id"
+        private const val KEY_SCREEN_CHOICE = "owner_screen_choice_v1"
         private const val KEY_INSTANCE_BINDING = "instance_binding"
         private const val KEY_INSTANCE_BINDING_VERSION = "instance_binding_version"
 
@@ -128,7 +129,7 @@ class AuthTokenStore @Inject constructor(
         val primary = normalizeManagementUrl(primaryUrl)
         val fallback = fallbackUrl?.let(::normalizeManagementUrl)?.takeIf { it != primary }
         val keys = listOf(KEY_SERVER_URL, KEY_PRIMARY_SERVER_URL, KEY_FALLBACK_SERVER_URL,
-            KEY_DEVICE_ID, KEY_ACCESS_TOKEN, KEY_REFRESH_TOKEN, KEY_REFRESH_ROTATION_ID, KEY_INSTANCE_BINDING)
+            KEY_DEVICE_ID, KEY_ACCESS_TOKEN, KEY_REFRESH_TOKEN, KEY_REFRESH_ROTATION_ID, KEY_INSTANCE_BINDING, KEY_SCREEN_CHOICE)
         val previous = keys.associateWith { prefs.getString(it, null) }
         val previousBindingVersion = if (prefs.contains(KEY_INSTANCE_BINDING_VERSION)) {
             prefs.getInt(KEY_INSTANCE_BINDING_VERSION, 1)
@@ -140,7 +141,7 @@ class AuthTokenStore @Inject constructor(
             val editor = prefs.edit()
                 .putString(KEY_SERVER_URL, primary).putString(KEY_PRIMARY_SERVER_URL, primary)
                 .putString(KEY_FALLBACK_SERVER_URL, fallback).putString(KEY_DEVICE_ID, deviceId)
-                .putString(KEY_INSTANCE_BINDING, instanceBinding)
+                .putString(KEY_INSTANCE_BINDING, instanceBinding).remove(KEY_SCREEN_CHOICE)
                 .putString(KEY_ACCESS_TOKEN, accessToken).putString(KEY_REFRESH_TOKEN, refreshToken)
                 .putLong(KEY_ACCESS_TOKEN_EXPIRES_AT, expiresAt).remove(KEY_REFRESH_ROTATION_ID)
             if (instanceBinding == null) editor.remove(KEY_INSTANCE_BINDING_VERSION)
@@ -240,7 +241,7 @@ class AuthTokenStore @Inject constructor(
 
     @Synchronized
     fun saveServerUrl(url: String) {
-        prefs.edit().putString(KEY_SERVER_URL, url.trimEnd('/'))
+        prefs.edit().remove(KEY_SCREEN_CHOICE).putString(KEY_SERVER_URL, url.trimEnd('/'))
             .putString(KEY_PRIMARY_SERVER_URL, url.trimEnd('/')).putString(KEY_FALLBACK_SERVER_URL, null).apply()
         ++serverUrlRevision
     }
@@ -434,6 +435,7 @@ class AuthTokenStore @Inject constructor(
     fun saveApiKey(apiKey: String) {
         ++credentialRevision
         prefs.edit()
+            .remove(KEY_SCREEN_CHOICE)
             .putString(KEY_ACCESS_TOKEN, apiKey)
             .remove(KEY_REFRESH_TOKEN)
             .remove(KEY_REFRESH_ROTATION_ID)
@@ -445,7 +447,7 @@ class AuthTokenStore @Inject constructor(
     fun clearTokens() {
         ++credentialRevision
         prefs.edit()
-            .remove(KEY_ACCESS_TOKEN)
+            .remove(KEY_ACCESS_TOKEN).remove(KEY_SCREEN_CHOICE)
             .remove(KEY_REFRESH_TOKEN)
             .remove(KEY_REFRESH_ROTATION_ID)
             .remove(KEY_ACCESS_TOKEN_EXPIRES_AT)
@@ -464,7 +466,7 @@ class AuthTokenStore @Inject constructor(
         }
         return try {
             if (prefs.edit()
-                .remove(KEY_ACCESS_TOKEN)
+                .remove(KEY_ACCESS_TOKEN).remove(KEY_SCREEN_CHOICE)
                 .remove(KEY_REFRESH_TOKEN)
                 .remove(KEY_REFRESH_ROTATION_ID)
                 .remove(KEY_ACCESS_TOKEN_EXPIRES_AT)
@@ -505,10 +507,37 @@ class AuthTokenStore @Inject constructor(
         return id
     }
 
+    // A revocable local preference, never a MediaProjection token. Bind to the
+    // enrolled device and its configured endpoints, not the current failover leg.
+    private fun screenScope(): String? {
+        val id = getDeviceId() ?: return null
+        val primary = prefs.getString(KEY_PRIMARY_SERVER_URL, null) ?: getServerUrl()
+        if (primary.isBlank() || getToken().isNullOrBlank()) return null
+        val backup = prefs.getString(KEY_FALLBACK_SERVER_URL, null).orEmpty()
+        return listOf(id, primary, backup, getInstanceBinding().orEmpty()).joinToString("\n")
+    }
+
+    @Synchronized
+    internal fun permitsRememberedViewing(): Boolean {
+        val choice = prefs.getString(KEY_SCREEN_CHOICE, null) ?: return false
+        return choice == screenScope()
+    }
+
+    @Synchronized
+    internal fun rememberViewing(enabled: Boolean): Boolean {
+        val value = if (enabled) screenScope() ?: return false else null
+        val editor = prefs.edit()
+        if (value == null) editor.remove(KEY_SCREEN_CHOICE) else editor.putString(KEY_SCREEN_CHOICE, value)
+        if (editor.commit()) return true
+        // A failed commit updates the in-memory map on some Android versions.
+        prefs.edit().remove(KEY_SCREEN_CHOICE).apply()
+        return false
+    }
+
     @Synchronized
     fun saveDeviceId(deviceId: String) {
         ++credentialRevision
-        prefs.edit().putString(KEY_DEVICE_ID, deviceId).apply()
+        prefs.edit().remove(KEY_SCREEN_CHOICE).putString(KEY_DEVICE_ID, deviceId).apply()
     }
 }
 
