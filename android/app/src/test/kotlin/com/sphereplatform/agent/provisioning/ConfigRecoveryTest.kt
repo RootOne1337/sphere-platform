@@ -68,6 +68,7 @@ class ConfigRecoveryTest {
                 val pending = mutableMapOf<String, String?>()
                 mockk<SharedPreferences.Editor> editor@ {
                     every { putString(any(), any()) } answers { pending[firstArg()] = secondArg(); this@editor }
+                    every { remove(any()) } answers { pending[firstArg()] = null; this@editor }
                     every { apply() } answers { pending.forEach { (k, v) -> if (v == null) memory.remove(k) else memory[k] = v } }
                     every { commit() } answers { pending.forEach { (k, v) -> if (v == null) memory.remove(k) else memory[k] = v }; true }
                 }
@@ -359,6 +360,7 @@ class ConfigRecoveryTest {
 
     @Test
     fun `local route change and restore still invalidates older response`() = runBlocking {
+        memory["owner_screen_choice_v1"] = "previous-enrollment"
         holdHeaders()
         watchdog.forceCheck()
         awaitEntered()
@@ -366,6 +368,7 @@ class ConfigRecoveryTest {
         store.saveServerUrl(initialUrl)
         release.countDown()
         settleChecks()
+        assertFalse(memory.containsKey("owner_screen_choice_v1"))
         assertEquals(initialUrl, store.getServerUrl())
         assertEquals(0, reconnects.get())
     }
