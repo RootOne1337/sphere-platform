@@ -2,14 +2,14 @@
 <resources>
     <string name="capture_title">Screen access</string>
     <string name="capture_starting">Setting up screen access</string>
-    <string name="capture_waiting">Video off. Sharing starts when an authorized viewer opens this screen on Sphere.</string>
-    <string name="capture_waiting_row">Video off · Access granted</string>
+    <string name="capture_waiting">Video off. The Android icon means the session is open. Sharing starts when an authorized viewer connects.</string>
+    <string name="capture_waiting_row">Video off · Session open</string>
     <string name="capture_enable_notifications">Enable notifications so you can see sharing status and revoke access.</string>
     <string name="capture_denied">Screen sharing was not started</string>
     <string name="health_ev_capture_ready">Screen sharing ready</string>
     <string name="health_ev_capture_paused">Video paused</string>
     <string name="capture_requested">Viewer waiting · Allow repeated access from Sphere</string>
-    <string name="capture_access_info">Authorized Sphere viewers can reconnect. Video stops when the last viewer leaves.\n\nRevoking access requires new approval before the next connection.</string>
+    <string name="capture_access_info">Video stops when the last viewer leaves. Authorized viewers can reconnect while the Android session stays open.\n\nAfter a reboot, agent shutdown or revocation you will need to approve a new session.</string>
     <string name="capture_remember_title">Share screen on demand</string>
     <string name="capture_remember_body">Allow authorized Sphere viewers to reconnect after restart? Android must remember your choice. Sharing ends when the last viewer leaves. You can revoke access here or in the sharing notification.</string>
     <string name="capture_remember_yes">Allow reconnects</string>

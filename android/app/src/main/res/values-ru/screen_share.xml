@@ -2,14 +2,14 @@
 <resources>
     <string name="capture_title">Доступ к экрану</string>
     <string name="capture_starting">Настраиваем доступ к экрану</string>
-    <string name="capture_waiting">Видео выключено. При открытии просмотра на сайте трансляция начнётся автоматически.</string>
-    <string name="capture_waiting_row">Видео выключено · Доступ разрешён</string>
+    <string name="capture_waiting">Видео выключено. Значок Android означает, что сеанс открыт. Передача начнётся, когда зритель подключится на сайте.</string>
+    <string name="capture_waiting_row">Видео выключено · Сеанс открыт</string>
     <string name="capture_enable_notifications">Разрешите уведомления для показа экрана. В шторке можно проверить статус и отозвать доступ.</string>
     <string name="capture_denied">Показ экрана не запущен</string>
     <string name="health_ev_capture_ready">Показ экрана разрешён</string>
     <string name="health_ev_capture_paused">Видео приостановлено</string>
     <string name="capture_requested">Сайт запрашивает экран · Разрешить повторные подключения</string>
-    <string name="capture_access_info">Пользователи Sphere с доступом к устройству могут подключаться повторно. Когда последний зритель закроет просмотр, передача видео прекратится.\n\nЕсли отозвать доступ, Android снова запросит разрешение при следующем подключении.</string>
+    <string name="capture_access_info">Когда последний зритель уходит, агент останавливает передачу видео. Пока сеанс Android открыт, зрители с доступом к этому устройству могут подключаться снова.\n\nПосле перезагрузки, остановки агента или отзыва доступа понадобится новое подтверждение.</string>
     <string name="capture_remember_title">Показ экрана по запросу</string>
     <string name="capture_remember_body">Разрешить зрителям Sphere с доступом к устройству подключаться после перезагрузки? Android должен запомнить ваш выбор. Когда зрители отключатся, показ завершится. Отозвать доступ можно в приложении или в уведомлении во время показа.</string>
     <string name="capture_remember_yes">Разрешить повторно</string>
