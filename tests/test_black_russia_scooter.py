@@ -104,3 +104,16 @@ def test_secondary_value_cannot_brake_or_infer_parking():
         b.decide(1360, pose(39.3), None, "fit", Projection(39.3, 0), 0, meter="contrast") == sc.STOP
     )
     assert b.status == "invalid_contrast"
+
+
+def test_measured_ground_speed_never_opens_pedals_or_gps(monkeypatch):
+    a = driver(True)
+    sample(a, 1250, 0.50, 15)
+    a.contrast = SimpleNamespace(observe=lambda _: None)
+    monkeypatch.setattr(sc, "speed", lambda _: None)
+    monkeypatch.setattr(a.tracker, "observe", lambda *_: (pose(1.0), None, "fit"))
+    a(3, 1375, None, None, None)
+    assert a.rows[-1]["meter"] == "radar" and a.rows[-1]["v"] == 14.4
+    assert a.rows[-1]["power"] == 0
+    assert a.decide(1500, pose(1.5), None, "gps", Projection(1.5, 0), 11, meter="radar") == sc.STOP
+    assert a.status == "invalid_motion"

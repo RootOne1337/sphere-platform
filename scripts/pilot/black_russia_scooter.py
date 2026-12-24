@@ -17,7 +17,7 @@ from .black_russia_radar import Uncertain, tile, wrap
 from .black_russia_ride import Envelope, pedal, steer, target
 from .black_russia_transport import PROBE, STOP, TrialError, ride_code, sample
 from .black_russia_vehicle import Tracker, acquire, bearing
-from .black_russia_velocity import assist
+from .black_russia_velocity import assist, coast_speed
 from .black_russia_walk import aim
 
 
@@ -89,12 +89,18 @@ class Scooter:
             kmh = assist(self.contrast, a, t, self.rows)
             if kmh is not None:
                 meter = "contrast"
+            elif self.contrast is not None:
+                kmh = coast_speed(t, p, self.rows)
+                if kmh is not None:
+                    meter = "radar"
         return self.decide(t, p, gps, source, pr, kmh, meter=meter)
 
     def decide(self, t, p, gps, source, pr, kmh, *, meter="ocr"):
         if self.finished:
             return STOP
         i = len(self.rows)
+        if meter == "radar" and (source != "fit" or i < 3 or kmh is None or not 2.5 <= kmh <= 39):
+            return self.stop("invalid_motion")
         if meter == "contrast" and (source != "fit" or i < 3 or kmh is None or not 1 <= kmh <= 36):
             return self.stop("invalid_contrast")
         age = t - self.rows[0]["ms"] if self.rows else 0
@@ -114,6 +120,16 @@ class Scooter:
                 None,
             )
         )
+        if speed0 is None and source == "fit" and self.rows and self.contrast is not None:
+            # One failed digit crop between two observations must not create
+            # a pedal command or promote a prediction to a new measurement.
+            prev = self.rows[-1]
+            if (
+                prev.get("meter") in {"contrast", "radar"}
+                and prev["source"] == "fit"
+                and t - prev["ms"] <= 185
+            ):
+                speed0 = prev["v"]
         if speed0 is None:
             return self.stop("speed_missing")
         if not 0 <= speed0 < 42:
