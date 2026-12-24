@@ -2,6 +2,7 @@
 param(
     [Parameter(Mandatory)][string]$Work,
     [Parameter(Mandatory)][string]$TemplateFile,
+    [Parameter(Mandatory)][string]$MapFile,
     [string]$Sdk = $env:ANDROID_SDK_ROOT,
     [string]$Jdk = $env:JAVA_HOME,
     [string]$BuildTools = "34.0.0"
@@ -21,7 +22,10 @@ foreach ($d in @('assets','bin','dex')) {
     New-Item -ItemType Directory -Path (Join-Path $workPath $d) | Out-Null
 }
 Copy-Item -LiteralPath $TemplateFile -Destination "$workPath/assets/samples.brv"
-& "$Jdk/bin/javac.exe" -J-Xmx128m -encoding UTF-8 -source 8 -target 8 -Xlint:-options -d "$workPath/bin" -classpath $platform "$PSScriptRoot/ScreenBank.java" "$PSScriptRoot/Observer.java"
+Copy-Item -LiteralPath $MapFile -Destination "$workPath/assets/locations.brm"
+$source = @('ScreenBank.java','MapLocator.java','LandmarkFit.java','Observer.java') |
+    ForEach-Object {Join-Path $PSScriptRoot $_}
+& "$Jdk/bin/javac.exe" -J-Xmx128m -encoding UTF-8 -source 8 -target 8 -Xlint:-options -d "$workPath/bin" -classpath $platform @source
 $classes = @(Get-ChildItem -LiteralPath "$workPath/bin" -Recurse -File -Filter '*.class' | ForEach-Object {$_.FullName})
 & $java -Xmx192m -classpath "$tools/lib/d8.jar" com.android.tools.r8.D8 --min-api 24 --lib $platform --output "$workPath/dex" @classes
 & "$tools/aapt2.exe" link -I $platform --manifest "$PSScriptRoot/AndroidManifest.xml" -A "$workPath/assets" -o "$workPath/unsigned.apk"
@@ -30,7 +34,7 @@ try {
     [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive,"$workPath/dex/classes.dex",'classes.dex') | Out-Null
 } finally { $archive.Dispose() }
 & "$tools/zipalign.exe" -f 4 "$workPath/unsigned.apk" "$workPath/aligned.apk"
-$apk = Join-Path $workPath 'SphereScreenQA-1.0.0-test.apk'
+$apk = Join-Path $workPath 'SphereScreenQA-1.1.0-test.apk'
 $cert = Join-Path $workPath 'temporary-qa.p12'
 $env:BR_QA_EPHEMERAL = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
 try {
