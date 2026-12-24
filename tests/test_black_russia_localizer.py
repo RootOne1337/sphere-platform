@@ -124,6 +124,23 @@ def test_swapped_structural_match_rejects_even_with_clear_luma(monkeypatch):
         loc.resolve_hud(None, None, np.tile(proposals[0], (35, 1)))
 
 
+def test_dark_overlay_masks_icon_halo_without_using_a_location():
+    h = np.full((234, 234, 3), (58, 42, 45), np.uint8)
+    assert loc.dusk_signal(h) is None
+    h[40:85, 37:203] = (106, 85, 87)
+    h[97:199, 143:178] = (112, 95, 96)
+    h[145:154, 54:67] = (192, 47, 197)
+    h[156:162, 115:142] = (166, 156, 162)
+    a, weight = loc.dusk_signal(h)
+    assert weight[147, 53] == 0 and weight[157, 138] == 0
+    assert weight[63, 86] and np.count_nonzero(weight) > 14500
+    assert abs(float(a.mean())) < 0.001
+    np.testing.assert_array_equal(loc.signal0(h)[1], weight)
+    assert loc.dusk_signal(np.full_like(h, 84)) is None
+    h[:] = (4, 5, 243)
+    assert loc.dusk_signal(h) is None
+
+
 def test_no_shortcuts_on_invalid_local_prior():
     sensor = object.__new__(loc.RadarAtlas)
     sensor.raster = np.zeros((512, 512), dtype=np.uint8)

@@ -74,7 +74,37 @@ def load_atlas(archive):
     return image
 
 
+def dusk_signal(h):
+    """Suppress bright floating labels on a dark, semi-transparent winter map.
+
+    Only activate on genuinely dark neutral coverage. Reject crops where
+    removing overlays leaves insufficient structure for a two-axis fit.
+    """
+    if h.shape != (234, 234, 3) or h.dtype != np.uint8:
+        raise Uncertain("radar_shape")
+    b, g, r = cv2.split(h.astype(np.float32))
+    neutral = (b - g > -18) & (b - g < 37) & (abs(r - g) < 17) & CLEAN
+    if np.count_nonzero(neutral & (g > 25) & (g <= 50)) < 11500:
+        return None
+    blocked = (g > 179) | (g < 26) | (np.abs(g - r) > 23) | (b - g > 37) | (g - b > 20)
+    keep = (
+        neutral
+        & (g > 25)
+        & (g < 144)
+        & (cv2.dilate(np.uint8(blocked), np.ones((7, 7), np.uint8)) == 0)
+    )
+    if np.count_nonzero(keep) < 14500:
+        return None
+    a = (b + r + g) / 3
+    if a[keep].std() < 10.5:
+        return None
+    return np.float32((a - np.mean(a[keep])) * keep), np.float32(keep)
+
+
 def signal0(h):
+    night = dusk_signal(h)
+    if night is not None:
+        return night
     if h.shape != (234, 234, 3) or h.dtype != np.uint8:
         raise Uncertain("radar_shape")
     b, g, r = cv2.split(h.astype(np.float32))
