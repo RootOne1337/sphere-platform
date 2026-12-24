@@ -82,6 +82,36 @@ def test_native_entry_has_a_hard_budget_and_separate_one_shot_decisions():
     )
 
 
+def test_read_screen_cannot_control_device():
+    from scripts.pilot.black_russia_visual import read_state
+
+    nodes = read_state(**BINDING)["dag"]["nodes"]
+    assert all(
+        n["retry"] == 0 and n["action"]["type"] in {"start", "end", "shell", "assert"}
+        for n in nodes
+    )
+    assert sum(n["action"].get("command") == READ for n in nodes) == 1
+    assert nodes[-2]["action"]["params"]["value"] == "br_screen=["
+
+
+def test_position_requires_map_and_only_closes_its_own_map():
+    from scripts.pilot.black_russia_visual import READ_MAP, position
+
+    items = position(**BINDING)["dag"]["nodes"]
+    nodes = {n["id"]: n for n in items}
+    assert all(n["retry"] == 0 for n in items)
+    assert len(items) == len(nodes)
+    assert nodes["from_world"]["action"]["on_true"] == "open_map"
+    assert nodes["from_world"]["action"]["on_false"] == "map_already_open"
+    assert nodes["map_already_open"]["action"]["params"]["value"] == "br_screen=[map]"
+    assert nodes["measure"]["action"]["command"] == READ_MAP
+    assert nodes["verified"]["action"]["params"]["value"] == "br_screen=[map_estimate]"
+    assert nodes["coordinates"]["action"]["params"]["value"] == "br_xy="
+    assert nodes["restore"]["action"]["on_false"] == "end"
+    assert sum(n["action"]["type"] == "tap" for n in items) == 2
+    assert "screenshot" not in repr(items)
+
+
 def test_pipeline_is_not_a_schedule_or_batch():
     a, b = str(uuid4()), str(uuid4())
     p = workflow(a, b)

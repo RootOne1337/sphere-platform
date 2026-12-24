@@ -57,3 +57,117 @@ def visual(mode, *, uid, table):
     nodes[-1]["on_success"] = "end"
     nodes.append(end)
     return doc
+
+
+READ_MAP = f"am instrument -w -e mode map {OBSERVER}/.Observer"
+
+
+def read_state(*, uid: int, table: int):
+    doc = render("check", uid=uid, table=table)
+    doc["name"] = doc["dag"]["name"] = "BR · 13 · Распознать экран"
+    doc["description"] = (
+        "Два кадра в памяти эмулятора. Возвращает название экрана в br_screen без кликов. Статус выполнения не подтверждает вход в игру."
+    )
+    doc["changelog"] = "Разовая диагностика загрузки, предупреждения и остальных известных экранов."
+    nodes = doc["dag"]["nodes"]
+    end = nodes.pop()
+    nodes[-1]["on_success"] = "read_screen"
+    nodes.append(
+        dict(
+            id="read_screen",
+            action=dict(type="shell", command=READ, save_to="observed", fail_on_error=True),
+            timeout_ms=10500,
+            retry=0,
+            on_success="confirmed",
+        )
+    )
+    nodes.append(
+        dict(
+            id="confirmed",
+            action=dict(
+                type="assert",
+                check="variable_contains",
+                params={"key": "observed", "value": "br_screen=["},
+                message="Нет ответа модуля Screen QA",
+            ),
+            timeout_ms=2000,
+            retry=0,
+            on_success="end",
+        )
+    )
+    nodes.append(end)
+    return doc
+
+
+def position(*, uid: int, table: int):
+    doc = render("check", uid=uid, table=table)
+    doc["name"] = doc["dag"]["name"] = "BR · 12 · Определить координаты"
+    doc["description"] = (
+        "Считывает две карты на Android. В результате шага measure ищите br_xy и br_types. "
+        "Из игры кратко открывает и закрывает карту. Уже открытую карту оставляет. "
+        "Для агента от 1.3.9 и Sphere Screen QA 1.1.0, Full HD. "
+        "Не меняет метку и не двигает персонажа."
+    )
+    doc["changelog"] = (
+        "Координаты по стрелке и пяти или более типам ориентиров. Проверка повторным кадром."
+    )
+    graph = doc["dag"]
+    graph["timeout_ms"] = 45000
+    nodes = graph["nodes"]
+    end = nodes.pop()
+
+    def put(key, kind, next_key=None, **params):
+        item = dict(id=key, action=dict(type=kind, **params), timeout_ms=10500, retry=0)
+        if next_key:
+            item["on_success"] = next_key
+        nodes.append(item)
+
+    def world(yes, no):
+        return dict(
+            code="return string.find(ctx.initial or '', 'br_screen=[world_hud]', 1, true) ~= nil",
+            on_true=yes,
+            on_false=no,
+        )
+
+    def require(key, var, value, msg, next_key):
+        put(
+            key,
+            "assert",
+            next_key,
+            check="variable_contains",
+            params={"key": var, "value": value},
+            message=msg,
+        )
+
+    nodes[-1]["on_success"] = "initial_screen"
+    put(
+        "initial_screen", "shell", "from_world", command=READ, save_to="initial", fail_on_error=True
+    )
+    put("from_world", "condition", **world("open_map", "map_already_open"))
+    require(
+        "map_already_open",
+        "initial",
+        "br_screen=[map]",
+        "Нужна карта без легенды или игровой интерфейс",
+        "measure",
+    )
+    put("open_map", "tap", "open_delay", x=103, y=95)
+    put("open_delay", "sleep", "measure", ms=660)
+    put("measure", "shell", "verified", command=READ_MAP, save_to="position", fail_on_error=True)
+    require(
+        "verified",
+        "position",
+        "br_screen=[map_estimate]",
+        "Позиция не подтверждена двумя кадрами карты",
+        "coordinates",
+    )
+    require("coordinates", "position", "br_xy=", "Нет пары координат", "restore")
+    put("restore", "condition", **world("close_map", "end"))
+    put("close_map", "tap", "close_delay", x=1205, y=51)
+    put("close_delay", "sleep", "read_back", ms=600)
+    put("read_back", "shell", "check_back", command=READ, save_to="restored", fail_on_error=True)
+    require(
+        "check_back", "restored", "br_screen=[world_hud]", "Возврат в игру не подтверждён", "end"
+    )
+    nodes.append(end)
+    return doc
