@@ -72,14 +72,21 @@ def respond(sock, seq, cmd, walk, *, vehicle=False):
     sock.sendall(struct.pack(">ihH", seq, cmd, period))
 
 
-def connect(port, label, proc):
+def road_packet(sock):
+    # Central 1088x640 region only, 2x2 box filter on the test device.
+    pixels = recv_exact(sock, 544 * 320 * 3)
+    return np.frombuffer(pixels, np.uint8).reshape((320, 544, 3))
+
+
+def connect(port, label, proc, *, road=False):
     end = time.monotonic() + 4
     while time.monotonic() < end and proc.poll() is None:
         sock = socket.socket()
         sock.settimeout(1.7)
         try:
             sock.connect(("127.0.0.1", port))
-            sock.sendall(struct.pack(">IH", 0x42525333, len(label)) + label.encode("ascii"))
+            version = 0x42525334 if road else 0x42525333
+            sock.sendall(struct.pack(">IH", version, len(label)) + label.encode("ascii"))
             if sock.recv(1, socket.MSG_PEEK):
                 return sock
         except OSError:
@@ -89,17 +96,23 @@ def connect(port, label, proc):
     raise TrialError("no_instrument")
 
 
-def sample(adb, serial, guard, callback, *, walk=False, maxsec=100, vehicle=False, ride=False):
+def sample(
+    adb, serial, guard, callback, *, walk=False, maxsec=100, vehicle=False, ride=False, road=False
+):
     """Call a driver only while the driver guard and the Android checks pass."""
     if (
         type(vehicle) is not bool
         or type(ride) is not bool
         or type(walk) is not bool
+        or type(road) is not bool
+        or (road and not vehicle)
         or (walk and vehicle)
         or (ride and not vehicle)
     ):
         raise TrialError("invalid_mode")
     mode = ("ride" if ride else "ride_probe") if vehicle else ("walk" if walk else "probe")
+    if road:
+        mode = "road" if ride else "road_probe"
     if not (0 < maxsec <= 130):
         raise ValueError("time_bound")
     if guard() is False:
@@ -154,7 +167,7 @@ def sample(adb, serial, guard, callback, *, walk=False, maxsec=100, vehicle=Fals
             stderr=sp.PIPE,
         )
         th.start()
-        with connect(int(port), label, proc) as sock:
+        with connect(int(port), label, proc, road=road) as sock:
             t0 = time.monotonic()
             prev = -1
             moves = 0
@@ -167,7 +180,10 @@ def sample(adb, serial, guard, callback, *, walk=False, maxsec=100, vehicle=Fals
                     raise TrialError("route_guard")
                 if vehicle:
                     gauge = np.frombuffer(recv_exact(sock, 80 * 40), np.uint8).reshape((40, 80))
-                    cmd = callback(seq, ms, roi, profile, gauge)
+                    if road:
+                        cmd = callback(seq, ms, roi, profile, gauge, road_packet(sock))
+                    else:
+                        cmd = callback(seq, ms, roi, profile, gauge)
                 else:
                     cmd = callback(seq, ms, roi, profile)
                 if lost.is_set() or time.monotonic() - fresh[0] > 2.4:

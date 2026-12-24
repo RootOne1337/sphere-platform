@@ -114,7 +114,7 @@ def test_channel_down_ends_only_our_forward(monkeypatch):
         def communicate(self, timeout):
             return b"INSTRUMENTATION_RESULT: trial_state=pedal_layout\n", b""
 
-    def closed(*args):
+    def closed(*args, **kwargs):
         raise TrialError("closed")
 
     monkeypatch.setattr(transport, "connect", closed)
@@ -126,3 +126,32 @@ def test_channel_down_ends_only_our_forward(monkeypatch):
         with pytest.raises(TrialError, match="closed .*pedal_layout"):
             sample("adb", "test", lambda: True, None)
     assert cleanup.call_args.args[0] == ["adb", "-s", "test", "forward", "--remove", "tcp:14020"]
+
+
+def test_restricted_view_is_vehicle_only_and_exactly_framed():
+    from scripts.pilot.black_russia_transport import road_packet
+
+    n = 544 * 320
+    a = road_packet(Wire(bytes([3, 5, 7]) * n + b"next"))
+    assert a.shape == (320, 544, 3)
+    assert a[319, 543].tolist() == [3, 5, 7]
+    with pytest.raises(TrialError, match="closed"):
+        road_packet(Wire(bytes(3 * n - 1)))
+    for bad in [
+        {"road": True},
+        {"road": 1, "vehicle": True},
+        {"road": True, "walk": True, "vehicle": True},
+    ]:
+        with pytest.raises(TrialError, match="invalid_mode"):
+            sample("adb", "test", lambda: True, None, **bad)
+
+
+def test_road_and_small_telemetry_streams_negotiate_distinct_versions():
+    from scripts.pilot.black_russia_transport import connect
+
+    with patch("socket.socket") as make:
+        proc = make()
+        proc.poll.return_value = None
+        for want, expected in [(False, 0x42525333), (True, 0x42525334)]:
+            sock = connect(1234, "label", proc, road=want)
+            assert sock.sendall.call_args.args[0] == struct.pack(">IH", expected, 5) + b"label"

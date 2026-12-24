@@ -46,6 +46,29 @@ public final class Stride extends Instrumentation {
     private String label;
     private boolean enabled;
     private Pedals pedals;
+    // Only the explicit, foreground road trial includes a downsampled central
+    // road view. No API for arbitrary crops. Reuse the two buffers per launch.
+    private static final class Road {
+        final byte[] bgr = new byte[544 * 320 * 3];
+        final int[] rgba = new int[1088 * 640];
+
+        void capture(Bitmap source) {
+            source.getPixels(rgba, 0, 1088, 416, 272, 1088, 640);
+            int k = 0;
+            for (int y = 0; y < 640; y += 2) {
+                for (int i = y * 1088; i < (y + 1) * 1088; i += 2) {
+                    int a = rgba[i], b = rgba[i + 1], c = rgba[i + 1088], d = rgba[i + 1089];
+                    for (int bit = 0; bit <= 16; bit += 8) {
+                        int sum = ((a >>> bit) & 255) + ((b >>> bit) & 255)
+                                + ((c >>> bit) & 255) + ((d >>> bit) & 255);
+                        bgr[k++] = (byte)((sum + 2) >>> 2);
+                    }
+                }
+            }
+        }
+    }
+
+    private Road road;
     private int reports;
     private int updates;
 
@@ -54,8 +77,9 @@ public final class Stride extends Instrumentation {
         if (args != null) {
             label = args.getString("trial");
             String op = args.getString("operation");
-            enabled = "walk".equals(op) || "ride".equals(op);
-            if ("ride".equals(op) || "ride_probe".equals(op)) pedals = new Pedals();
+            if ("road_probe".equals(op) || "road".equals(op)) road = new Road();
+            enabled = "walk".equals(op) || "ride".equals(op) || "road".equals(op);
+            if ("ride".equals(op) || "ride_probe".equals(op) || road != null) pedals = new Pedals();
         }
         start();
     }
@@ -71,7 +95,7 @@ public final class Stride extends Instrumentation {
     }
 
     // Reduce 14 scanlines above the avatar into edge counts and mean
-    // luminance. No scene image, chat text or game identifier leaves here.
+    // luminance. This profile contains no scene pixels or text.
     private void profile(Bitmap frame) {
         java.util.Arrays.fill(columns, (byte)0);
         java.util.Arrays.fill(brightness, 0);
@@ -111,6 +135,7 @@ public final class Stride extends Instrumentation {
                 if (!"unknown".equals(state) && !"world_hud".equals(state))
                     throw new IOException("ride_overlay");
                 pedals.observe(b);
+                if (road != null) road.capture(b);
             } else if (!"world_hud".equals(state)) throw new IOException("hud");
             profile(b);
             b.getPixels(argb, 0, SIDE, 43, 43, SIDE, SIDE);
@@ -195,7 +220,8 @@ public final class Stride extends Instrumentation {
                 peer.setSoTimeout(WAIT_MS);
                 DataInputStream in = new DataInputStream(peer.getInputStream());
                 DataOutputStream out = new DataOutputStream(peer.getOutputStream());
-                if (in.readInt() != MAGIC || !label.equals(in.readUTF())) throw new IOException("trial");
+                int magic = road == null ? MAGIC : 0x42525334;
+                if (in.readInt() != magic || !label.equals(in.readUTF())) throw new IOException("trial");
                 long ready = SystemClock.elapsedRealtime() + 600;
                 while (!focused() && SystemClock.elapsedRealtime() < ready) SystemClock.sleep(30);
                 boolean moving = false;
@@ -208,6 +234,7 @@ public final class Stride extends Instrumentation {
                     out.write(bgr);
                     out.write(columns);
                     if (pedals != null) out.write(pedals.digits);
+                    if (road != null) out.write(road.bgr);
                     out.flush();
                     reports++;
                     if (in.readInt() != id) throw new IOException("order");
