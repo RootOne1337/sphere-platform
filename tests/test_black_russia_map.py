@@ -58,9 +58,26 @@ def test_isolated_notched_arrow_not_square_or_duplicate():
     assert color_marker(image) is None
     shape = np.array([[200, 270], [219, 278], [237, 270], [219, 308]], np.int32)
     cv2.fillPoly(image, [shape], gold)
-    assert color_marker(image) == (219.0, 289.5)
+    point = color_marker(image)
+    assert point is not None and np.linalg.norm(np.subtract(point, (219.5, 289.5))) < 1.5
     cv2.fillPoly(image, [shape + [135, 0]], gold)
     assert color_marker(image) is None
+
+
+def test_fixed_player_does_not_move_with_camera_rotation():
+    center = np.array([202, 196])
+    source = np.array([[-18, -19], [0, -12], [18, -19], [0, 18]], float)
+    pivots = []
+    for angle in range(0, 360, 10):
+        theta = np.deg2rad(angle)
+        c, s = np.cos(theta), np.sin(theta)
+        shape = np.rint(source @ np.array([[c, -s], [s, c]]) + center).astype(np.int32)
+        img = np.zeros((400, 400, 3), np.uint8)
+        cv2.fillPoly(img, [shape], (10, 179, 255))
+        point = color_marker(img)
+        assert point is not None, angle
+        pivots.append(point)
+    assert np.max(np.linalg.norm(np.array(pivots) - (center + 0.5), axis=1)) < 1.6
 
 
 def test_map_requires_native_frame():

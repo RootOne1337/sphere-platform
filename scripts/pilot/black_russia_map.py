@@ -61,6 +61,40 @@ def coordinates(archive: Path) -> dict[int, list[tuple[float, float]]]:
     return table
 
 
+def arrow_pivot(arrow: np.ndarray) -> np.ndarray | None:
+    """Return the centre of rotation in local pixels for the build 1641 player arrow.
+
+    Its mass centre lies behind the pivot. A rotating axis-aligned bounding
+    box wanders several pixels even when the character is completely still.
+    The deepest concavity points towards the rear, between the two wings.
+    """
+    hull = cv2.convexHull(arrow, returnPoints=False)
+    try:
+        defects = cv2.convexityDefects(arrow, hull)
+    except cv2.error:
+        return None
+    if defects is None:
+        return None
+    start, end, notch, depth = max(defects[:, 0], key=lambda item: item[3])
+    wings = arrow[[start, end], 0].astype(float)
+    width = np.linalg.norm(wings[0] - wings[1])
+    if not (4.0 <= depth / 256 <= 11.0 and 24.0 <= width <= 43.0):
+        return None
+    border = arrow[hull[:, 0], 0].astype(float)
+    tip = border[np.linalg.norm(border - arrow[notch, 0], axis=1).argmax()]
+    axis = tip - wings.mean(0)
+    length = np.linalg.norm(axis)
+    if not 33.0 <= length <= 43.0:
+        return None
+    moments = cv2.moments(arrow)
+    if moments["m00"] < 1:
+        return None
+    center = np.array([moments["m10"], moments["m01"]]) / moments["m00"]
+    # Pixel centres rather than corner coordinates. Calibrated on stationary
+    # rotations of this fixed-size glyph at the native 1920 x 1080 resolution.
+    return center + 0.5 + 4.2 * axis / length
+
+
 def color_marker(image: np.ndarray, *, red=False) -> tuple[float, float] | None:
     h, s, v = cv2.split(cv2.cvtColor(image, cv2.COLOR_BGR2HSV))
     hue = (h <= 5) | (h >= 174) if red else (h > 14) & (h < 34)
@@ -85,7 +119,12 @@ def color_marker(image: np.ndarray, *, red=False) -> tuple[float, float] | None:
                 continue
             if not 0.65 < cv2.contourArea(arrow) / max(cv2.contourArea(hull), 1) < 0.94:
                 continue
-        hits.append((float(x + w * 0.5), float(y + height * 0.5)))
+            pivot = arrow_pivot(arrow)
+            if pivot is None:
+                continue
+            hits.append((float(x + pivot[0]), float(y + pivot[1])))
+        else:
+            hits.append((float(x + w * 0.5), float(y + height * 0.5)))
     return hits[0] if len(hits) == 1 else None
 
 
