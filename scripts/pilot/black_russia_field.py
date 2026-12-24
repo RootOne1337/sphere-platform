@@ -106,19 +106,46 @@ def refine_field(h, raster, row, iterations=5, center=116.0, *, signal=signal0):
     return np.array([sc, theta, u, v, pre]), float(d), float(initial)
 
 
+def night_signal(h):
+    """Additional low-light mask for local motion only, never for a cold lock."""
+    if h.shape != (234, 234, 3) or h.dtype != np.uint8:
+        raise Uncertain("radar_shape")
+    b, g, r = cv2.split(h.astype(np.float32))
+    grey = (b + r + g) / 3
+    # The square player icons are grey. At dusk these can be brighter
+    # than all nearby streets and look like real buildings.
+    invalid = (g < 20) | (g > 115) | (abs(r - g) > 15) | (b - g < 4) | (b - g > 36)
+    keep = CLEAN & (cv2.dilate(np.uint8(invalid), np.ones((5, 5), np.uint8)) == 0)
+    if keep.sum() < 12500 or (keep & (g < 61)).sum() < 7900 or grey[keep].std() < 6.5:
+        raise Uncertain("little_detail")
+    return np.float32((grey - np.mean(grey[keep])) * keep), np.float32(keep)
+
+
 def register(roi, raster, xy, yaw, *, acquire=False):
     """Use a broader colour mask only for a local fit that lacks enough pixels."""
     try:
         return _fit(roi, raster, xy, yaw, acquire, signal0)
     except Uncertain as exc:
-        if str(exc) not in ("too_little_map", "little_detail"):
+        if str(exc) not in ("too_little_map", "little_detail") and (
+            acquire or str(exc) != "weak_registration"
+        ):
             raise
         try:
+            if str(exc) == "weak_registration":
+                raise exc
             p = _fit(roi, raster, xy, yaw, acquire, winter_signal)
+            if p.luma < 0.61 or p.detail < 0.62:
+                raise exc
         except Uncertain:
-            raise exc from None
-        if p.luma < 0.61 or p.detail < 0.62:
-            raise
+            if acquire:
+                raise exc from None
+            try:
+                p = _fit(roi, raster, xy, yaw, False, night_signal)
+            except Uncertain:
+                raise exc from None
+            if p.luma < 0.68 or p.detail < 0.65:
+                raise exc from None
+            return p
         return p
 
 

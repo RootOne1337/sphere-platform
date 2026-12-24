@@ -62,3 +62,22 @@ def test_local_tracking_on_warm_translucent_radar(acquire):
     assert math.dist(g.xy, xy) < 0.24 and g.detail > 0.75
     with pytest.raises(Uncertain):
         register(h, make_field(seed=2026)[0], xy, 39, acquire=acquire)
+
+
+def test_dark_local_mask_removes_grey_blips_and_rejects_flat_or_bright_background():
+    from scripts.pilot.black_russia_field import night_signal
+
+    h = np.full((234, 234, 3), [52, 37, 35], np.uint8)
+    with pytest.raises(Uncertain):
+        night_signal(h)
+    h[40:190, 56:81] = [95, 73, 72]
+    h[69:88, 62:73] = [154, 146, 145]
+    h[94:102, 43:91] = [177, 76, 165]
+    sig, mask = night_signal(h)
+    assert mask[110, 65] and not mask[76, 64] and not mask[98, 72]
+    assert sig[76, 64] == 0 and sig[110, 65] > 0
+    with pytest.raises(Uncertain):
+        night_signal(h.astype("f"))
+    h[h[:, :, 1] < 60] = [115, 98, 93]
+    with pytest.raises(Uncertain):
+        night_signal(h)

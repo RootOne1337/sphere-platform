@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .black_russia_field import Pose, offset, register
+from .black_russia_field import Pose, night_signal, offset, register
 from .black_russia_gauge import line
 from .black_russia_localizer import ORIGIN, PXM, ref
 from .black_russia_radar import Uncertain, mini_angle, tile, wrap
@@ -49,7 +49,15 @@ def relocate(roi, raster, prior, dt, speed, rate):
         pass
     x, y = projected - offset(prior.yaw)
     u, v = ORIGIN + x * PXM, ORIGIN - y * PXM
-    solutions = ref(roi, raster, [(0.0, yaw + d, u, v) for d in [0, -19.5, 19.5]])
+    proposals = [(0.0, yaw + d, u, v) for d in [0, -19.5, 19.5]]
+    try:
+        solutions = ref(roi, raster, proposals)
+    except Uncertain as exc:
+        if str(exc) not in ("too_little_map", "little_detail"):
+            raise
+        solutions = ref(roi, raster, proposals, signal=night_signal)
+        if not len(solutions) or solutions[0][0] < 0.66:
+            raise
     if not len(solutions) or solutions[0][0] < 0.495:
         raise Uncertain("low_align")
     q = register(roi, raster, projected, float(solutions[0, 1]))
