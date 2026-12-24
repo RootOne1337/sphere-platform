@@ -46,6 +46,10 @@ def test_catalogue_marks_scope_without_collecting_personal_text(tmp_path):
         assert keys[k].status == c.RESTRICTED
     assert keys["quest.stop"].bounds[1] > keys["quest.restart"].bounds[1]
     assert keys["quest.confirm"].bounds[2] < keys["quest.back"].bounds[0]
+    assert keys["cords.reply"].frame == "292-first-coordinates"
+    assert keys["cords.send"].frame == "291-mycords"
+    assert keys["bed.hand"].bounds == (1353, 885, 1476, 1011)
+    assert keys["treatment.busy"].frame != keys["discharge.free"].frame
     assert keys["map.track"].bounds == keys["map.untrack"].bounds
     assert keys["map.track"].frame != keys["map.untrack"].frame
 
