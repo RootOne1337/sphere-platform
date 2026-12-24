@@ -71,11 +71,31 @@ def inspect_tree(raw: bytes) -> dict:
     if not any(n.get("text") or n.get("content-desc") for n in web_nodes):
         result["state"] = "webview_pending"
         return result
-    if not any(n.get("text") == "Авторизация" for n in web_nodes):
-        return result
     if any(
         n.get("password") == "true" or n.get("class") == "android.widget.EditText" for n in nodes
     ):
+        return result
+    page_labels = {n.get("text") for n in web_nodes}
+    if "Ошибка авторизации" in page_labels:
+        if "Ваша сессия устарела." not in page_labels or "Авторизация" in page_labels:
+            return result
+        candidates = [
+            n
+            for n in nodes
+            if "Закрыть" in (n.get("text"), n.get("content-desc"))
+            and all(n.get(k) == v for k, v in BUTTON.items())
+        ]
+        if len(candidates) != 1 or candidates[0] not in web_nodes:
+            return result
+        box = bounds(candidates[0])
+        if box:
+            result["state"] = "session_expired"
+            result["controls"]["dismiss_expired"] = {
+                "xpath": scoped_xpath("dismiss_expired"),
+                "bounds": list(box),
+            }
+        return result
+    if "Авторизация" not in page_labels:
         return result
     result["state"] = "auth_unresolved"
     for name, label in LABELS.items():
@@ -93,6 +113,27 @@ def inspect_tree(raw: bytes) -> dict:
     if "guest" in result["controls"]:
         result["state"] = "guest_option_visible"
     return result
+
+
+def scoped_xpath(name: str) -> str:
+    """One exact WebView, page context and a single enabled button in the current tree."""
+    if name == "dismiss_expired":
+        label = "Закрыть"
+        page = ".//*[@text='Ошибка авторизации'] and .//*[@text='Ваша сессия устарела.'] and not(.//*[@text='Авторизация'])"
+    else:
+        label = LABELS[name]
+        page = ".//*[@text='Авторизация'] and not(.//*[@text='Ошибка авторизации'])"
+    attrs = " and ".join(f"@{key}='{value}'" for key, value in BUTTON.items())
+    target = f"//*[{attrs} and (@text='{label}' or @content-desc='{label}')]"
+    root = (
+        f"//*[@class='android.webkit.WebView' and @package='{PACKAGE}' and "
+        "(@text='Black Russia: Авторизация' or @content-desc='Black Russia: Авторизация' or "
+        f"@resource-id='{PACKAGE}:id/oauthWebView') and {page}]"
+    )
+    return (
+        root + target + f"[count({target})=1 and not(//*[@password='true' or "
+        "@class='android.widget.EditText'])]"
+    )
 
 
 def main() -> None:

@@ -62,6 +62,31 @@ def test_shell_and_canvas_cannot_be_mistaken_for_guest():
     assert inspect_tree(canvas)["state"] == "unknown"
 
 
+@pytest.mark.parametrize(
+    ("error_text", "duplicate", "expected"),
+    [
+        ("Ваша сессия устарела.", False, "session_expired"),
+        ("Ваша сессия устарела.", True, "unknown"),
+        ("Доступ ограничен", False, "unknown"),
+        ("", False, "unknown"),
+    ],
+)
+def test_expired_session_requires_both_texts_and_one_button(error_text, duplicate, expected):
+    root = ET.fromstring(tree({"text": "Закрыть"}))
+    web = root[0]
+    web[0].set("text", "Ошибка авторизации")
+    ET.SubElement(web, "node", package=PACKAGE, text=error_text)
+    if duplicate:
+        ET.SubElement(web, "node", {**BUTTON, "text": "Закрыть"})
+    result = inspect_tree(ET.tostring(root, encoding="utf-8"))
+    assert result["state"] == expected
+    if expected == "session_expired":
+        command = result["controls"]["dismiss_expired"]
+        assert error_text in command["xpath"] and "Ошибка авторизации" in command["xpath"]
+    else:
+        assert not result["controls"]
+
+
 def test_unrecognized_fields_stay_private():
     buttons = [{"text": v} for v in LABELS.values()]
     result = inspect_tree(tree(*buttons, {"text": "private text"}))
