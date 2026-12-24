@@ -9,6 +9,7 @@ from __future__ import annotations
 import math
 import time
 
+from .black_russia_clearance import Clearance, local_model
 from .black_russia_course import Course
 from .black_russia_field import register
 from .black_russia_gauge import read_frame, speed
@@ -69,7 +70,10 @@ class Scooter:
         cruise=33.0,
         report=None,
         contrast=None,
+        road_model=None,
     ):
+        self.road_model = road_model
+        self.clearance = Clearance() if road_model is not None else None
         self.contrast = contrast
         self.course = Course(route, vehicle=True)
         if math.dist(self.course.points[0], pose.xy) > 2.35:
@@ -87,7 +91,7 @@ class Scooter:
         self.status = reason
         return STOP
 
-    def __call__(self, i, t, z, profile, a):
+    def __call__(self, i, t, z, profile, a, view=None):
         if self.finished:
             return STOP
         if i != len(self.rows):
@@ -112,9 +116,17 @@ class Scooter:
                 kmh = coast_speed(t, p, self.rows)
                 if kmh is not None:
                     meter = "radar"
-        return self.decide(t, p, gps, source, pr, kmh, meter=meter)
+        if (view is None) != (self.road_model is None):
+            return self.stop("road_mode")
+        boxes = ()
+        if self.road_model is not None:
+            try:
+                boxes = local_model(self.road_model, view)
+            except Exception:
+                return self.stop("road_detector")
+        return self.decide(t, p, gps, source, pr, kmh, meter=meter, boxes=boxes)
 
-    def decide(self, t, p, gps, source, pr, kmh, *, meter="ocr"):
+    def decide(self, t, p, gps, source, pr, kmh, *, meter="ocr", boxes=()):
         if self.finished:
             return STOP
         i = len(self.rows)
@@ -161,7 +173,16 @@ class Scooter:
         power = wheel = 0
         if pr.lateral > 3.0 or age > 123000:
             return self.stop("limit")
-        if i < 2:
+        alert = None
+        if self.clearance is not None:
+            primary = kmh if meter == "ocr" and source == "fit" else None
+            try:
+                alert = self.clearance.update(t, boxes, primary)
+            except Uncertain as exc:
+                return self.stop(str(exc))
+        if alert and alert.stop:
+            cmd = self.stop("road_obstacle")
+        elif i < 2:
             cmd = PROBE
         elif not self.execute:
             cmd = self.stop("observed")
@@ -177,6 +198,12 @@ class Scooter:
                 return self.stop("stall")
             if meter == "ocr":
                 power = pedal(t, kmh, goal, left, self.rows, trusted=source == "fit")
+            if alert and alert.coast:
+                power = (
+                    pedal(t, kmh, 0, 0, self.rows, trusted=False)
+                    if alert.braking
+                    else min(0, power)
+                )
             wheel = steer(turn, heading, self.rows, left, tight=pace.tight)
             cmd = ride_code(power, wheel)
             self.status = "driving"
@@ -200,6 +227,23 @@ class Scooter:
             steer=wheel,
             cmd=cmd,
         )
+        if alert is not None:
+            row.update(
+                road=(
+                    "stop"
+                    if alert.stop
+                    else "brake"
+                    if alert.braking
+                    else "coast"
+                    if alert.coast
+                    else "watch"
+                ),
+                objects=[
+                    [v.label, v.score, v.left, v.top, v.right, v.bottom]
+                    for v in boxes[:24]
+                    if not v.own
+                ],
+            )
         self.rows.append(row)
         if self.observer is not None and (i % 24 == 0 or cmd == STOP):
             self.observer(dict(row))
@@ -246,6 +290,7 @@ def trial(
     report=None,
     cruise=33.0,
     contrast=None,
+    road_model=None,
 ):
     if list(session.game.adb) != [adb, "-s", serial]:
         raise Uncertain("wrong_device")
@@ -263,10 +308,18 @@ def trial(
         report=report,
         cruise=cruise,
         contrast=contrast,
+        road_model=road_model,
     )
     try:
         stats = sample(
-            adb, serial, session.game.guard, driver, vehicle=True, ride=execute, maxsec=limit
+            adb,
+            serial,
+            session.game.guard,
+            driver,
+            vehicle=True,
+            ride=execute,
+            maxsec=limit,
+            road=road_model is not None,
         )
     except (TrialError, OSError) as exc:
         # Keep the partial trace. A disconnect cannot be a successful stop.

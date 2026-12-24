@@ -138,3 +138,26 @@ def test_braking_weak_or_stale_evidence_does_not_count_as_an_impact():
     assert not sc.abrupt_stop(1300, 7, rows)
     assert not sc.abrupt_stop(1300, 3, [dict(rows[0], meter="radar"), rows[1]])
     assert not sc.abrupt_stop(1300, 3, [dict(rows[0], power=-1), rows[1]])
+
+
+def test_confirmed_road_hazard_suppresses_power_brakes_once_and_latches():
+    from scripts.pilot.black_russia_clearance import ObjectBox
+
+    box = ObjectBox(7, 0.71, 992, 412, 1341, 568)
+    a = sc.Scooter(None, [[0, 0], [40, 0]], pose(0), execute=True, road_model=object())
+    assert sample(a, 1000) == sample(a, 1125) == sc.PROBE
+    for i, (v, expected) in enumerate([(18, 0), (18, -1), (15, 0), (4, 0)]):
+        a.decide(
+            1250 + i * 125, pose(i), None, "fit", Projection(i, 0), v, boxes=[box] if i < 2 else []
+        )
+        assert a.rows[-1]["power"] == expected
+    assert a.status == "road_obstacle" and a.rows[-1]["cmd"] == sc.STOP
+    assert a.rows[-3]["objects"][0][0] == 7
+
+
+def test_a_detector_failure_releases_before_motion(monkeypatch):
+    a = sc.Scooter(None, [[0, 0], [40, 0]], pose(0), execute=True, road_model=object())
+    monkeypatch.setattr(sc, "speed", lambda _: 0)
+    monkeypatch.setattr(a.tracker, "observe", lambda *_: (pose(0), None, "fit"))
+    assert a(0, 1000, None, None, None, object()) == sc.STOP
+    assert a.status == "road_detector" and not a.rows
