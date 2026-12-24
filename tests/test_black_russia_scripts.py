@@ -14,7 +14,17 @@ def actions(mode):
     assert len({n["id"] for n in nodes}) == len(nodes)
     assert all(n["retry"] == 0 and "on_failure" not in n for n in nodes)
     assert all(a["on_success"] == b["id"] for a, b in zip(nodes, nodes[1:], strict=False))
-    return [n["action"] for n in nodes]
+    a = [n["action"] for n in nodes]
+    assert (
+        a[1]["type"] == "shell"
+        and a[1]["command"]
+        == "pm list packages --show-versioncode com.sphereplatform.agent.ldplayer.debug"
+    )
+    assert a[1]["fail_on_error"] and a[1]["save_to"] == "agent_package_value"
+    assert a[2]["type"] == "lua" and "ctx.agent_package_value ~=" in a[2]["code"]
+    assert "versionCode:10309'" in a[2]["code"] and "error(" in a[2]["code"]
+    # Remaining expectations refer to the route and game operations only.
+    return a[:1] + a[3:]
 
 
 @pytest.mark.parametrize("mode", list(MODES))

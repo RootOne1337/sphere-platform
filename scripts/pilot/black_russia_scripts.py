@@ -10,6 +10,11 @@ from __future__ import annotations
 from .black_russia_xpath import PACKAGE, scoped_xpath
 
 VERSION_CODE = 1641
+AGENT = "com.sphereplatform.agent.ldplayer.debug"
+OBSERVER = "com.sphereplatform.pilot.brqa"
+AGENT_BUILD = 10309
+OBSERVER_BUILD = 10100
+REVISION = "Проверка совместимости до запуска. Требуется Sphere Agent 1.3.9-dev. Для кадров нужен Screen QA 1.1.0."
 SURFACE = f"//*[@package='{PACKAGE}' and @resource-id='{PACKAGE}:id/jniactivity_gl_surface_view']"
 MODES = {
     "check": (
@@ -50,7 +55,7 @@ MODES = {
 }
 
 
-def render(mode: str, *, uid: int, table: int) -> dict:
+def render(mode: str, *, uid: int, table: int, need_screen: bool = False) -> dict:
     if (
         type(uid) is not int
         or type(table) is not int
@@ -116,6 +121,27 @@ def render(mode: str, *, uid: int, table: int) -> dict:
         )
 
     node("start", "start")
+    # Never execute even a failing assertion on an older agent. Such builds
+    # throw AssertionError outside the task's Exception handler and lose VPN.
+    # Lua errors, in contrast, are contained by the existing task runner.
+    read("agent_package", f"pm list packages --show-versioncode {AGENT}")
+    node(
+        "agent_supported",
+        "lua",
+        code=(
+            f"if ctx.agent_package_value ~= 'package:{AGENT} versionCode:{AGENT_BUILD}' "
+            "then error('Requires Sphere Agent 1.3.9-dev LDPlayer') end return true"
+        ),
+    )
+    if need_screen:
+        read("observer_package", f"pm list packages --show-versioncode {OBSERVER}")
+        verify(
+            "observer_supported",
+            "observer_package",
+            f"package:{OBSERVER} versionCode:{OBSERVER_BUILD}",
+            "Для распознавания нужен Screen QA 1.1.0",
+            exact=True,
+        )
     tunnel("pre_")
     if mode == "restart":
         node("stop_game", "stop_app", package=PACKAGE, delay_ms=500)
@@ -135,6 +161,6 @@ def render(mode: str, *, uid: int, table: int) -> dict:
         name=name,
         description=about
         + " Проверка для одной установки 16.124.0 и её VPN. При смене UID или таблицы заново проверьте привязку.",
-        changelog="Первая версия. Ручной однократный запуск, без повторов при ошибке.",
+        changelog=REVISION,
         dag=dict(name=name, version="1.0", entry_node="start", nodes=nodes, timeout_ms=150000),
     )

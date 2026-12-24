@@ -6,9 +6,8 @@ the runner finished. A separate exact screen assertion is always mandatory.
 
 from __future__ import annotations
 
-from .black_russia_scripts import render
+from .black_russia_scripts import OBSERVER, render
 
-OBSERVER = "com.sphereplatform.pilot.brqa"
 READ = f"am instrument -w {OBSERVER}/.Observer"
 VISUAL = {
     "world": ("08", "Вижу игровой интерфейс", "world_hud", None, None),
@@ -19,11 +18,11 @@ VISUAL = {
 
 def visual(mode, *, uid, table):
     number, title, before, xy, after = VISUAL[mode]
-    doc = render("check", uid=uid, table=table)
+    doc = render("check", uid=uid, table=table, need_screen=True)
     doc["name"] = doc["dag"]["name"] = f"BR · {number} · {title}"
     doc["description"] = (
         "Проверка VPN и двух кадров 1920 × 1080 на Android. "
-        "Используется установленный модуль Sphere Screen QA 1.0.0. "
+        "Используется установленный модуль Sphere Screen QA 1.1.0. "
         "Без записи кадров. Не подтверждает связь с игровым сервером. "
         + ("Только проверка." if xy is None else "Один переход с проверкой результата.")
     )
@@ -63,10 +62,10 @@ READ_MAP = f"am instrument -w -e mode map {OBSERVER}/.Observer"
 
 
 def read_state(*, uid: int, table: int):
-    doc = render("check", uid=uid, table=table)
+    doc = render("check", uid=uid, table=table, need_screen=True)
     doc["name"] = doc["dag"]["name"] = "BR · 13 · Распознать экран"
     doc["description"] = (
-        "Два кадра в памяти эмулятора. Возвращает название экрана в br_screen без кликов. Статус выполнения не подтверждает вход в игру."
+        "Screen QA 1.1.0 проверяет два кадра в памяти эмулятора. Возвращает название экрана в br_screen без кликов. Статус выполнения не подтверждает вход в игру."
     )
     doc["changelog"] = "Разовая диагностика загрузки, предупреждения и остальных известных экранов."
     nodes = doc["dag"]["nodes"]
@@ -100,12 +99,12 @@ def read_state(*, uid: int, table: int):
 
 
 def position(*, uid: int, table: int):
-    doc = render("check", uid=uid, table=table)
+    doc = render("check", uid=uid, table=table, need_screen=True)
     doc["name"] = doc["dag"]["name"] = "BR · 12 · Определить координаты"
     doc["description"] = (
         "Считывает две карты на Android. В результате шага measure ищите br_xy и br_types. "
         "Из игры кратко открывает и закрывает карту. Уже открытую карту оставляет. "
-        "Для агента от 1.3.9 и Sphere Screen QA 1.1.0, Full HD. "
+        "Для агента 1.3.9-dev и Sphere Screen QA 1.1.0, Full HD. "
         "Не меняет метку и не двигает персонажа."
     )
     doc["changelog"] = (
