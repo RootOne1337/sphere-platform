@@ -50,3 +50,15 @@ def test_bad_proposal_or_missing_minimap_is_not_feedback():
         refine_field(h, atlas, [0, 0, 0, 0, np.nan])
     with pytest.raises(Uncertain):
         register(h, make_field(seed=1)[0], xy, 39)
+
+
+@pytest.mark.parametrize("acquire", [False, True])
+def test_local_tracking_on_warm_translucent_radar(acquire):
+    atlas, h, xy = make_field()
+    # Point colours, the yellow arrow and icons are left alone.
+    neutral = h[:, :, 1] < 165
+    h[:, :, 0][neutral] = h[:, :, 1][neutral] - 19
+    g = register(h, atlas, xy + [0.25, -0.53], 39.75, acquire=acquire)
+    assert math.dist(g.xy, xy) < 0.24 and g.detail > 0.75
+    with pytest.raises(Uncertain):
+        register(h, make_field(seed=2026)[0], xy, 39, acquire=acquire)

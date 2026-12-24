@@ -12,7 +12,7 @@ from dataclasses import dataclass
 import cv2
 import numpy as np
 
-from .black_russia_localizer import ORIGIN, PXM, ref, require_two_axes, signal0
+from .black_russia_localizer import CLEAN, ORIGIN, PXM, ref, require_two_axes, signal0
 from .black_russia_radar import Uncertain, mini_angle, wrap
 
 
@@ -36,7 +36,19 @@ def offset(yaw):
     return 1.061 + 0.363 * c - 0.354 * s, -1.087 + 0.363 * s + 0.354 * c
 
 
-def refine_field(h, raster, row, iterations=5, center=116.0):
+def winter_signal(h):
+    """Recover neutral cartography tinted by the sky behind the translucent HUD."""
+    if h.shape != (234, 234, 3) or h.dtype != np.uint8:
+        raise Uncertain("radar_shape")
+    b, g, r = cv2.split(h.astype("f"))
+    mask = (b - g > -28) & (b - g < 40) & (abs(r - g) < 16) & CLEAN & (g < 184) & (g > 44)
+    a = (b + r + g) / 3
+    if mask.sum() < 14500 or a[mask].std() < 12:
+        raise Uncertain("little_detail")
+    return np.float32((a - np.mean(a[mask])) * mask), np.float32(mask)
+
+
+def refine_field(h, raster, row, iterations=5, center=116.0, *, signal=signal0):
     """Register a high-pass pair with robust translation, yaw and gain updates.
 
     The two Gaussian levels use the same validity mask. Bright icons and the
@@ -45,7 +57,7 @@ def refine_field(h, raster, row, iterations=5, center=116.0):
     if not np.isfinite(row).all() or not (1 <= iterations <= 8):
         raise Uncertain("invalid_seed")
     sc, theta, u, v, pre = row
-    a, mask = signal0(h)
+    a, mask = signal(h)
     normals = [cv2.GaussianBlur(mask, (0, 0), s) for s in (1.05, 5.0)]
     keep = (normals[0] > 0.82) & (normals[1] > 0.6) & (mask > 0)
     if keep.sum() < 4150:
@@ -95,6 +107,22 @@ def refine_field(h, raster, row, iterations=5, center=116.0):
 
 
 def register(roi, raster, xy, yaw, *, acquire=False):
+    """Use a broader colour mask only for a local fit that lacks enough pixels."""
+    try:
+        return _fit(roi, raster, xy, yaw, acquire, signal0)
+    except Uncertain as exc:
+        if str(exc) not in ("too_little_map", "little_detail"):
+            raise
+        try:
+            p = _fit(roi, raster, xy, yaw, acquire, winter_signal)
+        except Uncertain:
+            raise exc from None
+        if p.luma < 0.61 or p.detail < 0.62:
+            raise
+        return p
+
+
+def _fit(roi, raster, xy, yaw, acquire, signal):
     """One local step from the previous observation in corrected world metres."""
     if len(xy) != 2 or not (
         max(abs(v) for v in xy) < 3400 and math.isfinite(yaw) and np.isfinite(xy).all()
@@ -107,18 +135,18 @@ def register(roi, raster, xy, yaw, *, acquire=False):
     if not (85 <= u < raster.shape[1] - 85 and 85 <= v < raster.shape[0] - 85):
         raise Uncertain("edge_of_atlas")
     if acquire:
-        require_two_axes(roi)
-        seeds = ref(roi, raster, [(0.0, yaw, u, v)])
+        require_two_axes(roi, signal=signal)
+        seeds = ref(roi, raster, [(0.0, yaw, u, v)], signal=signal)
         if len(seeds) != 1:
             raise Uncertain("seed_missing")
         seed = seeds[0]
     else:
         seed = np.asarray([0.0, yaw, u, v, 0.0])
-    adjusted, detail, initial = refine_field(roi, raster, seed)
+    adjusted, detail, initial = refine_field(roi, raster, seed, signal=signal)
     _, b, u, v, _ = adjusted
     if math.hypot(u - seed[2], v - seed[3]) > 2.65 or detail < initial - 0.04:
         raise Uncertain("unstable_fit")
-    a, w = signal0(roi)
+    a, w = signal(roi)
     mat = cv2.getRotationMatrix2D((float(u), float(v)), 90 - b, 2.0)
     mat[:, 2] += [116 - u, 116 - v]
     pred = (cv2.warpAffine(raster, mat, (234, 234)).astype("f") - 65) * w

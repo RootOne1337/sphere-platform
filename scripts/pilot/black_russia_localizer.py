@@ -165,8 +165,8 @@ def peak2(s):
     return sc, x + parabolic(*s[y, x - 1 : x + 2]), y + parabolic(*s[y - 1 : y + 2, x])
 
 
-def ref(h, grid, proposals, limit=5):
-    a, m = signal0(h)
+def ref(h, grid, proposals, limit=5, *, signal=signal0):
+    a, m = signal(h)
     w = ROI
     half = w // 2
     sig = 0.957
@@ -271,9 +271,9 @@ def search_depth(proposals):
     return min(24, max(8, int(crowded) + 4))
 
 
-def require_two_axes(h):
+def require_two_axes(h, *, signal=signal0):
     """A straight stripe constrains cross-track distance but not progress along it."""
-    a, mask = signal0(h)
+    a, mask = signal(h)
     inside = cv2.erode(mask, np.ones((9, 9), np.uint8))
     blurred = cv2.GaussianBlur(a, (7, 7), 1.2)
     dx = cv2.Sobel(blurred, cv2.CV_32F, 1, 0) * inside
