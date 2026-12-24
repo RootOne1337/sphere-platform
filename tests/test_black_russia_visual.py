@@ -73,6 +73,9 @@ def test_native_entry_has_a_hard_budget_and_separate_one_shot_decisions():
         after = nodes[nodes[tap]["on_success"]]["action"]
         assert after["type"] == "set_variable" and after["value"] == "1"
     assert nodes["stable"]["action"]["on_true"] == "end"
+    assert "br_screen=[spawn_pending]" in nodes["loading"]["action"]["code"]
+    assert nodes["loading"]["action"]["on_true"] == "wait"
+    assert "spawn_pending" not in nodes["is_spawn"]["action"]["code"]
     assert not any(
         n["action"]["type"] in {"type_text", "tap_element", "stop_app", "launch_app", "screenshot"}
         for n in nodes.values()

@@ -17,7 +17,7 @@ def saved_guest(*, uid: int, table: int):
         "Требуется Screen QA 1.0.0. Создание аккаунта, ввод данных и перезапуск исключены."
     )
     doc["changelog"] = (
-        "Добавлен экран выбора места. Только уже выбранная доступная карточка и видимая кнопка «Войти»."
+        "Системное уведомление может закрывать «Войти». Дождаться двух чистых кадров в пределах бюджета."
     )
     doc["dag"]["timeout_ms"] = 110000
     nodes = doc["dag"]["nodes"]
@@ -80,7 +80,11 @@ def saved_guest(*, uid: int, table: int):
     put("event_once", "set_variable", "wait", key="dismissed", value="1")
     branch(
         "loading",
-        " or ".join(screen(s) for s in ("dim_or_transition", "unknown", "unstable")),
+        # A chain of short LDPlayer toasts can outlast the first device sample.
+        # An occluded button consumes the ordinary sample budget without a tap.
+        " or ".join(
+            screen(s) for s in ("dim_or_transition", "unknown", "unstable", "spawn_pending")
+        ),
         "wait",
         "stop",
     )
