@@ -31,8 +31,9 @@ class Wire:
 
 
 def test_partial_packets_and_color_order():
-    w = Wire(struct.pack(">iq", 1, 456) + bytes((50, 96, 0)) * 234**2)
-    ms, h = packet(w, 1)
+    w = Wire(struct.pack(">iq", 1, 456) + bytes((50, 96, 0)) * 234**2 + bytes([12]) * 3840)
+    ms, h, profile = packet(w, 1)
+    assert profile.shape == (3, 1280) and profile[1, 320] == 12
     assert h.shape == (234, 234, 3) and ms == 456
     assert h[43, 80].tolist() == [50, 96, 0] and len(w.data) == 0
     with pytest.raises(TrialError, match="closed"):

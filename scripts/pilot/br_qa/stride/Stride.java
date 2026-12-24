@@ -27,7 +27,11 @@ public final class Stride extends Instrumentation {
     private static final int SIDE = 234;
     private static final int MAX_MS = 140000;
     private static final int WAIT_MS = 1050;
-    private static final int MAGIC = 0x42525332;
+    private static final int MAGIC = 0x42525333;
+    private static final int WIDTH = 1280;
+    private final int[] scan = new int[WIDTH];
+    private final int[] brightness = new int[WIDTH];
+    private final byte[] columns = new byte[3 * WIDTH];
     private volatile LocalSocket active;
     private final int[] argb = new int[SIDE * SIDE];
     private final byte[] bgr = new byte[SIDE * SIDE * 3];
@@ -63,6 +67,28 @@ public final class Stride extends Instrumentation {
         }
     }
 
+    // Reduce 14 scanlines above the avatar into edge counts and mean
+    // luminance. No scene image, chat text or game identifier leaves here.
+    private void profile(Bitmap frame) {
+        java.util.Arrays.fill(columns, (byte)0);
+        java.util.Arrays.fill(brightness, 0);
+        for (int row = 0; row < 14; row++) {
+            frame.getPixels(scan, 0, WIDTH, 320, 267 + 12 * row, WIDTH, 1);
+            for (int i = 0; i < WIDTH; i++) {
+                int c = scan[i];
+                scan[i] = ((c >> 16 & 255) * 77 + (c >> 8 & 255) * 150
+                        + (c & 255) * 29 + 128) >> 8;
+                brightness[i] += scan[i];
+            }
+            for (int i = 2; i < WIDTH - 2; i++) {
+                int slope = scan[i + 2] + scan[i + 1] - scan[i - 2] - scan[i - 1];
+                if (slope < -44) columns[i]++;
+                if (slope > 44) columns[i + WIDTH]++;
+            }
+        }
+        for (int i = 0; i < WIDTH; i++) columns[i + WIDTH * 2] = (byte)(brightness[i] / 14);
+    }
+
     private void capture() throws IOException {
         if (!focused()) throw new IOException("focus");
         Bitmap b = ui.takeScreenshot();
@@ -79,6 +105,7 @@ public final class Stride extends Instrumentation {
                 }
             });
             if (!"world_hud".equals(state)) throw new IOException("hud");
+            profile(b);
             b.getPixels(argb, 0, SIDE, 43, 43, SIDE, SIDE);
             for (int i = 0, k = 0; i < argb.length; i++) {
                 int c = argb[i];
@@ -166,6 +193,7 @@ public final class Stride extends Instrumentation {
                     out.writeInt(id);
                     out.writeLong(ts);
                     out.write(bgr);
+                    out.write(columns);
                     out.flush();
                     reports++;
                     if (in.readInt() != id) throw new IOException("order");

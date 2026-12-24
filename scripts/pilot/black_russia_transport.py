@@ -35,7 +35,12 @@ def packet(sock, expected):
     if frame_id != expected:
         raise TrialError("order")
     pixels = recv_exact(sock, 234 * 234 * 3)
-    return millis, np.frombuffer(pixels, np.uint8).reshape((234, 234, 3))
+    profile = recv_exact(sock, 3 * 1280)
+    return (
+        millis,
+        np.frombuffer(pixels, np.uint8).reshape((234, 234, 3)),
+        np.frombuffer(profile, np.uint8).reshape(3, 1280),
+    )
 
 
 def respond(sock, seq, cmd, walk):
@@ -59,7 +64,7 @@ def connect(port, label, proc):
         sock.settimeout(1.7)
         try:
             sock.connect(("127.0.0.1", port))
-            sock.sendall(struct.pack(">IH", 0x42525332, len(label)) + label.encode("ascii"))
+            sock.sendall(struct.pack(">IH", 0x42525333, len(label)) + label.encode("ascii"))
             if sock.recv(1, socket.MSG_PEEK):
                 return sock
         except OSError:
@@ -129,13 +134,13 @@ def sample(adb, serial, guard, callback, *, walk=False, maxsec=100):
             prev = -1
             moves = 0
             for seq in range(1450):
-                ms, roi = packet(sock, seq)
+                ms, roi, profile = packet(sock, seq)
                 if ms <= prev or (prev >= 0 and ms - prev > 850):
                     raise TrialError("frame_time")
                 prev = ms
                 if lost.is_set() or time.monotonic() - fresh[0] > 2.4:
                     raise TrialError("route_guard")
-                cmd = callback(seq, ms, roi)
+                cmd = callback(seq, ms, roi, profile)
                 if lost.is_set() or time.monotonic() - fresh[0] > 2.4:
                     raise TrialError("route_guard")
                 if time.monotonic() - t0 >= maxsec:
