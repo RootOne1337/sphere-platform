@@ -1,0 +1,134 @@
+"""Fine local radar registration between observations of an inspected route.
+
+Subpixel alignment is a local operation. It cannot disambiguate distant sites.
+Use a trusted initial observation, never the requested destination, as a prior.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+import cv2
+import numpy as np
+
+from .black_russia_localizer import ORIGIN, PXM, ref, require_two_axes, signal0
+from .black_russia_radar import Uncertain, mini_angle, wrap
+
+
+@dataclass(frozen=True)
+class Pose:
+    xy: tuple[float, float]
+    yaw: float
+    luma: float
+    detail: float
+    arrow: float
+
+
+def offset(yaw):
+    """Provisional build 1641 correction in metres, native size and default HUD only.
+
+    The atlas has a half-texel shift. The centre of rotation is also fractional.
+    Estimated on six stopped positions, including repeated views of some poses.
+    """
+    t = math.radians(yaw)
+    c, s = math.cos(t), math.sin(t)
+    return 1.061 + 0.363 * c - 0.354 * s, -1.087 + 0.363 * s + 0.354 * c
+
+
+def refine_field(h, raster, row, iterations=5, center=116.0):
+    """Register a high-pass pair with robust translation, yaw and gain updates.
+
+    The two Gaussian levels use the same validity mask. Bright icons and the
+    background behind translucent cartography must not act as local landmarks.
+    """
+    if not np.isfinite(row).all() or not (1 <= iterations <= 8):
+        raise Uncertain("invalid_seed")
+    sc, theta, u, v, pre = row
+    a, mask = signal0(h)
+    normals = [cv2.GaussianBlur(mask, (0, 0), s) for s in (1.05, 5.0)]
+    keep = (normals[0] > 0.82) & (normals[1] > 0.6) & (mask > 0)
+    if keep.sum() < 4150:
+        raise Uncertain("little_detail")
+    yy, xx = np.nonzero(keep)
+    xx = (xx.astype("f") - center) / 82
+    yy = (yy.astype("f") - center) / 82
+
+    def lap(img):
+        a = cv2.GaussianBlur(img, (0, 0), 1.05) / (normals[0] + 1e-4)
+        b = cv2.GaussianBlur(img, (0, 0), 5.0) / (normals[1] + 1e-4)
+        return a - b
+
+    y = np.clip(lap(a)[keep], -20, 20)
+    for i in range(iterations + 1):
+        mat = cv2.getRotationMatrix2D((float(u), float(v)), 90 - theta, 2)
+        mat[:, 2] += [center - u, center - v]
+        raw = cv2.warpAffine(raster, mat, (234, 234))
+        band = lap((np.float32(raw) - 70) * mask)
+        pred = np.clip(band[keep], -20, 20)
+        d = (pred @ y) / (np.linalg.norm(pred) * np.linalg.norm(y) + 1e-5)
+        if i == 0:
+            initial = d
+        if i == iterations:
+            break
+        gx = cv2.Sobel(band, cv2.CV_32F, 1, 0, scale=0.125)[keep]
+        gy = cv2.Sobel(band, cv2.CV_32F, 0, 1, scale=0.125)[keep]
+        rot = gx * yy - gy * xx
+        gain = (pred @ y) / max(1.0, pred @ pred)
+        res = y / max(0.35, gain) - pred
+        # Third column is the small rotation about the HUD centre, scaled
+        # to approximately one pixel of motion near the rim.
+        design = np.stack([gx, gy, rot, pred])
+        w = 1 / (1 + (res / (6.0 if i < 2 else 3.0)) ** 2)
+        weighted = design * w
+        M = weighted @ design.T
+        if np.linalg.eigvalsh(M[:3, :3])[0] < 20:
+            raise Uncertain("singular")
+        dx, dy, dtheta, _ = np.linalg.solve(M + np.eye(4) * 10, weighted @ res)
+        du, dv = mat[:, :2].T @ [dx, dy] / 4.0
+        u += np.clip(du, -0.78, 0.78)
+        v += np.clip(dv, -0.78, 0.78)
+        theta += np.clip(np.rad2deg(dtheta / 82), -0.80, 0.80)
+        if i > 0 and max(abs(du), abs(dv), abs(dtheta)) < 0.035:
+            break
+    return np.array([sc, theta, u, v, pre]), float(d), float(initial)
+
+
+def register(roi, raster, xy, yaw, *, acquire=False):
+    """One local step from the previous observation in corrected world metres."""
+    if len(xy) != 2 or not (
+        max(abs(v) for v in xy) < 3400 and math.isfinite(yaw) and np.isfinite(xy).all()
+    ):
+        raise Uncertain("invalid_seed")
+    arrow = mini_angle(roi)
+    x, y = np.asarray(xy) - offset(yaw)
+    u = ORIGIN + x * PXM
+    v = ORIGIN - y * PXM
+    if not (85 <= u < raster.shape[1] - 85 and 85 <= v < raster.shape[0] - 85):
+        raise Uncertain("edge_of_atlas")
+    if acquire:
+        require_two_axes(roi)
+        seeds = ref(roi, raster, [(0.0, yaw, u, v)])
+        if len(seeds) != 1:
+            raise Uncertain("seed_missing")
+        seed = seeds[0]
+    else:
+        seed = np.asarray([0.0, yaw, u, v, 0.0])
+    adjusted, detail, initial = refine_field(roi, raster, seed)
+    _, b, u, v, _ = adjusted
+    if math.hypot(u - seed[2], v - seed[3]) > 2.65 or detail < initial - 0.04:
+        raise Uncertain("unstable_fit")
+    a, w = signal0(roi)
+    mat = cv2.getRotationMatrix2D((float(u), float(v)), 90 - b, 2.0)
+    mat[:, 2] += [116 - u, 116 - v]
+    pred = (cv2.warpAffine(raster, mat, (234, 234)).astype("f") - 65) * w
+    pred -= w * pred.sum() / w.sum()
+    sc = float((a.ravel() @ pred.ravel()) / max(1.0, np.linalg.norm(a) * np.linalg.norm(pred)))
+    if not np.isfinite([*adjusted, sc, detail]).all() or sc < 0.52 or detail < 0.49:
+        raise Uncertain("weak_registration")
+    if acquire and (seed[0] < 0.645 or detail < 0.55):
+        raise Uncertain("weak_acquisition")
+    b = float(wrap(b))
+    dx, dy = offset(b)
+    here = (float((u - ORIGIN) / PXM + dx), float((ORIGIN - v) / PXM + dy))
+    return Pose(here, b, sc, detail, float(wrap(arrow + b - 180)))
