@@ -43,17 +43,32 @@ def packet(sock, expected):
     )
 
 
-def respond(sock, seq, cmd, walk):
+def ride_code(pedal: int, steer: int):
+    """Fixed scooter axes. Positive steering is screen right."""
+    if (
+        type(pedal) is not int
+        or pedal not in (-1, 0, 1)
+        or type(steer) is not int
+        or abs(steer) > 100
+    ):
+        raise TrialError("invalid_ride")
+    return 1000 * pedal + steer
+
+
+def respond(sock, seq, cmd, walk, *, vehicle=False):
     period = 250
     if isinstance(cmd, tuple):
         cmd, period = cmd
-    if type(period) is not int or not 170 <= period <= 500:
+    low, high = (72, 260) if vehicle else (170, 500)
+    if type(period) is not int or not low <= period <= high:
         raise TrialError("cadence")
     if type(cmd) is not int:
         raise TrialError("unsafe_command")
     if cmd not in (PROBE, STOP):
         if not walk or seq < 1 or abs(cmd) > 3200:
             raise TrialError("unsafe_command")
+        if vehicle and min(abs(cmd - k) for k in (-1000, 0, 1000)) > 100:
+            raise TrialError("invalid_ride")
     sock.sendall(struct.pack(">ihH", seq, cmd, period))
 
 
@@ -74,8 +89,17 @@ def connect(port, label, proc):
     raise TrialError("no_instrument")
 
 
-def sample(adb, serial, guard, callback, *, walk=False, maxsec=100):
+def sample(adb, serial, guard, callback, *, walk=False, maxsec=100, vehicle=False, ride=False):
     """Call a driver only while the driver guard and the Android checks pass."""
+    if (
+        type(vehicle) is not bool
+        or type(ride) is not bool
+        or type(walk) is not bool
+        or (walk and vehicle)
+        or (ride and not vehicle)
+    ):
+        raise TrialError("invalid_mode")
+    mode = ("ride" if ride else "ride_probe") if vehicle else ("walk" if walk else "probe")
     if not (0 < maxsec <= 130):
         raise ValueError("time_bound")
     if guard() is False:
@@ -108,6 +132,7 @@ def sample(adb, serial, guard, callback, *, walk=False, maxsec=100):
                 break
 
     th = threading.Thread(target=check, daemon=True)
+    failure = None
     stats = {}
     try:
         proc = sp.Popen(
@@ -122,7 +147,7 @@ def sample(adb, serial, guard, callback, *, walk=False, maxsec=100):
                 label,
                 "-e",
                 "operation",
-                "walk" if walk else "probe",
+                mode,
                 COMPONENT,
             ],
             stdout=sp.PIPE,
@@ -140,13 +165,17 @@ def sample(adb, serial, guard, callback, *, walk=False, maxsec=100):
                 prev = ms
                 if lost.is_set() or time.monotonic() - fresh[0] > 2.4:
                     raise TrialError("route_guard")
-                cmd = callback(seq, ms, roi, profile)
+                if vehicle:
+                    gauge = np.frombuffer(recv_exact(sock, 80 * 40), np.uint8).reshape((40, 80))
+                    cmd = callback(seq, ms, roi, profile, gauge)
+                else:
+                    cmd = callback(seq, ms, roi, profile)
                 if lost.is_set() or time.monotonic() - fresh[0] > 2.4:
                     raise TrialError("route_guard")
                 if time.monotonic() - t0 >= maxsec:
-                    respond(sock, seq, STOP, walk)
+                    respond(sock, seq, STOP, walk or ride, vehicle=vehicle)
                     raise TrialError("timeout")
-                respond(sock, seq, cmd, walk)
+                respond(sock, seq, cmd, walk or ride, vehicle=vehicle)
                 if cmd == STOP or (isinstance(cmd, tuple) and cmd[0] == STOP):
                     break
                 val = cmd[0] if isinstance(cmd, tuple) else cmd
@@ -154,6 +183,8 @@ def sample(adb, serial, guard, callback, *, walk=False, maxsec=100):
                     moves += 1
             else:
                 raise TrialError("frame_limit")
+    except (TrialError, OSError) as exc:
+        failure = exc
     finally:
         finished.set()
         try:
@@ -179,6 +210,9 @@ def sample(adb, serial, guard, callback, *, walk=False, maxsec=100):
                     raise TrialError("cleanup")
             if th.ident is not None:
                 th.join(3.0)
+    if failure is not None:
+        reason = stats.get("trial_state", "unavailable")
+        raise TrialError(f"{failure} ({reason})") from failure
     if (
         stats.get("trial_state") != "released"
         or stats.get("frames") != str(seq + 1)

@@ -1,4 +1,4 @@
-"""The trial has a fixed visual channel and a single bounded joystick command."""
+"""Bounded pedestrian and scooter modes use incompatible command ranges."""
 
 import struct
 from unittest.mock import patch
@@ -12,6 +12,7 @@ from scripts.pilot.black_russia_transport import (
     packet,
     recv_exact,
     respond,
+    ride_code,
     sample,
 )
 
@@ -86,12 +87,32 @@ def test_rejected_guard_never_sets_up_an_adb_forward():
     execute.assert_not_called()
 
 
+def test_vehicle_output_requires_mode_and_a_safe_pedal_pair():
+    for power in (-1, 0, 1):
+        for steer in (-100, 0, 100):
+            value = ride_code(power, steer)
+            w = Wire()
+            respond(w, 2, (value, 113), True, vehicle=True)
+            assert struct.unpack(">ihH", w.data) == (2, power * 1000 + steer, 113)
+            with pytest.raises(TrialError):
+                respond(w, 2, (value, 113), False, vehicle=True)
+    for value in (101, -899, -1101, 2000, True):
+        with pytest.raises(TrialError):
+            respond(Wire(), 2, (value, 105), True, vehicle=True)
+    for bad in [(False, 0), (2, 0), (1, 101), (-1, True), (-1, 0.5)]:
+        with pytest.raises(TrialError):
+            ride_code(*bad)
+    for bad in [{"walk": True, "vehicle": True}, {"ride": True}, {"vehicle": 1}]:
+        with pytest.raises(TrialError, match="invalid_mode"):
+            sample("adb", "test", lambda: True, None, **bad)
+
+
 def test_channel_down_ends_only_our_forward(monkeypatch):
     from scripts.pilot import black_russia_transport as transport
 
     class Process:
         def communicate(self, timeout):
-            return b"", b""
+            return b"INSTRUMENTATION_RESULT: trial_state=pedal_layout\n", b""
 
     def closed(*args):
         raise TrialError("closed")
@@ -102,6 +123,6 @@ def test_channel_down_ends_only_our_forward(monkeypatch):
         patch("subprocess.Popen", return_value=Process()),
         patch("subprocess.run") as cleanup,
     ):
-        with pytest.raises(TrialError, match="closed"):
+        with pytest.raises(TrialError, match="closed .*pedal_layout"):
             sample("adb", "test", lambda: True, None)
     assert cleanup.call_args.args[0] == ["adb", "-s", "test", "forward", "--remove", "tcp:14020"]

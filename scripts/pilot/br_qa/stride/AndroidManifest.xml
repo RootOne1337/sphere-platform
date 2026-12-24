@@ -1,9 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.sphereplatform.pilot.stridetest" android:versionCode="10100"
-    android:versionName="1.1.0">
+    package="com.sphereplatform.pilot.stridetest" android:versionCode="10200"
+    android:versionName="1.2.0">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
     <queries><package android:name="com.br.top" /></queries>
-    <application android:label="Sphere · Тест шага" android:testOnly="true"
+    <application android:label="Sphere · Тест маршрута" android:testOnly="true"
         android:allowBackup="false" android:usesCleartextTraffic="false" />
     <instrumentation android:name="com.sphereplatform.pilot.brqa.Stride"
         android:targetPackage="com.sphereplatform.pilot.stridetest"

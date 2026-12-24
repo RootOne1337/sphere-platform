@@ -45,6 +45,7 @@ public final class Stride extends Instrumentation {
     private ScreenBank bank;
     private String label;
     private boolean enabled;
+    private Pedals pedals;
     private int reports;
     private int updates;
 
@@ -52,7 +53,9 @@ public final class Stride extends Instrumentation {
         super.onCreate(args);
         if (args != null) {
             label = args.getString("trial");
-            enabled = "walk".equals(args.getString("operation"));
+            String op = args.getString("operation");
+            enabled = "walk".equals(op) || "ride".equals(op);
+            if ("ride".equals(op) || "ride_probe".equals(op)) pedals = new Pedals();
         }
         start();
     }
@@ -104,7 +107,11 @@ public final class Stride extends Instrumentation {
                               + (c & 255) * 29 + 128) >> 8;
                 }
             });
-            if (!"world_hud".equals(state)) throw new IOException("hud");
+            if (pedals != null) {
+                if (!"unknown".equals(state) && !"world_hud".equals(state))
+                    throw new IOException("ride_overlay");
+                pedals.observe(b);
+            } else if (!"world_hud".equals(state)) throw new IOException("hud");
             profile(b);
             b.getPixels(argb, 0, SIDE, 43, 43, SIDE, SIDE);
             for (int i = 0, k = 0; i < argb.length; i++) {
@@ -133,6 +140,11 @@ public final class Stride extends Instrumentation {
     private synchronized void steer(int centidegrees) throws IOException {
         if (abort || !enabled || Math.abs(centidegrees) > 3200 || !focused()
                 || SystemClock.elapsedRealtime() >= deadline) throw new IOException("steer");
+        if (pedals != null) {
+            pedals.set(ui, centidegrees);
+            updates++;
+            return;
+        }
         if (down == 0) {
             down = SystemClock.uptimeMillis();
             touch(MotionEvent.ACTION_DOWN, 296, 850);
@@ -145,6 +157,7 @@ public final class Stride extends Instrumentation {
     }
 
     private synchronized void release() {
+        if (pedals != null) pedals.release(ui);
         if (down == 0) return;
         try { touch(MotionEvent.ACTION_UP, x, y); }
         catch (Exception ignore) {
@@ -194,15 +207,17 @@ public final class Stride extends Instrumentation {
                     out.writeLong(ts);
                     out.write(bgr);
                     out.write(columns);
+                    if (pedals != null) out.write(pedals.digits);
                     out.flush();
                     reports++;
                     if (in.readInt() != id) throw new IOException("order");
                     int cmd = in.readShort();
                     int interval = in.readUnsignedShort();
-                    if (interval < 170 || interval > 500) throw new IOException("cadence");
+                    if (interval < (pedals == null ? 170 : 72) ||
+                            interval > (pedals == null ? 500 : 260)) throw new IOException("cadence");
                     if (cmd == 32767) return;
                     long now = SystemClock.elapsedRealtime();
-                    if (abort || now - ts > 850) throw new IOException("timeout");
+                    if (abort || now - ts > (pedals == null ? 850 : 375)) throw new IOException("timeout");
                     if (cmd != 32766) {
                         if (id < 1) throw new IOException("need_pair");
                         steer(cmd);
@@ -210,7 +225,7 @@ public final class Stride extends Instrumentation {
                     } else if (moving) {
                         throw new IOException("missing_feedback");
                     }
-                    deadline = Math.min(now + WAIT_MS, end);
+                    deadline = Math.min(now + (pedals == null ? WAIT_MS : 470), end);
                     long nap = ts + interval - now;
                     if (nap > 0) SystemClock.sleep(nap);
                 }
