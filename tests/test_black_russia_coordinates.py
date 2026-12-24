@@ -1,0 +1,110 @@
+"""A checkpoint can never default to sending a command or using stale coordinates."""
+
+import numpy as np
+import pytest
+
+from scripts.pilot import black_russia_coordinates as coords
+from scripts.pilot import black_russia_stride as stride
+from scripts.pilot.black_russia_radar import Uncertain
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "1.0,2.0,3.0,4.0",
+        "",
+        "Not a coordinate",
+        "-1.300000,1.000000,1.000000,360.060000",
+        "3510.000000,0.000000,0.000000,20.000000",
+        "0.000000,0.000000,0.000000,-3.000000",
+        "nan,0.000000,0.000000,0.000000",
+        "001.000000,1.000000,1.000000,1.000000",
+        "1.012345,3.022222,7.000000,198.750000 /other",
+    ],
+)
+def test_strict_numbers_and_domain(line):
+    with pytest.raises(Uncertain):
+        coords.parse(line)
+
+
+def test_values_require_two_identical_new_responses():
+    a = coords.parse("5.125000,-99.000000,0.000000,0.000000")
+    b = coords.parse("5.125000,-99.000002,0.000000,0.000000")
+    assert a.xy == (5.125, -99)
+    assert coords.fresh_pair({a}, b, b) == b
+    for old, x, y in [({a}, a, a), (set(), a, b)]:
+        with pytest.raises(Uncertain):
+            coords.fresh_pair(old, x, y)
+
+
+def test_weak_character_rejected_even_with_other_valid_numbers():
+    line = coords.REFERENCE
+    good = [(c, 0.98, 0.12) for c in line]
+    assert coords.choose(good) == coords.parse(line)
+    for low, margin in ((0.77, 0.12), (0.99, 0.001)):
+        with pytest.raises(Uncertain):
+            coords.choose(good[:-1] + [(line[-1], low, margin)])
+
+
+def test_one_database_across_processes_with_final_send_guard(tmp_path):
+    a = coords.cooldown(tmp_path, clock=lambda: 100)
+    with pytest.raises(Uncertain):
+        coords.cooldown(tmp_path, clock=lambda: 100)
+    coords._reserve(tmp_path, clock=lambda: 120, prior=a)
+    with pytest.raises(Uncertain):
+        coords._reserve(tmp_path, clock=lambda: 120, prior=a)
+    for t in (25, 100, 159, 179.91):
+        with pytest.raises(Uncertain):
+            coords.cooldown(tmp_path, clock=lambda: t)
+    b = coords.cooldown(tmp_path, clock=lambda: 180)
+    with pytest.raises(Uncertain):
+        coords._reserve(tmp_path, clock=lambda: 239, prior=b)
+    assert coords.cooldown(tmp_path, clock=lambda: 240) == 240
+
+
+def test_cannot_read_missing_or_malformed_reference():
+    for frame in (None, np.zeros((100, 100, 3), np.uint8), np.zeros((1080, 1920, 3), np.uint8)):
+        with pytest.raises(Uncertain):
+            coords.Reader(frame)
+
+
+def test_fallback_is_opt_in_never_on_focus_loss_or_motion(monkeypatch, tmp_path):
+    events = []
+    monkeypatch.setattr(coords, "request_once", lambda *a: events.append(1))
+    marker = stride.Anchor((2, 3), 90.0)
+    monkeypatch.setattr(stride, "first_lock", lambda s: marker)
+    assert coords.locate(None, tmp_path, allow_fallback=True) == marker
+    for reason in ("moving_start", "wrong_screen_keyboard", "wrong_device", "ambiguous_site"):
+
+        def miss(s, why=reason):
+            raise Uncertain(why)
+
+        monkeypatch.setattr(stride, "first_lock", miss)
+        with pytest.raises(Uncertain):
+            coords.locate(None, tmp_path)
+        if reason != "ambiguous_site":
+            with pytest.raises(Uncertain):
+                coords.locate(None, tmp_path, allow_fallback=True)
+    assert not events
+    coords.locate(None, tmp_path, allow_fallback=True)
+    assert events == [1]
+
+
+def test_clipped_header_does_not_fall_back_to_an_old_row(monkeypatch):
+    reader = object.__new__(coords.Reader)
+    monkeypatch.setattr(reader, "rows", lambda f: iter(("old", "broken")))
+
+    def decode(text):
+        if text == "old":
+            return coords.parse(coords.REFERENCE)
+        raise Uncertain("unverified_response")
+
+    monkeypatch.setattr(reader, "decode", decode)
+    with pytest.raises(Uncertain):
+        reader.latest(None)
+
+
+def test_digital_blank_strip_and_touching_glyphs():
+    assert coords.groups([False, True, True, False, True]) == [(1, 3), (4, 5)]
+    assert np.isfinite(coords.glyph(np.zeros((19, 4), dtype="u1"))).all()
+    assert coords.identify(np.zeros((19, 1920), dtype="u1"), {}) == ([], 0)
