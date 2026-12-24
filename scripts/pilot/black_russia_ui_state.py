@@ -1,4 +1,4 @@
-"""Recognize two observed LDPlayer UI states offline using operator-supplied reference frames.
+"""Recognize observed LDPlayer UI states offline using operator-supplied reference frames.
 
 No live display capture, game inputs, networking, state changes or image outputs.
 This is a HUD observation. It cannot certify server connectivity or map position.
@@ -32,7 +32,11 @@ def frame(path: Path) -> np.ndarray:
 
 
 def score(reference: np.ndarray, sample: np.ndarray, region: str) -> float:
-    x, y, right, bottom = REGIONS[region]
+    return region_score(reference, sample, REGIONS[region])
+
+
+def region_score(reference: np.ndarray, sample: np.ndarray, rect: tuple) -> float:
+    x, y, right, bottom = rect
     patch = reference[y:bottom, x:right]
     area = sample[y - 6 : bottom + 6, x - 6 : right + 6]
     if patch.std() < 5 or area.std() < 5:
@@ -40,14 +44,104 @@ def score(reference: np.ndarray, sample: np.ndarray, region: str) -> float:
     return float(cv2.matchTemplate(area, patch, cv2.TM_CCOEFF_NORMED).max())
 
 
-def inspect(tutorial: np.ndarray, disconnected: np.ndarray, sample: np.ndarray) -> dict:
+# Region coordinates are measured on a full 1920x1080 capture, not a desktop window.
+PANELS = {
+    "lobby": {
+        "play": (1458, 916, 1750, 1008),
+        "guest_note": (135, 457, 632, 548),
+    },
+    "events": {
+        "title": (42, 40, 265, 79),
+        "dismiss": (1807, 24, 1873, 92),
+    },
+    "menu": {
+        "title": (693, 396, 1070, 444),
+        "stop": (725, 534, 1066, 567),
+        "select": (712, 603, 939, 666),
+        "close": (980, 602, 1210, 669),
+    },
+    "world": {
+        "phone": (1814, 36, 1884, 103),
+        "bag": (1706, 35, 1775, 102),
+        "run": REGIONS["run"],
+    },
+}
+
+
+def disconnect_score(reference: np.ndarray, sample: np.ndarray) -> float:
+    """Check all seven chat lines. Both the phrase and 'сервера' must match at the same offset."""
+    x, y, right, bottom = REGIONS["disconnect_banner"]
+    patch = reference[y:bottom, x:right]
+    if patch.std() < 5 or patch[:, -135:].std() < 5:
+        return 0.0
+    best = 0.0
+    # Messages move by 33 pixels when another line arrives.
+    for index in range(-5, 2):
+        top = y + index * 33
+        area = sample[top - 7 : top + patch.shape[0] + 7, x - 6 : right + 6]
+        if area.std() < 5:
+            continue
+        scores = cv2.matchTemplate(area, patch, cv2.TM_CCOEFF_NORMED)
+        _, strength, _, (dx, dy) = cv2.minMaxLoc(scores)
+        if strength <= best:
+            continue
+        aligned = area[dy : dy + patch.shape[0], dx : dx + patch.shape[1]]
+        suffix = aligned[:, -135:]
+        if suffix.std() < 5:
+            continue
+        tail = cv2.matchTemplate(suffix, patch[:, -135:], cv2.TM_CCOEFF_NORMED)
+        best = max(best, min(strength, float(tail[0, 0])))
+    return best
+
+
+def menu_selection(sample: np.ndarray) -> str:
+    """Compare the two row backgrounds in blank margins, away from the words."""
+    margins = []
+    for y in (468, 530):
+        margins.append(float(np.median(sample[y : y + 30, 1204:1212])))
+    delta = margins[1] - margins[0]
+    if delta >= 35:
+        return "quest_stop_selected"
+    if delta <= -35:
+        return "quest_restart_selected"
+    return "quest_selection_unclear"
+
+
+def inspect(
+    tutorial: np.ndarray,
+    disconnected: np.ndarray,
+    sample: np.ndarray,
+    *,
+    panels: dict[str, np.ndarray] | None = None,
+) -> dict:
     scores = {
-        name: score(disconnected if name == "disconnect_banner" else tutorial, sample, name)
-        for name in REGIONS
+        name: score(tutorial, sample, name) for name in REGIONS if name != "disconnect_banner"
     }
+    scores["disconnect_banner"] = disconnect_score(disconnected, sample)
+    matched = set()
+    for panel, reference in (panels or {}).items():
+        matches = [region_score(reference, sample, rect) for rect in PANELS[panel].values()]
+        scores[panel] = min(matches)
+        if scores[panel] >= 0.80:
+            matched.add(panel)
+
     state = "unknown"
     if scores["disconnect_banner"] >= 0.78:
         state = "disconnected_banner"
+    elif len(matched) > 1:
+        state = "ambiguous_overlay"
+    elif "menu" in matched:
+        # A quest menu can be opened in unrelated missions. Require the prologue HUD too.
+        if scores["tutorial_exit"] >= 0.75 and scores["objective"] >= 0.75:
+            state = menu_selection(sample)
+        else:
+            state = "other_quest_menu"
+    elif "events" in matched:
+        state = "event_center"
+    elif "lobby" in matched:
+        state = "guest_lobby"
+    elif "world" in matched:
+        state = "world_hud"
     elif all(scores[k] >= 0.75 for k in ("tutorial_exit", "objective", "run", "server")):
         state = "tutorial_visible"
     return {"state": state, "scores": {k: round(v, 3) for k, v in scores.items()}}
@@ -57,6 +151,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tutorial", required=True, type=Path)
     parser.add_argument("--disconnected", required=True, type=Path)
+    for name in PANELS:
+        parser.add_argument(f"--{name}", type=Path, help=f"Local calibration frame for {name}")
     parser.add_argument("sample", type=Path)
     args = parser.parse_args()
     tutorial, disconnected = frame(args.tutorial), frame(args.disconnected)
@@ -65,7 +161,8 @@ def main() -> None:
         or inspect(tutorial, disconnected, disconnected)["state"] != "disconnected_banner"
     ):
         parser.error("Reference frames are ambiguous or missing required UI regions")
-    print(json.dumps(inspect(tutorial, disconnected, frame(args.sample))))
+    panels = {k: frame(getattr(args, k)) for k in PANELS if getattr(args, k)}
+    print(json.dumps(inspect(tutorial, disconnected, frame(args.sample), panels=panels)))
 
 
 if __name__ == "__main__":
