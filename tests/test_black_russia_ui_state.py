@@ -46,6 +46,15 @@ def test_missing_required_feature_is_unknown(frames, name):
     assert inspect(tutorial, offline, sample)["state"] == "unknown"
 
 
+def test_other_server_name_keeps_prologue_identifiable(frames):
+    tutorial, offline, sample = frames
+    query = tutorial.copy()
+    query[1025:1055, 90:230] = sample[1025:1055, 90:230]
+    assert inspect(tutorial, offline, query)["state"] == "tutorial_visible"
+    copy_region(sample, query, "server")
+    assert inspect(tutorial, offline, query)["state"] == "unknown"
+
+
 def test_empty_regions_do_not_count_as_matches(frames):
     tutorial, offline, query = frames
     query.fill(0)

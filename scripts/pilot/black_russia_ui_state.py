@@ -17,7 +17,9 @@ REGIONS = {
     "tutorial_exit": (1814, 30, 1889, 106),
     "objective": (1484, 269, 1720, 344),
     "run": (1732, 899, 1854, 1008),
-    "server": (90, 1000, 229, 1054),
+    # Only the invariant caption above the name. The lower line identifies
+    # a particular server and used to reject otherwise identical new players.
+    "server": (102, 1001, 199, 1024),
     "disconnect_banner": (360, 201, 736, 226),
 }
 
