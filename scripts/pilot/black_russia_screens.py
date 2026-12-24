@@ -34,6 +34,27 @@ TEMPLATES = {
         (823, 503, 1092, 560),
         (871, 613, 1058, 679),
     ),
+    "spawn_station": (
+        "161-spawn",
+        (117, 49, 599, 110),
+        (147, 258, 330, 322),
+        (458, 672, 525, 752),
+        (894, 951, 1024, 1006),
+    ),
+    "spawn_last": (
+        "162-last-selected",
+        (117, 49, 599, 110),
+        (579, 257, 892, 315),
+        (885, 670, 950, 752),
+        (894, 951, 1024, 1006),
+    ),
+    "spawn_scrolled": (
+        "163-spawn-more",
+        (117, 49, 599, 110),
+        (1032, 253, 1153, 321),
+        (1513, 441, 1750, 592),
+        (894, 951, 1024, 1006),
+    ),
     "create_guest": (
         "06-current",
         (651, 309, 1260, 386),
@@ -166,7 +187,19 @@ class Patch:
 
     def strength(self, gray):
         x, y, X, Y = self.area
-        window = gray[y - 4 : Y + 4, x - 4 : X + 4]
+        # A horizontal card list can finish several pixels off its resting point.
+        pad = (
+            8
+            if self.area
+            in {
+                (147, 258, 330, 322),
+                (458, 672, 525, 752),
+                (579, 257, 892, 315),
+                (885, 670, 950, 752),
+            }
+            else 4
+        )
+        window = gray[y - pad : Y + pad, x - pad : X + pad]
         if window.std() < 3:
             return 0.0
         return float(cv2.matchTemplate(window, self.pixels, cv2.TM_CCOEFF_NORMED).max())

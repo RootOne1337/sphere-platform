@@ -65,6 +65,20 @@ def test_returning_guest_skips_registration_and_transient_world():
     assert r.pressed == [(1603, 966)]
 
 
+@pytest.mark.parametrize("chosen", ["spawn_station", "spawn_last"])
+def test_only_confirm_the_already_highlighted_entry(chosen):
+    r = Replay((0, "guest_lobby"), (2, "unknown"), (5, chosen), (8, "world_hud"))
+    assert r.run()["outcome"] == "world_ready"
+    assert r.pressed == [(1603, 966), (960, 980)]
+
+
+def test_scrolled_or_covered_spawn_selector_is_not_pressed():
+    for state in ("spawn_scrolled", "unknown", "spawn_pending"):
+        r = Replay((0, state))
+        assert r.run(timeout=5)["outcome"] != "world_ready"
+        assert not r.pressed
+
+
 def test_new_player_requires_separate_decisions():
     for k in (
         "guest_option_visible",
