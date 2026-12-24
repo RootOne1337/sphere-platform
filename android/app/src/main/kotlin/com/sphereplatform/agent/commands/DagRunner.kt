@@ -894,7 +894,9 @@ class DagRunner @Inject constructor(
                 }
                 else -> throw IllegalArgumentException("assert: unknown check '$check'")
             }
-            if (!passed) throw AssertionError(message)
+            // A false predicate is a normal script outcome. AssertionError escapes
+            // both the node failure route and the dispatcher's Exception boundary.
+            if (!passed) throw IllegalStateException(message)
             true
         }
 

@@ -84,6 +84,50 @@ class DagRunnerTest {
 
     // ── Линейный DAG ─────────────────────────────────────────────────────────
 
+    private fun screenGuard(onFailure: String? = null) =
+        node("screen", "assert", "tap", onFailure) {
+            put("check", "variable_equals")
+            put("params", buildJsonObject {
+                put("key", "view")
+                put("value", "world")
+            })
+            put("message", "unverified game screen")
+        }
+
+    @Test fun `failed graph assertion is a task failure and permits the next task`() = runTest {
+        val dag = buildDag(
+            "screen", screenGuard(),
+            node("tap", "tap") { put("x", 20); put("y", 30) },
+        )
+        try {
+            runner.execute("bad-screen", dag)
+            fail("Missing variable must fail the step")
+        } catch (e: RuntimeException) {
+            assertTrue(e.message.orEmpty().contains("unverified game screen"))
+        }
+        coVerify(exactly = 0) { adbActions.tap(any(), any()) }
+        val next = runner.execute("next-task", buildDag(
+            "set", node("set", "set_variable", "screen") {
+                put("key", "view")
+                put("value", "world")
+            }, screenGuard(), node("tap", "tap") { put("x", 20); put("y", 30) },
+        ))
+        assertTrue(next["success"]!!.jsonPrimitive.boolean)
+        coVerify(exactly = 1) { adbActions.tap(20, 30) }
+    }
+
+    @Test fun `failed assertion takes failure edge and preserves failed node`() = runTest {
+        val result = runner.execute("unmatched", buildDag(
+            "screen", screenGuard(onFailure = "finish"),
+            node("tap", "tap") { put("x", 20); put("y", 30) },
+            node("finish", "end"),
+        ))
+        assertFalse(result["success"]!!.jsonPrimitive.boolean)
+        assertEquals("screen", result["failed_node"]!!.jsonPrimitive.content)
+        assertEquals(2, result["nodes_executed"]!!.jsonPrimitive.int)
+        coVerify(exactly = 0) { adbActions.tap(any(), any()) }
+    }
+
     @Test fun `cancel while preparing input is terminal and never executes a node`() = runTest {
         val entered = kotlinx.coroutines.CompletableDeferred<Unit>()
         val release = kotlinx.coroutines.CompletableDeferred<Unit>()
