@@ -21,6 +21,25 @@ from .black_russia_velocity import assist, coast_speed
 from .black_russia_walk import aim
 
 
+def abrupt_stop(ms, kmh, rows):
+    """Stop the test on an uncommanded sharp drop. This does not classify collisions."""
+    if kmh is None or not 0 <= kmh <= 6:
+        return False
+    recent = rows[-10:]
+    if any(row["power"] == -1 and 0 < ms - row["ms"] <= 650 for row in recent):
+        return False
+    return (
+        sum(
+            0 < ms - row["ms"] <= 395
+            and row.get("meter", "ocr") == "ocr"
+            and row["v"] is not None
+            and row["v"] >= max(14, kmh + 12)
+            for row in recent
+        )
+        >= 2
+    )
+
+
 def first_pose(session):
     positions = []
     for _ in range(2):
@@ -146,6 +165,8 @@ class Scooter:
             cmd = PROBE
         elif not self.execute:
             cmd = self.stop("observed")
+        elif meter == "ocr" and abrupt_stop(t, kmh, self.rows):
+            cmd = self.stop("abrupt_stop")
         elif left <= 2.4 and kmh == 0 and source == "fit":
             cmd = self.stop("stopped")
         elif left > 3.5 and abs(turn) > 56:

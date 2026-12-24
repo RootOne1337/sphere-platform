@@ -117,3 +117,24 @@ def test_measured_ground_speed_never_opens_pedals_or_gps(monkeypatch):
     assert a.rows[-1]["power"] == 0
     assert a.decide(1500, pose(1.5), None, "gps", Projection(1.5, 0), 11, meter="radar") == sc.STOP
     assert a.status == "invalid_motion"
+
+
+def test_abrupt_speed_loss_latches_before_renewed_throttle():
+    a = driver(True)
+    sample(a, 1260, 0.9, 18)
+    sample(a, 1390, 1.5, 17)
+    assert sample(a, 1530, 1.55, 3) == sc.STOP
+    assert a.status == "abrupt_stop"
+    assert a.rows[-1]["power"] == a.rows[-1]["steer"] == 0
+    assert sample(a, 1660, 1.6, 0) == sc.STOP
+    assert a.rows[-1]["v"] == 3
+
+
+def test_braking_weak_or_stale_evidence_does_not_count_as_an_impact():
+    rows = [dict(ms=1020, v=18, power=0), dict(ms=1160, v=17, power=0)]
+    assert sc.abrupt_stop(1300, 3, rows)
+    assert not sc.abrupt_stop(1450, 3, rows)
+    assert not sc.abrupt_stop(1300, None, rows)
+    assert not sc.abrupt_stop(1300, 7, rows)
+    assert not sc.abrupt_stop(1300, 3, [dict(rows[0], meter="radar"), rows[1]])
+    assert not sc.abrupt_stop(1300, 3, [dict(rows[0], power=-1), rows[1]])
