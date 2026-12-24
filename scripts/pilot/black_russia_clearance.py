@@ -45,13 +45,24 @@ class ObjectBox:
             and abs(self.left + self.right - 1920) < 158
         )
 
-    def risk(self):
+    def risk(self, skew=0.0):
         if self.own or self.score < 0.36 or self.label not in (0, 1, 2, 3, 5, 6, 7):
             return False
         if self.bottom < (494 if self.label in (0, 1) else 487):
             return False
         half = min(186, max(55, round(0.50 * (self.bottom - 356))))
-        return self.right > 960 - half and self.left < 960 + half
+        # At a hairpin the camera can lag the scooter by over 40 degrees.
+        # Bias only the far corridor. Keep the near field around the rider.
+        if (
+            self.label in (1, 2, 3, 5, 6, 7)
+            and self.bottom >= 700
+            and self.score >= 0.50
+            and self.right - self.left >= 65
+        ):
+            return True
+        bias = math.copysign(min(313, max(0.0, abs(skew) - 11.0) * 11.0), skew)
+        centre = 960 + round(bias * min(1.0, max(0.0, (705 - self.bottom) / 185)))
+        return self.right > centre - half and self.left < centre + half
 
 
 def local_model(net, view):
@@ -102,7 +113,9 @@ class Clearance:
         self.since = None
         self.last_tick = None
 
-    def update(self, ms, boxes, speed):
+    def update(self, ms, boxes, speed, *, skew=0.0):
+        if not math.isfinite(skew) or abs(skew) > 180:
+            raise Uncertain("road_skew")
         if (
             not math.isfinite(ms)
             or self.last_tick is not None
@@ -110,7 +123,7 @@ class Clearance:
         ):
             raise Uncertain("road_age")
         self.last_tick = ms
-        flags = [b for b in boxes if b.risk()]
+        flags = [b for b in boxes if b.risk(skew)]
         if self.since is None and not flags:
             self.last = None
             return Alert()

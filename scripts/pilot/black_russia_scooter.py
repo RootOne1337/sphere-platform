@@ -122,7 +122,7 @@ class Scooter:
             return False
         try:
             boxes = local_model(self.road_model, view)
-            if self.clearance.update(t, boxes, kmh).coast:
+            if self.clearance.update(t, boxes, kmh, skew=wrap(p["yaw"] - p["dir"])).coast:
                 return False
         except Exception:
             return False
@@ -223,7 +223,7 @@ class Scooter:
         if self.clearance is not None:
             primary = kmh if meter == "ocr" and source == "fit" else None
             try:
-                alert = self.clearance.update(t, boxes, primary)
+                alert = self.clearance.update(t, boxes, primary, skew=wrap(p.yaw - heading))
             except Uncertain as exc:
                 return self.stop(str(exc))
         if alert and alert.stop:

@@ -44,6 +44,18 @@ def test_no_pair_for_stale_unrelated_or_disappearing_hazard():
     assert c.update(975, [truck], 0).stop
 
 
+def test_large_camera_offset_is_not_a_forward_obstacle_but_side_contact_is():
+    passing = ObjectBox(2, 0.88, 929, 376, 1239, 502)
+    assert passing.risk() and not passing.risk(-42)
+    assert ObjectBox(2, 0.74, 495, 349, 822, 550).risk(-42)
+    assert not ObjectBox(2, 0.74, 495, 349, 822, 550).risk(42)
+    c = Clearance()
+    assert c.update(100, [ObjectBox(3, 0.54, 416, 676, 487, 910)], 8, skew=-46).coast
+    assert c.update(230, [ObjectBox(2, 0.69, 416, 579, 718, 905)], 8, skew=-46).braking
+    with pytest.raises(Uncertain, match="road_skew"):
+        c.update(360, [], 8, skew=float("nan"))
+
+
 def test_detection_geometry_and_strict_output_format():
     a = np.zeros((320, 544, 3), np.uint8)
     net = SimpleNamespace(
