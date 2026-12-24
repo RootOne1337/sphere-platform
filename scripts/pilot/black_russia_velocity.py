@@ -7,6 +7,7 @@ The weak result is intended for measuring motion, never confirming a stop.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import cv2
@@ -108,3 +109,58 @@ def assist(reader, gray, ms, rows):
     ):
         return None
     return candidate.value
+
+
+def coast_speed(ms, pose, rows):
+    """Estimate recent motion along the ground from three real radar matches.
+
+    Returns a 2-frame average, not instantaneous wheel speed. The caller must
+    never use this to authorize a pedal, start or parked state.
+    """
+    if not all(math.isfinite(x) for x in (pose.luma, pose.detail, *pose.xy)):
+        return None
+
+    if len(rows) < 3:
+        return None
+    # The estimate must stay near a direct visual reading. A fresh digit
+    # pair can extend coasting, but radar cannot renew its own time budget.
+    primary = next(
+        (r for r in reversed(rows[-25:]) if r["v"] is not None and r.get("meter", "ocr") == "ocr"),
+        None,
+    )
+    if primary is None or not 0 < ms - primary["ms"] <= 1600:
+        return None
+    if ms - primary["ms"] > 1200 and not any(
+        r.get("meter") == "contrast" and r["v"] is not None and 0 < ms - r["ms"] <= 800
+        for r in reversed(rows[-12:])
+    ):
+        return None
+    a, b = rows[-2:]
+    if a["source"] != "fit" or b["source"] != "fit":
+        return None
+    if not (
+        min(a["score"], b["score"], pose.luma) >= 0.64
+        and min(a["fine"], b["fine"], pose.detail) >= 0.66
+    ):
+        return None
+    d1 = b["ms"] - a["ms"]
+    d2 = ms - b["ms"]
+    if not (65 <= d1 <= 220 and 65 <= d2 <= 220 and 175 <= d1 + d2 <= 420):
+        return None
+    x, y = pose.xy
+    one = (b["x"] - a["x"], b["y"] - a["y"])
+    two = (x - b["x"], y - b["y"])
+    u = math.hypot(*one) * 3600 / d1
+    v = math.hypot(*two) * 3600 / d2
+    if not (1.5 <= min(u, v) <= max(u, v) < 45 and abs(u - v) < 12):
+        return None
+    ab = one[0] * two[0] + one[1] * two[1]
+    if ab < 0.84 * math.hypot(*one) * math.hypot(*two):
+        return None
+    angle = math.degrees(math.atan2(y - a["y"], x - a["x"]))
+    if not abs((angle - b["dir"] + 180) % 360 - 180) <= 22:
+        return None
+    average = 3600 * math.hypot(x - a["x"], y - a["y"]) / (d1 + d2)
+    if 2.5 <= average <= 39:
+        return round(average, 1)
+    return None

@@ -75,3 +75,56 @@ def test_evidence_age_is_stable_across_sampling_rates():
         assert assist(r, None, 850, rows) == 12
         assert assist(r, None, 851, rows) is None
         assert assist(r, None, 850, rows + [rows[-1]]) is None
+
+
+def test_short_motion_estimate_from_real_positions_only():
+    from scripts.pilot.black_russia_velocity import coast_speed
+
+    rows = [
+        dict(
+            ms=125 * i, v=15, meter="ocr", source="fit", x=0.5 * i, y=8, dir=0, score=0.91, fine=0.9
+        )
+        for i in range(3)
+    ]
+
+    def speed(x=1.5, y=8, q=0.87):
+        return coast_speed(375, SimpleNamespace(xy=(x, y), luma=q, detail=0.89), rows)
+
+    assert speed() == 14.4
+    assert speed(x=0.4) is None and speed(x=1) is None
+    assert speed(y=9) is None and speed(x=3) is None
+    assert speed(q=0.62) is None
+    rows[-1]["source"] = "gps"
+    assert speed() is None
+    rows[-1]["source"] = "fit"
+    rows[-1]["dir"] = 90
+    assert speed() is None
+    rows[-1]["dir"] = 0
+    for row in rows:
+        row["meter"] = "radar"
+    assert speed() is None
+
+
+def test_ground_motion_does_not_refresh_its_own_budget():
+    from scripts.pilot.black_russia_velocity import coast_speed
+
+    rows = [
+        dict(
+            ms=100 * i,
+            v=18,
+            meter="radar",
+            source="fit",
+            x=0.5 * i,
+            y=8,
+            dir=0,
+            score=0.91,
+            fine=0.9,
+        )
+        for i in range(16)
+    ]
+    rows[0]["meter"] = "ocr"
+    p = SimpleNamespace(xy=(8, 8), luma=0.92, detail=0.89)
+    assert coast_speed(1600, p, rows) is None
+    rows[8]["meter"] = "contrast"
+    assert coast_speed(1600, p, rows) == 18
+    assert coast_speed(1601, p, rows) is None
