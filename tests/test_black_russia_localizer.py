@@ -86,6 +86,44 @@ def test_search_on_fresh_numeric_pattern_with_no_location_hint():
     assert abs(loc.wrap(best[1] - 40.0)) < 1.3
 
 
+def test_repeated_buildings_extend_search_before_choosing():
+    # The first wrong choice in a sparse field had a lead over the eight
+    # candidates that were rechecked. The true block was originally eleventh.
+    crowded = np.zeros((120, 4))
+    crowded[:, 0] = np.linspace(0.83, 0.67, len(crowded))
+    assert loc.search_depth(crowded) == 24
+    crowded[0, 0] = 0.97
+    assert loc.search_depth(crowded) == 8
+    for malformed in ([], [[0.9, 0, 0, 0]], [[0.92, 0, 0, 0], [0.6, 0, np.inf, 1]]):
+        with pytest.raises(Uncertain):
+            loc.search_depth(malformed)
+
+
+def test_single_straight_road_is_unobservable_along_direction():
+    h = np.full((234, 234, 3), 80, np.uint8)
+    h[:, 100:151] = 140
+    with pytest.raises(Uncertain, match="unobservable_axis"):
+        loc.require_two_axes(h)
+    h[46:78, :] = 140
+    loc.require_two_axes(h)
+
+
+def test_swapped_structural_match_rejects_even_with_clear_luma(monkeypatch):
+    monkeypatch.setattr(loc, "require_two_axes", lambda x: None)
+    ranks = np.array([[0.80, 90, 100, 100, 0.79], [0.72, 90, 222, 666, 0.70]])
+    monkeypatch.setattr(loc, "ref", lambda *a, **k: ranks.copy())
+    proposals = np.array([[0.79, 90, 100, 100], [0.70, 90, 222, 666]])
+    for detail, why in (
+        ([0.25, 0.25], "low_structural_support"),
+        ([0.38, 0.95], "texture_contradiction"),
+    ):
+        monkeypatch.setattr(loc, "fine_texture", lambda *a, d=detail: np.array(d))
+        with pytest.raises(Uncertain, match=why):
+            loc.resolve_hud(None, None, proposals)
+    with pytest.raises(Uncertain, match="crowded_coarse_matches"):
+        loc.resolve_hud(None, None, np.tile(proposals[0], (35, 1)))
+
+
 def test_no_shortcuts_on_invalid_local_prior():
     sensor = object.__new__(loc.RadarAtlas)
     sensor.raster = np.zeros((512, 512), dtype=np.uint8)

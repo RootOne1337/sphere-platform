@@ -230,6 +230,80 @@ def select_ranked(rows):
     )
 
 
+def fine_texture(im, raster, ranked):
+    a, mask = signal0(im)
+
+    def smooth(x, sig):
+        return cv2.GaussianBlur(x, (0, 0), sig)
+
+    den1 = smooth(mask, 1.05)
+    den2 = smooth(mask, 5.0)
+    inside = (den1 > 0.72) & (den2 > 0.52) & (mask > 0)
+    if inside.sum() < 4150:
+        raise Uncertain("little_detail")
+
+    def lap(x):
+        d = smooth(x, 1.05) / (den1 + 1e-5) - smooth(x, 5.0) / (den2 + 1e-5)
+        v = np.clip(d[inside], -16.0, 16.0)
+        return v / (np.linalg.norm(v) + 1e-6)
+
+    q = lap(a)
+    results = []
+    for score, the, u, v, pre in ranked:
+        mat = cv2.getRotationMatrix2D((float(u), float(v)), 90 - the, 2)
+        mat[:, 2] += np.array([116 - u, 116 - v])
+        patch = cv2.warpAffine(raster, mat, (234, 234))
+        k = lap((np.float32(patch) - 70.0) * mask)
+        results.append(float(np.dot(k, q)))
+    return np.asarray(results)
+
+
+def search_depth(proposals):
+    """Expand the verification set when coarse search cannot separate sites.
+
+    An isolated coarse maximum is cheap. Rows of identical streets can bury
+    the correct fine match below the first eight. Bound the total CPU work.
+    """
+    if len(proposals) < 2 or not np.isfinite(proposals).all():
+        raise Uncertain("invalid_candidates")
+    scores = np.asarray(proposals)[:, 0]
+    crowded = np.count_nonzero(scores >= np.max(scores) - 0.07)
+    return min(24, max(8, int(crowded) + 4))
+
+
+def require_two_axes(h):
+    """A straight stripe constrains cross-track distance but not progress along it."""
+    a, mask = signal0(h)
+    inside = cv2.erode(mask, np.ones((9, 9), np.uint8))
+    blurred = cv2.GaussianBlur(a, (7, 7), 1.2)
+    dx = cv2.Sobel(blurred, cv2.CV_32F, 1, 0) * inside
+    dy = cv2.Sobel(blurred, cv2.CV_32F, 0, 1) * inside
+    field = np.stack((dx.ravel(), dy.ravel()))
+    lo, hi = np.linalg.eigvalsh(field @ field.T)
+    if lo < 0.045 * max(1.0, hi):
+        raise Uncertain("unobservable_axis")
+
+
+def resolve_hud(h, raster, proposals):
+    # Broad building footprints can be almost interchangeable, especially near stations.
+    # Require the leading luminance solution to survive an independent band-pass check.
+    require_two_axes(h)
+    depth = search_depth(proposals)
+    rows = ref(h, raster, proposals, limit=depth)
+    if len(rows) < 2 or not np.isfinite(rows).all():
+        raise Uncertain("no_independent_runner_up")
+    detail = fine_texture(h, raster, rows)
+    if detail[0] < 0.30 or rows[0, 0] < 0.645:
+        raise Uncertain("low_structural_support")
+    if depth == 24 and (rows[0, 0] < 0.86 or detail[0] < 0.65):
+        raise Uncertain("crowded_coarse_matches")
+    scores = 0.80 * rows[:, 0] + 0.20 * detail
+    if int(np.argmax(scores)) != 0:
+        raise Uncertain("texture_contradiction")
+    rows[:, 0] = scores
+    return select_ranked(rows)
+
+
 class RadarAtlas:
     def __init__(self, archive):
         self.raster = load_atlas(archive)
@@ -239,7 +313,7 @@ class RadarAtlas:
         h = tile(frame)
         mini_angle(h)
         proposals = top_cpu(h, self.plane) if engine is None else engine.search(h)
-        return select_ranked(ref(h, self.raster, proposals, limit=6))
+        return resolve_hud(h, self.raster, proposals)
 
     def local_fix(self, frame, xy, yaw):
         """Refine a short measured displacement. Never use a requested goal as the prior."""
