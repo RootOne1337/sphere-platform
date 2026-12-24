@@ -96,6 +96,24 @@ def test_modal_priority_and_highlighted_row(frames, brightness, expected):
     assert result["state"] == "disconnected_banner"
 
 
+def test_android_9_selected_red_letters_and_white_number(frames):
+    tutorial, offline, dialog = frames
+    sample = tutorial.copy()
+    panel_fixture(dialog, sample, "menu")
+    sample[468:498, 1204:1212] = 45
+    sample[530:560, 1204:1212] = 120
+    sample[534:567, 725:1066] = 121 + dialog[534:567, 725:1066] // 40
+    sample[538:557, 728:744] = 253
+    assert (
+        inspect(tutorial, offline, sample, panels={"menu": dialog})["state"]
+        == "quest_stop_selected"
+    )
+    sample[534:567, 752:1069] = 121
+    assert (
+        inspect(tutorial, offline, sample, panels={"menu": dialog})["state"] == "ambiguous_overlay"
+    )
+
+
 def test_matching_quest_dialog_without_tutorial_is_a_different_story(frames):
     tutorial, offline, dialog = frames
     result = inspect(tutorial, offline, dialog, panels={"menu": dialog})

@@ -94,6 +94,19 @@ def disconnect_score(reference: np.ndarray, sample: np.ndarray) -> float:
     return best
 
 
+def highlighted_stop_score(reference: np.ndarray, sample: np.ndarray) -> float:
+    """Compare the letters without the white row number, which dominates a selected row.
+
+    Android 9 renders red type only 6 grey levels above the selected background.
+    Reject blank regions, use local contrast and still require the complete word shape.
+    """
+    patch = reference[537:562, 752:1066]
+    area = sample[531:568, 746:1072]
+    if patch.std() < 5 or area.std() < 1:
+        return 0.0
+    return float(cv2.matchTemplate(area, patch, cv2.TM_CCOEFF_NORMED).max())
+
+
 def menu_selection(sample: np.ndarray) -> str:
     """Compare the two row backgrounds in blank margins, away from the words."""
     margins = []
@@ -119,8 +132,21 @@ def inspect(
     }
     scores["disconnect_banner"] = disconnect_score(disconnected, sample)
     matched = set()
+    partial_menu = False
     for panel, reference in (panels or {}).items():
         matches = [region_score(reference, sample, rect) for rect in PANELS[panel].values()]
+        if panel == "menu":
+            names = dict(zip(PANELS[panel], matches, strict=True))
+            partial_menu = sum(names[k] >= 0.8 for k in ("title", "select", "close")) >= 2
+            if (
+                partial_menu
+                and names["stop"] < 0.8
+                and menu_selection(sample) == "quest_stop_selected"
+            ):
+                alternate = highlighted_stop_score(reference, sample)
+                if alternate >= 0.90:
+                    names["stop"] = alternate
+                matches = list(names.values())
         scores[panel] = min(matches)
         if scores[panel] >= 0.80:
             matched.add(panel)
@@ -128,6 +154,9 @@ def inspect(
     state = "unknown"
     if scores["disconnect_banner"] >= 0.78:
         state = "disconnected_banner"
+    elif partial_menu and "menu" not in matched:
+        # Never pass a partially covered dialog through to the underlying door button.
+        state = "ambiguous_overlay"
     elif len(matched) > 1:
         state = "ambiguous_overlay"
     elif "menu" in matched:
