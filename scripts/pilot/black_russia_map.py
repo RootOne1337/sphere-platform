@@ -159,6 +159,25 @@ def fit_map(detections, legend):
         ox = us[i] - xs[i] * scale
         oy = vs[i] - ys[i] * scale
         d = np.hypot(xs * scale + ox - us, ys * scale + oy - vs)
+        # A noisy short baseline can put distant inliers outside the final
+        # radius. Refit a provisional model to distinct, well-dispersed types.
+        # All final correspondences must still pass the original 4.9 px gate.
+        if np.count_nonzero(d < 13) >= 5 and len(set(kinds[d < 4.9])) < 5:
+            provisional = {}
+            near = np.flatnonzero(d < 13)
+            for m in near[np.argsort(d[near])]:
+                provisional.setdefault(int(kinds[m]), int(m))
+            if len(provisional) >= 5:
+                rows = h[list(provisional.values())]
+                xy, uv = rows[:, 3:5], rows[:, 1:3]
+                p, q = xy.mean(0), uv.mean(0)
+                den = np.sum((xy - p) ** 2)
+                if den > 1:
+                    sn = float(np.sum((xy - p) * (uv - q)) / den)
+                    on = q - sn * p
+                    residual = np.hypot(xs * sn + on[0] - us, ys * sn + on[1] - vs)
+                    if max(residual[i], residual[j]) < 4.5:
+                        d = residual
         idx = np.nonzero(d < 4.9)[0]
         if len(idx) < 5:
             continue

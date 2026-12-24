@@ -103,3 +103,19 @@ def test_accept_only_known_legend_structure(tmp_path, fault):
     else:
         with pytest.raises(ValueError):
             coordinates(path)
+
+
+def test_recover_remote_anchors_from_a_noisy_short_baseline():
+    xy = [(120, 100), (80, 286), (-1325, 20), (180, 170), (-1130, -231)]
+    legend = {
+        i: [p] if i < 2 else [p] + [(j * 105 + 11, i * 570 - 34 * j) for j in range(12)]
+        for i, p in enumerate(xy)
+    }
+    hits = [
+        (i, round(960 + x * 0.55), round(800 - y * 0.55) + (1 if i == 1 else 0))
+        for i, (x, y) in enumerate(xy)
+    ]
+    fit = fit_map(hits, legend)
+    assert fit and fit[0] == 5 and abs(fit[2] - 0.55) < 0.002
+    # The coarse gate is not the final one.
+    assert fit_map(hits[:-1] + [(4, hits[-1][1], hits[-1][2] + 18)], legend) is None
