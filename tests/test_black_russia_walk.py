@@ -73,8 +73,8 @@ def test_degenerate_screens_and_inconsistent_displacement():
 
 def test_durations_bounded_and_relative_turn():
     assert w.aim((0, 0), (0, 1), 90) == 0 and w.aim((0, 0), (0, 1), -179) == -91
-    assert w.stick(5.0, 0) == (0, -184, 1210) and w.stick(8.9, 10)[0] < 0
-    assert w.stick(8.9, 10)[2] == 1710
+    assert w.stick(5.0, 0) == (0, -184, 1393) and w.stick(8.9, 10)[0] < 0
+    assert w.stick(8.9, 10)[2] == 1850
     for args in ((24, 0), (1.2, 0), (5, 30), (5, float("nan"))):
         with pytest.raises(r.Uncertain):
             w.stick(*args)

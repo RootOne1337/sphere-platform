@@ -42,12 +42,12 @@ def aim(xy, goal, yaw):
     return wrap(math.degrees(math.atan2(dy, dx)) - yaw)
 
 
-def stick(distance, delta):
-    if not 1.65 <= distance <= 9 or not abs(delta) <= 19:
+def stick(distance, delta, *, speed=3.46):
+    if not 1.25 <= distance <= 9 or not abs(delta) <= 19 or not 2.8 <= speed <= 4.7:
         raise Uncertain("move_outside_model")
     dx = round(-math.sin(math.radians(delta)) * 184)
     dy = round(-math.cos(math.radians(delta)) * 184)
-    return dx, dy, max(500, min(1710, round(distance * 242)))
+    return dx, dy, max(440, min(1850, round((distance - 0.18) * 1000 / speed)))
 
 
 def tracked_motion(a, b, pos, yaw, ms):
@@ -80,8 +80,9 @@ def turn(sensor, delta, roi, yaw):
     return fresh, wrap(yaw - shift.angle)
 
 
-def feedback(sensor, goals, box, *, clock=time.monotonic):
-    """One bounded run. Two full map fixes, with HUD-only updates between them."""
+def feedback(sensor, goals, box, *, clock=time.monotonic, atlas=None):
+    """Two absolute fixes plus measured motion, optionally anchored after each input."""
+    speed = 3.46
     verify_plan(goals, box)
     start = clock()
     steps = 0
@@ -113,7 +114,7 @@ def feedback(sensor, goals, box, *, clock=time.monotonic):
                     "at_s": round(clock() - start, 3),
                 }
                 log["trace"].append(item)
-                if gap < 1.75:
+                if gap < (1.25 if atlas is not None else 1.75):
                     log["observed"] += 1
                     break
                 if previous is not None and previous - gap < 0.32:
@@ -128,14 +129,25 @@ def feedback(sensor, goals, box, *, clock=time.monotonic):
                     check_time()
                     roi, yaw = turn(sensor, delta, roi, yaw)
                 delta = aim(pos, goal, yaw)
-                dx, dy, ms = stick(gap, delta)
+                dx, dy, ms = stick(gap, delta, speed=speed)
                 check_time()
                 item["input"] = [dx, dy, ms]
                 item["camera"] = round(yaw, 2)
-                fresh = tile(sensor.step(dx, dy, ms))
+                image = sensor.step(dx, dy, ms)
+                fresh = tile(image)
                 steps += 1
                 xy, yaw, motion = tracked_motion(roi, fresh, pos, yaw, ms)
-                distance += math.dist(xy, pos)
+                if atlas is not None:
+                    fix = atlas.local_fix(image, xy, yaw)
+                    item["correction_m"] = round(math.dist(fix.xy, xy), 3)
+                    item["site_score"] = round(fix.score, 3)
+                    xy, yaw = fix.xy, fix.yaw
+                moved = math.dist(xy, pos)
+                if moved < 0.45 or moved > ms * 0.0065 + 1:
+                    raise Uncertain("unexpected_step")
+                if ms >= 900:
+                    speed = 0.65 * speed + 0.35 * min(4.7, max(2.8, moved * 1000 / ms))
+                distance += moved
                 item["match"] = round(motion.score, 3)
                 item["margin"] = round(motion.separation, 3)
                 pos = xy
