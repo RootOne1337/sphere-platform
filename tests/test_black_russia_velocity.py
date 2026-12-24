@@ -65,3 +65,13 @@ def test_bridge_needs_recent_real_speed_and_continuity():
     assert assist(read(9), None, 1200, rows) is None
     assert assist(read(9), None, 980, rows[:6]) == 9
     assert assist(read(9), None, 981, rows[:6]) is None
+
+
+def test_evidence_age_is_stable_across_sampling_rates():
+    r = SimpleNamespace(observe=lambda _: Evidence(12, 0.91, 0.05))
+    for interval in [16, 20, 113, 125]:
+        rows = [dict(ms=0, v=12)]
+        rows.extend(dict(ms=t, v=12, meter="contrast") for t in range(interval, 850, interval))
+        assert assist(r, None, 850, rows) == 12
+        assert assist(r, None, 851, rows) is None
+        assert assist(r, None, 850, rows + [rows[-1]]) is None

@@ -79,11 +79,21 @@ def assist(reader, gray, ms, rows):
     """Short coasting bridge only. Require a recent independent reading."""
     if reader is None or len(rows) < 3:
         return None
-    prev = next(
-        (r for r in reversed(rows[-8:]) if r["v"] is not None and r.get("meter", "ocr") == "ocr"),
-        None,
-    )
-    if prev is None or not 0 < ms - prev["ms"] <= 850:
+    # The camera may sample faster than the controller. Bound evidence by
+    # actual age; do not throw away a recent reading after eight frames.
+    near = None
+    newer = ms
+    for row in reversed(rows):
+        if not row["ms"] < newer or ms - row["ms"] > 850:
+            return None
+        newer = row["ms"]
+        if row["v"] is None:
+            continue
+        if near is None:
+            near = row
+        if row.get("meter", "ocr") == "ocr":
+            break
+    else:
         return None
     candidate = reader.observe(gray)
     if candidate is None or not (
@@ -91,7 +101,8 @@ def assist(reader, gray, ms, rows):
     ):
         return None
     # Reject discontinuities at the observed rate, including sudden drops.
-    near = next(r for r in reversed(rows[-8:]) if r["v"] is not None)
+    if near is None:
+        return None
     if not 0 < ms - near["ms"] <= 380 or abs(candidate.value - near["v"]) > 3 + 0.042 * (
         ms - near["ms"]
     ):
