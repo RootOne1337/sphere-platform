@@ -1,0 +1,135 @@
+"""Foreground QA only. Evaluate an optional, local road detector in screen coordinates.
+
+Distances here are pixel heuristics for the default third-person scooter view.
+No hazard classification certifies a free lane. Keep independent navigation and
+release checks enabled. No image, capture loop or network connection is stored.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+import cv2
+import numpy as np
+
+from .black_russia_radar import Uncertain
+
+
+@dataclass(frozen=True)
+class ObjectBox:
+    label: int
+    score: float
+    left: int
+    top: int
+    right: int
+    bottom: int
+
+    @property
+    def own(self):
+        # The rider covers the centre, below the horizon. A bystander
+        # standing behind the rider can overlap x=960 but starts higher.
+        return (
+            self.label in (0, 3, 1)
+            and self.left < 960 < self.right
+            and (
+                self.top >= (427 if self.label == 0 else 473)
+                or self.label == 0
+                and self.bottom >= 745
+                and self.left < 915
+                and self.right > 1005
+                and abs(self.left + self.right - 1920) < 66
+            )
+            and self.bottom >= (615 if self.label == 0 else 688)
+            and self.right - self.left <= (254 if self.label == 0 else 440)
+            and abs(self.left + self.right - 1920) < 158
+        )
+
+    def risk(self):
+        if self.own or self.score < 0.36 or self.label not in (0, 1, 2, 3, 5, 6, 7):
+            return False
+        if self.bottom < (494 if self.label in (0, 1) else 487):
+            return False
+        half = min(186, max(55, round(0.50 * (self.bottom - 356))))
+        return self.right > 960 - half and self.left < 960 + half
+
+
+def local_model(net, view):
+    """Adapt a local, end-to-end NMS ONNX detector. Caller owns the weights."""
+    if view.dtype != np.uint8 or view.shape != (320, 544, 3):
+        raise Uncertain("road_shape")
+    frame = np.full((640, 640, 3), 114, dtype=np.uint8)
+    frame[132:508] = cv2.resize(view, (640, 376))
+    data = cv2.dnn.blobFromImage(frame, 1 / 255.0, (640, 640), swapRB=True)
+    raw = net.run(None, {net.get_inputs()[0].name: data})[0]
+    if (
+        raw.ndim != 3
+        or raw.shape[0] != 1
+        or raw.shape[2] != 6
+        or len(raw[0]) > 1200
+        or not np.isfinite(raw).all()
+    ):
+        raise Uncertain("model_format")
+    found = []
+    for x, y, u, v, p, c in raw[0]:
+        if p < 0.24 or c not in (0, 1, 2, 3, 5, 6, 7, 9, 11):
+            continue
+        if not 0 < p <= 1:
+            raise Uncertain("model_score")
+        a, b, d, e = (
+            int(416 + x * 1.7),
+            int(272 + (y - 132) * 1.7),
+            int(416 + u * 1.7),
+            int(272 + (v - 132) * 1.7),
+        )
+        if d - a >= 10 and e - b >= 12:
+            found.append(ObjectBox(int(c), round(float(p), 2), a, b, d, e))
+    return found
+
+
+@dataclass(frozen=True)
+class Alert:
+    braking: bool = False
+    coast: bool = False
+    stop: bool = False
+
+
+class Clearance:
+    """Suppress gas on first evidence. Confirm across frames before braking."""
+
+    def __init__(self):
+        self.last = None
+        self.since = None
+        self.last_tick = None
+
+    def update(self, ms, boxes, speed):
+        if (
+            not math.isfinite(ms)
+            or self.last_tick is not None
+            and not 0 < ms - self.last_tick <= 375
+        ):
+            raise Uncertain("road_age")
+        self.last_tick = ms
+        flags = [b for b in boxes if b.risk()]
+        if self.since is None and not flags:
+            self.last = None
+            return Alert()
+        if self.since is None:
+            if (
+                self.last is None
+                or ms - self.last[0] > 285
+                or not any(
+                    abs((b.left + b.right) - (q.left + q.right)) < 520
+                    and b.left <= q.right + 92
+                    and q.left <= b.right + 92
+                    and (b.label == 0) == (q.label == 0)
+                    for b in flags
+                    for q in self.last[1]
+                )
+            ):
+                self.last = (ms, flags)
+                return Alert(coast=True)
+            self.since = ms
+        if speed is None or not 6 <= speed < 42 or ms - self.since >= 850:
+            return Alert(stop=True, coast=True)
+        return Alert(braking=True, coast=True)
