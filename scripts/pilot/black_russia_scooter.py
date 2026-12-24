@@ -83,6 +83,7 @@ class Scooter:
         self.execute = execute is True
         self.observer = report
         self.rows = []
+        self.gaps = []
         self.status = "probe"
         self.finished = False
 
@@ -91,10 +92,47 @@ class Scooter:
         self.status = reason
         return STOP
 
+    def pause_sample(self, i, t, kmh, why, view):
+        """One neutral interval on lost colour support. Never integrate a guessed pose."""
+        if (
+            why not in {"too_little_map", "little_detail"}
+            or self.road_model is None
+            or view is None
+            or not self.execute
+            or len(self.rows) < 4
+            or kmh is None
+            or not 4 <= kmh <= 35
+            or (self.gaps and i - self.gaps[-1]["seq"] <= 6)
+        ):
+            return False
+        p = self.rows[-1]
+        if (
+            p["source"] != "fit"
+            or p["meter"] != "ocr"
+            or p["road"] != "watch"
+            or p["score"] < 0.77
+            or p["fine"] < 0.77
+            or p["off"] > 0.82
+            or abs(p["turn"]) > 9
+            or not 0 < t - p["ms"] <= 175
+            or abs(kmh - p["v"]) > 5
+            or self.course.length - p["s"] <= 14
+            or abs(self.tracker.rate) > 42
+        ):
+            return False
+        try:
+            boxes = local_model(self.road_model, view)
+            if self.clearance.update(t, boxes, kmh).coast:
+                return False
+        except Exception:
+            return False
+        self.gaps.append(dict(seq=i, ms=t, reason=why, v=kmh, cmd=0))
+        return True
+
     def __call__(self, i, t, z, profile, a, view=None):
         if self.finished:
             return STOP
-        if i != len(self.rows):
+        if i != len(self.rows) + len(self.gaps):
             return self.stop("sequence")
         kmh = speed(a)
         if i < 2 and kmh != 0:
@@ -104,7 +142,15 @@ class Scooter:
             p, gps, source = self.tracker.observe(z, t, kmh, prev)
             pr = self.course.project(p.xy, prev["s"] if prev else 0, 7.0)
         except Uncertain as exc:
+            if self.pause_sample(i, t, kmh, str(exc), view):
+                return 0, 95
             return self.stop(str(exc))
+        if (
+            self.gaps
+            and i == self.gaps[-1]["seq"] + 1
+            and (source != "fit" or kmh is None or p.detail < 0.62 or p.luma < 0.62)
+        ):
+            return self.stop("lost_reacquisition")
         # Never combine weak speed with a radar dropout. Only a fresh fit
         # can use contrast for steering, and it cannot authorize either pedal.
         meter = "ocr" if kmh is not None else "missing"
@@ -250,7 +296,9 @@ class Scooter:
         return cmd, 113
 
     def result(self):
-        return dict(status=self.status, trace=self.rows, route=self.course.points.tolist())
+        return dict(
+            status=self.status, trace=self.rows, gaps=self.gaps, route=self.course.points.tolist()
+        )
 
 
 def verify(session, driver, kerb):

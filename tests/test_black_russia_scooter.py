@@ -161,3 +161,40 @@ def test_a_detector_failure_releases_before_motion(monkeypatch):
     monkeypatch.setattr(a.tracker, "observe", lambda *_: (pose(0), None, "fit"))
     assert a(0, 1000, None, None, None, object()) == sc.STOP
     assert a.status == "road_detector" and not a.rows
+
+
+def test_single_colour_dropout_is_neutral_and_keeps_real_timestamp(monkeypatch):
+    a = sc.Scooter(None, [[0, 0], [40, 0]], pose(0), execute=True, road_model=object())
+    for i, v in enumerate([0, 0, 9, 13]):
+        sample(a, 1000 + i * 130, x=i, v=v)
+    monkeypatch.setattr(sc, "local_model", lambda *_: [])
+    monkeypatch.setattr(sc, "speed", lambda _: 14)
+
+    def gap(*args):
+        raise Uncertain("too_little_map")
+
+    monkeypatch.setattr(a.tracker, "observe", gap)
+    assert a(4, 1520, None, None, None, object()) == (0, 95)
+    assert a.gaps[-1]["seq"] == 4 and len(a.rows) == 4
+
+    def recovered(roi, t, v, previous):
+        assert previous["ms"] == 1390
+        return pose(4), None, "fit"
+
+    monkeypatch.setattr(a.tracker, "observe", recovered)
+    assert a(5, 1630, None, None, None, object())[0] != sc.STOP
+    monkeypatch.setattr(a.tracker, "observe", gap)
+    assert a(6, 1750, None, None, None, object()) == sc.STOP
+    assert a.status == "too_little_map"
+
+
+def test_a_dropout_can_never_override_road_risk_or_position_jump(monkeypatch):
+    from scripts.pilot.black_russia_clearance import ObjectBox
+
+    a = sc.Scooter(None, [[0, 0], [40, 0]], pose(0), execute=True, road_model=object())
+    for i, v in enumerate([0, 0, 9, 13]):
+        sample(a, 1000 + i * 130, x=i, v=v)
+    monkeypatch.setattr(sc, "local_model", lambda *_: [ObjectBox(7, 0.71, 992, 412, 1341, 568)])
+    assert not a.pause_sample(4, 1510, 14, "jump", object())
+    assert not a.pause_sample(4, 1510, 14, "too_little_map", object())
+    assert not a.gaps
