@@ -17,6 +17,7 @@ from .black_russia_radar import Uncertain, tile, wrap
 from .black_russia_ride import Envelope, pedal, steer, target
 from .black_russia_transport import PROBE, STOP, TrialError, ride_code, sample
 from .black_russia_vehicle import Tracker, acquire, bearing
+from .black_russia_velocity import assist
 from .black_russia_walk import aim
 
 
@@ -38,7 +39,19 @@ def first_pose(session):
 
 
 class Scooter:
-    def __init__(self, raster, route, pose, *, guides=(), execute=False, cruise=33.0, report=None):
+    def __init__(
+        self,
+        raster,
+        route,
+        pose,
+        *,
+        guides=(),
+        execute=False,
+        cruise=33.0,
+        report=None,
+        contrast=None,
+    ):
+        self.contrast = contrast
         self.course = Course(route, vehicle=True)
         if math.dist(self.course.points[0], pose.xy) > 2.35:
             raise Uncertain("wrong_start")
@@ -69,12 +82,21 @@ class Scooter:
             pr = self.course.project(p.xy, prev["s"] if prev else 0, 7.0)
         except Uncertain as exc:
             return self.stop(str(exc))
-        return self.decide(t, p, gps, source, pr, kmh)
+        # Never combine weak speed with a radar dropout. Only a fresh fit
+        # can use contrast for steering, and it cannot authorize either pedal.
+        meter = "ocr" if kmh is not None else "missing"
+        if kmh is None and source == "fit":
+            kmh = assist(self.contrast, a, t, self.rows)
+            if kmh is not None:
+                meter = "contrast"
+        return self.decide(t, p, gps, source, pr, kmh, meter=meter)
 
-    def decide(self, t, p, gps, source, pr, kmh):
+    def decide(self, t, p, gps, source, pr, kmh, *, meter="ocr"):
         if self.finished:
             return STOP
         i = len(self.rows)
+        if meter == "contrast" and (source != "fit" or i < 3 or kmh is None or not 1 <= kmh <= 36):
+            return self.stop("invalid_contrast")
         age = t - self.rows[0]["ms"] if self.rows else 0
         if i < 2 and (source != "fit" or kmh != 0):
             return self.stop("moving_start")
@@ -87,7 +109,7 @@ class Scooter:
                 (
                     r["v"]
                     for r in reversed(self.rows[-5:])
-                    if r["v"] is not None and t - r["ms"] <= 580
+                    if r["v"] is not None and r.get("meter", "ocr") == "ocr" and t - r["ms"] <= 580
                 ),
                 None,
             )
@@ -116,7 +138,8 @@ class Scooter:
             recent = self.rows[-18:]
             if age > 3400 and t - recent[0]["ms"] > 1800 and pr.along - recent[0]["s"] < 0.60:
                 return self.stop("stall")
-            power = pedal(t, kmh, goal, left, self.rows, trusted=source == "fit")
+            if meter == "ocr":
+                power = pedal(t, kmh, goal, left, self.rows, trusted=source == "fit")
             wheel = steer(turn, heading, self.rows, left, tight=pace.tight)
             cmd = ride_code(power, wheel)
             self.status = "driving"
@@ -134,6 +157,7 @@ class Scooter:
             off=round(pr.lateral, 3),
             turn=round(turn, 2),
             v=kmh,
+            meter=meter if kmh is not None else "missing",
             target=round(goal, 2),
             power=power,
             steer=wheel,
@@ -184,6 +208,7 @@ def trial(
     limit=120,
     report=None,
     cruise=33.0,
+    contrast=None,
 ):
     if list(session.game.adb) != [adb, "-s", serial]:
         raise Uncertain("wrong_device")
@@ -193,7 +218,14 @@ def trial(
         raise Uncertain("wrong_kerb")
     p = first_pose(session)
     driver = Scooter(
-        session.atlas.raster, route, p, guides=guides, execute=execute, report=report, cruise=cruise
+        session.atlas.raster,
+        route,
+        p,
+        guides=guides,
+        execute=execute,
+        report=report,
+        cruise=cruise,
+        contrast=contrast,
     )
     try:
         stats = sample(

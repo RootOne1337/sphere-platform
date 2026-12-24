@@ -75,3 +75,32 @@ def test_repeated_observation_loss_and_bad_order_end_run():
     assert a.status == "speed_missing"
     b = driver(True)
     assert b(0, 1230, None, None, None) == sc.STOP and b.status == "sequence"
+
+
+def test_recovery_requires_map_fit_and_never_issues_power(monkeypatch):
+    a = driver(True)
+    sample(a, 1250, 0.3, 5)
+    a.contrast = SimpleNamespace(observe=lambda _: SimpleNamespace(value=6, score=0.94, margin=0.1))
+    monkeypatch.setattr(sc, "speed", lambda _: None)
+    monkeypatch.setattr(a.tracker, "observe", lambda *_: (pose(0.65), None, "fit"))
+    a(3, 1375, None, None, None)
+    assert a.rows[-1]["v"] == 6 and a.rows[-1]["meter"] == "contrast" and a.rows[-1]["power"] == 0
+    monkeypatch.setattr(a.tracker, "observe", lambda *_: (pose(0.84), None, "gps"))
+    a(4, 1500, None, None, None)
+    assert a.rows[-1]["v"] is None and a.rows[-1]["meter"] == "missing" and a.rows[-1]["power"] == 0
+    a(5, 1840, None, None, None)
+    assert a.status == "speed_missing"
+
+
+def test_secondary_value_cannot_brake_or_infer_parking():
+    a = driver(True)
+    sample(a, 1240, 37, 16)
+    a.decide(1360, pose(39.3), None, "fit", Projection(39.3, 0), 17, meter="contrast")
+    assert a.status == "driving" and a.rows[-1]["power"] == 0
+    assert sample(a, 1480, 39.7, 0) == sc.STOP and a.status == "stopped"
+    b = driver(True)
+    sample(b, 1240, 37, 8)
+    assert (
+        b.decide(1360, pose(39.3), None, "fit", Projection(39.3, 0), 0, meter="contrast") == sc.STOP
+    )
+    assert b.status == "invalid_contrast"
