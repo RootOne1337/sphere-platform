@@ -1,0 +1,214 @@
+"""One foreground QA drive, in an existing session, on an inspected route.
+
+No automatic launch, rental, account or repeat. Android retains independent
+focus, pedal, timing and contact-release checks. No execution by default.
+"""
+
+from __future__ import annotations
+
+import math
+import time
+
+from .black_russia_course import Course
+from .black_russia_field import register
+from .black_russia_gauge import read_frame, speed
+from .black_russia_kerb import parked
+from .black_russia_radar import Uncertain, tile, wrap
+from .black_russia_ride import Envelope, pedal, steer, target
+from .black_russia_transport import PROBE, STOP, TrialError, ride_code, sample
+from .black_russia_vehicle import Tracker, acquire, bearing
+from .black_russia_walk import aim
+
+
+def first_pose(session):
+    positions = []
+    for _ in range(2):
+        f = session.game.snapshot()
+        if read_frame(f) != 0:
+            raise Uncertain("need_stationary_scooter")
+        positions.append(acquire(session, f))
+    a, b = positions
+    if (
+        math.dist(a.xy, b.xy) > 0.65
+        or abs(wrap(a.yaw - b.yaw)) > 1.5
+        or abs(wrap(a.arrow - b.arrow)) > 4
+    ):
+        raise Uncertain("moving_start")
+    return b
+
+
+class Scooter:
+    def __init__(self, raster, route, pose, *, guides=(), execute=False, cruise=33.0, report=None):
+        self.course = Course(route, vehicle=True)
+        if math.dist(self.course.points[0], pose.xy) > 2.35:
+            raise Uncertain("wrong_start")
+        self.tracker = Tracker(raster, pose, guides)
+        self.envelope = Envelope(self.course, cruise)
+        self.execute = execute is True
+        self.observer = report
+        self.rows = []
+        self.status = "probe"
+        self.finished = False
+
+    def stop(self, reason):
+        self.finished = True
+        self.status = reason
+        return STOP
+
+    def __call__(self, i, t, z, profile, a):
+        if self.finished:
+            return STOP
+        if i != len(self.rows):
+            return self.stop("sequence")
+        kmh = speed(a)
+        if i < 2 and kmh != 0:
+            return self.stop("moving_start")
+        prev = self.rows[-1] if self.rows else None
+        try:
+            p, gps, source = self.tracker.observe(z, t, kmh, prev)
+            pr = self.course.project(p.xy, prev["s"] if prev else 0, 7.0)
+        except Uncertain as exc:
+            return self.stop(str(exc))
+        return self.decide(t, p, gps, source, pr, kmh)
+
+    def decide(self, t, p, gps, source, pr, kmh):
+        if self.finished:
+            return STOP
+        i = len(self.rows)
+        age = t - self.rows[0]["ms"] if self.rows else 0
+        if i < 2 and (source != "fit" or kmh != 0):
+            return self.stop("moving_start")
+        if self.rows and not 0 < t - self.rows[-1]["ms"] <= 375:
+            return self.stop("stale_measurement")
+        speed0 = (
+            kmh
+            if kmh is not None
+            else next(
+                (
+                    r["v"]
+                    for r in reversed(self.rows[-5:])
+                    if r["v"] is not None and t - r["ms"] <= 580
+                ),
+                None,
+            )
+        )
+        if speed0 is None:
+            return self.stop("speed_missing")
+        if not 0 <= speed0 < 42:
+            return self.stop("overspeed")
+        heading = bearing(p)
+        left = self.course.length - pr.along
+        pace = self.envelope.pace(pr.along, speed0)
+        turn = aim(p.xy, self.course.at(pr.along + pace.look), heading)
+        goal = target(pace, turn, pr.lateral, pr.along)
+        power = wheel = 0
+        if pr.lateral > 3.0 or age > 123000:
+            return self.stop("limit")
+        if i < 2:
+            cmd = PROBE
+        elif not self.execute:
+            cmd = self.stop("observed")
+        elif left <= 2.4 and kmh == 0 and source == "fit":
+            cmd = self.stop("stopped")
+        elif left > 3.5 and abs(turn) > 56:
+            cmd = self.stop("heading")
+        else:
+            recent = self.rows[-18:]
+            if age > 3400 and t - recent[0]["ms"] > 1800 and pr.along - recent[0]["s"] < 0.60:
+                return self.stop("stall")
+            power = pedal(t, kmh, goal, left, self.rows, trusted=source == "fit")
+            wheel = steer(turn, heading, self.rows, left, tight=pace.tight)
+            cmd = ride_code(power, wheel)
+            self.status = "driving"
+        row = dict(
+            source=source,
+            gps=gps,
+            ms=t,
+            x=round(p.xy[0], 3),
+            y=round(p.xy[1], 3),
+            yaw=round(p.yaw, 2),
+            dir=round(heading, 2),
+            score=round(p.luma, 3),
+            fine=round(p.detail, 3),
+            s=round(pr.along, 3),
+            off=round(pr.lateral, 3),
+            turn=round(turn, 2),
+            v=kmh,
+            target=round(goal, 2),
+            power=power,
+            steer=wheel,
+            cmd=cmd,
+        )
+        self.rows.append(row)
+        if self.observer is not None and (i % 24 == 0 or cmd == STOP):
+            self.observer(dict(row))
+        return cmd, 113
+
+    def result(self):
+        return dict(status=self.status, trace=self.rows, route=self.course.points.tolist())
+
+
+def verify(session, driver, kerb):
+    p = driver.tracker.pose
+    time.sleep(0.54)
+    pair = []
+    for _ in range(2):
+        f = session.game.snapshot()
+        q = register(tile(f), session.atlas.raster, p.xy, p.yaw, acquire=True)
+        pair.append(
+            dict(
+                xy=q.xy,
+                ms=round(time.monotonic() * 1000),
+                dir=bearing(q),
+                kmh=read_frame(f),
+                source="fit",
+            )
+        )
+        if len(pair) == 1:
+            time.sleep(0.26)
+    ok = parked(kerb, pair)
+    return dict(
+        status="parked" if ok else "check_stop", after=pair, kerb=kerb.inspect(q.xy, bearing(q))
+    )
+
+
+def trial(
+    session,
+    adb,
+    serial,
+    route,
+    *,
+    guides=(),
+    kerb=None,
+    execute=False,
+    limit=120,
+    report=None,
+    cruise=33.0,
+):
+    if list(session.game.adb) != [adb, "-s", serial]:
+        raise Uncertain("wrong_device")
+    if type(execute) is not bool:
+        raise Uncertain("explicit_mode")
+    if kerb is not None and math.dist(kerb.endpoint, route[-1]) > 0.1:
+        raise Uncertain("wrong_kerb")
+    p = first_pose(session)
+    driver = Scooter(
+        session.atlas.raster, route, p, guides=guides, execute=execute, report=report, cruise=cruise
+    )
+    try:
+        stats = sample(
+            adb, serial, session.game.guard, driver, vehicle=True, ride=execute, maxsec=limit
+        )
+    except (TrialError, OSError) as exc:
+        # Keep the partial trace. A disconnect cannot be a successful stop.
+        driver.stop("interrupted")
+        return dict(
+            driver.result(), reason=str(exc) if isinstance(exc, TrialError) else "transport"
+        )
+    result = dict(driver.result(), test=stats)
+    if driver.status == "stopped" and kerb is not None:
+        try:
+            result.update(verify(session, driver, kerb))
+        except (Uncertain, RuntimeError, OSError) as exc:
+            result.update(status="check_stop", reason=type(exc).__name__)
+    return result
