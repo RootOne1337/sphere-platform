@@ -37,6 +37,19 @@ def test_progress_limited_to_nearby_leg_not_future_return():
         path.project((18, 0), 0, 26)
 
 
+def test_vehicle_profile_extends_only_total_distance():
+    points = [[i, 0] for i in range(0, 1051, 25)]
+    ride = Course(points, vehicle=True)
+    assert ride.length == 1050
+    for kw in ({}, {"vehicle": "on"}, {"vehicle": 1}):
+        with pytest.raises(Uncertain):
+            Course(points, **kw)
+    with pytest.raises(Uncertain):
+        Course(points + [[1051, 0]], vehicle=True)
+    with pytest.raises(Uncertain):
+        Course([[0, 0], [46, 0]], vehicle=True)
+
+
 def test_a_corner_is_not_a_straight_line():
     course = Course([[0, 0], [20, 0], [20, 15]])
     assert np.allclose(course.at(-1), [0, 0])

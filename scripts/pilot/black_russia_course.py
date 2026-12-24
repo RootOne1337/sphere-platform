@@ -24,7 +24,9 @@ class Projection:
 
 
 class Course:
-    def __init__(self, vertices):
+    def __init__(self, vertices, *, vehicle=False):
+        if type(vehicle) is not bool:
+            raise Uncertain("invalid_profile")
         p = np.asarray(vertices, dtype=np.float64)
         if (
             p.ndim != 2
@@ -41,7 +43,10 @@ class Course:
         self.s = np.r_[0.0, np.cumsum(self.lengths)]
         self.points = p
         self.length = float(self.s[-1])
-        if not (4 <= self.length <= 450) or not np.all((self.lengths > 0) & (self.lengths <= 45)):
+        maximum = 1050 if vehicle else 450
+        if not (4 <= self.length <= maximum) or not np.all(
+            (self.lengths > 0) & (self.lengths <= 45)
+        ):
             raise Uncertain("polyline_budget")
 
     def at(self, distance):
