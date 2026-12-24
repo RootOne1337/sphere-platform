@@ -104,7 +104,17 @@ class Driver:
             if (
                 not self.risk
                 and self.last is not None
-                and abs(self.last) < 400
+                and (
+                    abs(self.last) < 400
+                    or (
+                        str(err) in ("too_little_map", "little_detail")
+                        and abs(self.last) <= 800
+                        and self.rows[-1]["fine"] >= 0.78
+                        and self.rows[-1]["score"] >= 0.74
+                        and self.rows[-1]["off"] <= 0.25
+                        and ms - self.rows[-1]["ms"] <= 245
+                    )
+                )
                 and self.rows[-1]["off"] < 0.55
                 and self.route.length - self.rows[-1]["s"] > 9.0
                 and self.rows[-1]["seq"] == seq - 1

@@ -93,6 +93,30 @@ def test_loss_is_not_classified_as_no_motion(monkeypatch):
     assert d(5, 1150, None, empty) == nav.STOP
 
 
+@pytest.mark.parametrize(
+    "reason,delay,want",
+    [
+        ("little_detail", 197, (-661, 170)),
+        ("little_detail", 265, nav.STOP),
+        ("ambiguous_hud_arrow", 197, nav.STOP),
+    ],
+)
+def test_one_missing_tile_after_a_strong_winter_fit(monkeypatch, reason, delay, want):
+    empty = np.zeros((3, 1280), dtype=np.uint8)
+    d = controller()
+    monkeypatch.setattr(nav, "register", lambda *a, **k: Pose((0.0, 0.0), 0.0, 0.86, 0.83, 0.0))
+    for i in range(3):
+        d(i, 190 * i, None, empty)
+    d.last = -661
+
+    def fail(*a, **k):
+        raise Uncertain(reason)
+
+    monkeypatch.setattr(nav, "register", fail)
+    assert d(3, 380 + delay, None, empty) == want
+    assert d(4, 550 + delay, None, empty) == nav.STOP
+
+
 def test_probe_has_no_input_and_ends(monkeypatch):
     d = controller(probe=True)
     monkeypatch.setattr(nav, "register", lambda *a, **k: pose(0.0))
