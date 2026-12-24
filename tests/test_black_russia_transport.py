@@ -1,0 +1,106 @@
+"""The trial has a fixed visual channel and a single bounded joystick command."""
+
+import struct
+from unittest.mock import patch
+
+import pytest
+
+from scripts.pilot.black_russia_transport import (
+    PROBE,
+    STOP,
+    TrialError,
+    packet,
+    recv_exact,
+    respond,
+    sample,
+)
+
+
+class Wire:
+    def __init__(self, data=b""):
+        self.data = bytearray(data)
+
+    def recv_into(self, b):
+        n = min(len(self.data), len(b), 4096)
+        b[:n] = self.data[:n]
+        del self.data[:n]
+        return n
+
+    def sendall(self, b):
+        self.data.extend(b)
+
+
+def test_partial_packets_and_color_order():
+    w = Wire(struct.pack(">iq", 1, 456) + bytes((50, 96, 0)) * 234**2)
+    ms, h = packet(w, 1)
+    assert h.shape == (234, 234, 3) and ms == 456
+    assert h[43, 80].tolist() == [50, 96, 0] and len(w.data) == 0
+    with pytest.raises(TrialError, match="closed"):
+        recv_exact(w, 2)
+    with pytest.raises(TrialError, match="order"):
+        packet(Wire(struct.pack(">iq", 1, 456)), 0)
+
+
+@pytest.mark.parametrize(
+    "action,seq,walk",
+    [
+        (1, 0, True),
+        (-3400, 4, True),
+        (3280, 5, True),
+        (1, 3, False),
+        (0, 1, False),
+        (0.0, 2, True),
+        ((0, 5), 2, True),
+        ((0, 501), 3, True),
+        ((0, 180.5), 4, True),
+        (True, 4, True),
+        (32766.0, 1, False),
+    ],
+)
+def test_bad_command_has_no_effect(action, seq, walk):
+    w = Wire()
+    with pytest.raises(TrialError):
+        respond(w, seq, action, walk)
+    assert not w.data
+
+
+def test_probe_walk_stop_are_unambiguous():
+    w = Wire()
+    respond(w, 0, PROBE, False)
+    respond(w, 1, (-120, 335), True)
+    respond(w, 2, STOP, False)
+    assert list(struct.iter_unpack(">ihH", w.data)) == [
+        (0, PROBE, 250),
+        (1, -120, 335),
+        (2, STOP, 250),
+    ]
+
+
+def test_rejected_guard_never_sets_up_an_adb_forward():
+    with patch("subprocess.check_output") as execute:
+        with pytest.raises(TrialError, match="route_guard"):
+            sample("adb", "test", lambda: False, None)
+        with pytest.raises(ValueError):
+            sample("adb", "test", lambda: True, None, maxsec=131)
+    execute.assert_not_called()
+
+
+def test_channel_down_ends_only_our_forward(monkeypatch):
+    from scripts.pilot import black_russia_transport as transport
+
+    class Process:
+        def communicate(self, timeout):
+            return b"", b""
+
+    def closed(*args):
+        raise TrialError("closed")
+
+    monkeypatch.setattr(transport, "connect", closed)
+    with (
+        patch("subprocess.check_output", return_value=b"14020\n"),
+        patch("subprocess.Popen", return_value=Process()),
+        patch("subprocess.run") as cleanup,
+    ):
+        with pytest.raises(TrialError, match="closed"):
+            sample("adb", "test", lambda: True, None)
+    assert cleanup.call_args.args[0] == ["adb", "-s", "test", "forward", "--remove", "tcp:14020"]
