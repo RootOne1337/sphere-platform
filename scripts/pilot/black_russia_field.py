@@ -41,7 +41,7 @@ def winter_signal(h):
     if h.shape != (234, 234, 3) or h.dtype != np.uint8:
         raise Uncertain("radar_shape")
     b, g, r = cv2.split(h.astype("f"))
-    mask = (b - g > -28) & (b - g < 40) & (abs(r - g) < 16) & CLEAN & (g < 184) & (g > 44)
+    mask = (b - g > -28) & (b - g < 40) & (abs(r - g) < 16) & CLEAN & (g < 184) & (g > 36)
     a = (b + r + g) / 3
     if mask.sum() < 14500 or a[mask].std() < 12:
         raise Uncertain("little_detail")
