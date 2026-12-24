@@ -73,6 +73,17 @@ def abc(strip, reference):
     return lookup
 
 
+def punctuation(patch):
+    if patch.shape[0] != 19 or not 1 <= patch.shape[1] <= 4:
+        return None
+    ink = np.any(patch > 205, axis=1)
+    if ink[:11].any() or not ink[12:15].all():
+        return None
+    if ink[15:17].all():
+        return ","
+    return None if ink[15:].any() else "."
+
+
 def identify(strip, lookup, *, threshold=209):
     w = strip[:, 725:]
     d = {}
@@ -95,6 +106,14 @@ def identify(strip, lookup, *, threshold=209):
                 ],
                 reverse=True,
             )
+            # The tiny comma's tail can occupy just one column. Check its
+            # original baseline before normalisation erases that distinction.
+            if b - a <= 4 and {scored[0][1], scored[1][1]} == {".", ","}:
+                mark = punctuation(w[:, a:b])
+                if mark is not None:
+                    best = next(val for val, c in scored if c == mark)
+                    if best >= 0.872 and scored[0][0] - best <= 0.035:
+                        scored = [(best, mark)] + [p for p in scored if p[1] not in ".,"]
             d[a, b] = scored[0][1], scored[0][0], scored[0][0] - scored[1][0]
         return d[a, b]
 

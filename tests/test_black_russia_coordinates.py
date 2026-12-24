@@ -108,3 +108,15 @@ def test_digital_blank_strip_and_touching_glyphs():
     assert coords.groups([False, True, True, False, True]) == [(1, 3), (4, 5)]
     assert np.isfinite(coords.glyph(np.zeros((19, 4), dtype="u1"))).all()
     assert coords.identify(np.zeros((19, 1920), dtype="u1"), {}) == ([], 0)
+
+
+def test_thin_comma_has_a_visible_descender_before_resize():
+    p = np.zeros((19, 3), np.uint8)
+    p[12:15, :] = 233
+    assert coords.punctuation(p) == "."
+    p[15, 1] = 233
+    assert coords.punctuation(p) is None
+    p[16, 1] = 220
+    assert coords.punctuation(p) == ","
+    p[5, 0] = 215
+    assert coords.punctuation(p) is None
