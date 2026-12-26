@@ -48,6 +48,36 @@ def test_departure_crossing_is_rechecked_before_gas_and_persistent_side_is_logge
     assert len(d.rows[-1]["objects"]) == 2 and len(d.rows[-1]["departure"]["outside"]) == 2
 
 
+def test_stationary_unreadable_digit_resets_departure_evidence_once():
+    from scripts.pilot.black_russia_clearance import ObjectBox
+
+    for twice in (False, True):
+        d = sc.Scooter(
+            None, [[0, 0], [40, 0]], pose(0), execute=True, road_model=object(), wait_for_clear=True
+        )
+        for i in range(12):
+            v = None if i == 4 or (i == 5 and twice) else 0
+            d.decide(
+                i * 120,
+                pose(0),
+                None,
+                "fit",
+                Projection(0, 0),
+                v,
+                boxes=[ObjectBox(7, 0.91, 780, 330, 1260, 665)] if i < 2 else [],
+            )
+            if d.finished:
+                break
+            if i == 4:
+                assert d.rows[-1]["v"] is None and d.rows[-1]["road"] == "wait"
+            if i <= 9:
+                assert d.rows[-1]["power"] == 0
+        if twice:
+            assert d.status == "road_obstacle" and i == 5
+        else:
+            assert d.rows[9]["road"] == "ready" and d.rows[10]["power"] == 1
+
+
 def test_departure_wait_expires_and_moved_scooter_cannot_launch():
     from scripts.pilot.black_russia_clearance import ObjectBox
 

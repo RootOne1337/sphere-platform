@@ -367,6 +367,30 @@ class Scooter:
                     skew=wrap(p.yaw - heading),
                     coasting=coast_only,
                 )
+            elif (
+                self.wait_for_clear
+                and self.pause is not None
+                and not self.has_driven
+                and age < 9000
+                and kmh is None
+                and source == "fit"
+                and not corroborated
+                and i >= 2
+                and self.rows[-1].get("road") == "wait"
+                and self.rows[-1]["v"] == 0
+                and self.rows[-1]["meter"] == "ocr"
+                and 0 < t - self.rows[-1]["ms"] <= 175
+                and p.detail >= 0.65
+                and p.luma >= 0.68
+                and abs(wrap(p.yaw - heading)) <= 12
+                and self.pause.rest is not None
+                and math.dist(self.pause.rest[0], p.xy) <= 0.4
+                and abs(wrap(self.pause.rest[1] - heading)) <= 3
+            ):
+                # A single unreadable dial while already stationary resets
+                # clearance. It is not a speed estimate or a new zero.
+                self.pause.clear.clear()
+                waiting = "wait"
             if waiting in {"ready", "wait"}:
                 cmd = ride_code(0, 0)
                 if waiting == "ready":
