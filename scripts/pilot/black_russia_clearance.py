@@ -65,6 +65,78 @@ class ObjectBox:
         return self.right > centre - half and self.left < centre + half
 
 
+def road_view(frame):
+    """Match the 2x2 BGR average of the Android road probe, including its bottom rows."""
+    if frame.shape != (1080, 1920, 3) or frame.dtype != np.uint8:
+        raise Uncertain("road_frame")
+    return cv2.resize(frame[272:912, 416:1504], (544, 320), interpolation=cv2.INTER_AREA)
+
+
+def stripe_score(gray, box):
+    """Match four repeated upward chevrons, not merely a narrow vertical shape."""
+    w = box.right - box.left
+    h = box.bottom - box.top
+    if box.label != 0 or not 11 <= w <= 78 or not 42 <= h <= 220 or not 2.45 <= h / w <= 4.8:
+        return 0.0
+    x = (box.left + box.right - 832) // 4
+    y = (box.top - 272) // 2
+    margin = max(4, h // 12)
+    if (
+        x < w // 2
+        or x + w // 2 >= gray.shape[1]
+        or y < margin
+        or y + h // 2 + margin >= gray.shape[0]
+    ):
+        return 0.0
+    # Compare the centre and the two edges. Each arm slopes down from the centre.
+    radius = max(4, round(w * 0.32))
+    sub = gray[y - margin : y + h // 2 + margin, x - radius : x + radius + 1]
+    if sub.size == 0 or sub.std() < 27:
+        return 0.0
+    best = 0.0
+    for scale in (0.83, 0.92, 1.0, 1.09):
+        n = round(h * 0.5 * scale)
+        width = max(5, round(0.233 * n))
+        if width % 2 == 0:
+            width += 1
+        if n > len(sub) or width > sub.shape[1]:
+            continue
+        side = np.abs(np.arange(width, dtype="f") - width // 2)
+        stripes = (np.arange(n, dtype="f")[:, None] - 0.98 * side[None, :]) / n
+        pat = np.clip(1.7 * np.cos((stripes * 4 - 0.32) * np.pi * 2), -1.0, 1.0)
+        pat[stripes < 0] = -1.0
+        corr = cv2.matchTemplate(sub.astype("f"), -pat.astype("f"), cv2.TM_CCOEFF_NORMED)
+        best = max(best, float(corr.max()))
+    return best
+
+
+STRIPED_POST = 100
+
+
+def mark_posts(view, boxes):
+    """Preserve detections for review. Require another distinct matching post."""
+    if sum(b.label == 0 and not b.own for b in boxes) < 2:
+        return boxes
+    gray = cv2.cvtColor(view, cv2.COLOR_BGR2GRAY)
+    matches = [b for b in boxes if b.label == 0 and not b.own and stripe_score(gray, b) >= 0.68]
+
+    def support(b, q):
+        height = b.bottom - b.top
+        return (
+            abs(q.left - b.left) > max(65, 1.3 * height)
+            and abs(b.bottom - q.bottom) <= max(14, 0.29 * height)
+            and abs(b.top - q.top) < max(12, 0.21 * height)
+            and 0.71 < (q.bottom - q.top) / height < 1.4
+        )
+
+    return [
+        ObjectBox(STRIPED_POST, b.score, b.left, b.top, b.right, b.bottom)
+        if b in matches and any(support(b, q) for q in matches)
+        else b
+        for b in boxes
+    ]
+
+
 def local_model(net, view):
     """Adapt a local, end-to-end NMS ONNX detector. Caller owns the weights."""
     if view.dtype != np.uint8 or view.shape != (320, 544, 3):
@@ -95,7 +167,7 @@ def local_model(net, view):
         )
         if d - a >= 10 and e - b >= 12:
             found.append(ObjectBox(int(c), round(float(p), 2), a, b, d, e))
-    return found
+    return mark_posts(view, found)
 
 
 @dataclass(frozen=True)

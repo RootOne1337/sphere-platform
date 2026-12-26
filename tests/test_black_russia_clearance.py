@@ -170,6 +170,43 @@ def test_steering_away_from_a_flank_can_coast_through_a_weak_speed_read(side):
         assert c.update(180, boxes, 21, skew=side * 8.4, turn=side * turn).braking
 
 
+def test_android_crop_includes_the_last_96_rows_and_rounds_like_the_device():
+    from scripts.pilot.black_russia_clearance import road_view
+
+    f = np.zeros((1080, 1920, 3), np.uint8)
+    f[910, 1502:1504] = [201, 125, 1]
+    f[912:] = 255
+    v = road_view(f)
+    assert v.shape == (320, 544, 3)
+    assert v[-1, -1].tolist() == [101, 63, 1]
+    assert not v[:-1].any()
+    with pytest.raises(Uncertain, match="road_frame"):
+        road_view(f[:-1])
+
+
+def test_pair_of_four_chevrons_requires_matching_shapes_and_separate_support():
+    from scripts.pilot.black_russia_clearance import STRIPED_POST, mark_posts
+
+    f = np.full((320, 544, 3), 187, np.uint8)
+    boxes = []
+    for x in (179, 295):
+        for y in range(32):
+            for k in range(-3, 4):
+                if (y - abs(k)) % 8 in (1, 2, 3, 4) and y > abs(k):
+                    f[80 + y, x + k] = 44
+        boxes.append(ObjectBox(0, 0.71, 416 + 2 * x - 10, 432, 416 + 2 * x + 10, 496))
+    both = mark_posts(f, boxes + [person])
+    assert [b.label for b in both] == [STRIPED_POST, STRIPED_POST, 0]
+    assert both[2] is person and both[2].risk()
+    assert mark_posts(f, boxes[:1]) == boxes[:1]
+    assert mark_posts(f, [boxes[0], boxes[0]]) == [boxes[0], boxes[0]]
+    # One object now has horizontal stripes, the other loses its corroboration.
+    f[80:112, 292:299] = 187
+    for y in range(80, 112, 8):
+        f[y + 1 : y + 5, 292:299] = 44
+    assert mark_posts(f, boxes) == boxes
+
+
 def test_detection_geometry_and_strict_output_format():
     a = np.zeros((320, 544, 3), np.uint8)
     net = SimpleNamespace(
