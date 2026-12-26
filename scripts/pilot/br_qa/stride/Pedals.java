@@ -137,6 +137,10 @@ final class Pedals {
             power = 0;
         }
         if (power != pedal) {
+            // Always release the last appended slot first. If the pedal is
+            // primary, restore the requested steering below as a new contact.
+            if (ContactOrder.releaseSecondaryFirst(held[STICK], held[PEDAL], order[0] == PEDAL))
+                lift(ui, STICK);
             lift(ui, PEDAL);
             pedal = 0;
         }
@@ -148,6 +152,11 @@ final class Pedals {
             }
             x[STICK] = CX + Math.round(steer * 1.80f);
             emit(ui, MotionEvent.ACTION_MOVE, -1);
+        } else if (ContactOrder.centreStick(held[STICK], held[PEDAL], order[0] == PEDAL)) {
+            if (x[STICK] != CX) {
+                x[STICK] = CX;
+                emit(ui, MotionEvent.ACTION_MOVE, -1);
+            }
         } else {
             lift(ui, STICK);
         }
@@ -164,8 +173,8 @@ final class Pedals {
 
     synchronized void release(UiAutomation ui) {
         try {
-            lift(ui, PEDAL);
-            lift(ui, STICK);
+            lift(ui, order[1]);
+            lift(ui, order[0]);
         } catch (Exception e) {
             releaseError = true;
             try { if (count() > 0) emit(ui, MotionEvent.ACTION_CANCEL, -1); }
