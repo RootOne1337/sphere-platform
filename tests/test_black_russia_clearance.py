@@ -168,6 +168,33 @@ def test_overtaking_rider_is_neutral_only_while_both_tracks_shrink():
     assert c.update(490, now, 31, skew=4.7).braking
 
 
+def test_far_flank_during_low_speed_corner_can_only_coast():
+    a = ObjectBox(5, 0.84, 1305, 272, 1503, 500)
+    b = ObjectBox(5, 0.78, 1255, 272, 1472, 501)
+    c = ObjectBox(5, 0.64, 1204, 272, 1401, 501)
+    d = ObjectBox(5, 0.64, 1154, 272, 1358, 500)
+
+    def trial():
+        guard = Clearance()
+        assert guard.update(100, [a], 14, skew=45.83).coast
+        return guard
+
+    guard = trial()
+    for t, box, v, delta in [(218, b, 13, 51.71), (352, c, 12, 53.37), (479, d, None, 53.37)]:
+        check = guard.update(t, [box], v, skew=delta)
+        assert not check.braking and not check.stop and check.coast
+    assert guard.update(587, [ObjectBox(5, 0.7, 1104, 272, 1308, 500)], None, skew=52).stop
+    assert trial().update(218, [b], 21, skew=51.71).braking
+    assert trial().update(218, [b], 13, skew=51.71, crossing=[b]).braking
+    for hazard in [
+        ObjectBox(5, 0.88, 1255, 272, 1472, 538),
+        ObjectBox(5, 0.9, 1285, 272, 1504, 499),
+        a,
+    ]:
+        assert trial().update(218, [hazard], 13, skew=51.71).braking
+    assert trial().update(284, [b], None, skew=51.71).stop
+
+
 def test_passing_car_suppresses_power_but_does_not_latch():
     c = Clearance()
     assert c.update(0, [ObjectBox(2, 0.75, 416, 387, 810, 904)], 2, skew=-11).coast

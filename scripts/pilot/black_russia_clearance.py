@@ -280,6 +280,7 @@ class Clearance:
         self.rider = None
         self.rider_count = 0
         self.last_turn = None
+        self.last_speed = None
 
     def _rider(self, box, skew):
         """Continue an established rider track while the camera trails a turn."""
@@ -296,6 +297,52 @@ class Clearance:
             and abs(box.top - old.top) <= 38
             and abs(box.bottom - old.bottom) <= 60
         )
+
+    @staticmethod
+    def _distant_flank(box, old, skew, last_skew, speed):
+        """Track an exposed far truck edge during a sharp low-speed turn.
+
+        The coarse camera bias saturates at 313 pixels. Check a short
+        perspective ray in the direction of travel before latching a brake.
+        Even accepted observations stay at neutral until fully clear.
+        """
+        if (
+            speed is None
+            or not 1 <= speed <= 18
+            or not 38 <= abs(last_skew) <= 68
+            or abs(skew) > 72
+        ):
+            return False
+        side = 1 if last_skew > 0 else -1
+        if not -3 <= (skew - last_skew) * side <= 14:
+            return False
+
+        def inside(b):
+            return b.left - 960 if side > 0 else 960 - b.right
+
+        for obs in (old, box):
+            if (
+                obs.label not in (5, 7)
+                or obs.score < 0.57
+                or obs.top > 320
+                or not 485 <= obs.bottom <= 532
+                or inside(obs) < 116
+                or obs.right - obs.left > 260
+            ):
+                return False
+        if not (
+            -96 <= inside(box) - inside(old) <= -14
+            and abs(box.bottom - old.bottom) <= 10
+            and abs(box.top - old.top) <= 12
+        ):
+            return False
+        # The far edge must also be visible in the new view.
+        if box.right >= 1499 if side > 0 else box.left <= 420:
+            return False
+        delta = math.radians(abs(skew))
+        ray = 1030 * 8.0 * math.sin(delta) / (5.0 + 8.0 * math.cos(delta))
+        edge = box.right - 960 if side > 0 else 960 - box.left
+        return ray - edge >= 100
 
     @staticmethod
     def _passing(box, old, skew):
@@ -440,6 +487,12 @@ class Clearance:
         if self.last_tick is not None and ms - self.last_tick > 285:
             self.rider = None
             self.rider_count = 0
+        # At most one absent digit may continue an already-neutral flank
+        # observation. It is not a new speed sample or a throttle command.
+        flank_speed = speed
+        if speed is None and self.last_tick is not None and ms - self.last_tick <= 165:
+            flank_speed = self.last_speed
+        self.last_speed = speed
         self.last_tick = ms
         riders = [b for b in boxes if b.label == 0 and b.own and b.score >= 0.55]
         wide = [b for b in boxes if self.rider_count >= 2 and self._rider(b, skew)]
@@ -454,6 +507,12 @@ class Clearance:
             if b in crossing
             or not any(
                 self._passing(b, old, skew)
+                or (
+                    len(recent) == 1
+                    and len(raw) == 1
+                    and self.last_turn is not None
+                    and self._distant_flank(b, old, skew, self.last_turn[0], flank_speed)
+                )
                 or (
                     len(recent) == 1
                     and len(raw) == 1
