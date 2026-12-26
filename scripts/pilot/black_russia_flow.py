@@ -25,9 +25,17 @@ from .black_russia_screens import Screens
 from .black_russia_session import BOOT, BindingError, BoundDevice, bind
 from .black_russia_xpath import PACKAGE, inspect_tree
 
+BUILDS = frozenset({1641, 1643})
 ACTIVITY = f"{PACKAGE}/com.blackhub.bronline.game.core.JNIActivity"
 REST = {"unknown", "dim_or_transition"}
-STOP = {"disconnected_banner", "ambiguous_overlay", "other_quest_menu", "quest_selection_unclear"}
+STOP = {
+    "disconnected_banner",
+    "ambiguous_overlay",
+    "other_quest_menu",
+    "quest_selection_unclear",
+    "content_patch_required",
+    "launcher_update_required",
+}
 SCREEN_SIZE = (1080, 1920)
 Bounds = tuple[int, int, int, int]
 
@@ -62,8 +70,9 @@ def auth(state, xml):
     return Seen(expected, tuple(parsed["controls"][key]["bounds"]))
 
 
-def verify_route(lines, uid, table, *, focus):
-    if lines.count(f"package:{PACKAGE} versionCode:1641 uid:{uid}\n") != 1:
+def verify_route(lines, uid, table, *, focus, build=1641):
+    packages = [s for s in lines.splitlines() if s.startswith(f"package:{PACKAGE} ")]
+    if build not in BUILDS or packages != [f"package:{PACKAGE} versionCode:{build} uid:{uid}"]:
         raise Halt("build_or_uid_changed")
     if len(re.findall(rf"\bdev tun0 table {table}\b", lines)) != 1 or not guarded_route(
         lines, lines, lines
@@ -82,19 +91,23 @@ class Game(Live):
         self.folder = root / "flow-01"
         self.screens = Screens(self.folder, self)
         self.map = FullMap(self.folder, root / "client-16.124.0" / "jsons" / "client-jsons.zip")
-        self.uid, self.table = self.resolve()
+        self.uid, self.table, self.build = self.resolve()
 
     def resolve(self):
         p = self.shell(f"pm list packages -U --show-versioncode {PACKAGE}")
-        found = re.fullmatch(r"package:com\.br\.top versionCode:1641 uid:(\d{5})", p)
-        if not found or self.shell("wm size") != "Physical size: 1920x1080":
+        found = re.fullmatch(r"package:com\.br\.top versionCode:(\d{4}) uid:(\d{5})", p)
+        if (
+            not found
+            or int(found[1]) not in BUILDS
+            or self.shell("wm size") != "Physical size: 1920x1080"
+        ):
             raise Halt("build_or_resolution")
-        uid = int(found[1])
+        build, uid = int(found[1]), int(found[2])
         route = self.shell(f"ip -4 route get 192.0.2.1 uid {uid}")
         found = re.search(r"\bdev tun0 table ([0-9]+)\b", route)
         if not found:
             raise Halt("vpn_route_not_found")
-        return uid, int(found[1])
+        return uid, int(found[1]), build
 
     def guard(self, *, focus=True):
         commands = [
@@ -111,7 +124,7 @@ class Game(Live):
         if self.binding:
             boot, _, raw = raw.partition("\n")
             self.binding.verify(boot)
-        verify_route(raw, self.uid, self.table, focus=focus)
+        verify_route(raw, self.uid, self.table, focus=focus, build=self.build)
 
     def launch(self, restart=False):
         self.guard(focus=False)

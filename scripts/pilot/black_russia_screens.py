@@ -206,11 +206,18 @@ class Patch:
         return float(cv2.matchTemplate(window, self.pixels, cv2.TM_CCOEFF_NORMED).max())
 
 
+# A launcher update is a hard stop, never an action to install a package.
+UPDATE_PANELS = {
+    "content_patch_required": ("586-update32",(567,274,1344,356),(664,608,1235,690),(834,744,1090,817)),
+    "launcher_update_required": ("586-dec26-return-end",(558,283,1360,383),(634,582,1281,692),(840,717,1085,803)),
+}
+
+
 class Screens:
     def __init__(self, path: Path, base):
         self.base = base
         self.patches = {}
-        for name, (stem, *rectangles) in (TEMPLATES | PANELS | OFFERS).items():
+        for name, (stem, *rectangles) in (TEMPLATES | PANELS | OFFERS | UPDATE_PANELS).items():
             if name not in TEMPLATES and not (path / f"{stem}.png").is_file():
                 continue
             src = frame(path / f"{stem}.png")

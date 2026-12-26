@@ -231,6 +231,16 @@ def test_route_package_lookalikes_and_foreground():
         "mCurrentFocus=Window{u u0 com.br.top/Main}\n"
     )
     verify_route(lines, 10001, 10222, focus=True)
+    patch = lines.replace("1641", "1643")
+    verify_route(patch, 10001, 10222, focus=True, build=1643)
+    for wrong, build in [
+        (patch, 1641),
+        (lines, 1643),
+        (lines.replace("1641", "1642"), 1642),
+        (patch + lines.splitlines()[0] + "\n", 1643),
+    ]:
+        with pytest.raises(Halt, match="build_or_uid_changed"):
+            verify_route(wrong, 10001, 10222, focus=True, build=build)
     for original in (
         "1641",
         "10001",
@@ -244,6 +254,13 @@ def test_route_package_lookalikes_and_foreground():
             verify_route(lines.replace(original, "missing"), 10001, 10222, focus=True)
     with pytest.raises(Halt):
         verify_route(lines * 2, 10001, 10222, focus=True)
+
+
+@pytest.mark.parametrize("name", ["content_patch_required", "launcher_update_required"])
+def test_updates_do_not_trigger_login_or_approval(name):
+    step = SimpleNamespace(see=lambda: Seen(name))
+    result = enter(step, guest=True)
+    assert result["outcome"] == name and result["actions"] == []
 
 
 def test_overlay_priority_and_dim_transition(monkeypatch):
