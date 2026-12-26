@@ -129,6 +129,34 @@ def register(roi, raster, xy, yaw, *, acquire=False):
     try:
         return _fit(roi, raster, xy, yaw, acquire, signal0)
     except Uncertain as exc:
+        if str(exc) == "weak_registration":
+            # The white sky can selectively desaturate patches of the radar.
+            # Accept a recovery only if *both* masks have independent support
+            # over the local prior and agree tightly on translation and angle.
+            try:
+                pair = [
+                    _fit(roi, raster, xy, yaw, acquire, signal)
+                    for signal in (winter_signal, night_signal)
+                ]
+            except Uncertain:
+                pair = []
+            if (
+                pair
+                and all(
+                    not q.broad
+                    and q.luma >= 0.72
+                    and q.detail >= 0.71
+                    and math.dist(q.xy, xy) < 1.65
+                    and abs(wrap(q.yaw - yaw)) < 4.0
+                    for q in pair
+                )
+                and math.dist(pair[0].xy, pair[1].xy) <= 0.51
+                and abs(wrap(pair[0].yaw - pair[1].yaw)) < 0.8
+            ):
+                return pair[0]
+            if acquire:
+                raise
+            # Preserve the existing single low-light fallback in motion.
         if str(exc) not in ("too_little_map", "little_detail") and (
             acquire or str(exc) != "weak_registration"
         ):

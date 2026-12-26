@@ -9,6 +9,41 @@ import pytest
 from scripts.pilot.black_russia_field import ORIGIN, PXM, Uncertain, offset, refine_field, register
 
 
+@pytest.mark.parametrize(
+    "offset_m,delta_yaw,score,broad,ok",
+    [
+        (0.23, 0.2, 0.79, False, True),
+        (0.56, 0.2, 0.79, False, False),
+        (0.22, 1.0, 0.79, False, False),
+        (0.22, 0.1, 0.71, False, False),
+        (0.22, 0.1, 0.80, True, False),
+    ],
+)
+def test_dark_sky_acquisition_requires_two_consistent_local_fits(
+    monkeypatch, offset_m, delta_yaw, score, broad, ok
+):
+    from scripts.pilot import black_russia_field as field
+
+    seen = []
+
+    def fit(roi, raster, xy, yaw, acquire, signal):
+        assert acquire
+        seen.append(signal)
+        if signal is field.signal0:
+            raise Uncertain("weak_registration")
+        if signal is field.winter_signal:
+            return field.Pose((0.1, 0), 179.9, 0.8, 0.82, 8.0)
+        return field.Pose((0.1 + offset_m, 0), -180.1 + delta_yaw, score, 0.76, 8.0, broad)
+
+    monkeypatch.setattr(field, "_fit", fit)
+    if ok:
+        assert field.register(None, None, (0.0, 0.0), 179.0, acquire=True).xy == (0.1, 0)
+    else:
+        with pytest.raises(Uncertain, match="weak_registration"):
+            field.register(None, None, (0.0, 0.0), 179.0, acquire=True)
+    assert seen == [field.signal0, field.winter_signal, field.night_signal]
+
+
 def make_field(yaw=39.0, seed=75):
     rng = np.random.default_rng(seed)
     atlas = np.full((2048, 2048), 61, np.uint8)
