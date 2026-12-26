@@ -28,7 +28,7 @@ EXTRA = {
 }
 
 
-def compile_bank(root: Path, *, mine=False):
+def compile_bank(root: Path, *, mine=False, ward=False):
     out = io.BytesIO()
     items = {
         **TEMPLATES,
@@ -40,12 +40,20 @@ def compile_bank(root: Path, *, mine=False):
             (579, 257, 892, 315),
         ),
     }
+
+    def extend(templates):
+        if items.keys() & templates.keys() or len(items) + len(templates) > 128:
+            raise ValueError("Invalid BRV1 extension")
+        items.update(templates)
+
     if mine:
         from .black_russia_mine_scripts import MINE_TEMPLATES
 
-        if items.keys() & MINE_TEMPLATES.keys() or len(items) + len(MINE_TEMPLATES) > 128:
-            raise ValueError("Invalid BRV1 mine extension")
-        items.update(MINE_TEMPLATES)
+        extend(MINE_TEMPLATES)
+    if ward:
+        from .black_russia_ward_scripts import WARD_TEMPLATES
+
+        extend(WARD_TEMPLATES)
     out.write(MAGIC)
     out.write(struct.pack(">H", len(items)))
     for key, (stem, *rects) in items.items():
@@ -72,10 +80,11 @@ def main():
     parser.add_argument("root", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--mine", action="store_true", help="Include the private mine UI crops")
+    parser.add_argument("--ward", action="store_true", help="Include the private ward UI crops")
     args = parser.parse_args()
     if args.output.resolve().is_relative_to(Path(__file__).resolve().parents[2]):
         parser.error("Keep calibration outside the checkout")
-    args.output.write_bytes(compile_bank(args.root, mine=args.mine))
+    args.output.write_bytes(compile_bank(args.root, mine=args.mine, ward=args.ward))
 
 
 if __name__ == "__main__":

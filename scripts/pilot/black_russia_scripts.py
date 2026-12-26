@@ -12,6 +12,8 @@ from .black_russia_xpath import PACKAGE, scoped_xpath
 VERSION_CODE = 1641
 AGENT = "com.sphereplatform.agent.ldplayer.debug"
 OBSERVER = "com.sphereplatform.pilot.brqa"
+# PackageManager's list filter is a substring search. Do not shadow OBSERVER.
+SANDBOX = "com.sphereplatform.pilot.brsandbox20261226"
 AGENT_BUILD = 10309
 OBSERVER_BUILD = 10100
 QA_OBSERVER_BUILD = 10101
@@ -58,7 +60,13 @@ MODES = {
 
 
 def render(
-    mode: str, *, uid: int, table: int, need_screen: bool = False, qa_build: int | None = None
+    mode: str,
+    *,
+    uid: int,
+    table: int,
+    need_screen: bool = False,
+    qa_build: int | None = None,
+    sandbox: bool = False,
 ) -> dict:
     if (
         type(uid) is not int
@@ -75,8 +83,18 @@ def render(
         or qa_build not in QA_CLIENTS
     ):
         raise ValueError("Unsupported passive Screen QA profile")
+    if type(sandbox) is not bool or (sandbox and qa_build is None):
+        raise ValueError("Sandbox requires a passive Screen QA profile")
+    observer_package = SANDBOX if sandbox else OBSERVER
     client = VERSION_CODE if qa_build is None else qa_build
     observer = OBSERVER_BUILD if qa_build is None else QA_OBSERVER_BUILD
+    revision = REVISION if qa_build is None else REVISION.replace("1.1.0", "1.1.1")
+    required = (
+        "Для распознавания нужен Screen QA 1.1.0" if qa_build is None else "Нужен Screen QA 1.1.1"
+    )
+    if sandbox:
+        revision = revision.replace("Screen QA", "Sandbox QA")
+        required = "Нужен Sandbox QA 1.1.1 от 26.12.2026"
     number, title, about = MODES[mode]
     name = f"BR · {number} · {title}"
     nodes = []
@@ -149,14 +167,12 @@ def render(
         ),
     )
     if need_screen:
-        read("observer_package", f"pm list packages --show-versioncode {OBSERVER}")
+        read("observer_package", f"pm list packages --show-versioncode {observer_package}")
         verify(
             "observer_supported",
             "observer_package",
-            f"package:{OBSERVER} versionCode:{observer}",
-            "Для распознавания нужен Screen QA 1.1.0"
-            if qa_build is None
-            else "Нужен Screen QA 1.1.1",
+            f"package:{observer_package} versionCode:{observer}",
+            required,
             exact=True,
         )
     tunnel("pre_")
@@ -178,6 +194,6 @@ def render(
         name=name,
         description=about
         + f" Проверка для одной установки {QA_CLIENTS[client]} и её VPN. При смене UID или таблицы заново проверьте привязку.",
-        changelog=REVISION if qa_build is None else REVISION.replace("1.1.0", "1.1.1"),
+        changelog=revision,
         dag=dict(name=name, version="1.0", entry_node="start", nodes=nodes, timeout_ms=150000),
     )

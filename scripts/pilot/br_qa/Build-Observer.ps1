@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory)][string]$Work,
     [Parameter(Mandatory)][string]$TemplateFile,
     [Parameter(Mandatory, ParameterSetName = "Observer")][string]$MapFile,
+    [Parameter(ParameterSetName = "Observer")][switch]$Sandbox,
     [Parameter(Mandatory, ParameterSetName = "Stride")][switch]$Stride,
     [string]$Sdk = $env:ANDROID_SDK_ROOT,
     [string]$Jdk = $env:JAVA_HOME,
@@ -32,6 +33,10 @@ if ($Stride) {
     $items = @('ScreenBank.java','MapLocator.java','LandmarkFit.java','Observer.java')
     $manifest = "$PSScriptRoot/AndroidManifest.xml"
     $apk = Join-Path $workPath 'SphereScreenQA-1.1.1-test.apk'
+    if ($Sandbox) {
+        $manifest = "$PSScriptRoot/AndroidManifest-sandbox.xml"
+        $apk = Join-Path $workPath 'SphereSandboxQA-1.1.1-20261226-test.apk'
+    }
 }
 $items += 'GameBuild.java'
 $source = $items | ForEach-Object {Join-Path $PSScriptRoot $_}

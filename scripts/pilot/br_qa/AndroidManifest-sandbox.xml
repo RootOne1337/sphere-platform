@@ -1,0 +1,15 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.sphereplatform.pilot.brsandbox20261226"
+    android:versionCode="10101"
+    android:versionName="1.1.1-sandbox.20261226">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
+    <queries>
+        <package android:name="com.br.top" />
+    </queries>
+    <application android:label="Sphere · Sandbox QA · Шахта и больница"
+        android:allowBackup="false" android:testOnly="true"
+        android:hasCode="true" android:usesCleartextTraffic="false" />
+    <instrumentation android:name="com.sphereplatform.pilot.brqa.Observer"
+        android:targetPackage="com.sphereplatform.pilot.brsandbox20261226"
+        android:label="Sphere · Sandbox QA · Разовая проверка экрана" />
+</manifest>

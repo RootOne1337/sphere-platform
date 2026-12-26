@@ -13,7 +13,7 @@ from pathlib import Path
 from . import black_russia_mine_ui as ui
 from . import black_russia_settlement as closeout
 from .black_russia_meter import _MARKERS
-from .black_russia_scripts import AGENT_BUILD, QA_CLIENTS, SURFACE, render
+from .black_russia_scripts import AGENT_BUILD, OBSERVER, QA_CLIENTS, SANDBOX, SURFACE, render
 from .black_russia_visual import READ
 
 # Only generic artwork. No name line, balance, variable weight or target location.
@@ -47,15 +47,46 @@ SCREENS = {
 }
 
 
-def mine_dag(screen: str, *, uid: int, table: int, build: int, agent_build: int) -> dict:
+def mine_dag(
+    screen: str, *, uid: int, table: int, build: int, agent_build: int, sandbox: bool = False
+) -> dict:
     """Return a raw importable DAG. Both the binding and installed builds are local inputs."""
+    if screen not in SCREENS or screen not in MINE_TEMPLATES:
+        raise ValueError("Unknown mine screen")
+    return _passive_dag(
+        screen,
+        title="Шахта",
+        caption=SCREENS[screen],
+        uid=uid,
+        table=table,
+        build=build,
+        agent_build=agent_build,
+        sandbox=sandbox,
+    )
+
+
+def _passive_dag(
+    screen: str,
+    *,
+    title: str,
+    caption: str,
+    uid: int,
+    table: int,
+    build: int,
+    agent_build: int,
+    sandbox: bool,
+) -> dict:
+    """Keep the package preflight and its instrumentation component in lockstep."""
     if type(agent_build) is not int or agent_build != AGENT_BUILD:
         raise ValueError("Requires Sphere Agent 1.3.9-dev LDPlayer")
-    if screen not in SCREENS or screen not in MINE_TEMPLATES or build is None:
-        raise ValueError("Unknown mine screen or game build")
-    dag = render("check", uid=uid, table=table, need_screen=True, qa_build=build)["dag"]
+    if build is None:
+        raise ValueError("Missing game build")
+    dag = render("check", uid=uid, table=table, need_screen=True, qa_build=build, sandbox=sandbox)[
+        "dag"
+    ]
+    command = f"am instrument -w {SANDBOX}/{OBSERVER}.Observer" if sandbox else READ
     dag.update(
-        name=f"BR · Шахта · {SCREENS[screen]}",
+        name=f"BR · {title} · {caption}",
         description=(
             f"Разовая проверка двух кадров в версии {QA_CLIENTS[build]} при 1920×1080. "
             "Требуется Screen QA 1.1.1 с локальным профилем шахты. Без ввода. "
@@ -63,6 +94,13 @@ def mine_dag(screen: str, *, uid: int, table: int, build: int, agent_build: int)
         ),
         timeout_ms=90000,
     )
+    if sandbox:
+        dag["name"] = f"Sandbox QA · {title} · {caption}"
+        dag["description"] = (
+            f"Два кадра версии {QA_CLIENTS[build]} при 1920×1080. "
+            "Нужен отдельный Sandbox QA от 26.12.2026 с соответствующим профилем. "
+            "Проверяется только видимость экрана, без ввода и подтверждения игровых событий."
+        )
     nodes = dag["nodes"]
     end = nodes.pop()
 
@@ -81,14 +119,16 @@ def mine_dag(screen: str, *, uid: int, table: int, build: int, agent_build: int)
         timeout_ms=3500,
         fail_if_not_found=True,
     )
-    add("observe", "shell", 10500, command=READ, save_to="screen_result", fail_on_error=True)
+    add("observe", "shell", 10500, command=command, save_to="screen_result", fail_on_error=True)
     add(
         "verify",
         "assert",
         2000,
         check="variable_contains",
         params={"key": "screen_result", "value": f"br_screen=[{screen}]"},
-        message="Нужный экран шахты не подтверждён двумя кадрами",
+        message="Нужный экран не подтверждён двумя кадрами"
+        if sandbox
+        else "Нужный экран шахты не подтверждён двумя кадрами",
     )
     nodes[-1]["on_success"] = end["id"]
     nodes.append(end)
