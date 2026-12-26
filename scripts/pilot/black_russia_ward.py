@@ -35,6 +35,7 @@ class Evidence:
     ready: bool = False
     start_y: int | None = None
     discharge_y: int | None = None
+    twins: tuple[Point, Point] | None = None
 
 
 class Phase(str, Enum):
@@ -62,6 +63,31 @@ class WardState:
 
 def _same_bed(a: Point | None, b: Point | None) -> bool:
     return a is not None and b is not None and hypot(a[0] - b[0], a[1] - b[1]) <= 12
+
+
+def twin_approach(first: Evidence, second: Evidence, dt: float) -> Point | None:
+    """Identify a stable left free-bed label. Does not authorize treatment."""
+    if not 0.08 <= dt <= 1.5:
+        return None
+    for v in (first, second):
+        if (
+            v.twins is None
+            or not v.ward
+            or v.hand
+            or v.ready
+            or v.free
+            or v.occupied
+            or v.injury
+            or v.choice
+            or v.start_y is not None
+            or v.discharge_y is not None
+            or v.arc is None
+            or not 0 < v.arc < _ARRIVAL_MAX
+        ):
+            return None
+    if not all(_same_bed(a, b) for a, b in zip(first.twins, second.twins, strict=True)):
+        return None
+    return second.twins[0]
 
 
 def advance(state: WardState, seen: Evidence) -> WardState:
@@ -246,6 +272,35 @@ class WardReader:
         loc = _locate(area, self._templates[name], 0.90 if name == "discharge" else 0.82)
         return loc[1] if loc is not None else None
 
+    def _paired_beds(self, frame: np.ndarray) -> tuple[Point, Point] | None:
+        """A wide view of two opposite beds. No single action target yet."""
+        area = _features("free", frame[306:592, 80:1850])
+        if _locate(area, self._templates["busy"], 0.80) is not None:
+            return None
+        match = cv2.matchTemplate(area, self._templates["free"], cv2.TM_CCOEFF_NORMED)
+        y, x = np.nonzero(match >= 0.91)
+        if not len(x):
+            return None
+        clusters = np.split(np.argsort(x), np.flatnonzero(np.diff(np.sort(x)) > 5) + 1)
+        if len(clusters) != 2:
+            return None
+        centers = []
+        for indices in clusters:
+            if np.ptp(x[indices]) > 4 or np.ptp(y[indices]) > 4:
+                return None
+            best = indices[np.argmax(match[y[indices], x[indices]])]
+            centers.append((int(x[best]) + 290, int(y[best]) + 321))
+        left, right = centers
+        if not (
+            350 <= left[0] <= 685
+            and 1245 <= right[0] <= 1580
+            and 380 < left[1] < 500
+            and 380 < right[1] < 500
+            and abs(left[1] - right[1]) <= 6
+        ):
+            return None
+        return left, right
+
     def _bed_labels(self, frame: np.ndarray) -> tuple[Point | None, Point | None]:
         # Only scan bands with enough yellow pixels for a status line. Refuse
         # competing strong matches, even when both captions indicate free beds.
@@ -288,7 +343,8 @@ class WardReader:
 
         hand = self._fixed(frame, "hand", 0.80)
         ward = bool(arc < _ARRIVAL_MAX and self._ward(frame))
-        free, occupied = self._bed_labels(frame)
+        twins = self._paired_beds(frame) if not hand and arc < _ARRIVAL_MAX else None
+        free, occupied = self._bed_labels(frame) if twins is None else (None, None)
         ready = (
             free is not None
             and occupied is None
@@ -297,7 +353,8 @@ class WardReader:
         )
         return Evidence(
             arc=arc,
-            ward=ward,
+            ward=ward or twins is not None,
+            twins=twins,
             free=free,
             occupied=occupied,
             hand=hand,

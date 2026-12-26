@@ -8,7 +8,14 @@ import cv2
 import numpy as np
 import pytest
 
-from scripts.pilot.black_russia_ward import Evidence, Phase, WardReader, WardState, advance
+from scripts.pilot.black_russia_ward import (
+    Evidence,
+    Phase,
+    WardReader,
+    WardState,
+    advance,
+    twin_approach,
+)
 
 
 def _frame(arc=0.17):
@@ -222,6 +229,61 @@ def test_delayed_old_start_can_coexist_with_a_new_release():
     assert result.offer_respawn and result.phase == Phase.DISCHARGED
     assert not advance(result, _DONE).offer_respawn
     assert advance(result, Evidence(injury=True)).phase == Phase.INJURY
+
+
+def twins(dx=0, dy=0):
+    frame = _paint(_frame(), "free", dx=-295, dy=-8)
+    return _paint(frame, "free", dx=669 + dx, dy=-10 + dy)
+
+
+def test_twin_free_beds_confirm_ward_not_treatment(reader):
+    a = reader(twins())
+    b = reader(twins(3, 1))
+    assert a.ward and a.twins and not a.free and not a.occupied
+    assert twin_approach(a, b, 0.6) == b.twins[0]
+    assert not a.hand and not a.ready
+    assert advance(WardState(), a).phase == Phase.UNKNOWN
+    st = advance(WardState(Phase.CHOICE), a)
+    assert st.phase == Phase.WARD and advance(st, b).phase == Phase.WARD
+    for dt in (0, 0.079, 1.51, float("nan")):
+        assert twin_approach(a, b, dt) is None
+    assert twin_approach(a, reader(twins(13)), 0.1) is None
+
+
+@pytest.mark.parametrize(
+    "event",
+    [
+        dict(free=(450, 439)),
+        dict(occupied=(450, 439)),
+        dict(ready=True),
+        dict(hand=True),
+        dict(arc=0.35),
+        dict(arc=0),
+        dict(arc=None),
+        dict(start_y=225),
+        dict(discharge_y=124),
+        dict(injury=True),
+        dict(choice=True),
+        dict(ward=False),
+        dict(twins=None),
+    ],
+)
+def test_competing_signal_or_old_prompt_cannot_select_twin(reader, event):
+    a = reader(twins())
+    for pair in ((a, replace(a, **event)), (replace(a, **event), a)):
+        assert twin_approach(*pair, 0.33) is None
+
+
+def test_twin_layout_requires_consistent_lateral_pair(reader):
+    for frame in (
+        twins(dy=13),
+        twins(dx=-222),
+        _paint(twins(), "busy", dy=61),
+        _paint(twins(), "free", dy=61),
+        _paint(twins(), "hand"),
+        _paint(_frame(), "free", dx=-290),
+    ):
+        assert reader(frame).twins is None
 
 
 def test_early_notice_or_falling_arc_invalidates_episode():
