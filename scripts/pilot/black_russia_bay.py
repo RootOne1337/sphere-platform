@@ -1,0 +1,89 @@
+"""Short slow departure alongside a surveyed, immobile game landmark.
+
+A parked interactive prop has a large box over the *straight* camera ray.
+Check both projected ends against the live image and the complete reviewed
+turn against its surveyed face. Unsurveyed traffic retains its normal rules.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+import numpy as np
+
+from .black_russia_radar import Uncertain
+
+
+@dataclass(frozen=True)
+class BayEdge:
+    left: tuple[float, float]
+    right: tuple[float, float]
+
+    def bind(self, course):
+        segment = np.asarray((self.left, self.right), dtype=float)
+        if segment.shape != (2, 2) or not np.isfinite(segment).all():
+            raise Uncertain("invalid_face")
+        span = segment[1] - segment[0]
+        if not 4 <= np.linalg.norm(span) <= 14 or course.length < 18:
+            raise Uncertain("invalid_face")
+        # Sample at <=25 cm from rest until past the entire prop. Include
+        # segment endpoints and test the open side of the projected corner.
+        s = np.linspace(0, min(26, course.length), 105)
+        path = np.stack([np.interp(s, course.s, col) for col in course.points.T], axis=-1)
+        rel = path - segment[0]
+        part = rel @ span / (span @ span)
+        gap = np.linalg.norm(rel - np.clip(part, 0, 1)[:, None] * span, axis=1)
+        nearest = int(np.argmin(gap))
+        if not (
+            6 <= gap[0] <= 15
+            and gap[nearest] >= 2.70
+            and 4 <= s[nearest] <= 15
+            and gap[-1] >= 7
+            and part[nearest] < -0.15
+        ):
+            raise Uncertain("unsafe_face")
+        return PassWindow(segment, float(s[nearest] + 2))
+
+
+@dataclass(frozen=True)
+class PassWindow:
+    segment: np.ndarray
+    end: float
+
+    def match(self, boxes, pose, *, lateral, along, speed, age):
+        if not (
+            0 <= age <= 8000
+            and 0 <= along <= self.end
+            and 0 <= lateral <= 1.05
+            and speed is not None
+            and 0 <= speed <= 19
+            and pose.detail >= 0.57
+            and pose.luma >= 0.61
+            and not getattr(pose, "broad", False)
+        ):
+            return None
+        a = math.radians(pose.yaw)
+        c, s = math.cos(a), math.sin(a)
+        delta = self.segment - np.asarray(pose.xy)
+        depth = 5 + delta @ np.array([c, s])
+        if not (np.all(depth > 3) and np.all(depth < 25)):
+            return None
+        u = 960 - 1030 * (delta @ np.array([-s, c])) / depth
+        # The exposed nose must be visible. The second edge can leave
+        # the 1088 px detector crop on the right as the scooter turns left.
+        if not 435 <= u[0] <= 1360 or not u[1] - u[0] >= 245:
+            return None
+        visible = min(1504, u[1])
+        candidates = [
+            b
+            for b in boxes
+            if b.label in (5, 7)
+            and b.score >= 0.48
+            and b.top <= 385
+            and 465 <= b.bottom <= 644
+            and b.right - b.left >= 172
+            and abs(b.left - u[0]) <= 73
+            and abs(b.right - visible) <= 90
+        ]
+        return candidates[0] if len(candidates) == 1 else None
