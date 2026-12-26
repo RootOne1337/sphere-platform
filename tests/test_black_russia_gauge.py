@@ -25,6 +25,33 @@ def test_ocr_requires_agreement(monkeypatch, found, expected):
     assert g.read_frame(np.full((1080, 1920, 3), 100, np.uint8)) == expected
 
 
+@pytest.mark.parametrize(
+    "values,base,expected",
+    [
+        ([(0, 94), (0, 88), (0, 81)], [], 0),
+        ([(14, 89), (14, 86), (14, 92)], [], 14),
+        ([(7, 99), (7, 90)], [], None),
+        ([(7, 88)] * 4, [], None),
+        ([(7, 95)] * 4 + [(1, 81)], [], None),
+        ([(7, 98)] * 3, [(17, 83)], None),
+        ([(7, 98)] * 3, [(17, 83), (8, 92)], None),
+    ],
+)
+def test_bright_dial_needs_stronger_support_and_no_conflicts(monkeypatch, values, base, expected):
+    it = iter(base + [(None, 0)] * (len(g.THRESHOLDS) - len(base)) + values)
+    monkeypatch.setattr(g, "_read_image", lambda _: (*next(it, (None, 0)), ""))
+    image = np.full((40, 80), 212, np.uint8)
+    image[14:28, 35:44] = 251
+    assert g.speed(image) == expected
+
+
+def test_bright_background_blank_or_noise_is_unknown():
+    rng = np.random.default_rng(625)
+    assert g.speed(np.full((40, 80), 255, np.uint8)) is None
+    for _ in range(8):
+        assert g.speed(rng.integers(210, 255, (40, 80), dtype=np.uint8)) is None
+
+
 def test_magenta_front_line_signed_and_sparse():
     img = np.zeros((234, 234, 3), np.uint8)
     img[20:95, 109:116] = [224, 58, 214]

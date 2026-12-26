@@ -1,4 +1,4 @@
-"""On-demand HUD measurements, native 1920x1080 build 1641 only.
+"""On-demand HUD measurements, native 1920x1080 builds 1641 and 1643.
 
 No inputs, network or file operations. Speed is in km/h. A missing reading is
 not a stationary observation. A short straight GPS line is a secondary cue.
@@ -14,6 +14,7 @@ import numpy as np
 from .route_hud_profile import _read_image
 
 THRESHOLDS = (175, 184, 190, 196, 202, 208, 214, 220, 226, 232)
+SNOW = (235, 237, 239, 241, 243, 245, 247)
 
 
 def speed(gray: np.ndarray) -> int | None:
@@ -29,7 +30,26 @@ def speed(gray: np.ndarray) -> int | None:
             if matches and matches[-1] != value:
                 return None
             matches.append(int(value))
-    return matches[0] if len(matches) >= 2 else None
+    if len(matches) >= 2:
+        return matches[0]
+    # The winter dial is translucent. Over snow the entire background can
+    # exceed 232. Use fresh glyphs only, with stricter support than normal.
+    # A conflict at any threshold vetoes this frame, including a partial
+    # reading of a two-digit speed as a single digit.
+    if small.mean() < 166 or small.max() < 246:
+        return None
+    quality = []
+    for threshold in SNOW:
+        canvas[465:485, 460:500] = np.uint8(small[:, :, None] >= threshold) * 255
+        value, score, _ = _read_image(canvas)
+        if value is not None:
+            if matches and matches[-1] != value:
+                return None
+            matches.append(int(value))
+            quality.append(score)
+    if len(quality) >= 3 and sum(q >= 86 for q in quality) >= 2 and max(quality) >= 89:
+        return matches[0]
+    return None
 
 
 def read_frame(frame: np.ndarray) -> int | None:
