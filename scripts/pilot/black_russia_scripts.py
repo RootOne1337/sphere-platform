@@ -14,6 +14,8 @@ AGENT = "com.sphereplatform.agent.ldplayer.debug"
 OBSERVER = "com.sphereplatform.pilot.brqa"
 AGENT_BUILD = 10309
 OBSERVER_BUILD = 10100
+QA_OBSERVER_BUILD = 10101
+QA_CLIENTS = {1641: "16.124.0", 1643: "16.124.2"}
 REVISION = "Проверка совместимости до запуска. Требуется Sphere Agent 1.3.9-dev. Для кадров нужен Screen QA 1.1.0."
 SURFACE = f"//*[@package='{PACKAGE}' and @resource-id='{PACKAGE}:id/jniactivity_gl_surface_view']"
 MODES = {
@@ -55,13 +57,26 @@ MODES = {
 }
 
 
-def render(mode: str, *, uid: int, table: int, need_screen: bool = False) -> dict:
+def render(
+    mode: str, *, uid: int, table: int, need_screen: bool = False, qa_build: int | None = None
+) -> dict:
     if (
         type(uid) is not int
         or type(table) is not int
         or not (10000 <= uid <= 99999 and 0 < table < 2**32)
     ):
         raise ValueError("Check locally observed application UID and VPN table")
+    # Newer compatibility applies only to the passive Screen QA preflight.
+    # Keep every existing script pinned to its original client and observer.
+    if qa_build is not None and (
+        mode != "check"
+        or need_screen is not True
+        or type(qa_build) is not int
+        or qa_build not in QA_CLIENTS
+    ):
+        raise ValueError("Unsupported passive Screen QA profile")
+    client = VERSION_CODE if qa_build is None else qa_build
+    observer = OBSERVER_BUILD if qa_build is None else QA_OBSERVER_BUILD
     number, title, about = MODES[mode]
     name = f"BR · {number} · {title}"
     nodes = []
@@ -90,7 +105,7 @@ def render(mode: str, *, uid: int, table: int, need_screen: bool = False) -> dic
         verify(
             p + "known",
             p + "build",
-            f"package:{PACKAGE} versionCode:{VERSION_CODE} uid:{uid}",
+            f"package:{PACKAGE} versionCode:{client} uid:{uid}",
             "Изменилась сборка или UID",
             exact=True,
         )
@@ -138,8 +153,10 @@ def render(mode: str, *, uid: int, table: int, need_screen: bool = False) -> dic
         verify(
             "observer_supported",
             "observer_package",
-            f"package:{OBSERVER} versionCode:{OBSERVER_BUILD}",
-            "Для распознавания нужен Screen QA 1.1.0",
+            f"package:{OBSERVER} versionCode:{observer}",
+            "Для распознавания нужен Screen QA 1.1.0"
+            if qa_build is None
+            else "Нужен Screen QA 1.1.1",
             exact=True,
         )
     tunnel("pre_")
@@ -160,7 +177,7 @@ def render(mode: str, *, uid: int, table: int, need_screen: bool = False) -> dic
     return dict(
         name=name,
         description=about
-        + " Проверка для одной установки 16.124.0 и её VPN. При смене UID или таблицы заново проверьте привязку.",
-        changelog=REVISION,
+        + f" Проверка для одной установки {QA_CLIENTS[client]} и её VPN. При смене UID или таблицы заново проверьте привязку.",
+        changelog=REVISION if qa_build is None else REVISION.replace("1.1.0", "1.1.1"),
         dag=dict(name=name, version="1.0", entry_node="start", nodes=nodes, timeout_ms=150000),
     )
