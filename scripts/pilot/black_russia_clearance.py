@@ -222,7 +222,15 @@ class TrafficPause:
         self.last = ms
         if self.started is None:
             self.started = ms
-        if ms - self.started >= self.window_ms:
+        expired = ms - self.started >= self.window_ms
+        # A passing truck can move out of frame at the last observation.
+        # Complete just one uninterrupted clearance sample, never a new wait.
+        if expired and (
+            self.window_ms != 3900
+            or self.rest is None
+            or ms - self.started >= self.window_ms + 900
+            or (not self.clear and ms - self.started >= self.window_ms + 375)
+        ):
             self.finished = True
             return "stop"
         if self.rest is not None:
@@ -251,6 +259,9 @@ class TrafficPause:
             for b in boxes
         ):
             self.clear.clear()
+            if expired:
+                self.finished = True
+                return "stop"
         else:
             self.clear.append(ms)
         if len(self.clear) >= 4 and self.clear[-1] - self.clear[0] >= 480:

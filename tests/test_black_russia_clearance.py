@@ -97,6 +97,40 @@ def test_pause_latches_on_drift_lost_observations_and_unexpected_motion(change):
     assert wait.observe(**dict(kwargs, ms=550)) == "stop"
 
 
+def test_late_clearance_can_finish_but_never_erases_an_obstruction():
+    from scripts.pilot.black_russia_clearance import TrafficPause
+
+    def waiting():
+        wait = TrafficPause()
+
+        def see(t, boxes=(), **kwargs):
+            options = dict(speed=0, xy=(2.0, 1.0), heading=7.0, skew=0.0)
+            return wait.observe(t, boxes, **{**options, **kwargs})
+
+        for ms in range(0, 3900, 150):
+            assert see(ms, [truck]) == "wait"
+        return see
+
+    see = waiting()
+    assert [see(3915 + j * 125) for j in range(5)] == ["wait"] * 4 + ["ready"]
+    for change in (
+        dict(boxes=[truck]),
+        dict(speed=2),
+        dict(boxes=[person]),
+        dict(xy=(2.7, 1.0)),
+        dict(crossing=(truck,)),
+    ):
+        see = waiting()
+        assert see(3930) == "wait"
+        assert see(4060, **change) == "stop"
+        assert see(4180) == "stop"
+    see = waiting()
+    assert see(3900) == "wait"
+    assert see(4210) == "wait"
+    assert see(4520) == "wait"
+    assert see(4810) == "stop"
+
+
 def test_wait_times_out_on_a_parked_car():
     from scripts.pilot.black_russia_clearance import TrafficPause
 
