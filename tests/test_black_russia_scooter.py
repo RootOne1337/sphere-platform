@@ -51,6 +51,15 @@ def test_native_ocr_never_confirms_arrival_or_drives_on_a_prediction(
         assert all(r["power"] == 0 for r in a.rows)
 
 
+@pytest.mark.parametrize("luma,gas", [(0.495, 0), (0.80, 1)])
+def test_broad_fit_limits_speed_and_cannot_accelerate_on_weak_luma(luma, gas):
+    a = driver(True)
+    p = Pose((1, 0), 0, luma, 0.61, -90, broad=True)
+    a.decide(1250, p, None, "fit", Projection(1, 0), 7)
+    assert a.rows[-1]["broad"]
+    assert a.rows[-1]["power"] == gas and a.rows[-1]["target"] <= 19
+
+
 def test_observation_is_default_and_latches():
     a = driver()
     assert sample(a, 1250) == sc.STOP

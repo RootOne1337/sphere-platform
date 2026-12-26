@@ -81,3 +81,43 @@ def test_dark_local_mask_removes_grey_blips_and_rejects_flat_or_bright_backgroun
     h[h[:, :, 1] < 60] = [115, 98, 93]
     with pytest.raises(Uncertain):
         night_signal(h)
+
+
+@pytest.mark.parametrize("acquire", [False, True])
+def test_local_match_recovers_fine_foreground_texture_without_moving_the_map(acquire):
+    atlas, h, here = make_field(39, 67)
+    # Simulate the branches behind the translucent map. Preserve the player arrow.
+    source = np.random.default_rng(67).normal(0, 1, h.shape[:2])
+    noise = cv2.GaussianBlur(source, (0, 0), 1.2)
+    roi = np.clip(h.astype("f") + 24 * (noise / noise.std())[:, :, None], 0, 255).astype("B")
+    roi[h[:, :, 1] >= 165] = h[h[:, :, 1] >= 165]
+    pose = register(roi, atlas, here + [0.29, -0.25], 39.35, acquire=acquire)
+    assert pose.broad and pose.luma > 0.65
+    assert pose.wide_score >= 0.64 and pose.detail < 0.49
+    assert math.dist(pose.xy, here) < 0.6
+    assert abs(pose.yaw - 39) < 0.65
+    assert not register(h, atlas, here, 39, acquire=acquire).broad
+    with pytest.raises(Uncertain):
+        register(roi, make_field(39, 19)[0], here, 39, acquire=acquire)
+
+
+@pytest.mark.parametrize("bad", ["flat", "shift", "turn", "wrong_band", "nonfinite", "unstable"])
+def test_wide_bands_cannot_replace_the_original_measurement(monkeypatch, bad):
+    from scripts.pilot import black_russia_field as field
+
+    seed = np.array([0.89, 39.0, 510.0, 842.0, 0.0])
+    wide = seed.copy()
+    if bad == "shift":
+        wide[2] += 1.2 * field.PXM
+    if bad == "turn":
+        wide[1] += 1.3
+    if bad == "nonfinite":
+        wide[3] = np.nan
+    monkeypatch.setattr(
+        field,
+        "refine_field",
+        lambda *a, **k: (wide, 0.61 if bad == "flat" else 0.8, 0.86 if bad == "unstable" else 0.78),
+    )
+    signal = field.winter_signal if bad == "wrong_band" else field.signal0
+    with pytest.raises(Uncertain, match="weak_registration"):
+        field._broad_agreement(None, None, seed, seed, signal, 0.75, 0.41)

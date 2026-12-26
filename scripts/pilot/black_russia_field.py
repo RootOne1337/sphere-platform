@@ -23,6 +23,8 @@ class Pose:
     luma: float
     detail: float
     arrow: float
+    broad: bool = False
+    wide_score: float | None = None
 
 
 def offset(yaw):
@@ -48,7 +50,7 @@ def winter_signal(h):
     return np.float32((a - np.mean(a[mask])) * mask), np.float32(mask)
 
 
-def refine_field(h, raster, row, iterations=5, center=116.0, *, signal=signal0):
+def refine_field(h, raster, row, iterations=5, center=116.0, *, signal=signal0, broad=False):
     """Register a high-pass pair with robust translation, yaw and gain updates.
 
     The two Gaussian levels use the same validity mask. Bright icons and the
@@ -58,7 +60,8 @@ def refine_field(h, raster, row, iterations=5, center=116.0, *, signal=signal0):
         raise Uncertain("invalid_seed")
     sc, theta, u, v, pre = row
     a, mask = signal(h)
-    normals = [cv2.GaussianBlur(mask, (0, 0), s) for s in (1.05, 5.0)]
+    low, high = (2.7, 9.0) if broad else (1.05, 5.0)
+    normals = [cv2.GaussianBlur(mask, (0, 0), s) for s in (low, high)]
     keep = (normals[0] > 0.82) & (normals[1] > 0.6) & (mask > 0)
     if keep.sum() < 4150:
         raise Uncertain("little_detail")
@@ -67,8 +70,8 @@ def refine_field(h, raster, row, iterations=5, center=116.0, *, signal=signal0):
     yy = (yy.astype("f") - center) / 82
 
     def lap(img):
-        a = cv2.GaussianBlur(img, (0, 0), 1.05) / (normals[0] + 1e-4)
-        b = cv2.GaussianBlur(img, (0, 0), 5.0) / (normals[1] + 1e-4)
+        a = cv2.GaussianBlur(img, (0, 0), low) / (normals[0] + 1e-4)
+        b = cv2.GaussianBlur(img, (0, 0), high) / (normals[1] + 1e-4)
         return a - b
 
     y = np.clip(lap(a)[keep], -20, 20)
@@ -149,6 +152,47 @@ def register(roi, raster, xy, yaw, *, acquire=False):
         return p
 
 
+def _broad_agreement(roi, raster, seed, adjusted, signal, score, detail):
+    """Check a noisy local fit against wider bands without relaxing the map score.
+
+    Fine features behind the translucent minimap (e.g. branches) can dominate
+    the normal band. A broad band is only corroboration for the same pose.
+    No alternative position, reprojection or heading is substituted here.
+    """
+    if not (
+        signal is signal0
+        and detail >= 0.32
+        and (score >= 0.58 or (score >= 0.43 and detail >= 0.43))
+    ):
+        raise Uncertain("weak_registration")
+    wide, value, initial = refine_field(roi, raster, seed, signal=signal, broad=True)
+    if (
+        not np.isfinite([*wide, value, initial]).all()
+        or value < (0.74 if score < 0.58 else 0.64)
+        or value < initial - 0.04
+        or abs(wrap(wide[1] - adjusted[1])) > 1.25
+        or math.hypot(wide[2] - adjusted[2], wide[3] - adjusted[3]) > 1.15 * PXM
+        or math.hypot(wide[2] - seed[2], wide[3] - seed[3]) > 2.65
+    ):
+        raise Uncertain("weak_registration")
+    return float(value)
+
+
+def _low_pass_score(a, pred, mask):
+    """Normalise both sides inside identical valid pixels before comparison."""
+    weights = cv2.GaussianBlur(mask, (0, 0), 2.3)
+    inside = (weights > 0.8) & (mask > 0)
+    if np.count_nonzero(inside) < 8000:
+        raise Uncertain("little_detail")
+
+    def smooth(plane):
+        values = cv2.GaussianBlur(plane, (0, 0), 2.3)[inside] / weights[inside]
+        return values - values.mean()
+
+    x, y = smooth(a), smooth(pred)
+    return float((x @ y) / max(1.0, np.linalg.norm(x) * np.linalg.norm(y)))
+
+
 def _fit(roi, raster, xy, yaw, acquire, signal):
     """One local step from the previous observation in corrected world metres."""
     if len(xy) != 2 or not (
@@ -179,11 +223,29 @@ def _fit(roi, raster, xy, yaw, acquire, signal):
     pred = (cv2.warpAffine(raster, mat, (234, 234)).astype("f") - 65) * w
     pred -= w * pred.sum() / w.sum()
     sc = float((a.ravel() @ pred.ravel()) / max(1.0, np.linalg.norm(a) * np.linalg.norm(pred)))
-    if not np.isfinite([*adjusted, sc, detail]).all() or sc < 0.52 or detail < 0.49:
+    if not np.isfinite([*adjusted, sc, detail]).all():
         raise Uncertain("weak_registration")
-    if acquire and (seed[0] < 0.645 or detail < 0.55):
+    broad = detail < (0.55 if acquire else 0.49)
+    score = sc
+    if acquire and broad and sc < 0.58:
+        raise Uncertain("weak_acquisition")
+    if not acquire and signal is signal0 and 0.43 <= sc < 0.52 and detail >= 0.43:
+        # Brightness gradients can obscure an otherwise sharp road edge.
+        # Require correlation in two bands and retain weak luma for coasting.
+        broad = True
+    elif sc < 0.58 and broad and signal is signal0 and not acquire and sc >= 0.47:
+        # Only for a known local position. Retain the raw luma for speed limits.
+        soft = _low_pass_score(a, pred, w)
+        if soft >= 0.65:
+            score = soft
+    wide_score = None
+    if broad:
+        wide_score = _broad_agreement(roi, raster, seed, adjusted, signal, score, detail)
+    elif score < 0.52:
+        raise Uncertain("weak_registration")
+    if acquire and (seed[0] < 0.645 or (detail < 0.55 and not broad)):
         raise Uncertain("weak_acquisition")
     b = float(wrap(b))
     dx, dy = offset(b)
     here = (float((u - ORIGIN) / PXM + dx), float((ORIGIN - v) / PXM + dy))
-    return Pose(here, b, sc, detail, float(wrap(arrow + b - 180)))
+    return Pose(here, b, sc, detail, float(wrap(arrow + b - 180)), broad, wide_score)

@@ -247,6 +247,9 @@ class Scooter:
         pace = self.envelope.pace(pr.along, speed0)
         turn = aim(p.xy, self.course.at(pr.along + pace.look), heading)
         goal = target(pace, turn, pr.lateral, pr.along)
+        corroborated = getattr(p, "broad", False)
+        if corroborated:
+            goal = min(goal, 19.0)
         power = wheel = 0
         if pr.lateral > 3.0 or age > 123000:
             return self.stop("limit")
@@ -274,7 +277,14 @@ class Scooter:
             if age > 3400 and t - recent[0]["ms"] > 1800 and pr.along - recent[0]["s"] < 0.60:
                 return self.stop("stall")
             if meter == "ocr":
-                power = pedal(t, kmh, goal, left, self.rows, trusted=source == "fit")
+                power = pedal(
+                    t,
+                    kmh,
+                    goal,
+                    left,
+                    self.rows,
+                    trusted=source == "fit" and (not corroborated or p.luma >= 0.58),
+                )
             if alert and alert.coast:
                 power = (
                     pedal(t, kmh, 0, 0, self.rows, trusted=False)
@@ -321,6 +331,10 @@ class Scooter:
                     if not v.own
                 ],
             )
+        if corroborated:
+            row["broad"] = True
+            if getattr(p, "wide_score", None) is not None:
+                row["wide_score"] = round(p.wide_score, 3)
         self.rows.append(row)
         if self.observer is not None and (i % 24 == 0 or cmd == STOP):
             self.observer(dict(row))
