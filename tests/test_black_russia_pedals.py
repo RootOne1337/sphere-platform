@@ -102,6 +102,37 @@ def test_device_detected_latch_requires_same_boot():
     assert g.commands == []
 
 
+@pytest.mark.parametrize(
+    "focus,build,expected",
+    [
+        ("com.br.top", 1643, "game_stopped"),
+        ("other", 1643, "unverified"),
+        ("com.br.top", 1641, "unverified"),
+    ],
+)
+def test_network_loss_cannot_hide_a_latched_trip_or_chase_a_new_target(focus, build, expected):
+    from scripts.pilot.black_russia_flow import Halt
+
+    class Offline(Game):
+        uid = 12345
+
+        def guard(self):
+            raise Halt("unverified_vpn")
+
+        def shell(self, cmd):
+            if cmd.startswith("pm list packages"):
+                return "package:com.br.top versionCode:1643 uid:12345"
+            if cmd.startswith("dumpsys"):
+                return f"mCurrentFocus=Window{{abc u0 {focus}/test}}"
+            return super().shell(cmd)
+
+    g = Offline()
+    g.build = build
+    assert check(g) == "unverified"
+    assert check(g, trip=True) == expected
+    assert g.commands == (["am force-stop com.br.top"] if expected == "game_stopped" else [])
+
+
 def test_a_failed_stop_is_not_confirmed_or_repeated():
     g = Game()
     g.pid = "126"

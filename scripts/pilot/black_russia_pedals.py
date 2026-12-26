@@ -12,7 +12,7 @@ import time
 
 import numpy as np
 
-from .black_russia_flow import Halt
+from .black_russia_flow import BUILDS, Halt
 from .black_russia_session import BOOT, BindingError, BoundDevice
 from .black_russia_xpath import PACKAGE
 
@@ -38,14 +38,35 @@ def pedals(frame):
     return 2250 <= count(1764, 900, 54, 104) <= 4720 and 2880 <= count(1522, 907, 124, 94) <= 6300
 
 
+def _stop_target(game):
+    """Check only the local stop target when the normal network guard already failed."""
+    try:
+        game.guard()
+    except Halt as exc:
+        if str(exc) != "unverified_vpn":
+            raise
+        # The route verifier can reject the tunnel before checking focus.
+        # This second check authorizes only force-stop, never a capture or input.
+        game.binding.verify(game.shell(BOOT))
+        package = game.shell(f"pm list packages -U --show-versioncode {PACKAGE}")
+        if (
+            game.build not in BUILDS
+            or package.strip() != f"package:{PACKAGE} versionCode:{game.build} uid:{game.uid}"
+        ):
+            raise Halt("build_or_uid_changed") from exc
+        focused = game.shell("dumpsys -t 4 window | grep 'mCurrentFocus=Window'")
+        if len(focused.splitlines()) != 1 or f" u0 {PACKAGE}/" not in focused:
+            raise Halt("focus_changed") from exc
+
+
 def verify_release(game, *, trip=False, pause=time.sleep):
     """Two fresh samples. A latched device trip is already based on repeated readings."""
     if not isinstance(getattr(game, "binding", None), BoundDevice):
         return "unbound"
     try:
         # Never route a stop by a stale serial or to a different foreground app.
-        game.guard()
         if not trip:
+            game.guard()
             was = None
             for _ in range(3):
                 frame = game.snapshot()
@@ -60,7 +81,7 @@ def verify_release(game, *, trip=False, pause=time.sleep):
                 pause(0.094)
             else:
                 return "unverified"
-        game.guard()
+        _stop_target(game)
         game.binding.verify(game.shell(BOOT))
         game.shell(f"am force-stop {PACKAGE}")
         for _ in range(5):
