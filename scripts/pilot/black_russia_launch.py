@@ -34,7 +34,10 @@ class LaunchSight:
         def match(a, b):
             return a == b or (a in (2, 5, 7) and b in (2, 5, 7))
 
-        if not match(q.label, b.label) or q.score < 0.35:
+        small = (
+            b.label == 0 and b.bottom - b.top <= 92 and b.right - b.left <= 40 and b.bottom <= 531
+        )
+        if not match(q.label, b.label) or q.score < (0.24 if small else 0.35):
             return False
         # The edge must have been static at rest. In the first few metres,
         # only outward drift is admissible and only from a prior static track.
@@ -47,12 +50,12 @@ class LaunchSight:
         if rolling:
             return (
                 -9 <= shift <= 100
-                and near(q) > 55
+                and near(q) > (31 if small else 55)
                 and abs(b.bottom - q.bottom) <= 65
                 and abs(b.top - q.top) <= 70
             )
         return (
-            abs(shift) <= 14
+            abs(shift) <= (9 if small else 14)
             and abs(b.top - q.top) <= 13
             and abs(b.bottom - q.bottom) <= 13
             and abs((q.right - q.left) - (b.right - b.left)) <= 20
@@ -118,7 +121,20 @@ class LaunchSight:
                 and 34 <= b.right - b.left <= 82
                 and 103 <= b.bottom - b.top <= 175
             )
-            if (flank or bystander) and b.score >= 0.42:
+            # Distant players beside a parked scooter can split into two
+            # narrow detections. Check each track separately. Require a much
+            # larger image clearance at *all* three future waypoints.
+            distant = (
+                b.label == 0
+                and gap >= 32
+                and 13 <= b.right - b.left <= 40
+                and 34 <= b.bottom - b.top <= 92
+                and 487 <= b.bottom <= 531
+                and side * u[0] >= 88
+                and side * u[1] >= 198
+                and side * u[2] >= 255
+            )
+            if (flank or bystander or distant) and b.score >= (0.24 if distant else 0.42):
                 if rest:
                     history = [q for q in self.track if t - q[0] <= 690]
                     if (

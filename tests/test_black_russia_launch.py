@@ -18,6 +18,18 @@ def observe(s, t, items=(van, walker), v=0):
     return s.observe(t, items, p, pr, 0, v)
 
 
+def test_split_distant_roadside_track_needs_the_first_three_clear_samples():
+    course = Course([(0, 0), (2.8, 1), (5.4, 2.7), (8, 4.2), (11, 4.8), (21, 4.8)])
+    pair = (ObjectBox(0, 0.51, 1024, 470, 1045, 518), ObjectBox(0, 0.32, 1003, 481, 1026, 520))
+    for tested in [course, Course(route), Course([(0, 0), (20, 0)])]:
+        s = LaunchSight(tested)
+        for t in (0, 132, 260, 395, 528, 652):
+            out = observe(s, t, pair)
+        assert out.outside == (pair if tested is course else ())
+        moving = ObjectBox(0, 0.8, 988, 470, 1012, 519)
+        assert moving in observe(s, 787, (moving,)).visible
+
+
 def test_release_only_stable_flanks_and_preserve_crossings():
     s = LaunchSight(Course(route, vehicle=True))
     for t in (0, 132, 260):
