@@ -11,6 +11,10 @@ import numpy as np
 class NoRoute(ValueError):
     """The supplied geometry cannot support the requested ride."""
 
+    def __init__(self, reason, *, position=None):
+        super().__init__(reason)
+        self.position = position
+
 
 def lengths(p):
     return np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(p[:, :2], axis=0), axis=1))]
@@ -44,7 +48,7 @@ def _round(p):
     u = _directions(p)
     turn = _turns(u)
     if np.max(abs(turn)) > math.radians(136):
-        raise NoRoute("lane_fold")
+        raise NoRoute("lane_fold", position=tuple(p[1 + int(np.argmax(abs(turn)))]))
     half = np.tan(abs(turn) / 2)
     # Reserve space in proportion to both neighbours' actual tangent requests.
     want = np.r_[
@@ -349,6 +353,23 @@ def export_gaps(levels, p):
     return np.unique(np.r_[i, np.maximum(i - 1, 0)])
 
 
+def _ground(levels, samples):
+    """Match the closest surveyed height. Bound temporary Python objects per chunk."""
+
+    def heights():
+        for start in range(0, len(samples), 4096):
+            for x, y, z in samples[start : start + 4096].tolist():
+                nearest = math.nan
+                gap = 0.85
+                for h in levels(x, y):
+                    error = abs(h - z)
+                    if error < gap:
+                        gap, nearest = error, h
+                yield nearest
+
+    return np.fromiter(heights(), float, len(samples))
+
+
 def profile(levels, p, cruise, *, step=0.5):
     """Bound speed by curvature and both longitudinal accelerations. End at rest."""
     s = lengths(p)
@@ -363,18 +384,7 @@ def profile(levels, p, cruise, *, step=0.5):
         + ds[j] * (np.arange(len(j)) - np.repeat(np.cumsum(repeat) - repeat, repeat)) / repeat[j]
     )
     checks = np.r_[checks, s[-1]]
-    ground = np.fromiter(
-        (
-            min(
-                (h for h in levels(x, y) if abs(h - z) < 0.85),
-                key=lambda h: abs(h - z),
-                default=np.nan,
-            )
-            for x, y, z in _at(p, s, checks)
-        ),
-        float,
-        len(checks),
-    )
+    ground = _ground(levels, _at(p, s, checks))
     ok = np.isfinite(ground)
     issues = [
         Problem(

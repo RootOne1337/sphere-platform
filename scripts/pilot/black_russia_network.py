@@ -57,6 +57,31 @@ def _angle(degrees):
     return math.radians(degrees % 360)
 
 
+def _trip(
+    origin,
+    destination,
+    start_heading,
+    stop_heading,
+    departure_radius,
+    arrival_radius,
+    cruise,
+    review,
+):
+    a, b = _point(origin), _point(destination)
+    yaw, finish = _angle(start_heading), _angle(stop_heading)
+    if not (
+        all(type(value) in (int, float) for value in (departure_radius, arrival_radius, cruise))
+        and 0 < departure_radius <= 80
+        and 0 < arrival_radius <= 300
+        and 16 <= cruise <= 36
+        and type(review) is bool
+    ):
+        raise ValueError("invalid_budget")
+    if math.dist(a[:2], b[:2]) < 4:
+        raise NoRoute("ride_length")
+    return a, b, yaw, finish
+
+
 @dataclass(frozen=True)
 class Road:
     source: Hashable
@@ -211,7 +236,7 @@ class RoadNetwork:
                     roads.append(Road(a, b, next(iter(options.get((a, b), ())), 2.48), True))
         return cls(points, roads, levels)
 
-    def _access(self, point, radius, heading, depart):
+    def _access(self, point, radius, heading, depart, *, closed=()):
         x, y = point[:2]
         nearby = set()
         for i in range(math.floor((x - radius) / 32), math.floor((x + radius) / 32) + 1):
@@ -219,6 +244,8 @@ class RoadNetwork:
                 nearby.update(self.cells.get((i, j), ()))
         picks = []
         for i in sorted(nearby):
+            if i in closed:
+                continue
             edge = self.edges[i]
             a, b, _ = edge.point
             dx, dy, _ = edge.unit
@@ -248,7 +275,7 @@ class RoadNetwork:
             (t for t in picks if t.gap <= closest.gap + band), key=lambda a: (a.cost, a.edge)
         )[: (20 if depart else 512)]
 
-    def _search(self, starts, ends, goal, excluded):
+    def _search(self, starts, ends, goal, excluded, *, banned_turns=()):
         """A* over directed edges, including partial costs on the first and last edge."""
         finish = {row.edge: row for row in ends}
         queue = []
@@ -295,7 +322,7 @@ class RoadNetwork:
             edge = self.edges[i]
             for j in self.outgoing.get(edge.road.target, ()):
                 out = self.edges[j]
-                if j in excluded or out.road.target == edge.road.source:
+                if j in excluded or out.road.target == edge.road.source or (i, j) in banned_turns:
                     continue
                 turn = abs(math.remainder(out.yaw - edge.yaw, math.tau))
                 if turn > math.radians(130):
@@ -347,18 +374,16 @@ class RoadNetwork:
         With review=True, an incomplete approach or a line with unresolved
         intervals is returned for inspection. Such a line cannot yield legs.
         """
-        a, b = _point(origin), _point(destination)
-        yaw, finish = _angle(start_heading), _angle(stop_heading)
-        if not (
-            all(type(value) in (int, float) for value in (departure_radius, arrival_radius, cruise))
-            and 0 < departure_radius <= 80
-            and 0 < arrival_radius <= 300
-            and 16 <= cruise <= 36
-            and type(review) is bool
-        ):
-            raise ValueError("invalid_budget")
-        if math.dist(a[:2], b[:2]) < 4:
-            raise NoRoute("ride_length")
+        a, b, yaw, finish = _trip(
+            origin,
+            destination,
+            start_heading,
+            stop_heading,
+            departure_radius,
+            arrival_radius,
+            cruise,
+            review,
+        )
         starts = self._access(a, departure_radius, yaw, True)
         stops = self._access(b, arrival_radius, finish, False)
         # Try reachable on-road entries before considering a separate manual transfer.
