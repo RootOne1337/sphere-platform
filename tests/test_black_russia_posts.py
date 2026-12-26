@@ -29,6 +29,20 @@ def test_passing_at_side_or_missed_view_is_not_a_confirmed_threat():
     assert w.step(3000, []) == 0
 
 
+def test_extra_pair_cannot_borrow_the_history_of_a_static_column():
+    static = [
+        Upright(799.5, 39, 10),
+        Upright(812.5, 13, 10),
+        Upright(868, 10, 12),
+        Upright(897, 24, 9),
+    ]
+    w = Warnings()
+    assert w.step(0, static) == w.step(180, static) == 0
+    assert w.step(360, [Upright(886, 46, 9), *static, Upright(1176, 28, 8)]) == 0
+    assert w.step(540, [*static, Upright(890, 51, 9)]) < 2
+    assert w.step(720, [Upright(900, 59, 9), *static]) == 2
+
+
 def test_sampling_bounds_exclude_hud():
     frame = np.zeros((1080, 1920, 3), np.uint8)
     frame[:265] = 255

@@ -80,22 +80,30 @@ class Warnings:
         self.previous = []
 
     def step(self, ms, objects):
+        # A snowflake or two overlapping vertical edges can generate an extra
+        # wide pairing while the original thin pole remains unchanged. Associate
+        # all candidates together so that an existing pole has only one future.
+        visible = [v for v in objects if abs(v.center - 960) <= 395 and v.width >= 12]
+        proposals = []
+        for j, item in enumerate(visible):
+            for i, trace in enumerate(self.previous):
+                t, x, w = trace[-1]
+                if (
+                    0 < ms - t <= 600
+                    and abs(x - item.center) <= 108
+                    and 0.79 * w <= item.width <= 1.93 * w
+                ):
+                    proposals.append((abs(x - item.center) + 3 * abs(w - item.width), i, j))
+        assigned = {}
+        taken = set()
+        for _, i, j in sorted(proposals):
+            if i not in taken and j not in assigned:
+                taken.add(i)
+                assigned[j] = self.previous[i]
         current = []
-        for item in objects:
-            x, w = item.center, item.width
-            if abs(x - 960) > 395 or w < 12:
-                continue
-            compatible = [
-                t
-                for t in self.previous
-                if 0 < ms - t[-1][0] <= 600
-                and abs(t[-1][1] - x) <= 108
-                and 0.79 * t[-1][2] <= w <= 1.93 * t[-1][2]
-            ]
-            best = min(
-                compatible, key=lambda t: abs(t[-1][1] - x) + 3 * abs(t[-1][2] - w), default=[]
-            )
-            current.append([v for v in best if ms - v[0] < 1220] + [(ms, x, w)])
+        for j, item in enumerate(visible):
+            trail = [v for v in assigned.get(j, ()) if ms - v[0] < 1220]
+            current.append([*trail, (ms, item.center, item.width)])
         self.previous = current
         level = 0
         for trace in current:
