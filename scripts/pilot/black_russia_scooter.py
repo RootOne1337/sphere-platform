@@ -15,6 +15,7 @@ from .black_russia_course import Course
 from .black_russia_field import register
 from .black_russia_gauge import read_frame, speed
 from .black_russia_kerb import parked
+from .black_russia_launch import LaunchSight
 from .black_russia_pedals import out_of_fuel, verify_release
 from .black_russia_radar import Uncertain, tile, wrap
 from .black_russia_ride import Envelope, pedal, steer, target
@@ -100,6 +101,10 @@ class Scooter:
         if bay_edge is not None and road_model is None:
             raise Uncertain("need_bay_detector")
         self.bay = bay_edge.bind(self.course) if bay_edge is not None else None
+        self.departure = (
+            LaunchSight(self.course) if self.wait_for_clear and self.bay is None else None
+        )
+        self.has_driven = False
         self.execute = execute is True
         self.observer = report
         self.rows = []
@@ -291,6 +296,8 @@ class Scooter:
             return self.stop("limit")
         alert = None
         landmark = None
+        sight = None
+        launching = not self.has_driven and pr.along < 0.55 and kmh == 0 and age <= 9500
         if self.clearance is not None:
             primary = kmh if meter == "ocr" and source == "fit" else None
             if self.bay is not None and pr.along <= self.bay.end:
@@ -298,11 +305,19 @@ class Scooter:
                 landmark = self.bay.match(
                     boxes, p, lateral=pr.lateral, along=pr.along, speed=primary, age=age
                 )
+            visible = boxes if landmark is None else [b for b in boxes if b is not landmark]
+            if self.departure is not None and not self.departure.closed:
+                sight = self.departure.observe(t, boxes, p, pr, heading, primary)
+                visible = sight.visible
+                if sight.outside:
+                    goal = min(14.0, goal)
+            crossing = sight.crossing if sight else ()
             try:
                 alert = self.clearance.update(
                     t,
-                    boxes if landmark is None else [b for b in boxes if b is not landmark],
+                    visible,
                     primary,
+                    crossing=crossing,
                     skew=wrap(p.yaw - heading),
                     turn=turn
                     if source == "fit"
@@ -330,21 +345,22 @@ class Scooter:
             )
             if (
                 self.wait_for_clear
-                and i >= 2
+                and (i >= 2 or (i == 1 and launching))
                 and (primary is not None or coast_only)
                 and not corroborated
                 and p.luma >= 0.65
                 and p.detail >= 0.60
                 and left > 8.0
                 and pr.lateral < 1.6
-                and abs(turn) < 18
+                and abs(turn) < (32 if launching else 18)
                 and not abrupt_stop(t, kmh, self.rows)
             ):
                 if self.pause is None:
-                    self.pause = TrafficPause()
+                    self.pause = TrafficPause(launching=launching)
                 waiting = self.pause.observe(
                     t,
-                    boxes,
+                    visible,
+                    crossing=crossing,
                     speed=primary,
                     xy=p.xy,
                     heading=heading,
@@ -434,6 +450,13 @@ class Scooter:
                     if not v.own
                 ],
             )
+        if power > 0:
+            self.has_driven = True
+        if sight and (sight.crossing or sight.outside):
+            row["departure"] = {
+                key: [[z.label, z.left, z.right] for z in getattr(sight, key)]
+                for key in ("crossing", "outside")
+            }
         if highway:
             row["highway"] = True
         if landmark is not None:

@@ -184,14 +184,15 @@ class TrafficPause:
     neutral. An unclear observation never releases a latched obstruction.
     """
 
-    def __init__(self):
+    def __init__(self, *, launching=False):
+        self.window_ms = 9000 if launching else 3900
         self.started = None
         self.last = None
         self.rest = None
         self.clear = []
         self.finished = False
 
-    def observe(self, ms, boxes, *, speed, xy, heading, skew, coasting=False):
+    def observe(self, ms, boxes, *, speed, xy, heading, skew, coasting=False, crossing=()):
         if self.finished:
             return "stop"
         if (
@@ -207,7 +208,7 @@ class TrafficPause:
         self.last = ms
         if self.started is None:
             self.started = ms
-        if ms - self.started >= 3900:
+        if ms - self.started >= self.window_ms:
             self.finished = True
             return "stop"
         if self.rest is not None:
@@ -223,7 +224,7 @@ class TrafficPause:
             return "wait"
         if self.rest is None:
             self.rest = (tuple(xy), heading)
-        if any(
+        if crossing or any(
             b.risk(skew)
             or (
                 not b.own
@@ -352,7 +353,7 @@ class Clearance:
             and abs(box.top - old.top) <= 45
         )
 
-    def update(self, ms, boxes, speed, *, skew=0.0, turn=0.0):
+    def update(self, ms, boxes, speed, *, skew=0.0, turn=0.0, crossing=()):
         if not math.isfinite(skew) or abs(skew) > 180 or not math.isfinite(turn) or abs(turn) > 180:
             raise Uncertain("road_skew")
         if (
@@ -370,12 +371,13 @@ class Clearance:
         tracked = None if riders or len(wide) != 1 else wide[0]
         self.rider = riders[0] if len(riders) == 1 else tracked
         self.rider_count = self.rider_count + 1 if self.rider else 0
-        raw = [b for b in boxes if b is not tracked and b.risk(skew)]
+        raw = [b for b in boxes if b is not tracked and (b.risk(skew) or b in crossing)]
         recent = self.last[1] if self.last and ms - self.last[0] <= 285 else ()
         flags = [
             b
             for b in raw
-            if not any(
+            if b in crossing
+            or not any(
                 self._passing(b, old, skew)
                 or (
                     len(recent) == 1

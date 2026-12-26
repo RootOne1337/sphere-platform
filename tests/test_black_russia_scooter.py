@@ -17,6 +17,62 @@ def sample(driver, ms, x=0, v=0, mode="fit"):
     return cmd[0] if isinstance(cmd, tuple) else cmd
 
 
+def test_departure_crossing_is_rechecked_before_gas_and_persistent_side_is_logged():
+    from scripts.pilot.black_russia_clearance import ObjectBox
+
+    path = [(0, 0), (1.5, 0), (3, 0.24), (5, 1.55), (6.1, 3.8), (6.2, 5.2), (6.2, 20)]
+    d = sc.Scooter(None, path, pose(0), execute=True, road_model=object(), wait_for_clear=True)
+    van = ObjectBox(7, 0.7, 1236, 411, 1503, 811)
+    walker = ObjectBox(0, 0.86, 1033, 371, 1088, 522)
+    crossing = ObjectBox(2, 0.84, 416, 421, 792, 591)
+    for i in range(47):
+        d.decide(
+            i * 125,
+            pose(0),
+            None,
+            "fit",
+            Projection(0, 0),
+            0,
+            boxes=[van, walker] + ([crossing] if i < 40 else []),
+        )
+        assert not d.finished
+        if i <= 44:
+            assert d.rows[-1]["power"] == 0
+        if i == 44:
+            assert d.rows[-1]["road"] == "ready"
+        if i == 45:
+            break
+    assert d.rows[1]["road"] == "wait"
+    assert d.rows[39]["departure"]["crossing"]
+    assert d.rows[-1]["power"] == 1 and d.rows[-1]["target"] <= 14
+    assert len(d.rows[-1]["objects"]) == 2 and len(d.rows[-1]["departure"]["outside"]) == 2
+
+
+def test_departure_wait_expires_and_moved_scooter_cannot_launch():
+    from scripts.pilot.black_russia_clearance import ObjectBox
+
+    for pushed in (False, True):
+        d = sc.Scooter(
+            None, [[0, 0], [40, 0]], pose(0), execute=True, road_model=object(), wait_for_clear=True
+        )
+        for i in range(100):
+            x = 1.1 if pushed and i >= 5 else 0
+            d.decide(
+                i * 100,
+                pose(x),
+                None,
+                "fit",
+                Projection(x, 0),
+                0,
+                boxes=[ObjectBox(7, 0.91, 780, 330, 1260, 665)],
+            )
+            if d.finished:
+                break
+        assert d.status == "road_obstacle"
+        assert i == (5 if pushed else 91)
+        assert all(r["power"] == r["steer"] == 0 for r in d.rows)
+
+
 def test_faster_cruise_only_with_a_high_quality_history():
     route = [(x, 0) for x in range(0, 320, 20)]
     with pytest.raises(Uncertain):
