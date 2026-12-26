@@ -145,6 +145,31 @@ def test_wide_silhouette_requires_a_recent_solo_rider_track():
         assert c.update(240, [b], 16, skew=skew).braking
 
 
+@pytest.mark.parametrize("side", [1, -1])
+def test_steering_away_from_a_flank_can_coast_through_a_weak_speed_read(side):
+    def car(x, y, X, Y):
+        return ObjectBox(2, 0.91, x if side == 1 else 1920 - X, y, X if side == 1 else 1920 - x, Y)
+
+    a = car(1036, 385, 1388, 558)
+    b = car(1031, 395, 1423, 588)
+    c = Clearance()
+    assert c.update(0, [a], None, skew=side * 10.6, turn=side * 13.9).coast
+    passed = c.update(182, [b], None, skew=side * 8.4, turn=side * 15)
+    assert passed.coast and not passed.stop and not passed.braking
+    assert not c.update(300, [], 17, skew=side * 6, turn=side * 11).coast
+    for boxes, turn in (
+        ([b], -15),
+        ([b], 0),
+        ([car(1003, 394, 1450, 609)], 15),
+        ([car(1031, 420, 1450, 791)], 15),
+        ([b, person], 15),
+        ([b], 60),
+    ):
+        c = Clearance()
+        c.update(0, [a], 21, skew=side * 10.6, turn=side * 13.9)
+        assert c.update(180, boxes, 21, skew=side * 8.4, turn=side * turn).braking
+
+
 def test_detection_geometry_and_strict_output_format():
     a = np.zeros((320, 544, 3), np.uint8)
     net = SimpleNamespace(

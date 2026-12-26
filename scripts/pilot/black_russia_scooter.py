@@ -262,7 +262,20 @@ class Scooter:
         if self.clearance is not None:
             primary = kmh if meter == "ocr" and source == "fit" else None
             try:
-                alert = self.clearance.update(t, boxes, primary, skew=wrap(p.yaw - heading))
+                alert = self.clearance.update(
+                    t,
+                    boxes,
+                    primary,
+                    skew=wrap(p.yaw - heading),
+                    turn=turn
+                    if source == "fit"
+                    and not corroborated
+                    and 8 <= speed0 <= 34
+                    and abs(pr.lateral) < 2.0
+                    and p.luma >= 0.72
+                    and p.detail >= 0.56
+                    else 0.0,
+                )
             except Uncertain as exc:
                 return self.stop(str(exc))
         waiting = None

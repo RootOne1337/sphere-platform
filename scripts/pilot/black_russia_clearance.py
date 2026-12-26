@@ -181,6 +181,7 @@ class Clearance:
         self.last_tick = None
         self.rider = None
         self.rider_count = 0
+        self.last_turn = None
 
     def _rider(self, box, skew):
         """Continue an established rider track while the camera trails a turn."""
@@ -221,8 +222,41 @@ class Clearance:
             and side * ((box.left + box.right) - (old.left + old.right)) >= 24
         )
 
-    def update(self, ms, boxes, speed, *, skew=0.0):
-        if not math.isfinite(skew) or abs(skew) > 180:
+    def _turning_away(self, box, old, skew, turn):
+        """Continue steering past an adjacent car while the pedals are neutral.
+
+        Screen right is a positive gap, but a left turn is a positive angle.
+        Demand two successive turns away, a stable inner edge and an increasing
+        outer edge. This does not exempt traffic moving into the rider's path.
+        """
+        if self.last_turn is None or box.label != 2 or old.label != 2:
+            return False
+        side = 1 if box.left > 960 else -1
+        last_skew, last_turn = self.last_turn
+        for obs, angle, steer in ((box, skew, turn), (old, last_skew, last_turn)):
+            if not (
+                abs(angle) <= 14
+                and 10 <= steer * side <= 25
+                and (steer - angle) * side >= 2.0
+                and obs.score >= 0.65
+                and 492 <= obs.bottom <= 650
+                and obs.right - obs.left >= 140
+            ):
+                return False
+
+        def gap(q):
+            return q.left - 960 if side > 0 else 960 - q.right
+
+        return (
+            min(gap(old), gap(box)) >= 64
+            and -8 <= gap(box) - gap(old) <= 40
+            and 12 <= side * ((box.left + box.right) - (old.left + old.right)) <= 150
+            and abs(box.bottom - old.bottom) <= 60
+            and abs(box.top - old.top) <= 45
+        )
+
+    def update(self, ms, boxes, speed, *, skew=0.0, turn=0.0):
+        if not math.isfinite(skew) or abs(skew) > 180 or not math.isfinite(turn) or abs(turn) > 180:
             raise Uncertain("road_skew")
         if (
             not math.isfinite(ms)
@@ -241,7 +275,16 @@ class Clearance:
         self.rider_count = self.rider_count + 1 if self.rider else 0
         raw = [b for b in boxes if b is not tracked and b.risk(skew)]
         recent = self.last[1] if self.last and ms - self.last[0] <= 285 else ()
-        flags = [b for b in raw if not any(self._passing(b, old, skew) for old in recent)]
+        flags = [
+            b
+            for b in raw
+            if not any(
+                self._passing(b, old, skew)
+                or (len(recent) == 1 and len(raw) == 1 and self._turning_away(b, old, skew, turn))
+                for old in recent
+            )
+        ]
+        self.last_turn = (skew, turn)
         if self.since is None and not flags:
             self.last = (ms, raw) if raw else None
             return Alert(coast=bool(raw))

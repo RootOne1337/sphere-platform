@@ -17,6 +17,38 @@ def sample(driver, ms, x=0, v=0, mode="fit"):
     return cmd[0] if isinstance(cmd, tuple) else cmd
 
 
+def test_coasts_while_turning_away_with_secondary_gauge():
+    from scripts.pilot.black_russia_clearance import ObjectBox
+
+    a = sc.Scooter(
+        None, [[0, 0], [40, 0]], pose(0), execute=True, road_model=object(), wait_for_clear=True
+    )
+    for t in (0, 120):
+        sample(a, t)
+    sample(a, 240, 1, 16)
+    sample(a, 360, 2, 20)
+    for ms, x, v, yaw, heading, detail, car in (
+        (500, 2.7, 21, -3.0, -13.7, 0.586, (1036, 385, 1388, 558)),
+        (683, 3.8, 19, -6.0, -14.5, 0.694, (1031, 395, 1423, 588)),
+    ):
+        p = Pose((x, 0), yaw, 0.794, detail, heading - 90)
+        a.decide(
+            ms,
+            p,
+            None,
+            "fit",
+            Projection(x, 0),
+            v,
+            meter="contrast",
+            boxes=[ObjectBox(2, 0.91, *car)],
+        )
+        row = a.rows[-1]
+        assert row["power"] == 0 and row["steer"] < 0 and row["road"] == "coast"
+        assert not a.finished
+    sample(a, 805, 4.4, 18)
+    assert a.rows[-1]["road"] == "watch" and not a.finished
+
+
 def driver(execute=False):
     a = sc.Scooter(None, [[0, 0], [40, 0]], pose(0), execute=execute)
     assert sample(a, 1000) == sample(a, 1125) == sc.PROBE
