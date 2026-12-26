@@ -5,7 +5,7 @@ import pytest
 
 from scripts.pilot.black_russia_course import Course
 from scripts.pilot.black_russia_radar import Uncertain
-from scripts.pilot.black_russia_rejoin import AtRest, rejoin
+from scripts.pilot.black_russia_rejoin import AtRest, coast_distance, rejoin
 
 LANE = Course([(x, 0) for x in range(0, 301, 20)], vehicle=True)
 LAST = dict(
@@ -101,3 +101,93 @@ def test_exit_starts_in_bend():
 def test_short_drift_with_low_detail_needs_two_good_new_locks():
     r = rejoin(LANE, dict(LAST, s=46, x=46, meter="radar", fine=0.4), A, B)
     assert r.along == pytest.approx(49.2)
+
+
+MEASURED = (
+    (0.50, 29, False, True),
+    (1.422, 21, False, True),
+    (2.328, 12, False, True),
+    (3.219, 3, False, True),
+    (4.157, 0, False, True),
+    (5.047, 0, False, True),
+    (6.000, 0, False, True),
+)
+
+
+def resume(extra=19.716, *, samples=MEASURED, end=None, **changes):
+    last = dict(LAST, v=27, turn=-3.81)
+    last.update(changes)
+    position = replace(A, xy=(37 + extra, 0.22))
+    second = replace(position, ms=B.ms) if end is None else end
+    return rejoin(LANE, last, position, second, coast_history=samples)
+
+
+def test_integrated_run_out_when_braking_is_slow():
+    assert coast_distance(27, MEASURED) == pytest.approx(16.69, abs=0.01)
+    assert resume().coast == pytest.approx(19.716)
+    with pytest.raises(Uncertain, match="outside_carry"):
+        resume(samples=None)
+    with pytest.raises(Uncertain, match="outside_carry"):
+        resume(20.3)
+    with pytest.raises(Uncertain, match="outside_carry"):
+        resume(14.1)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        dict(v=17),
+        dict(v=41),
+        dict(meter="radar"),
+        dict(score=0.61),
+        dict(fine=0.38),
+        dict(turn=7),
+        dict(dir=7),
+        dict(turn=math.nan),
+        dict(source="gps"),
+    ],
+)
+def test_integration_cannot_grant_a_weak_start(change):
+    with pytest.raises(Uncertain):
+        resume(19.74, **change)
+
+
+@pytest.mark.parametrize(
+    "index, replacement",
+    [
+        (0, (0.25, 50, False, True)),
+        (0, (0.50, 31, False, True)),
+        (0, (1.1, 25, False, True)),
+        (1, (1.422, 21, True, True)),
+        (1, (1.422, 21, False, False)),
+        (1, (1.422, 30, False, True)),
+        (1, (1.422, 2, False, True)),
+        (2, (2.328, None, False, True)),
+        (2, (2.328, True, False, True)),
+        (2, (2.328, 12, 0, True)),
+        (2, (2.328, 12, False, 1)),
+        (2, (2.328, 12, False)),
+        (2, (math.nan, 12, False, True)),
+        (2, (1.422, 12, False, True)),
+        (2, (2.85, 12, False, True)),
+        (4, (4.157, -1, False, True)),
+        (5, (5.047, 1, False, True)),
+        (6, (6, 8, False, True)),
+    ],
+)
+def test_untrusted_or_nonmonotonic_release_history(index, replacement):
+    trace = list(MEASURED)
+    trace[index] = replacement
+    with pytest.raises(Uncertain, match="invalid_coast"):
+        resume(samples=trace)
+
+
+def test_integral_cannot_grant_an_unbounded_join_or_incomplete_stop():
+    with pytest.raises(Uncertain, match="incomplete_coast"):
+        resume(samples=MEASURED[:5])
+    long = [(t, v, False, True) for t, v in zip(range(1, 8), [31, 29, 25, 12, 4, 0, 0])]
+    with pytest.raises(Uncertain, match="outside_carry"):
+        resume(25.1, samples=long, v=31)
+    with pytest.raises(Uncertain, match="unstable_rest"):
+        resume(end=B)
+    assert resume(6, samples=[]).coast == pytest.approx(6)

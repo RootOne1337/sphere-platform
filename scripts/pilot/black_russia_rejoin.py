@@ -78,7 +78,47 @@ def _residual_highway(spans, course, along, distance):
     return tuple(answer)
 
 
-def rejoin(course, last, first, second, *, highway=()):
+def coast_distance(speed, samples):
+    """Integrate released speedometer readings, never a commanded velocity.
+
+    Times start at the independent release check, slightly after the last fit.
+    The estimate is evidence for a longer straight carry, not a new position.
+    """
+    if (
+        type(speed) not in (int, float)
+        or not 18 <= speed <= 40
+        or not isinstance(samples, (list, tuple))
+        or not 4 <= len(samples) <= 9
+    ):
+        raise Uncertain("invalid_coast")
+    t, previous, distance = 0.0, speed, 0.0
+    rolling = zeroes = 0
+    for i, sample in enumerate(samples):
+        if not isinstance(sample, (tuple, list)) or len(sample) != 4:
+            raise Uncertain("invalid_coast")
+        stamp, v, pressed, visible = sample
+        if (
+            type(stamp) not in (int, float)
+            or not 0.10 <= stamp - t <= (1.05 if i == 0 else 1.35)
+            or stamp > 8.0
+            or type(v) is not int
+            or not 0 <= v <= 40
+            or pressed is not False
+            or visible is not True
+            or v > previous + (3 if i == 0 else 0)
+            or previous - v > 16.0 * (stamp - t) + 2.0
+        ):
+            raise Uncertain("invalid_coast")
+        rolling += int(v > 0)
+        zeroes += int(v == 0)
+        distance += (previous + v) * (stamp - t) / 7.2
+        t, previous = stamp, v
+    if rolling < 2 or zeroes < 2:
+        raise Uncertain("incomplete_coast")
+    return distance
+
+
+def rejoin(course, last, first, second, *, highway=(), coast_history=None):
     """Bound carry by speed and curvature and refuse lateral bumps.
 
     This is only a geometry decision. A fresh obstacle check and the independent
@@ -107,6 +147,20 @@ def rejoin(course, last, first, second, *, highway=()):
     if last["meter"] == "ocr" and last["score"] >= 0.68 and last["fine"] >= 0.60:
         reach = min(18.5, max(reach, (v / 3.6) ** 2 / (2 * 2.7) + 1.0))
     drift = math.dist(second.xy, xy)
+    if drift > reach and coast_history is not None:
+        # A clipped map, an inferred speed, a turn or an impact cannot enlarge
+        # the bound. Limit the unmeasured interval to 400 ms and 3.5 m.
+        if (
+            last["meter"] == "ocr"
+            and last["score"] >= 0.68
+            and last["fine"] >= 0.60
+            and abs(last.get("turn", math.inf)) <= 6.0
+            and abs(wrap(second.heading - heading)) <= 6.0
+            and abs(aim(xy, second.xy, heading)) <= 6.0
+        ):
+            distance = coast_distance(v, coast_history)
+            if distance - 1.25 <= drift:
+                reach = min(24.0, distance + min(3.5, 0.40 * v / 3.6 + 0.35))
     if drift > reach:
         raise Uncertain("outside_carry")
     pr = course.project(second.xy, start, reach + 0.5)
