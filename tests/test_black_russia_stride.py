@@ -154,3 +154,108 @@ def test_braking_does_not_count_as_arrival(monkeypatch):
     it = iter([pose(37.8), pose(38.8)])
     with pytest.raises(Uncertain, match="not_stopped"):
         nav.check_finish(d, Session())
+
+
+def _terminal_trial(
+    monkeypatch,
+    states,
+    *,
+    panel="scooter_counter",
+    at_rest="scooter_counter",
+    score=0.82,
+    fine=0.84,
+    release="released",
+):
+    states = iter(states)
+    events = []
+
+    def hud():
+        if events:
+            events.append("finish")
+            raise Uncertain("wrong_screen_" + at_rest)
+        events.append("initial")
+
+    def see():
+        state = next(states)
+        events.append(state)
+        return SimpleNamespace(state=state)
+
+    def walk(adb, serial, guard, driver, **kwargs):
+        start(driver)
+        for i in range(1, 11):
+            cmd = driver.control(i + 2, (i + 2) * 330, Pose((0.8 * i, 0.1), 0, score, fine, 0))
+        assert cmd == nav.STOP and driver.status == "braking"
+        events.append("release")
+        return {"trial_state": release}
+
+    confirm = nav.confirm_arrival
+    monkeypatch.setattr(nav, "sample", walk)
+    monkeypatch.setattr(nav.time, "sleep", events.append)
+    monkeypatch.setattr(
+        nav,
+        "confirm_arrival",
+        lambda r, p, read: confirm(r, p, read, pause=events.append),
+    )
+    game = SimpleNamespace(adb=["offline", "-s", "test"], guard=None, see=see)
+    session = SimpleNamespace(game=game, atlas=SimpleNamespace(raster=None), hud=hud)
+    result = nav.trial(
+        session,
+        "offline",
+        "test",
+        [(0, 0), (9, 0)],
+        execute=True,
+        anchor=nav.Anchor((0, 0), 0),
+        arrival=panel,
+    )
+    return result, events
+
+
+@pytest.mark.parametrize(
+    "target,status,score,first",
+    [
+        ("scooter_counter", "at_rental", 0.8, ["world_hud"]),
+        ("scooter_counter", "at_rental", 0.68, []),
+        ("dealership", "at_dealership", 0.8, ["world_hud"]),
+    ],
+)
+def test_requested_panel_appears_during_coast_down(monkeypatch, target, status, score, first):
+    r, events = _terminal_trial(
+        monkeypatch, [*first, target, target], panel=target, at_rest=target, score=score
+    )
+    assert r["status"] == status
+    assert r["motion_status"] == "wrong_screen_" + target
+    assert r["arrival_panel"] == r["arrival_requested"] == target
+    assert events == ["initial", "release", *first, 0.62, "finish", target, 0.24, target]
+
+
+def test_immediate_confirmation_does_not_request_more_frames(monkeypatch):
+    target = "scooter_counter"
+    r, events = _terminal_trial(monkeypatch, [target, target])
+    assert r["status"] == "at_rental" and r["motion_status"] == "braking"
+    assert events == ["initial", "release", target, 0.24, target]
+
+
+@pytest.mark.parametrize(
+    "states,options",
+    [
+        ([], {"panel": None}),
+        ([], {"release": "interrupted"}),
+        ([], {"score": 0.64}),
+        ([], {"score": 0.68, "fine": 0.72}),
+        (["world_hud"], {"panel": "dealership"}),
+        (["world_hud"], {"at_rest": "dim_or_transition"}),
+        (["unknown"], {}),
+        (["kiosk_empty"], {}),
+        (["scooter_offer_0"], {}),
+        (["scooter_counter", "world_hud"], {}),
+        (["world_hud", "scooter_offer_100"], {}),
+        (["world_hud", "scooter_counter", "unknown"], {}),
+    ],
+)
+def test_never_retry_over_an_interruption_or_replace_a_mismatched_dialog(
+    monkeypatch, states, options
+):
+    r, events = _terminal_trial(monkeypatch, states, **options)
+    assert r["status"] == "wrong_screen_" + options.get("at_rest", "scooter_counter")
+    assert "arrival_panel" not in r and events.count("finish") == 1
+    assert [s for s in events if s in states] == states

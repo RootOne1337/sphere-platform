@@ -234,8 +234,16 @@ def trial(session, adb, serial, route, *, execute=False, anchor=None, limit=110,
     stats = sample(adb, serial, session.game.guard, driver, walk=execute, maxsec=limit)
     result = driver.report()
     result["test"] = stats
+    observed = []
+
+    def observe():
+        state = session.game.see().state
+        observed.append(state)
+        return state
+
     if execute and arrival is not None:
-        result = confirm_arrival(result, arrival, lambda: session.game.see().state)
+        result["arrival_requested"] = arrival
+        result = confirm_arrival(result, arrival, observe)
     if result["status"] == "braking":
         try:
             final, dist = check_finish(driver, session)
@@ -246,4 +254,14 @@ def trial(session, adb, serial, route, *, execute=False, anchor=None, limit=110,
             )
         except Uncertain as e:
             result.update(status=str(e))
+            # The panel may first appear during the post-release HUD check.
+            # Require two fresh matches via the same release and pose gates.
+            # Never retry a blocker, unknown screen or inconsistent pair.
+            if (
+                execute
+                and arrival is not None
+                and result["status"] == f"wrong_screen_{arrival}"
+                and observed in ([], ["world_hud"])
+            ):
+                result = confirm_arrival(result, arrival, observe)
     return result
