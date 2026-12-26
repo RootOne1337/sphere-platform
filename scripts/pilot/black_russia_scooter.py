@@ -280,10 +280,21 @@ class Scooter:
                 return self.stop(str(exc))
         waiting = None
         if alert and alert.stop:
+            # A vehicle crossing the lane often hides the dial for a frame.
+            # A secondary reading after a commanded brake can sustain neutral
+            # observation. It can never count as a stationary observation.
+            coast_only = (
+                primary is None
+                and source == "fit"
+                and meter in {"radar", "contrast"}
+                and kmh is not None
+                and 0 < kmh <= 15
+                and any(0 < t - row["ms"] <= 650 and row["power"] == -1 for row in self.rows[-8:])
+            )
             if (
                 self.wait_for_clear
                 and i >= 2
-                and primary is not None
+                and (primary is not None or coast_only)
                 and not corroborated
                 and p.luma >= 0.65
                 and p.detail >= 0.60
@@ -295,7 +306,13 @@ class Scooter:
                 if self.pause is None:
                     self.pause = TrafficPause()
                 waiting = self.pause.observe(
-                    t, boxes, speed=primary, xy=p.xy, heading=heading, skew=wrap(p.yaw - heading)
+                    t,
+                    boxes,
+                    speed=primary,
+                    xy=p.xy,
+                    heading=heading,
+                    skew=wrap(p.yaw - heading),
+                    coasting=coast_only,
                 )
             if waiting in {"ready", "wait"}:
                 cmd = ride_code(0, 0)

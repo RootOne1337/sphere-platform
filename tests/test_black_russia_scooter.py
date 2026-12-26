@@ -111,6 +111,27 @@ def test_road_can_clear_at_rest_without_sending_input_on_the_release_frame():
     assert a.rows[-1]["power"] == 1 and a.rows[-1]["target"] <= 17
 
 
+def test_braking_through_an_occluded_dial_never_uses_an_estimate_to_restart():
+    from scripts.pilot.black_russia_clearance import ObjectBox
+
+    q = ObjectBox(2, 0.76, 981, 426, 1127, 547)
+    a = sc.Scooter(
+        None, [[0, 0], [40, 0]], pose(0), execute=True, road_model=object(), wait_for_clear=True
+    )
+    for t in (0, 120):
+        sample(a, t)
+    for ms, x, v in ((250, 1, 21), (405, 2, 22), (535, 2.7, 21), (656, 3.3, 13)):
+        a.decide(ms, pose(x), None, "fit", Projection(x, 0), v, boxes=[q])
+    assert [r["power"] for r in a.rows[-4:]] == [0, -1, 0, 0]
+    a.decide(809, pose(3.9), None, "fit", Projection(3.9, 0), 8, meter="contrast", boxes=[q])
+    assert not a.finished and a.rows[-1]["road"] == "wait" and a.rows[-1]["cmd"] == 0
+    assert a.pause.rest is None
+    for t in (953, 1115, 1277, 1439):
+        assert sample(a, t, 4, 0) == 0
+    assert a.rows[-1]["road"] == "ready"
+    assert sample(a, 1601, 4, 0) == 1000
+
+
 def test_observation_is_default_and_latches():
     a = driver()
     assert sample(a, 1250) == sc.STOP

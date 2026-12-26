@@ -119,12 +119,12 @@ class TrafficPause:
         self.clear = []
         self.finished = False
 
-    def observe(self, ms, boxes, *, speed, xy, heading, skew):
+    def observe(self, ms, boxes, *, speed, xy, heading, skew, coasting=False):
         if self.finished:
             return "stop"
         if (
-            speed is None
-            or not 0 <= speed <= 5
+            (coasting and (speed is not None or self.rest is not None))
+            or (not coasting and (speed is None or not 0 <= speed <= 5))
             or not all(math.isfinite(v) for v in (ms, *xy, heading, skew))
             or abs(skew) > 16
             or self.last is not None
@@ -147,7 +147,7 @@ class TrafficPause:
             ):
                 self.finished = True
                 return "stop"
-        if speed:
+        if coasting or speed:
             return "wait"
         if self.rest is None:
             self.rest = (tuple(xy), heading)
