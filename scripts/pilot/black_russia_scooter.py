@@ -19,6 +19,7 @@ from .black_russia_launch import LaunchSight
 from .black_russia_pedals import out_of_fuel, verify_release
 from .black_russia_radar import Uncertain, tile, wrap
 from .black_russia_ride import Envelope, pedal, steer, target
+from .black_russia_road_speeds import RoadSpeeds
 from .black_russia_session import adb_prefix
 from .black_russia_transport import PROBE, STOP, ThrottleFault, TrialError, ride_code, sample
 from .black_russia_vehicle import Tracker, acquire, bearing
@@ -80,6 +81,8 @@ class Scooter:
         wait_for_clear=False,
         bay_edge=None,
         highway=(),
+        speed_plan: RoadSpeeds | None = None,
+        speed_start: float | None = None,
     ):
         self.road_model = road_model
         self.wait_for_clear = wait_for_clear is True and execute is True and road_model is not None
@@ -98,6 +101,10 @@ class Scooter:
             if highway
             else Envelope(self.course, cruise)
         )
+        if speed_plan is not None or speed_start is not None:
+            if type(speed_plan) is not RoadSpeeds or speed_start is None:
+                raise Uncertain("incomplete_speed_plan")
+            speed_plan.section(self.course, start=speed_start).restrict(self.envelope)
         if bay_edge is not None and road_model is None:
             raise Uncertain("need_bay_detector")
         self.bay = bay_edge.bind(self.course) if bay_edge is not None else None
@@ -565,6 +572,8 @@ def trial(
     wait_for_clear=False,
     bay_edge=None,
     highway=(),
+    speed_plan=None,
+    speed_start=None,
 ):
     if list(session.game.adb) != adb_prefix(adb, serial):
         raise Uncertain("wrong_device")
@@ -586,6 +595,8 @@ def trial(
         wait_for_clear=wait_for_clear,
         bay_edge=bay_edge,
         highway=highway,
+        speed_plan=speed_plan,
+        speed_start=speed_start,
     )
     try:
         stats = sample(
