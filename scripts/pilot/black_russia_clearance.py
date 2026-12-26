@@ -179,6 +179,47 @@ class Clearance:
         self.last = None
         self.since = None
         self.last_tick = None
+        self.rider = None
+        self.rider_count = 0
+
+    def _rider(self, box, skew):
+        """Continue an established rider track while the camera trails a turn."""
+        old = self.rider
+        if not (old and box.label == 0 and box.score >= 0.55 and 26 <= abs(skew) <= 73):
+            return False
+        return (
+            254 < box.right - box.left <= 327
+            and abs(box.left + box.right - 1920) <= 68
+            and 425 <= box.top <= 518
+            and 707 <= box.bottom <= 850
+            and abs(box.left - old.left) <= 55
+            and abs(box.right - old.right) <= 55
+            and abs(box.top - old.top) <= 38
+            and abs(box.bottom - old.bottom) <= 60
+        )
+
+    @staticmethod
+    def _passing(box, old, skew):
+        """Require two views moving outward, neither crossing the centre."""
+        if abs(skew) > 12 or box.label not in (2, 5, 7) or old.label != box.label:
+            return False
+        if abs(box.bottom - old.bottom) > 180 or abs(box.top - old.top) > 165:
+            return False
+        if box.left > old.right + 80 or old.left > box.right + 80:
+            return False
+        side = 1 if box.left > 960 else -1
+
+        def gap(q):
+            return q.left - 960 if side > 0 else 960 - q.right
+
+        # A clipped flank moving toward either edge is not a blocked lane.
+        # Hold off acceleration for this observation, retaining the next check.
+        return (
+            gap(old) >= max(40, 0.22 * (old.bottom - 356))
+            and gap(box) >= max(56, 0.31 * (box.bottom - 356))
+            and gap(box) - gap(old) >= 14
+            and side * ((box.left + box.right) - (old.left + old.right)) >= 24
+        )
 
     def update(self, ms, boxes, speed, *, skew=0.0):
         if not math.isfinite(skew) or abs(skew) > 180:
@@ -189,11 +230,21 @@ class Clearance:
             and not 0 < ms - self.last_tick <= 375
         ):
             raise Uncertain("road_age")
+        if self.last_tick is not None and ms - self.last_tick > 285:
+            self.rider = None
+            self.rider_count = 0
         self.last_tick = ms
-        flags = [b for b in boxes if b.risk(skew)]
+        riders = [b for b in boxes if b.label == 0 and b.own and b.score >= 0.55]
+        wide = [b for b in boxes if self.rider_count >= 2 and self._rider(b, skew)]
+        tracked = None if riders or len(wide) != 1 else wide[0]
+        self.rider = riders[0] if len(riders) == 1 else tracked
+        self.rider_count = self.rider_count + 1 if self.rider else 0
+        raw = [b for b in boxes if b is not tracked and b.risk(skew)]
+        recent = self.last[1] if self.last and ms - self.last[0] <= 285 else ()
+        flags = [b for b in raw if not any(self._passing(b, old, skew) for old in recent)]
         if self.since is None and not flags:
-            self.last = None
-            return Alert()
+            self.last = (ms, raw) if raw else None
+            return Alert(coast=bool(raw))
         if self.since is None:
             if (
                 self.last is None

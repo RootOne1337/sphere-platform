@@ -106,6 +106,45 @@ def test_wait_times_out_on_a_parked_car():
     assert wait.observe(ms=3900, **kwargs) == "stop"
 
 
+def test_passing_car_suppresses_power_but_does_not_latch():
+    c = Clearance()
+    assert c.update(0, [ObjectBox(2, 0.75, 416, 387, 810, 904)], 2, skew=-11).coast
+    passed = c.update(148, [ObjectBox(2, 0.63, 416, 524, 602, 782)], 2, skew=-11)
+    assert passed.coast and not passed.stop and not passed.braking
+    assert not c.update(300, [], 0).coast
+    c = Clearance()
+    a, b = ObjectBox(2, 0.44, 870, 509, 914, 534), ObjectBox(2, 0.42, 852, 508, 899, 535)
+    assert c.update(10, [a], 18, skew=-11).coast
+    assert not c.update(120, [b], 20, skew=-9).braking
+    assert not c.update(240, [], 20).coast
+    assert c.update(380, [b], 21).coast
+    assert c.update(490, [a], 21).braking
+
+
+def test_lateral_contact_and_crossing_keep_priority_over_parallel_motion():
+    a, b = ObjectBox(2, 0.75, 416, 387, 810, 904), ObjectBox(2, 0.63, 416, 524, 602, 782)
+    for rows in [([a], [a]), ([b], [a]), ([a, person], [b, person])]:
+        c = Clearance()
+        c.update(10, rows[0], 22)
+        assert c.update(130, rows[1], 23).braking
+
+
+def test_wide_silhouette_requires_a_recent_solo_rider_track():
+    b = ObjectBox(0, 0.8, 817, 469, 1081, 740)
+    own = ObjectBox(0, 0.8, 840, 470, 1075, 763)
+    assert b.risk(43) and own.own
+    c = Clearance()
+    for t in (0, 150):
+        assert not c.update(t, [own], 15, skew=38).coast
+    assert not c.update(300, [b], 13, skew=43).coast
+    assert c.update(420, [b, person], 13, skew=40).coast
+    assert c.update(560, [b, person], 13, skew=39).braking
+    for skew in (2, 47):
+        c = Clearance()
+        assert c.update(120, [b], 16, skew=skew).coast
+        assert c.update(240, [b], 16, skew=skew).braking
+
+
 def test_detection_geometry_and_strict_output_format():
     a = np.zeros((320, 544, 3), np.uint8)
     net = SimpleNamespace(
