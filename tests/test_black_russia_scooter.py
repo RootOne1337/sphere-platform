@@ -68,6 +68,44 @@ def test_disconnect_keeps_trace_and_never_qualifies_as_parked(monkeypatch):
         sc.trial(s, "adb", "wrong", [[0, 0], [10, 0]])
 
 
+def test_failure_before_gas_never_stops_another_drivers_input(monkeypatch):
+    s = SimpleNamespace(
+        game=SimpleNamespace(adb=["adb", "-s", "dev"], guard=lambda: True),
+        atlas=SimpleNamespace(raster=None),
+    )
+
+    def fail(*args, **kwargs):
+        raise sc.TrialError("throttle_guard_required")
+
+    monkeypatch.setattr(sc, "first_pose", lambda session: pose(0))
+    monkeypatch.setattr(sc, "sample", fail)
+    monkeypatch.setattr(sc, "verify_release", lambda *a, **kw: pytest.fail("not our input"))
+    r = sc.trial(s, "adb", "dev", [[0, 0], [20, 0]], execute=True)
+    assert r["status"] == "interrupted" and not r["trace"]
+    assert "release_check" not in r
+
+
+def test_transport_cleanup_timeout_after_power_checks_the_real_control(monkeypatch):
+    s = SimpleNamespace(
+        game=SimpleNamespace(adb=["adb", "-s", "dev"], guard=lambda: True),
+        atlas=SimpleNamespace(raster=None),
+    )
+
+    def fail(adb, serial, guard, driver, **kwargs):
+        for i in range(3):
+            sample(driver, 1000 + i * 130)
+        assert driver.rows[-1]["power"] == 1
+        raise sc.subprocess.TimeoutExpired("adb", 4)
+
+    monkeypatch.setattr(sc, "first_pose", lambda session: pose(0))
+    monkeypatch.setattr(sc, "sample", fail)
+    monkeypatch.setattr(
+        sc, "verify_release", lambda game, trip: "off" if not trip else "unexpected"
+    )
+    r = sc.trial(s, "adb", "dev", [[0, 0], [30, 0]], execute=True)
+    assert r["status"] == "interrupted" and r["release_check"] == "off"
+
+
 def test_latched_gas_escalates_without_restart(monkeypatch):
     from scripts.pilot.black_russia_session import BoundDevice
 

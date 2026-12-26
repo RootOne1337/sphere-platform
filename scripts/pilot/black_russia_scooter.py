@@ -7,6 +7,7 @@ focus, pedal, timing and contact-release checks. No execution by default.
 from __future__ import annotations
 
 import math
+import subprocess
 import time
 
 from .black_russia_clearance import Clearance, local_model
@@ -371,14 +372,16 @@ def trial(
             maxsec=limit,
             road=road_model is not None,
         )
-    except (TrialError, OSError) as exc:
+    except (TrialError, OSError, subprocess.SubprocessError) as exc:
         # Keep the partial trace. A disconnect cannot be a successful stop.
         tripped = isinstance(exc, ThrottleFault)
         driver.stop("gas_stuck" if tripped else "interrupted")
         result = dict(
             driver.result(), reason=str(exc) if isinstance(exc, TrialError) else "transport"
         )
-        if execute:
+        # A failed preflight must not claim or stop an operator's own input.
+        # A native trip is valid even if the last telemetry packet was lost.
+        if execute and (tripped or any(q["power"] == 1 for q in driver.rows)):
             result["release_check"] = verify_release(session.game, trip=tripped)
             if result["release_check"] == "game_stopped":
                 result["status"] = "gas_stuck"
