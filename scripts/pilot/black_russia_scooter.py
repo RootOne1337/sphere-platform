@@ -87,6 +87,7 @@ class Scooter:
         self.road_model = road_model
         self.wait_for_clear = wait_for_clear is True and execute is True and road_model is not None
         self.pause = None
+        self.rest_dropout = False
         self.last_clear = None
         self.clearance = Clearance() if road_model is not None else None
         self.contrast = contrast
@@ -386,6 +387,7 @@ class Scooter:
             ):
                 if self.pause is None:
                     self.pause = TrafficPause(launching=launching)
+                    self.rest_dropout = False
                 waiting = self.pause.observe(
                     t,
                     visible,
@@ -399,8 +401,33 @@ class Scooter:
             elif (
                 self.wait_for_clear
                 and self.pause is not None
-                and not self.has_driven
-                and age < 9000
+                and (
+                    (not self.has_driven and age < 9000)
+                    or (
+                        self.has_driven
+                        and not self.rest_dropout
+                        and meter == "missing"
+                        and left > 8.0
+                        and abs(turn) < 18
+                        and pr.lateral < 1.6
+                        and self.pause.started is not None
+                        and t - self.pause.started < self.pause.window_ms
+                        and len(self.rows) >= 3
+                        and all(
+                            r["source"] == "fit"
+                            and r["meter"] == "ocr"
+                            and r["v"] == 0
+                            and r["road"] == "wait"
+                            and r["cmd"] == 0
+                            and 0 < t - r["ms"] <= 525
+                            and r["score"] >= 0.68
+                            and r["fine"] >= 0.65
+                            and math.dist((r["x"], r["y"]), p.xy) <= 0.35
+                            and abs(wrap(r["dir"] - heading)) <= 3
+                            for r in self.rows[-3:]
+                        )
+                    )
+                )
                 and kmh is None
                 and source == "fit"
                 and not corroborated
@@ -419,6 +446,7 @@ class Scooter:
                 # A single unreadable dial while already stationary resets
                 # clearance. It is not a speed estimate or a new zero.
                 self.pause.clear.clear()
+                self.rest_dropout = True
                 waiting = "wait"
             if waiting in {"ready", "wait"}:
                 cmd = ride_code(0, 0)

@@ -304,6 +304,57 @@ def test_braking_through_an_occluded_dial_never_uses_an_estimate_to_restart():
     assert sample(a, 1601, 4, 0) == 1000
 
 
+def after_leg_stop():
+    from scripts.pilot.black_russia_clearance import ObjectBox
+
+    q = ObjectBox(7, 0.78, 908, 360, 1190, 567)
+    a = sc.Scooter(
+        None, [[0, 0], [40, 0]], pose(0), execute=True, road_model=object(), wait_for_clear=True
+    )
+    for t in (0, 120, 240):
+        sample(a, t)
+    assert a.has_driven
+    for ms, x, v in ((365, 1, 20), (488, 2, 22), (613, 2.95, 21), (738, 3.54, 10), (863, 3.81, 5)):
+        a.decide(ms, pose(x), None, "fit", Projection(x, 0), v, boxes=[q])
+    assert not a.finished
+    return a
+
+
+def test_one_missing_digit_after_road_stop_resets_neutral_check():
+    a = after_leg_stop()
+    for t in (986, 1106, 1226):
+        assert sample(a, t, 4, 0) == 0
+    assert a.pause.rest is not None
+    assert a.decide(1346, pose(4), None, "fit", Projection(4, 0), None, meter="missing")[0] == 0
+    assert a.rows[-1]["road"] == "wait" and a.rows[-1]["v"] is None
+    assert not a.pause.clear and not a.finished
+    for t in (1466, 1586, 1706, 1826):
+        assert sample(a, t, 4, 0) == 0 and a.rows[-1]["road"] == "wait"
+    assert sample(a, 1946, 4, 0) == 0 and a.rows[-1]["road"] == "ready"
+    assert sample(a, 2066, 4, 0) == 1000
+
+
+@pytest.mark.parametrize("kind", ["moving", "short", "twice", "late", "poor", "absent"])
+def test_occlusion_does_not_authorize_departure(kind):
+    a = after_leg_stop()
+    seen = (986, 1106) if kind == "short" else (986, 1106, 1226)
+    for t in seen:
+        sample(a, t, 4, 0)
+    x = 4.62 if kind == "moving" else 4
+    p = pose(x) if kind != "poor" else Pose((4, 0), 0, 0.62, 0.65, -90)
+    t = seen[-1] + (201 if kind == "late" else 120)
+    if kind == "twice":
+        a.decide(t, p, None, "fit", Projection(x, 0), None, meter="missing")
+        assert not a.finished
+        for delta in (120, 240, 360):
+            sample(a, t + delta, 4, 0)
+        t += 480
+    a.decide(
+        t, p, None, "gps" if kind == "absent" else "fit", Projection(x, 0), None, meter="missing"
+    )
+    assert a.finished and a.status == "road_obstacle"
+
+
 def test_observation_is_default_and_latches():
     a = driver()
     assert sample(a, 1250) == sc.STOP
