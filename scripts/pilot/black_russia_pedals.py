@@ -10,6 +10,7 @@ import re
 import subprocess
 import time
 
+import cv2
 import numpy as np
 
 from .black_russia_flow import BUILDS, Halt
@@ -36,6 +37,38 @@ def pedals(frame):
         return np.all(frame[y : y + h, x : x + w] > 226, axis=2).sum()
 
     return 2250 <= count(1764, 900, 54, 104) <= 4720 and 2880 <= count(1522, 907, 124, 94) <= 6300
+
+
+def out_of_fuel(frame):
+    """Require the stopped-engine indicator and the empty numerator together.
+
+    The game can round a low running tank to zero. A red engine alone may
+    represent damage instead. This is a startup veto, never a gas permit.
+    """
+    if frame.shape != (1080, 1920, 3) or frame.dtype != np.uint8 or not pedals(frame):
+        return False
+    b, g, r = cv2.split(frame[999:1038, 956:1013].astype(np.int16))
+    red = (r > 120) & (r - g > 45) & (r - b > 48)
+    green = (g > 90) & (g - r > 26) & (g - b > 22)
+    if not 280 <= red.sum() <= 535 or green.sum() >= 45:
+        return False
+    ink = np.min(frame[943:959, 813:842], axis=2)
+    for threshold in (204, 218):
+        mask = (ink >= threshold).astype(np.uint8)
+        stats = cv2.connectedComponentsWithStats(mask, connectivity=8)[2][1:]
+        glyphs = [row for row in stats if row[4] >= 6]
+        if len(glyphs) != 1:
+            return False
+        x, y, w, h, area = glyphs[0]
+        if not (
+            17 <= x <= 19 and 2 <= y <= 4 and 8 <= w <= 11 and 9 <= h <= 12 and 39 <= area <= 69
+        ):
+            return False
+        # Both uprights flank a hollow centre in the middle rows.
+        band = mask[6:10, x : x + w]
+        if band[:, :3].sum() < 6 or band[:, -3:].sum() < 6 or band[:, 3:6].sum() > 3:
+            return False
+    return True
 
 
 def _stop_target(game):

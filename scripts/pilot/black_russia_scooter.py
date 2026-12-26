@@ -15,7 +15,7 @@ from .black_russia_course import Course
 from .black_russia_field import register
 from .black_russia_gauge import read_frame, speed
 from .black_russia_kerb import parked
-from .black_russia_pedals import verify_release
+from .black_russia_pedals import out_of_fuel, verify_release
 from .black_russia_radar import Uncertain, tile, wrap
 from .black_russia_ride import Envelope, pedal, steer, target
 from .black_russia_session import adb_prefix
@@ -48,6 +48,8 @@ def first_pose(session):
     positions = []
     for _ in range(2):
         f = session.game.snapshot()
+        if out_of_fuel(f):
+            raise Uncertain("empty_tank")
         if read_frame(f) != 0:
             raise Uncertain("need_stationary_scooter")
         positions.append(acquire(session, f))

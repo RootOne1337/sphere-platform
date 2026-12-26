@@ -7,6 +7,25 @@ from scripts.pilot.black_russia_session import BOOT, BoundDevice
 ID = "00000001-1234-1234-1234-123400000001"
 
 
+def test_empty_tank_needs_both_stopped_engine_and_a_single_zero():
+    from scripts.pilot.black_russia_pedals import out_of_fuel
+
+    im = sample(False)
+    im[946:957, 831:840] = 244
+    im[948:955, 833:838] = 90
+    im[953:954, 833:834] = 244
+    im[1005:1025, 969:989] = [42, 195, 34]
+    assert not out_of_fuel(im)
+    im[1005:1025, 969:989] = [43, 39, 212]
+    assert out_of_fuel(im)
+    im[946:957, 822:827] = 244
+    assert not out_of_fuel(im)
+    im[946:957, 822:827] = 0
+    im[950:952, 831:840] = 250
+    assert not out_of_fuel(im)
+    assert not out_of_fuel(im[:700])
+
+
 def sample(green, controls=True):
     frame = np.zeros((1080, 1920, 3), np.uint8)
     if controls:
