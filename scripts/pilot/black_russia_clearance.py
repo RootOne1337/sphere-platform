@@ -378,6 +378,56 @@ class Clearance:
             and abs(box.top - old.top) <= 45
         )
 
+    @staticmethod
+    def _leaving_pair(previous, current, speed, skew, last_skew):
+        """A bike and its rider must both shrink and stay on the same flank.
+
+        A vehicle passing the scooter from behind can move *towards* the
+        vanishing point while opening the gap. A person alone, a crossing,
+        or another obstacle must never inherit this evidence.
+        """
+        if (
+            speed is None
+            or not 8 <= speed <= 43
+            or len(previous) != 2
+            or len(current) != 2
+            or max(abs(skew), abs(last_skew)) > 8
+            or abs(skew - last_skew) > 3
+        ):
+            return False
+
+        def pair(boxes):
+            human, bike = sorted(boxes, key=lambda box: box.label)
+            if (
+                human.label != 0
+                or bike.label != 3
+                or min(human.score, bike.score) < 0.42
+                or abs(human.left + human.right - bike.left - bike.right) > 80
+                or not human.top + 60 <= bike.top < human.bottom < bike.bottom
+                or human.bottom - bike.top < 24
+            ):
+                return None
+            return human, bike
+
+        past, now = pair(previous), pair(current)
+        if not past or not now:
+            return False
+        side = -1 if past[1].right < 960 else 1
+
+        def gap(box):
+            return 960 - box.right if side == -1 else box.left - 960
+
+        return all(
+            gap(a) >= 80
+            and gap(b) >= 32
+            and 0 < gap(a) - gap(b) < 160
+            and b.right - b.left <= 0.79 * (a.right - a.left)
+            and b.bottom - b.top <= 0.84 * (a.bottom - a.top)
+            and b.bottom <= a.bottom - 60
+            and abs(b.top - a.top) < 100
+            for a, b in zip(past, now)
+        )
+
     def update(self, ms, boxes, speed, *, skew=0.0, turn=0.0, crossing=()):
         if not math.isfinite(skew) or abs(skew) > 180 or not math.isfinite(turn) or abs(turn) > 180:
             raise Uncertain("road_skew")
@@ -416,7 +466,18 @@ class Clearance:
                 for old in recent
             )
         ]
+        exiting = (
+            self.since is None
+            and not crossing
+            and self.last_turn is not None
+            and self._leaving_pair(recent, raw, speed, skew, self.last_turn[0])
+        )
         self.last_turn = (skew, turn)
+        if exiting:
+            # Remain neutral, invalidate this receding pair as brake evidence.
+            # Any new obstacle starts its own two-frame check on the next tick.
+            self.last = None
+            return Alert(coast=True)
         if self.since is None and not flags:
             self.last = (ms, raw) if raw else None
             return Alert(coast=bool(raw))

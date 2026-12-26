@@ -140,6 +140,34 @@ def test_wait_times_out_on_a_parked_car():
     assert wait.observe(ms=3900, **kwargs) == "stop"
 
 
+def test_overtaking_rider_is_neutral_only_while_both_tracks_shrink():
+    old = [ObjectBox(3, 0.71, 648, 633, 842, 857), ObjectBox(0, 0.68, 668, 472, 840, 755)]
+    now = [ObjectBox(0, 0.51, 802, 460, 916, 655), ObjectBox(3, 0.46, 810, 583, 908, 722)]
+
+    def step(current, previous=old, **kwargs):
+        c = Clearance()
+        assert c.update(100, previous, 33, skew=4.66).coast
+        return c, c.update(232, current, 35, **dict({"skew": 4.66}, **kwargs))
+
+    c, passer = step(now)
+    assert passer.coast and not passer.stop and not passer.braking
+    assert not c.update(350, now[:1], 34, skew=4.67).braking
+    assert not c.update(467, [], 33, skew=4.67).coast
+    for hazard in [
+        old,
+        now + [truck],
+        now[:1],
+        now[1:],
+        [now[0], ObjectBox(3, 0.88, 810, 583, 970, 722)],
+    ]:
+        assert step(hazard)[1].braking
+    assert step(now, skew=13.0)[1].braking
+    assert step(now, crossing=now)[1].braking
+    c, _ = step(now)
+    assert c.update(370, now, 31, skew=4.7).coast
+    assert c.update(490, now, 31, skew=4.7).braking
+
+
 def test_passing_car_suppresses_power_but_does_not_latch():
     c = Clearance()
     assert c.update(0, [ObjectBox(2, 0.75, 416, 387, 810, 904)], 2, skew=-11).coast
