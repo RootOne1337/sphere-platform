@@ -16,6 +16,7 @@ from .black_russia_course import Course
 from .black_russia_field import offset, register
 from .black_russia_posts import Warnings, edges
 from .black_russia_radar import Uncertain, tile, wrap
+from .black_russia_session import adb_prefix
 from .black_russia_transport import PROBE, STOP, sample
 from .black_russia_walk import aim
 
@@ -223,7 +224,7 @@ def check_finish(driver, session):
 
 
 def trial(session, adb, serial, route, *, execute=False, anchor=None, limit=110):
-    if list(session.game.adb) != [adb, "-s", serial]:
+    if list(session.game.adb) != adb_prefix(adb, serial):
         raise Uncertain("wrong_device")
     session.hud()
     driver = Driver(session.atlas.raster, route, anchor or first_lock(session), probe=not execute)

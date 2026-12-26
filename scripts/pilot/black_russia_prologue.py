@@ -17,9 +17,11 @@ import cv2
 import numpy as np
 
 if __package__:
+    from .black_russia_session import BoundDevice, adb_prefix
     from .black_russia_ui_state import frame, inspect
     from .black_russia_xpath import PACKAGE
 else:
+    from black_russia_session import BoundDevice, adb_prefix
     from black_russia_ui_state import frame, inspect
     from black_russia_xpath import PACKAGE
 
@@ -42,8 +44,8 @@ def guarded_route(route: str, table: str, ipv6: str) -> bool:
 
 
 class Live:
-    def __init__(self, adb: str, serial: str, references: Path):
-        self.adb = [adb, "-s", serial]
+    def __init__(self, adb: str, serial: str | BoundDevice, references: Path):
+        self.adb = adb_prefix(adb, serial)
         self.tutorial = frame(references / "tutorial.png")
         self.disconnected = frame(references / "disconnected.png")
         self.panels = {

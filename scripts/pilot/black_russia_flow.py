@@ -22,6 +22,7 @@ import numpy as np
 from .black_russia_map import FullMap
 from .black_russia_prologue import Live, guarded_route
 from .black_russia_screens import Screens
+from .black_russia_session import BOOT, BindingError, BoundDevice, bind
 from .black_russia_xpath import PACKAGE, inspect_tree
 
 ACTIVITY = f"{PACKAGE}/com.blackhub.bronline.game.core.JNIActivity"
@@ -75,7 +76,8 @@ def verify_route(lines, uid, table, *, focus):
 
 
 class Game(Live):
-    def __init__(self, adb: str, serial: str, root: Path):
+    def __init__(self, adb: str, serial: str | BoundDevice, root: Path):
+        self.binding = serial if isinstance(serial, BoundDevice) else None
         super().__init__(adb, serial, root / "references")
         self.folder = root / "flow-01"
         self.screens = Screens(self.folder, self)
@@ -103,7 +105,12 @@ class Game(Live):
         ]
         if focus:
             commands.append("dumpsys -t 4 window | grep 'mCurrentFocus=Window'")
+        if self.binding:
+            commands.insert(0, BOOT)
         raw = self.shell("; ".join(commands)).replace("\r", "") + "\n"
+        if self.binding:
+            boot, _, raw = raw.partition("\n")
+            self.binding.verify(boot)
         verify_route(raw, self.uid, self.table, focus=focus)
 
     def launch(self, restart=False):
@@ -573,6 +580,8 @@ def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--adb", default="adb")
     cli.add_argument("--device", required=True)
+    cli.add_argument("--expect-android", help="Exact Android release to bind to one emulator boot")
+    cli.add_argument("--expect-agent", help="Exact Sphere Agent versionName for that slot")
     cli.add_argument(
         "--root", type=Path, required=True, help="Local evidence and calibration directory"
     )
@@ -618,7 +627,12 @@ def main(argv=None):
     if (args.step in {"mark", "track"}) != (args.xy is not None):
         cli.error("Use --xy only with mark or track")
     try:
-        device = Game(args.adb, args.device, args.root)
+        selected = args.device
+        if args.expect_android is not None or args.expect_agent is not None:
+            selected = bind(
+                args.adb, args.device, android=args.expect_android, agent=args.expect_agent
+            )
+        device = Game(args.adb, selected, args.root)
         if args.step.split("-")[0] in {"open", "restart"}:
             device.launch(restart=args.step.startswith("restart"))
             time.sleep(1.7)
@@ -635,7 +649,7 @@ def main(argv=None):
         if args.step in {"mark", "track"}:
             return {"outcome": "marker_verified", **mark(device, args.xy, args.step == "track")}
         return play(device, args.step)
-    except Halt as e:
+    except (Halt, BindingError) as e:
         return {"outcome": "halt", "reason": str(e)}
     except (
         ValueError,

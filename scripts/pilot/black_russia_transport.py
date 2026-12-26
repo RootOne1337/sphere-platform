@@ -10,6 +10,8 @@ import time
 
 import numpy as np
 
+from .black_russia_session import adb_prefix
+
 PROBE = 32766
 STOP = 32767
 COMPONENT = "com.sphereplatform.pilot.stridetest/com.sphereplatform.pilot.brqa.Stride"
@@ -118,7 +120,7 @@ def sample(
     if guard() is False:
         raise TrialError("route_guard")
     label = secrets.token_hex(16)
-    prefix = [str(adb), "-s", serial]
+    prefix = adb_prefix(adb, serial)
     port = (
         sp.check_output(
             prefix + ["forward", "tcp:0", "localabstract:sphere-path-" + label], timeout=4

@@ -16,6 +16,7 @@ from .black_russia_gauge import read_frame, speed
 from .black_russia_kerb import parked
 from .black_russia_radar import Uncertain, tile, wrap
 from .black_russia_ride import Envelope, pedal, steer, target
+from .black_russia_session import adb_prefix
 from .black_russia_transport import PROBE, STOP, TrialError, ride_code, sample
 from .black_russia_vehicle import Tracker, acquire, bearing
 from .black_russia_velocity import assist, coast_speed
@@ -340,7 +341,7 @@ def trial(
     contrast=None,
     road_model=None,
 ):
-    if list(session.game.adb) != [adb, "-s", serial]:
+    if list(session.game.adb) != adb_prefix(adb, serial):
         raise Uncertain("wrong_device")
     if type(execute) is not bool:
         raise Uncertain("explicit_mode")
