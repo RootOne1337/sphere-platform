@@ -17,7 +17,7 @@ THRESHOLDS = (175, 184, 190, 196, 202, 208, 214, 220, 226, 232)
 SNOW = (235, 237, 239, 241, 243, 245, 247)
 
 
-def speed(gray: np.ndarray) -> int | None:
+def speed(gray: np.ndarray, *, native=None) -> int | None:
     if not isinstance(gray, np.ndarray) or gray.dtype != np.uint8 or gray.shape != (40, 80):
         return None
     canvas = np.zeros((540, 960, 3), np.uint8)
@@ -49,7 +49,12 @@ def speed(gray: np.ndarray) -> int | None:
             quality.append(score)
     if len(quality) >= 3 and sum(q >= 86 for q in quality) >= 2 and max(quality) >= 89:
         return matches[0]
-    return None
+    if native is None:
+        return None
+    candidate = native(gray)
+    if type(candidate) is not int or not 0 <= candidate <= 36:
+        return None
+    return candidate if not matches or matches[0] == candidate else None
 
 
 def read_frame(frame: np.ndarray) -> int | None:

@@ -37,6 +37,22 @@ def test_observe_contrast_and_reject_blank_stationary_or_unsupported():
     assert r.observe(data[2][1] // 2 + data[4][1] // 2) is None
 
 
+def test_native_strokes_need_consensus_and_exact_capture():
+    def calibration():
+        for i, patch in examples():
+            yield i, np.where(patch > 140, 249, 110).astype("B")
+
+    r = Contrast(calibration())
+    for i, base in list(calibration())[::2]:
+        bright = np.where(base > 200, 253, 217).astype("B")
+        assert r.native(bright) == (i if i <= 36 else None)
+        assert r.native(bright - 1) is None
+        assert r.native(np.full_like(bright, 253)) is None
+        assert r.native(bright[:30]) is None
+    r.ink[1] = (r.ink[1][0][::-1], r.ink[1][1][::-1])
+    assert r.native(np.where(next(calibration())[1] > 200, 253, 217).astype("B")) is None
+
+
 def test_refuse_incomplete_and_duplicate_labels():
     data = list(examples())
     for invalid in [

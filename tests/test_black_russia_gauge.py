@@ -45,6 +45,28 @@ def test_bright_dial_needs_stronger_support_and_no_conflicts(monkeypatch, values
     assert g.speed(image) == expected
 
 
+@pytest.mark.parametrize(
+    "found,guess,expected",
+    [
+        ([], 15, 15),
+        ([14], 15, None),
+        ([14, 18], 14, None),
+        ([], True, None),
+        ([], 37, None),
+        ([11, 11], 17, 11),
+        ([0], 0, 0),
+    ],
+)
+def test_native_ocr_never_overrules_an_existing_or_conflicting_reading(
+    monkeypatch, found, guess, expected
+):
+    it = iter(found)
+    monkeypatch.setattr(g, "_read_image", lambda _: (next(it, None), 0, None))
+    img = np.full((40, 80), 221, np.uint8)
+    img[11:29, 36:45] = 253
+    assert g.speed(img, native=lambda _: guess) == expected
+
+
 def test_bright_background_blank_or_noise_is_unknown():
     rng = np.random.default_rng(625)
     assert g.speed(np.full((40, 80), 255, np.uint8)) is None

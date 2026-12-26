@@ -48,10 +48,13 @@ class Contrast:
                 raise ValueError("invalid_example")
             groups[value].append(patch.copy())
         bank = []
+        masks = []
         for group in groups:
             if len(group) < 2:
                 raise ValueError("missing_reference")
-            a = _feature(np.median(np.stack(group), axis=0))
+            prototype = np.median(np.stack(group), axis=0)
+            masks.append(prototype.ravel())
+            a = _feature(prototype)
             if a is None:
                 raise ValueError("blank_reference")
             bank.append(a)
@@ -59,6 +62,42 @@ class Contrast:
         if (self.bank @ self.bank.T - np.eye(len(groups))).max() > 0.995:
             raise ValueError("duplicate_reference")
         self.bank.flags.writeable = False
+        self.ink = []
+        for threshold in (235, 234):
+            mask = (np.stack(masks) >= threshold).astype(np.float32)
+            counts = mask.sum(1)
+            mask.flags.writeable = counts.flags.writeable = False
+            self.ink.append((mask, counts))
+
+    def native(self, gray):
+        """Read the opaque strokes of this specific native winter HUD.
+
+        Video and rescaled images are not calibration sources at run time.
+        Two independent masks must agree with the high-pass digit shape.
+        Reject partial tens, missing prototypes and unknown speeds.
+        """
+        if not _check(gray) or gray.max() != 253:
+            return None
+        a = _feature(gray)
+        if a is None:
+            return None
+        shape = np.einsum("ij,j->i", self.bank, a, optimize=False)
+        best = int(np.argmax(shape))
+        if best > 36 or shape[best] < 0.69:
+            return None
+        for (reference, counts), cutoff, floor, margin in zip(
+            self.ink, (252, 253), (0.848, 0.833), (0.032, 0.026), strict=True
+        ):
+            strokes = (gray.ravel() >= cutoff).astype(np.float32)
+            size = int(strokes.sum())
+            if not 96 <= size <= 1000:
+                return None
+            overlap = np.einsum("ij,j->i", reference, strokes, optimize=False)
+            scores = overlap / (counts + size - overlap)
+            first, second = np.argsort(scores)[-2:][::-1]
+            if first != best or scores[first] < floor or scores[first] - scores[second] < margin:
+                return None
+        return best
 
     def observe(self, gray) -> Evidence | None:
         if not _check(gray):

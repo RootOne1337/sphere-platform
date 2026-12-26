@@ -137,7 +137,28 @@ class Scooter:
             return STOP
         if i != len(self.rows) + len(self.gaps):
             return self.stop("sequence")
-        kmh = speed(a)
+        # Park/start confirmation is always independent of the optional
+        # native-stroke reader. Use that reader in motion only, next to a
+        # recent visual reading. Never allow a large downward speed jump
+        # to authorize gas or to claim arrival.
+        fallback = None
+
+        def native(gray):
+            nonlocal fallback
+            prev = self.rows[-1]
+            dt = t - prev["ms"]
+            if prev["source"] != "fit" or prev["v"] is None or not 0 < dt <= 265:
+                return None
+            value = self.contrast.native(gray)
+            if value is not None and abs(value - prev["v"]) <= 2.5 + 0.039 * dt:
+                fallback = value
+                return value
+            return None
+
+        if i >= 2 and self.rows and callable(getattr(self.contrast, "native", None)):
+            kmh = speed(a, native=native)
+        else:
+            kmh = speed(a)
         if i < 2 and kmh != 0:
             return self.stop("moving_start")
         prev = self.rows[-1] if self.rows else None
@@ -173,6 +194,13 @@ class Scooter:
                 boxes = local_model(self.road_model, view)
             except Exception:
                 return self.stop("road_detector")
+        if fallback is not None and kmh is not None and meter == "ocr":
+            if source != "fit" or pr.along >= self.course.length - 4.0:
+                return self.stop("unverified_gauge")
+            command = self.decide(t, p, gps, source, pr, kmh, meter=meter, boxes=boxes)
+            if self.rows and self.rows[-1]["ms"] == t:
+                self.rows[-1]["glyphs"] = "native"
+            return command
         return self.decide(t, p, gps, source, pr, kmh, meter=meter, boxes=boxes)
 
     def decide(self, t, p, gps, source, pr, kmh, *, meter="ocr", boxes=()):

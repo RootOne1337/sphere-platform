@@ -23,6 +23,34 @@ def driver(execute=False):
     return a
 
 
+@pytest.mark.parametrize(
+    "digit,xy,source,status",
+    [
+        (3, 1, "fit", "driving"),
+        (29, 1, "fit", "driving"),
+        (2, 38, "fit", "unverified_gauge"),
+        (2, 1, "gps", "unverified_gauge"),
+    ],
+)
+def test_native_ocr_never_confirms_arrival_or_drives_on_a_prediction(
+    monkeypatch, digit, xy, source, status
+):
+    a = driver(True)
+    a.contrast = SimpleNamespace(native=lambda _: digit)
+    monkeypatch.setattr(sc, "speed", lambda gray, *, native: native(gray))
+    monkeypatch.setattr(a.tracker, "observe", lambda *_: (pose(xy), None, source))
+    monkeypatch.setattr(a.course, "project", lambda *_: Projection(xy, 0))
+    a(2, 1250, None, None, None)
+    assert a.status == status
+    if status == "driving":
+        if digit == 29:
+            assert a.rows[-1]["v"] is None and a.rows[-1]["power"] == 0
+        else:
+            assert a.rows[-1]["glyphs"] == "native" and a.rows[-1]["v"] == digit
+    else:
+        assert all(r["power"] == 0 for r in a.rows)
+
+
 def test_observation_is_default_and_latches():
     a = driver()
     assert sample(a, 1250) == sc.STOP
