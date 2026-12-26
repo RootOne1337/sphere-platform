@@ -17,6 +17,36 @@ def sample(driver, ms, x=0, v=0, mode="fit"):
     return cmd[0] if isinstance(cmd, tuple) else cmd
 
 
+def test_surveyed_face_is_logged_and_preserves_a_second_hazard():
+    from scripts.pilot.black_russia_bay import BayEdge
+    from scripts.pilot.black_russia_clearance import ObjectBox
+
+    route = [(0, 0), (2, 0.4), (5, 2.7), (7, 5.25), (11, 8.5), (19, 12)]
+    edge = BayEdge((9.45, 3.08), (11.84, -5.38))
+    truck = ObjectBox(5, 0.83, 742, 280, 1296, 512)
+    child = ObjectBox(0, 0.9, 929, 323, 1010, 552)
+    with pytest.raises(Uncertain):
+        sc.Scooter(None, route, pose(0), bay_edge=edge)
+    for stranger in (False, True):
+        a = sc.Scooter(None, route, pose(0), execute=True, road_model=object(), bay_edge=edge)
+        for t in (0, 120, 240):
+            a.decide(
+                t,
+                pose(0),
+                None,
+                "fit",
+                Projection(0, 0),
+                0,
+                boxes=[truck, child] if stranger else [truck],
+            )
+            if a.finished:
+                break
+        row = a.rows[-1]
+        assert row["landmark"] == [5, 742, 1296] and row["objects"][0][0] == 5
+        assert row["power"] == int(not stranger) and row["target"] <= 14
+        assert a.finished == stranger
+
+
 def test_coasts_while_turning_away_with_secondary_gauge():
     from scripts.pilot.black_russia_clearance import ObjectBox
 

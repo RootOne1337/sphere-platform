@@ -77,6 +77,7 @@ class Scooter:
         contrast=None,
         road_model=None,
         wait_for_clear=False,
+        bay_edge=None,
     ):
         self.road_model = road_model
         self.wait_for_clear = wait_for_clear is True and execute is True and road_model is not None
@@ -89,6 +90,9 @@ class Scooter:
             raise Uncertain("wrong_start")
         self.tracker = Tracker(raster, pose, guides)
         self.envelope = Envelope(self.course, cruise)
+        if bay_edge is not None and road_model is None:
+            raise Uncertain("need_bay_detector")
+        self.bay = bay_edge.bind(self.course) if bay_edge is not None else None
         self.execute = execute is True
         self.observer = report
         self.rows = []
@@ -261,12 +265,18 @@ class Scooter:
         if pr.lateral > 3.0 or age > 123000:
             return self.stop("limit")
         alert = None
+        landmark = None
         if self.clearance is not None:
             primary = kmh if meter == "ocr" and source == "fit" else None
+            if self.bay is not None and pr.along <= self.bay.end:
+                goal = min(goal, 14.0)
+                landmark = self.bay.match(
+                    boxes, p, lateral=pr.lateral, along=pr.along, speed=primary, age=age
+                )
             try:
                 alert = self.clearance.update(
                     t,
-                    boxes,
+                    boxes if landmark is None else [b for b in boxes if b is not landmark],
                     primary,
                     skew=wrap(p.yaw - heading),
                     turn=turn
@@ -398,6 +408,8 @@ class Scooter:
                     if not v.own
                 ],
             )
+        if landmark is not None:
+            row["landmark"] = [landmark.label, landmark.left, landmark.right]
         if waiting in {"ready", "wait"}:
             row["road"] = waiting
         if corroborated:
@@ -454,6 +466,7 @@ def trial(
     contrast=None,
     road_model=None,
     wait_for_clear=False,
+    bay_edge=None,
 ):
     if list(session.game.adb) != adb_prefix(adb, serial):
         raise Uncertain("wrong_device")
@@ -473,6 +486,7 @@ def trial(
         contrast=contrast,
         road_model=road_model,
         wait_for_clear=wait_for_clear,
+        bay_edge=bay_edge,
     )
     try:
         stats = sample(
