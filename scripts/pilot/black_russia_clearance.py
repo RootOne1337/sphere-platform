@@ -16,6 +16,14 @@ import numpy as np
 from .black_russia_radar import Uncertain
 
 
+def _half_width(bottom):
+    return min(186, max(55, round(0.50 * (bottom - 356))))
+
+
+def _far_weight(bottom):
+    return min(1.0, max(0.0, (705 - bottom) / 185))
+
+
 @dataclass(frozen=True)
 class ObjectBox:
     label: int
@@ -64,7 +72,7 @@ class ObjectBox:
             return False
         if self.bottom < (494 if self.label in (0, 1) else 487):
             return False
-        half = min(186, max(55, round(0.50 * (self.bottom - 356))))
+        half = _half_width(self.bottom)
         # At a hairpin the camera can lag the scooter by over 40 degrees.
         # Bias only the far corridor. Keep the near field around the rider.
         if (
@@ -75,7 +83,7 @@ class ObjectBox:
         ):
             return True
         bias = math.copysign(min(313, max(0.0, abs(skew) - 11.0) * 11.0), skew)
-        centre = 960 + round(bias * min(1.0, max(0.0, (705 - self.bottom) / 185)))
+        centre = 960 + round(bias * _far_weight(self.bottom))
         return self.right > centre - half and self.left < centre + half
 
 
@@ -281,6 +289,8 @@ class Clearance:
         self.rider_count = 0
         self.last_turn = None
         self.last_speed = None
+        self.oncoming = None
+        self.passing_car = False
 
     def _rider(self, box, skew):
         """Continue an established rider track while the camera trails a turn."""
@@ -365,6 +375,78 @@ class Clearance:
             and gap(box) >= max(56, 0.31 * (box.bottom - 356))
             and gap(box) - gap(old) >= 14
             and side * ((box.left + box.right) - (old.left + old.right)) >= 24
+        )
+
+    def _opening_flank(self, ms, boxes, raw, speed, skew, turn, crossing):
+        """Track an approaching car whose inner edge keeps moving outwards.
+
+        Include one view before it reaches the risk band. A growing box can
+        shift its centre outwards even when its inner edge is cutting in.
+        Require two successive increases in the gap on a steady course.
+        """
+        previous, self.oncoming = self.oncoming, None
+        if (
+            self.since is not None
+            or crossing
+            or speed is None
+            or not 8 <= speed <= 34
+            or not 2 <= abs(skew) <= 8
+        ):
+            return False
+        near = [
+            b
+            for b in boxes
+            if not b.own
+            and b.label in (0, 1, 2, 3, 5, 6, 7)
+            and b.score >= 0.36
+            and b.bottom >= 460
+        ]
+        if len(near) != 1 or (raw and raw != near):
+            return False
+        box = near[0]
+        # A positive camera offset puts travel to screen right. A positive
+        # requested turn goes left. Both must point away from this car.
+        side = -1 if skew > 0 else 1
+
+        def gap(b):
+            return b.left - 960 if side > 0 else 960 - b.right
+
+        height = box.bottom - box.top
+        if (
+            box.label != 2
+            or box.score < 0.50
+            or not 0.5 <= side * turn <= 7
+            or gap(box) <= 0
+            or not 0.65 * height <= box.right - box.left <= 2.2 * height
+        ):
+            return False
+        self.oncoming = (ms, box, skew, False)
+        if previous is None:
+            return False
+        t, old, angle, opening = previous
+        if not (
+            ms - t <= 180
+            and abs(skew - angle) <= 2
+            and gap(old) > 0
+            and gap(box) - gap(old) >= 12
+            and box.left < old.right
+            and box.right > old.left
+            and abs(box.top - old.top) <= 48
+            and box.bottom - old.bottom >= 8
+            and box.right - box.left >= old.right - old.left + 8
+            and box.bottom - box.top > old.bottom - old.top
+        ):
+            return False
+        self.oncoming = (ms, box, skew, True)
+        # Only a corroborated track can use the small camera correction.
+        # Taper it to zero near the rider, including a fast exit at the crop.
+        return (
+            opening
+            and min(box.score, old.score) >= 0.65
+            and all(
+                gap(b) + 11 * abs(a) * _far_weight(b.bottom) >= _half_width(b.bottom) + 6
+                for b, a in ((old, angle), (box, skew))
+            )
         )
 
     @staticmethod
@@ -525,6 +607,13 @@ class Clearance:
                 for old in recent
             )
         ]
+        # If the tighter check prevented a brake, keep requiring it for
+        # this pass. Don't fall back to a two-frame exception on lost speed,
+        # a changed heading or an ambiguous association.
+        following, self.passing_car = self.passing_car, False
+        if following:
+            flags = raw
+        opening = self._opening_flank(ms, boxes, raw, speed, skew, turn, crossing)
         exiting = (
             self.since is None
             and not crossing
@@ -537,9 +626,10 @@ class Clearance:
             # Any new obstacle starts its own two-frame check on the next tick.
             self.last = None
             return Alert(coast=True)
-        if self.since is None and not flags:
+        if self.since is None and (not flags or opening):
+            self.passing_car = opening and bool(flags)
             self.last = (ms, raw) if raw else None
-            return Alert(coast=bool(raw))
+            return Alert(coast=bool(raw) or following)
         if self.since is None:
             if (
                 self.last is None

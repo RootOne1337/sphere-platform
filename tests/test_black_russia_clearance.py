@@ -218,6 +218,110 @@ def test_lateral_contact_and_crossing_keep_priority_over_parallel_motion():
         assert c.update(130, rows[1], 23).braking
 
 
+def _approaching_car(side=-1):
+    """A car in the other lane grows while its inner edge clears the rider."""
+    for gap, width, top, bottom in [
+        (12, 68, 420, 470),
+        (30, 86, 428, 490),
+        (48, 116, 430, 510),
+        (86, 160, 438, 550),
+        (126, 270, 448, 620),
+        (254, 290, 480, 880),
+    ]:
+        x = 960 + side * gap
+        left, right = sorted((x, x + side * width))
+        yield ObjectBox(2, 0.81, left, top, right, bottom)
+
+
+@pytest.mark.parametrize("side", [-1, 1])
+def test_oncoming_car_in_other_lane_only_coasts_until_past(side):
+    c = Clearance()
+    for i, b in enumerate(_approaching_car(side)):
+        a = c.update(120 * i, [b], 26, skew=-5 * side, turn=2 * side)
+        assert a.coast == (i > 0) and not a.braking and not a.stop
+    assert c.update(720, [], 25).coast
+    assert not c.update(840, [], 25).coast
+
+
+@pytest.mark.parametrize(("cruise", "power"), [(33, 0), (16, -1)])
+def test_passing_car_suppresses_gas_and_preserves_a_speed_brake(cruise, power):
+    from scripts.pilot.black_russia_course import Projection
+    from scripts.pilot.black_russia_field import Pose
+    from scripts.pilot.black_russia_scooter import Scooter
+
+    def pose(x):
+        return Pose((x, 0.3), 5, 0.91, 0.93, -90)
+
+    driver = Scooter(
+        None, [(0, 0), (40, 0), (80, 0)], pose(0), execute=True, road_model=object(), cruise=cruise
+    )
+    for t in (0, 120):
+        driver.decide(t, pose(0), None, "fit", Projection(0, 0.3), 0)
+    for i in range(40):
+        x = i * 0.6
+        driver.decide(240 + 120 * i, pose(x), None, "fit", Projection(x, 0.3), 18)
+    cars = _approaching_car()
+    for i, speed in enumerate((19, 21, 25)):
+        x = 24 + i * 0.7
+        driver.decide(
+            5040 + 120 * i, pose(x), None, "fit", Projection(x, 0.3), speed, boxes=[next(cars)]
+        )
+    assert driver.rows[-1]["road"] == "coast"
+    assert driver.rows[-1]["power"] == power
+
+
+def test_oncoming_track_never_survives_uncertainty_or_supersedes_a_latch():
+    precursor, first, second, third, *_ = _approaching_car()
+
+    def observe(*, before=(precursor,), during=(first,), now=(second,), **changes):
+        guard = Clearance()
+        guard.update(0, before, 24, skew=5, turn=-2)
+        guard.update(120, during, 25, skew=5, turn=-2)
+        args = dict(ms=240, boxes=now, speed=26, skew=5, turn=-2)
+        args.update(changes)
+        return guard, guard.update(**args)
+
+    for change in (
+        dict(before=()),
+        dict(before=(first,)),
+        dict(during=(first, person)),
+        dict(now=(second, person)),
+        dict(crossing=(second,)),
+        dict(ms=370),
+        dict(turn=0),
+        dict(turn=3),
+        dict(skew=1),
+        dict(skew=8),
+        dict(now=(ObjectBox(2, 0.43, 796, 430, 912, 510),)),
+        # A wider box can move left by its centre yet still cut in.
+        dict(now=(ObjectBox(2, 0.83, 798, 430, 935, 510),)),
+        dict(now=(ObjectBox(2, 0.83, 798, 430, 990, 510),)),
+        dict(now=(ObjectBox(2, 0.83, 796, 430, 912, 570),)),
+    ):
+        assert observe(**change)[1].braking
+    assert observe(speed=None)[1].stop
+    # This pair alone would qualify as an ordinary outward pass. Losing the
+    # stronger evidence after deferring the brake must not fall back to it.
+    for change in (
+        dict(speed=None),
+        dict(turn=4),
+        dict(skew=0),
+        dict(crossing=(third,)),
+        dict(boxes=(third, person)),
+        dict(boxes=(ObjectBox(2, 0.39, 714, 438, 874, 550),)),
+    ):
+        guard, passed = observe()
+        assert passed.coast and not passed.braking
+        args = dict(ms=360, boxes=(third,), speed=25, skew=5, turn=-2)
+        args.update(change)
+        alert = guard.update(**args)
+        assert alert.coast and (alert.stop if args["speed"] is None else alert.braking)
+    guard, _ = observe()
+    assert guard.update(360, [second], 25, skew=5, turn=-2).braking
+    assert guard.update(480, [], 20).braking
+    assert guard.update(600, [], 0).stop
+
+
 def test_wide_silhouette_requires_a_recent_solo_rider_track():
     b = ObjectBox(0, 0.8, 817, 469, 1081, 740)
     own = ObjectBox(0, 0.8, 840, 470, 1075, 763)
