@@ -8,6 +8,36 @@ from scripts.pilot.black_russia_pickup import OFFERS, PANELS, confirm_arrival, m
 from scripts.pilot.black_russia_screens import Screens
 
 
+@pytest.mark.parametrize(
+    "first,second,expected",
+    [
+        ("kiosk_empty", "kiosk_empty", "panel_blocked"),
+        ("kiosk_empty", "world_hud", "no_displacement"),
+        ("kiosk_empty", "scooter_counter", "no_displacement"),
+        ("scooter_counter", "scooter_counter", "no_displacement"),
+    ],
+)
+def test_blockage_at_shop_is_not_rental_arrival(first, second, expected):
+    stopped = dict(report(), status="no_displacement", length=47)
+    checks = iter([first, second])
+    actual = confirm_arrival(stopped, "scooter_counter", lambda: next(checks), pause=lambda _: None)
+    assert actual["status"] == expected
+    assert "arrival_panel" not in actual
+    if expected == "panel_blocked":
+        assert actual["motion_status"] == "no_displacement"
+        assert actual["blocking_panel"] == "kiosk_empty"
+    else:
+        assert actual is stopped
+
+
+def test_unreleased_joystick_must_not_probe_for_a_modal():
+    stopped = dict(report(), status="no_displacement", test={"trial_state": "unknown"})
+    assert (
+        confirm_arrival(stopped, "scooter_counter", lambda: pytest.fail("joystick not released"))
+        is stopped
+    )
+
+
 def report():
     return dict(
         status="ambiguous_hud_arrow",

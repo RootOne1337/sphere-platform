@@ -65,6 +65,23 @@ def confirm_arrival(report, panel, observe, *, pause=time.sleep):
     if panel not in ARRIVALS:
         raise ValueError("unsupported_arrival")
     if (
+        report.get("status") == "no_displacement"
+        and report.get("test", {}).get("trial_state") == "released"
+        and report.get("trace")
+    ):
+        # A shop zone can cover the world while leaving the radar live. Only
+        # report a stable, known interruption. Never infer arrival or pay.
+        if observe() == "kiosk_empty":
+            pause(0.24)
+            if observe() == "kiosk_empty":
+                return dict(
+                    report,
+                    motion_status=report["status"],
+                    status="panel_blocked",
+                    blocking_panel="kiosk_empty",
+                )
+        return report
+    if (
         report.get("status")
         not in {"ambiguous_hud_arrow", "lost_radar", "braking", "too_little_map"}
         or report.get("test", {}).get("trial_state") != "released"
