@@ -20,7 +20,12 @@ class BayEdge:
     left: tuple[float, float]
     right: tuple[float, float]
 
+    approach: bool = False
+
     def bind(self, course):
+        approach = self.approach
+        if type(approach) is not bool:
+            raise Uncertain("invalid_face")
         segment = np.asarray((self.left, self.right), dtype=float)
         if segment.shape != (2, 2) or not np.isfinite(segment).all():
             raise Uncertain("invalid_face")
@@ -29,12 +34,27 @@ class BayEdge:
             raise Uncertain("invalid_face")
         # Sample at <=25 cm from rest until past the entire prop. Include
         # segment endpoints and test the open side of the projected corner.
-        s = np.linspace(0, min(26, course.length), 105)
+        horizon = 52 if approach else 26
+        s = np.linspace(0, min(horizon, course.length), 4 * horizon + 1)
         path = np.stack([np.interp(s, course.s, col) for col in course.points.T], axis=-1)
         rel = path - segment[0]
         part = rel @ span / (span @ span)
         gap = np.linalg.norm(rel - np.clip(part, 0, 1)[:, None] * span, axis=1)
         nearest = int(np.argmin(gap))
+        if approach:
+            # The vanishing point can lag the steering by 35 degrees. Use a
+            # larger margin than for a departure directly beside a prop.
+            at = float(s[nearest])
+            if not (
+                16 <= gap[0] <= 47
+                and 13 <= at <= 43
+                and gap[nearest] >= 4.1
+                and part[nearest] < -0.32
+                and gap[-1] >= 7.0
+                and np.all(np.diff(gap[: max(1, nearest - 16)]) <= 0.05)
+            ):
+                raise Uncertain("unsafe_approach")
+            return PassWindow(segment, at + 2, max(0.0, at - 22.0))
         if not (
             6 <= gap[0] <= 15
             and gap[nearest] >= 2.70
@@ -50,11 +70,12 @@ class BayEdge:
 class PassWindow:
     segment: np.ndarray
     end: float
+    approach_from: float | None = None
 
     def match(self, boxes, pose, *, lateral, along, speed, age):
         if not (
-            0 <= age <= 8000
-            and 0 <= along <= self.end
+            0 <= age <= (16500 if self.approach_from is not None else 8000)
+            and (self.approach_from or 0.0) <= along <= self.end
             and 0 <= lateral <= 1.05
             and speed is not None
             and 0 <= speed <= 19
@@ -81,7 +102,7 @@ class PassWindow:
             if b.label in (5, 7)
             and b.score >= 0.48
             and b.top <= 385
-            and 465 <= b.bottom <= 644
+            and (455 if self.approach_from is not None else 465) <= b.bottom <= 644
             and b.right - b.left >= 172
             and abs(b.left - u[0]) <= 73
             and abs(b.right - visible) <= 90

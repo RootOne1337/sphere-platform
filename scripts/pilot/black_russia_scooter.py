@@ -102,7 +102,9 @@ class Scooter:
             raise Uncertain("need_bay_detector")
         self.bay = bay_edge.bind(self.course) if bay_edge is not None else None
         self.departure = (
-            LaunchSight(self.course) if self.wait_for_clear and self.bay is None else None
+            LaunchSight(self.course)
+            if self.wait_for_clear and (self.bay is None or self.bay.approach_from is not None)
+            else None
         )
         self.has_driven = False
         self.execute = execute is True
@@ -317,14 +319,17 @@ class Scooter:
         launching = not self.has_driven and pr.along < 0.55 and kmh == 0 and age <= 9500
         if self.clearance is not None:
             primary = kmh if meter == "ocr" and source == "fit" else None
-            if self.bay is not None and pr.along <= self.bay.end:
+            if (
+                self.bay is not None
+                and (self.bay.approach_from or 0.0) - 7 <= pr.along <= self.bay.end
+            ):
                 goal = min(goal, 14.0)
                 landmark = self.bay.match(
                     boxes, p, lateral=pr.lateral, along=pr.along, speed=primary, age=age
                 )
             visible = boxes if landmark is None else [b for b in boxes if b is not landmark]
             if self.departure is not None and not self.departure.closed:
-                sight = self.departure.observe(t, boxes, p, pr, heading, primary)
+                sight = self.departure.observe(t, visible, p, pr, heading, primary)
                 visible = sight.visible
                 if sight.outside:
                     goal = min(14.0, goal)

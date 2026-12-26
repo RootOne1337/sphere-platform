@@ -45,6 +45,36 @@ def test_bad_context_reverts(kw):
     assert check(**kw) is None
 
 
+def test_approach_must_clear_the_face_early_and_remain_on_the_open_side():
+    case = BayEdge((29.45, 3.08), (31.84, -5.38), approach=True)
+    passing = Course([(-1, 0), (7, 0), (12, 0), (18, 1), (24, 6), (29, 9), (48, 10)], vehicle=True)
+    gate = case.bind(passing)
+    assert 0 < gate.approach_from < 10
+    p = SimpleNamespace(xy=(20.0, 0.0), yaw=-2.17, luma=0.75, detail=0.83)
+
+    def judge(**kw):
+        args = dict(pose=p, boxes=[box], along=20, lateral=0.45, speed=14, age=9100)
+        args.update(kw)
+        return gate.match(**args)
+
+    assert judge() is box
+    for changes in (
+        dict(age=16501),
+        dict(lateral=1.1),
+        dict(speed=20),
+        dict(along=1),
+        dict(along=gate.end + 0.01),
+        dict(boxes=[box, box]),
+    ):
+        assert judge(**changes) is None
+    with pytest.raises(Uncertain):
+        case.bind(Course([(0, 3), (20, 4), (30, 6), (50, 11)], vehicle=True))
+    with pytest.raises(Uncertain):
+        case.bind(Course([(0, -12), (26, -12), (43, -12)], vehicle=True))
+    with pytest.raises(Uncertain):
+        BayEdge((29.45, 3.08), (31.84, -5.38), approach=1).bind(passing)
+
+
 def test_person_nearby_or_ambiguous_detection():
     person = ObjectBox(0, 0.8, 965, 312, 1100, 570)
     assert person.risk()
