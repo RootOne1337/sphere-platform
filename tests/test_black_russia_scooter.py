@@ -60,6 +60,25 @@ def test_broad_fit_limits_speed_and_cannot_accelerate_on_weak_luma(luma, gas):
     assert a.rows[-1]["power"] == gas and a.rows[-1]["target"] <= 19
 
 
+def test_road_can_clear_at_rest_without_sending_input_on_the_release_frame():
+    from scripts.pilot.black_russia_clearance import ObjectBox
+
+    q = ObjectBox(2, 0.79, 927, 471, 1062, 534)
+    a = sc.Scooter(
+        None, [[0, 0], [40, 0]], pose(0), execute=True, road_model=object(), wait_for_clear=True
+    )
+    assert sample(a, 1000) == sample(a, 1125) == sc.PROBE
+    for t in (1240, 1390, 1540):
+        a.decide(t, pose(0), None, "fit", Projection(0, 0), 0, boxes=[q])
+        assert a.rows[-1]["power"] == 0 and a.rows[-1]["steer"] == 0
+    assert a.rows[-1]["road"] == "wait"
+    for t in (1690, 1860, 2030, 2200):
+        assert sample(a, t) == 0
+    assert a.rows[-1]["road"] == "ready"
+    sample(a, 2310)
+    assert a.rows[-1]["power"] == 1 and a.rows[-1]["target"] <= 17
+
+
 def test_observation_is_default_and_latches():
     a = driver()
     assert sample(a, 1250) == sc.STOP

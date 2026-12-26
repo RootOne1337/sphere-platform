@@ -105,6 +105,73 @@ class Alert:
     stop: bool = False
 
 
+class TrafficPause:
+    """One bounded stationary check after a confirmed obstruction.
+
+    The caller continues to sample the foreground and keeps both controls
+    neutral. An unclear observation never releases a latched obstruction.
+    """
+
+    def __init__(self):
+        self.started = None
+        self.last = None
+        self.rest = None
+        self.clear = []
+        self.finished = False
+
+    def observe(self, ms, boxes, *, speed, xy, heading, skew):
+        if self.finished:
+            return "stop"
+        if (
+            speed is None
+            or not 0 <= speed <= 5
+            or not all(math.isfinite(v) for v in (ms, *xy, heading, skew))
+            or abs(skew) > 16
+            or self.last is not None
+            and not 0 < ms - self.last <= 375
+        ):
+            self.finished = True
+            return "stop"
+        self.last = ms
+        if self.started is None:
+            self.started = ms
+        if ms - self.started >= 3900:
+            self.finished = True
+            return "stop"
+        if self.rest is not None:
+            previous, direction = self.rest
+            if (
+                speed != 0
+                or math.dist(previous, xy) > 0.65
+                or abs((direction - heading + 180) % 360 - 180) > 4
+            ):
+                self.finished = True
+                return "stop"
+        if speed:
+            return "wait"
+        if self.rest is None:
+            self.rest = (tuple(xy), heading)
+        if any(
+            b.risk(skew)
+            or (
+                not b.own
+                and b.label in (0, 1, 2, 3, 5, 6, 7)
+                and b.score >= 0.3
+                and b.bottom >= 476
+                and b.right >= 746
+                and b.left <= 1174
+            )
+            for b in boxes
+        ):
+            self.clear.clear()
+        else:
+            self.clear.append(ms)
+        if len(self.clear) >= 4 and self.clear[-1] - self.clear[0] >= 480:
+            self.finished = True
+            return "ready"
+        return "wait"
+
+
 class Clearance:
     """Suppress gas on first evidence. Confirm across frames before braking."""
 

@@ -56,6 +56,56 @@ def test_large_camera_offset_is_not_a_forward_obstacle_but_side_contact_is():
         c.update(360, [], 8, skew=float("nan"))
 
 
+def test_stationary_window_must_restart_after_a_second_obstacle():
+    from scripts.pilot.black_russia_clearance import TrafficPause
+
+    wait = TrafficPause()
+
+    def see(ms, boxes=(), speed=0):
+        return wait.observe(ms, boxes, speed=speed, xy=(2.0, 1.0), heading=-179, skew=2.0)
+
+    assert see(0, [truck], 5) == "wait"
+    for t in (108, 260, 422, 503):
+        assert see(t) == "wait"
+    assert see(610, [person]) == "wait"
+    for t in (742, 926, 1100):
+        assert see(t) == "wait"
+    assert see(1250) == "ready"
+    assert see(1350) == "stop"
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"speed": None},
+        {"speed": 1},
+        {"heading": -20},
+        {"ms": 450},
+        {"xy": (1.0, 1.0)},
+        {"skew": 22.0},
+    ],
+)
+def test_pause_latches_on_drift_lost_observations_and_unexpected_motion(change):
+    from scripts.pilot.black_russia_clearance import TrafficPause
+
+    wait = TrafficPause()
+    kwargs = dict(ms=0, boxes=[], speed=0, xy=(0, 0), heading=179, skew=0.0)
+    assert wait.observe(**kwargs) == "wait"
+    kwargs["ms"] = 151
+    kwargs.update(change)
+    assert wait.observe(**kwargs) == "stop"
+    assert wait.observe(**dict(kwargs, ms=550)) == "stop"
+
+
+def test_wait_times_out_on_a_parked_car():
+    from scripts.pilot.black_russia_clearance import TrafficPause
+
+    wait = TrafficPause()
+    kwargs = dict(boxes=[truck], speed=0, xy=(0.0, 0.0), heading=7.0, skew=0.0)
+    assert all(wait.observe(ms=t, **kwargs) == "wait" for t in range(0, 3900, 150))
+    assert wait.observe(ms=3900, **kwargs) == "stop"
+
+
 def test_detection_geometry_and_strict_output_format():
     a = np.zeros((320, 544, 3), np.uint8)
     net = SimpleNamespace(

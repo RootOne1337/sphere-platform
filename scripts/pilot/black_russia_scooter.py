@@ -10,7 +10,7 @@ import math
 import subprocess
 import time
 
-from .black_russia_clearance import Clearance, local_model
+from .black_russia_clearance import Clearance, TrafficPause, local_model
 from .black_russia_course import Course
 from .black_russia_field import register
 from .black_russia_gauge import read_frame, speed
@@ -74,8 +74,12 @@ class Scooter:
         report=None,
         contrast=None,
         road_model=None,
+        wait_for_clear=False,
     ):
         self.road_model = road_model
+        self.wait_for_clear = wait_for_clear is True and execute is True and road_model is not None
+        self.pause = None
+        self.last_clear = None
         self.clearance = Clearance() if road_model is not None else None
         self.contrast = contrast
         self.course = Course(route, vehicle=True)
@@ -98,7 +102,8 @@ class Scooter:
     def pause_sample(self, i, t, kmh, why, view):
         """One neutral interval on lost colour support. Never integrate a guessed pose."""
         if (
-            why not in {"too_little_map", "little_detail"}
+            self.pause is not None
+            or why not in {"too_little_map", "little_detail"}
             or self.road_model is None
             or view is None
             or not self.execute
@@ -260,8 +265,33 @@ class Scooter:
                 alert = self.clearance.update(t, boxes, primary, skew=wrap(p.yaw - heading))
             except Uncertain as exc:
                 return self.stop(str(exc))
+        waiting = None
         if alert and alert.stop:
-            cmd = self.stop("road_obstacle")
+            if (
+                self.wait_for_clear
+                and i >= 2
+                and primary is not None
+                and not corroborated
+                and p.luma >= 0.65
+                and p.detail >= 0.60
+                and left > 8.0
+                and pr.lateral < 1.6
+                and abs(turn) < 18
+                and not abrupt_stop(t, kmh, self.rows)
+            ):
+                if self.pause is None:
+                    self.pause = TrafficPause()
+                waiting = self.pause.observe(
+                    t, boxes, speed=primary, xy=p.xy, heading=heading, skew=wrap(p.yaw - heading)
+                )
+            if waiting in {"ready", "wait"}:
+                cmd = ride_code(0, 0)
+                if waiting == "ready":
+                    self.pause = None
+                    self.clearance = Clearance()
+                    self.last_clear = t
+            else:
+                cmd = self.stop("road_obstacle")
         elif i < 2:
             cmd = PROBE
         elif not self.execute:
@@ -274,7 +304,12 @@ class Scooter:
             cmd = self.stop("heading")
         else:
             recent = self.rows[-18:]
-            if age > 3400 and t - recent[0]["ms"] > 1800 and pr.along - recent[0]["s"] < 0.60:
+            if self.last_clear is not None and t - self.last_clear < 1600:
+                goal = min(17.0, goal)
+            stall_start = max(
+                recent[0]["ms"], self.last_clear if self.last_clear is not None else recent[0]["ms"]
+            )
+            if age > 3400 and t - stall_start > 1800 and pr.along - recent[0]["s"] < 0.60:
                 return self.stop("stall")
             if meter == "ocr":
                 power = pedal(
@@ -331,6 +366,8 @@ class Scooter:
                     if not v.own
                 ],
             )
+        if waiting in {"ready", "wait"}:
+            row["road"] = waiting
         if corroborated:
             row["broad"] = True
             if getattr(p, "wide_score", None) is not None:
@@ -384,6 +421,7 @@ def trial(
     cruise=33.0,
     contrast=None,
     road_model=None,
+    wait_for_clear=False,
 ):
     if list(session.game.adb) != adb_prefix(adb, serial):
         raise Uncertain("wrong_device")
@@ -402,6 +440,7 @@ def trial(
         cruise=cruise,
         contrast=contrast,
         road_model=road_model,
+        wait_for_clear=wait_for_clear,
     )
     try:
         stats = sample(
