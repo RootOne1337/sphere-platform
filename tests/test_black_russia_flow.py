@@ -20,7 +20,7 @@ from scripts.pilot.black_russia_flow import (
     key_position,
     verify_route,
 )
-from scripts.pilot.black_russia_screens import TEMPLATES, Screens
+from scripts.pilot.black_russia_screens import PATCH_FRAMES, TEMPLATES, Screens
 
 
 class Replay:
@@ -50,6 +50,22 @@ class Replay:
 
     def press(self, xy):
         self.pressed.append(xy)
+
+
+def test_winter_port_overlays_only_dismiss_the_exact_windows():
+    r = Replay(
+        (0, "guest_lobby"),
+        (2, "spawn_station"),
+        (5, "world_hud"),
+        (9, "pass_offer"),
+        (13, "kiosk_empty"),
+        (17, "world_hud"),
+    )
+    assert r.run()["outcome"] == "world_ready"
+    assert r.pressed == [(1603, 966), (960, 980), (1841, 56), (1440, 308)]
+    r = Replay((0, "pass_offer"), (3, "ambiguous_overlay"))
+    assert r.run()["outcome"] == "ambiguous_overlay"
+    assert r.pressed == [(1841, 56)]
 
 
 def test_returning_guest_skips_registration_and_transient_world():
@@ -174,7 +190,12 @@ def test_only_measured_routes():
     assert not {"donate", "store", "shop", "sell", "reward", "email", "register"} & ROUTES.keys()
     for r in ROUTES.values():
         for state, v in r.items():
-            assert state in TEMPLATES or state in {"world_hud", "event_center"}
+            if state in {"pass_offer", "kiosk_empty"}:
+                assert state in PATCH_FRAMES and len(PATCH_FRAMES[state]) == 4
+                x, y, X, Y = PATCH_FRAMES[state][1]
+                assert x < v.point[0] < X and y < v.point[1] < Y
+            else:
+                assert state in TEMPLATES or state in {"world_hud", "event_center"}
             assert v.point and v.targets
             assert 0 < v.point[0] < 1920 and 0 < v.point[1] < 1080
 

@@ -12,7 +12,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from .black_russia_pickup import PANELS, OFFERS, modal_hits
+from .black_russia_pickup import OFFERS, PANELS, modal_hits
 from .black_russia_ui_state import frame, inspect
 
 Rect = tuple[int, int, int, int]
@@ -221,11 +221,40 @@ class Patch:
 
 # A launcher update is a hard stop, never an action to install a package.
 PATCH_FRAMES = {
+    # Dismissible overlays from the winter port. Keep only the close glyph,
+    # fixed heading and visual title or empty-order total. No personal data.
+    "pass_offer": (
+        "744-pass-end",
+        (1802, 17, 1889, 95),
+        (68, 120, 536, 172),
+        (1390, 413, 1871, 625),
+    ),
+    "kiosk_empty": (
+        "758-kiosk-end",
+        (1390, 270, 1497, 342),
+        (434, 279, 740, 355),
+        (439, 695, 627, 795),
+    ),
     # The guest warning expands on the second level. Retain the play button,
     # guest header and warning independently. Never match identity or chat.
-    "guest_lobby": ("609-slot2-end",(1458,916,1750,1008),(135,398,706,473),(131,329,264,369)),
-    "content_patch_required": ("586-update32",(567,274,1344,356),(664,608,1235,690),(834,744,1090,817)),
-    "launcher_update_required": ("586-dec26-return-end",(558,283,1360,383),(634,582,1281,692),(840,717,1085,803)),
+    "guest_lobby": (
+        "609-slot2-end",
+        (1458, 916, 1750, 1008),
+        (135, 398, 706, 473),
+        (131, 329, 264, 369),
+    ),
+    "content_patch_required": (
+        "586-update32",
+        (567, 274, 1344, 356),
+        (664, 608, 1235, 690),
+        (834, 744, 1090, 817),
+    ),
+    "launcher_update_required": (
+        "586-dec26-return-end",
+        (558, 283, 1360, 383),
+        (634, 582, 1281, 692),
+        (840, 717, 1085, 803),
+    ),
 }
 
 
@@ -292,6 +321,10 @@ class Screens:
                 return "ambiguous_overlay"
             return hit
         if raw == "world_hud":
+            # Keep movement inhibited when a price or order has changed.
+            for k in ("pass_offer", "kiosk_empty"):
+                if k in self.patches and all(t.strength(gray) > 0.84 for t in self.patches[k][:2]):
+                    return "ambiguous_overlay"
             # Other native dialogs can keep every HUD icon visible behind a panel.
             # Don't treat a partially matched modal as a ready player.
             for k in MODALS:

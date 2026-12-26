@@ -188,7 +188,14 @@ def rule(xy, *targets, wait=12.0, visits=1):
     return Rule(xy, frozenset(targets), wait, visits)
 
 
-WORLD = {"world_hud", "event_center", "registration_notice", "winter_notice"}
+WORLD = {
+    "world_hud",
+    "event_center",
+    "registration_notice",
+    "winter_notice",
+    "pass_offer",
+    "kiosk_empty",
+}
 PROLOGUE = {"tutorial_visible", "quest_restart_selected", "quest_stop_selected"}
 ENTRANCE = {
     "guest_option_visible": rule(
@@ -211,9 +218,11 @@ ENTRANCE = {
     "tutorial_visible": rule((1851, 67), "quest_restart_selected", "quest_stop_selected"),
     "quest_restart_selected": rule((917, 547), "quest_stop_selected"),
     "quest_stop_selected": rule((822, 633), *WORLD, wait=105),
-    "event_center": rule((1840, 57), "registration_notice", "winter_notice", "world_hud", wait=35),
-    "registration_notice": rule((1894, 292), "winter_notice", "world_hud", "event_center", wait=45),
-    "winter_notice": rule((1894, 292), "registration_notice", "world_hud", "event_center", wait=45),
+    "event_center": rule((1840, 57), *sorted(WORLD - {"event_center"}), wait=35),
+    "pass_offer": rule((1841, 56), *sorted(WORLD - {"pass_offer"}), wait=35),
+    "kiosk_empty": rule((1440, 308), *sorted(WORLD - {"kiosk_empty"}), wait=35),
+    "registration_notice": rule((1894, 292), *sorted(WORLD - {"registration_notice"}), wait=45),
+    "winter_notice": rule((1894, 292), *sorted(WORLD - {"winter_notice"}), wait=45),
 }
 NEW_PLAYER = {"guest_option_visible", "session_expired", "create_guest", "starter_skin"}
 
@@ -341,9 +350,7 @@ def routes():
             **{k: rule((1646, 247), "phone") for k in PHONE_GUIDES},
             "map_guide": rule((1759, 190), "map"),
         },
-        "dismiss-notice": {
-            k: ENTRANCE[k] for k in ("registration_notice", "winter_notice", "event_center")
-        },
+        "dismiss-notice": {k: ENTRANCE[k] for k in WORLD - {"world_hud"}},
         "preferences": {k: rule((1793, 623), "phone_preferences") for k in ("phone", "phone_more")},
         "settings": {"phone_preferences": rule((391, 681), "personal")},
         "gps": {"phone": rule((975, 728), "gps")},
