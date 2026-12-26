@@ -12,6 +12,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from .black_russia_pickup import PANELS, OFFERS, modal_hits
 from .black_russia_ui_state import frame, inspect
 
 Rect = tuple[int, int, int, int]
@@ -209,7 +210,9 @@ class Screens:
     def __init__(self, path: Path, base):
         self.base = base
         self.patches = {}
-        for name, (stem, *rectangles) in TEMPLATES.items():
+        for name, (stem, *rectangles) in (TEMPLATES | PANELS | OFFERS).items():
+            if name not in TEMPLATES and not (path / f"{stem}.png").is_file():
+                continue
             src = frame(path / f"{stem}.png")
             items = []
             for rect in rectangles:
@@ -221,11 +224,12 @@ class Screens:
             self.patches[name] = items
 
     def matches(self, gray):
-        return {
+        hits = {
             k
             for k, items in self.patches.items()
-            if all(t.strength(gray) >= (0.80 if k in NOTICES else 0.865) for t in items)
+            if k not in OFFERS and all(t.strength(gray) >= (0.80 if k in NOTICES else 0.915 if k in PANELS else 0.865) for t in items)
         }
+        return modal_hits(hits, gray, self.patches)
 
     def classify(self, gray):
         if gray.ndim != 2 or gray.shape != (1080, 1920) or gray.dtype != np.uint8:
@@ -242,7 +246,7 @@ class Screens:
             hits -= {"map", "map_legend"}
         if any(name.startswith("phone_guide_") for name in hits):
             hits -= {"phone", "phone_more"}
-        if hits & MODALS:
+        if hits & MODALS or hits.intersection(PANELS) or any(k.startswith("scooter_offer_") for k in hits):
             hits -= NOTICES
         if raw == "world_hud" and not hits - NOTICES:
             core = gray[306:922:4, 350:1430:4]

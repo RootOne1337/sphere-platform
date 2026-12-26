@@ -14,6 +14,7 @@ import numpy as np
 
 from .black_russia_course import Course
 from .black_russia_field import offset, register
+from .black_russia_pickup import ARRIVALS, confirm_arrival
 from .black_russia_posts import Warnings, edges
 from .black_russia_radar import Uncertain, tile, wrap
 from .black_russia_session import adb_prefix
@@ -223,7 +224,9 @@ def check_finish(driver, session):
     return here.xy, math.dist(here.xy, driver.route.points[-1])
 
 
-def trial(session, adb, serial, route, *, execute=False, anchor=None, limit=110):
+def trial(session, adb, serial, route, *, execute=False, anchor=None, limit=110, arrival=None):
+    if arrival is not None and arrival not in ARRIVALS:
+        raise ValueError("unsupported_arrival")
     if list(session.game.adb) != adb_prefix(adb, serial):
         raise Uncertain("wrong_device")
     session.hud()
@@ -231,6 +234,8 @@ def trial(session, adb, serial, route, *, execute=False, anchor=None, limit=110)
     stats = sample(adb, serial, session.game.guard, driver, walk=execute, maxsec=limit)
     result = driver.report()
     result["test"] = stats
+    if execute and arrival is not None:
+        result = confirm_arrival(result, arrival, lambda: session.game.see().state)
     if result["status"] == "braking":
         try:
             final, dist = check_finish(driver, session)
