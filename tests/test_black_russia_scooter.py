@@ -304,6 +304,74 @@ def test_braking_through_an_occluded_dial_never_uses_an_estimate_to_restart():
     assert sample(a, 1601, 4, 0) == 1000
 
 
+def rolling_tail():
+    from scripts.pilot.black_russia_clearance import ObjectBox
+
+    q = ObjectBox(2, 0.76, 981, 426, 1127, 547)
+    a = sc.Scooter(
+        None, [[0, 0], [40, 0]], pose(0), execute=True, road_model=object(), wait_for_clear=True
+    )
+    for t in (0, 120, 236):
+        sample(a, t)
+    for t, x, v in (
+        (365, 1, 22),
+        (482, 1.81, 24),
+        (615, 2.52, 22),
+        (748, 3.2, 12),
+        (884, 3.59, 10),
+    ):
+        a.decide(t, pose(x), None, "fit", Projection(x, 0), v, boxes=[q] if t < 750 else [])
+    for t, x, v in ((1007, 3.92, 9), (1127, 4.25, 8)):
+        a.decide(t, pose(x), None, "fit", Projection(x, 0), v, meter="contrast")
+    assert a.rows[-1]["road"] == "wait" and a.pause.rest is None
+    return a
+
+
+def test_crossing_deceleration_needs_native_rest_before_departure():
+    a = rolling_tail()
+    for t, x, v in ((1247, 4.48, 6), (1370, 4.62, 5), (1493, 4.72, 3), (1615, 4.78, 2)):
+        a.decide(t, pose(x), None, "fit", Projection(x, 0), v, meter="contrast")
+        assert not a.finished and a.pause.rest is None
+        assert not a.pause.clear and a.rows[-1]["cmd"] == 0
+    for t in (1740, 1860, 1980, 2100):
+        assert sample(a, t, 4.86, 0) == 0 and a.rows[-1]["road"] == "wait"
+    assert sample(a, 2220, 4.86, 0) == 0 and a.rows[-1]["road"] == "ready"
+    assert sample(a, 2340, 4.86, 0) == 1000
+
+
+@pytest.mark.parametrize(
+    "kind",
+    ["jump", "late", "accelerating", "weak", "missing_brake", "gap", "steer", "turn", "expired"],
+)
+def test_secondary_rolling_tail_fails_closed(kind):
+    a = rolling_tail()
+    x = 5.1 if kind == "jump" else 4.48
+    p = pose(x)
+    if kind == "weak":
+        p = Pose((x, 0), 0, 0.66, 0.68, -90)
+    if kind == "turn":
+        p = Pose((x, 0), 7, 0.90, 0.92, -83)
+    if kind == "missing_brake":
+        a.rows[-6]["power"] = 0
+    if kind == "gap":
+        a.rows[-3]["source"] = "gps"
+    if kind == "steer":
+        a.rows[-1]["cmd"] = 7
+    if kind == "expired":
+        a.pause.started = 210
+    a.decide(
+        1320 if kind == "late" else 1247,
+        p,
+        None,
+        "fit",
+        Projection(x, 0),
+        9 if kind == "accelerating" else 6,
+        meter="contrast",
+    )
+    assert a.finished and a.status == "road_obstacle"
+    assert a.pause.rest is None and not a.pause.clear
+
+
 def after_leg_stop():
     from scripts.pilot.black_russia_clearance import ObjectBox
 

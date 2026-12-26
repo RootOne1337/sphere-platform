@@ -27,6 +27,48 @@ from .black_russia_velocity import assist, coast_speed
 from .black_russia_walk import aim
 
 
+def rolling_pause(rows, ms, pose, speed, pause):
+    """Keep both controls neutral as an already-braked crossing rolls to rest.
+
+    An inferred reading may bridge the tail of deceleration. It cannot count
+    towards clearance. The original observation window is never restarted.
+    """
+    if any(0 < ms - row["ms"] <= 650 and row["power"] == -1 for row in rows[-8:]):
+        return True
+    if (
+        pause is None
+        or pause.rest is not None
+        or pause.started is None
+        or not 0 < ms - pause.started <= 950
+        or len(rows) < 3
+        or not 0 < speed <= 10
+        or pose.luma < 0.72
+        or pose.detail < 0.68
+    ):
+        return False
+    previous = rows[-1]
+    if not (
+        0 < ms - previous["ms"] <= 185
+        and previous["v"] is not None
+        and speed <= previous["v"] <= 12
+        and previous["road"] == "wait"
+        and previous["cmd"] == 0
+        and math.dist(pose.xy, (previous["x"], previous["y"])) <= 0.80
+        and abs(wrap(bearing(pose) - previous["dir"])) <= 6
+    ):
+        return False
+    for row in reversed(rows[-13:]):
+        if not 0 < ms - row["ms"] <= 1350:
+            break
+        if row["source"] != "fit" or row["road"] not in ("wait", "brake"):
+            return False
+        if row["power"] == -1:
+            return row["meter"] == "ocr"
+        if row["power"] != 0:
+            return False
+    return False
+
+
 def abrupt_stop(ms, kmh, rows):
     """Stop the test on an uncommanded sharp drop. This does not classify collisions."""
     if kmh is None or not 0 <= kmh <= 6:
@@ -371,7 +413,7 @@ class Scooter:
                 and meter in {"radar", "contrast"}
                 and kmh is not None
                 and 0 < kmh <= 15
-                and any(0 < t - row["ms"] <= 650 and row["power"] == -1 for row in self.rows[-8:])
+                and rolling_pause(self.rows, t, p, kmh, self.pause)
             )
             if (
                 self.wait_for_clear
