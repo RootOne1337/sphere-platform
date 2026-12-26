@@ -112,6 +112,16 @@ def test_narrow_start_can_only_improve_and_shorten():
         MineFloor(w).chord((0.0, 2.0), (2.0, 2.0))
 
 
+def test_end_of_stride_keeps_reserve_before_a_pinch_point():
+    w = grid()
+    # Entire corridor is connected. A pure distance objective would stop at
+    # the constriction and make small lateral errors costly on the next step.
+    w.clearance[(w.xyz[:, 0] >= 5.2) & (w.xyz[:, 0] <= 6.4)] = 0.52
+    f = MineFloor(w)
+    assert f.chord((0.4, 2.0), (6.2, 2.0))[0] == 0.52
+    assert f.step((0.4, 2.0), (10.0, 2.0)).point[0] < 5.2
+
+
 def test_decline_short_tight_or_unknown():
     f = MineFloor(grid())
     for p, q in [((0, 0), (0.2, 0.2)), ((-5.0, 2.0), (1.0, 1.0)), ((1.0, 1.0), (50.0, 1.0))]:

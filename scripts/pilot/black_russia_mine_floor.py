@@ -94,7 +94,7 @@ class MineFloor:
         ):
             raise ValueError("invalid floor edge")
         space = np.minimum(self.gap[a], self.gap[b])
-        weight = np.linalg.norm(delta, axis=1) * (1 + 9 * np.maximum(0, 1.04 - space) ** 2)
+        weight = np.linalg.norm(delta, axis=1) * (1 + 16 * np.maximum(0, 1.28 - space) ** 2)
         valid = space >= 0.359
         self.graph = csr_matrix((weight[valid], (a[valid], b[valid])), shape=(len(pos), len(pos)))
 
@@ -194,7 +194,18 @@ class MineFloor:
                 continue
             if escape and length > 2.65:
                 continue
-            scores = length - 1.6 * max(0, 0.92 - minimum) - 0.55 * float(np.max(err))
+            # Keep reserve throughout the stride. At the end even a small
+            # displacement can put the next origin on the other side of a prop.
+            # Ranking never relaxes the hard sweep check above.
+            samples = start + np.linspace(0.1, 1.0, 19)[:, None] * (stop - start)
+            safety = self.gap[self.tree.query(samples)[1]]
+            risk = np.maximum(0, 1.0 - safety) / np.linspace(0.37, 1.0, 19)
+            scores = (
+                length
+                - 7.5 * float(np.mean(risk))
+                - 8.2 * float(max(0, 0.96 - min(safety[-13:])))
+                - 1.55 * float(np.max(err))
+            )
             options.append(
                 (
                     scores,
