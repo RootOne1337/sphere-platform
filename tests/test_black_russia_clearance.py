@@ -207,6 +207,17 @@ def test_pair_of_four_chevrons_requires_matching_shapes_and_separate_support():
     assert mark_posts(f, boxes) == boxes
 
 
+def test_clipped_overtake_does_not_brake_but_narrowing_gap_does():
+    c = Clearance()
+    for i, coords in enumerate(((416, 605, 549, 904), (416, 418, 688, 904), (416, 420, 749, 815))):
+        alert = c.update(i * 122, [ObjectBox(2, 0.83, *coords)], 31, skew=2.4)
+        assert alert.coast and not alert.braking and not alert.stop
+    assert not c.update(481, [ObjectBox(2, 0.63, 415, 424, 786, 682)], 29, skew=2.4).coast
+    other = Clearance()
+    other.update(0, [ObjectBox(2, 0.8, 1242, 526, 1503, 730)], 31, skew=2)
+    assert other.update(114, [ObjectBox(2, 0.79, 1094, 477, 1503, 710)], 30, skew=2).braking
+
+
 def test_detection_geometry_and_strict_output_format():
     a = np.zeros((320, 544, 3), np.uint8)
     net = SimpleNamespace(

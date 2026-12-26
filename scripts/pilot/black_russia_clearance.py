@@ -294,6 +294,31 @@ class Clearance:
             and side * ((box.left + box.right) - (old.left + old.right)) >= 24
         )
 
+    @staticmethod
+    def _edge_only(box, old, skew, last_skew):
+        """A cropped flank can be near the camera without occupying the lane."""
+        if (
+            box.label != 2
+            or old.label != 2
+            or abs(skew) > 6
+            or abs(last_skew) > 6
+            or abs(skew - last_skew) > 3
+        ):
+            return False
+        left = box.right < 960
+        for obs in (box, old):
+            clipped = obs.left <= 420 if left else obs.right >= 1499
+            gap = 960 - obs.right if left else obs.left - 960
+            if (
+                not clipped
+                or gap < 208
+                or obs.score < 0.55
+                or obs.bottom < 700
+                or obs.right - obs.left < 65
+            ):
+                return False
+        return True
+
     def _turning_away(self, box, old, skew, turn):
         """Continue steering past an adjacent car while the pedals are neutral.
 
@@ -352,6 +377,14 @@ class Clearance:
             for b in raw
             if not any(
                 self._passing(b, old, skew)
+                or (
+                    len(recent) == 1
+                    and len(raw) == 1
+                    and self.last_turn is not None
+                    and abs(turn) <= 7
+                    and abs(self.last_turn[1]) <= 7
+                    and self._edge_only(b, old, skew, self.last_turn[0])
+                )
                 or (len(recent) == 1 and len(raw) == 1 and self._turning_away(b, old, skew, turn))
                 for old in recent
             )
