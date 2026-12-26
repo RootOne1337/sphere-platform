@@ -81,9 +81,16 @@ def confirm_arrival(report, panel, observe, *, pause=time.sleep):
                     blocking_panel="kiosk_empty",
                 )
         return report
+    # The sampler can finish its last valid radar measurement immediately
+    # before the expected dialog opens. Preserve the reason for the stop and
+    # require the same panel twice after verified release.
+    expected_dialog = report.get("status") == f"wrong_screen_{panel}"
     if (
-        report.get("status")
-        not in {"ambiguous_hud_arrow", "lost_radar", "braking", "too_little_map"}
+        (
+            not expected_dialog
+            and report.get("status")
+            not in {"ambiguous_hud_arrow", "lost_radar", "braking", "too_little_map"}
+        )
         or report.get("test", {}).get("trial_state") != "released"
         or not report.get("trace")
     ):
@@ -95,7 +102,16 @@ def confirm_arrival(report, panel, observe, *, pause=time.sleep):
         and 0 <= last["off"] <= 1.3
         and math.hypot(left, last["off"]) <= 3.5
         and last["fine"] >= 0.65
-        and last["score"] >= 0.69
+        and (
+            last["score"] >= 0.69
+            or (
+                expected_dialog
+                and last["score"] >= 0.65
+                and last["fine"] >= 0.78
+                and left <= 1.4
+                and last["off"] < 0.6
+            )
+        )
     ):
         return report
     if observe() != panel:

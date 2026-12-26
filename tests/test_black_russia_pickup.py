@@ -86,6 +86,40 @@ def test_bad_proximity_or_pose(key, value):
     assert confirm_arrival(r, "scooter_counter", lambda: pytest.fail("unexpected capture")) is r
 
 
+def test_dialog_opens_during_last_native_observation():
+    exact = dict(
+        report(),
+        status="wrong_screen_scooter_counter",
+        length=14.548,
+        trace=[dict(s=13.553, off=0.167, score=0.68, fine=0.812)],
+    )
+    for changes, expected in [
+        ({}, True),
+        ({"status": "wrong_screen_dealership"}, False),
+        ({"status": "lost_radar"}, False),
+        ({"length": 16}, False),
+        ({"test": {}}, False),
+    ]:
+        r = dict(exact, **changes)
+        checks = []
+        result = confirm_arrival(
+            r,
+            "scooter_counter",
+            lambda: checks.append(1) or "scooter_counter",
+            pause=lambda _: None,
+        )
+        if expected:
+            assert len(checks) == 2 and result["status"] == "at_rental"
+            assert result["motion_status"] == "wrong_screen_scooter_counter"
+        else:
+            assert not checks and result is r
+    states = iter(["scooter_counter", "scooter_offer_0"])
+    assert (
+        confirm_arrival(exact, "scooter_counter", lambda: next(states), pause=lambda _: None)
+        is exact
+    )
+
+
 def test_wrong_or_temporary_modal_is_not_arrival():
     for states in [
         ["scooter_counter", "unknown"],
