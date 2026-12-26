@@ -266,6 +266,35 @@ public final class Stride extends Instrumentation {
         }
     }
 
+    // Do not call a trial released until two new frames show a neutral pedal.
+    // This also runs after peer failure, missing OCR, and the deadline watchdog.
+    private String verifyGas() {
+        if (pedals == null || !enabled || !pedals.usedGas()) return "unused";
+        if (pedals.fault()) return "stuck";
+        int clear = 0;
+        try {
+            for (int i = 0; i < 5; i++) {
+                SystemClock.sleep(82);
+                if (!focused()) return "unverified";
+                Bitmap frame = ui.takeScreenshot();
+                if (frame == null) return "unverified";
+                try {
+                    if (frame.getWidth() != 1920 || frame.getHeight() != 1080 || !focused())
+                        return "unverified";
+                    if (pedals.checkGas(frame)) clear = 0;
+                    else clear++;
+                } finally {
+                    frame.recycle();
+                }
+                if (pedals.fault()) return "stuck";
+                if (clear >= 2) return "off";
+            }
+        } catch (RuntimeException unavailable) {
+            return "unverified";
+        }
+        return "unverified";
+    }
+
     @Override public void onStart() {
         Bundle result = new Bundle();
         String status = "stopped";
@@ -287,6 +316,14 @@ public final class Stride extends Instrumentation {
         } finally {
             finished.set(true);
             release();
+            if (pedals != null) {
+                String gas = verifyGas();
+                if ("stuck".equals(gas)) status = "gas_stuck";
+                else if (pedals.releaseError()) status = "release_error";
+                else if ("unverified".equals(gas) && "released".equals(status)) status = "gas_unverified";
+                result.putString("gas_state", gas);
+                result.putInt("gas_inhibited", pedals.suppressed());
+            }
             result.putString("trial_state", status);
             result.putInt("frames", reports);
             result.putInt("moves", updates);

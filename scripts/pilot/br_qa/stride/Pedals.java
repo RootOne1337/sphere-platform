@@ -17,6 +17,12 @@ final class Pedals {
     private static final int CX = 288;
     private static final int CY = 873;
     private final boolean[] held = new boolean[2];
+    private final int[] ids = {0, 1};
+    private final int[] order = {STICK, PEDAL};
+    private final int[] ring = new int[ThrottleGuard.SIZE * ThrottleGuard.SIZE];
+    private final ThrottleGuard throttle = new ThrottleGuard();
+    private boolean releaseError;
+    private int suppressed;
     private final int[] x = {CX, 0};
     private final int[] y = {CY, 955};
     private long down;
@@ -35,12 +41,27 @@ final class Pedals {
         return n;
     }
 
-    void observe(Bitmap b) throws IOException {
+    synchronized boolean checkGas(Bitmap b) {
+        b.getPixels(ring, 0, ThrottleGuard.SIZE, ThrottleGuard.LEFT, ThrottleGuard.TOP,
+                ThrottleGuard.SIZE, ThrottleGuard.SIZE);
+        boolean active = ThrottleGuard.active(ring);
+        throttle.observe(SystemClock.elapsedRealtime(), active);
+        return active;
+    }
+
+    boolean fault() { return throttle.fault(); }
+    boolean usedGas() { return throttle.used(); }
+    boolean releaseError() { return releaseError; }
+    int suppressed() { return suppressed; }
+
+    synchronized void observe(Bitmap b) throws IOException {
         int gas = light(b,1764,900,54,104);
         int brake = light(b,1522,907,124,94);
         int wheel = light(b,1750,642,95,116);
         if (gas < 2250 || gas > 4720 || brake < 2880 || brake > 6300
                 || wheel < 630 || wheel > 2240) throw new IOException("pedal_layout");
+        checkGas(b);
+        if (fault()) throw new IOException(usedGas() ? "gas_stuck" : "gas_already_on");
         b.getPixels(argb, 0, 80, 920, 930, 80, 40);
         int n = 0;
         for (int i = 0; i < digits.length; i++) {
@@ -59,13 +80,17 @@ final class Pedals {
         final int n = count();
         MotionEvent.PointerProperties[] props = new MotionEvent.PointerProperties[n];
         MotionEvent.PointerCoords[] coords = new MotionEvent.PointerCoords[n];
-        for (int i = 0, a = 0; i < 2; i++) {
+        for (int slot = 0, a = 0; slot < 2; slot++) {
+            int i = order[slot];
             if (!held[i]) continue;
             MotionEvent.PointerProperties p = new MotionEvent.PointerProperties();
-            p.id = i;
+            p.id = ids[i];
             p.toolType = MotionEvent.TOOL_TYPE_FINGER;
             MotionEvent.PointerCoords c = new MotionEvent.PointerCoords();
-            c.x = x[i]; c.y = y[i]; c.pressure = 1; c.size = .1f;
+            c.x = x[i]; c.y = y[i]; c.size = .1f;
+            int kind = action & MotionEvent.ACTION_MASK;
+            boolean up = kind == MotionEvent.ACTION_UP || kind == MotionEvent.ACTION_POINTER_UP;
+            c.pressure = (up && which == i) || kind == MotionEvent.ACTION_CANCEL ? 0f : 1f;
             props[a] = p; coords[a] = c;
             if (i == which && (action == MotionEvent.ACTION_POINTER_DOWN
                     || action == MotionEvent.ACTION_POINTER_UP))
@@ -81,7 +106,17 @@ final class Pedals {
 
     private void press(UiAutomation ui, int i) throws IOException {
         if (held[i]) return;
-        if (count() == 0) down = SystemClock.uptimeMillis();
+        if (count() == 0) {
+            down = SystemClock.uptimeMillis();
+            order[0] = i;
+            order[1] = 1-i;
+            ids[i] = 0;
+        } else {
+            // Append the new contact. Preserve the active pointer's index and ID.
+            order[0] = 1-i;
+            order[1] = i;
+            ids[i] = 1 - ids[1-i];
+        }
         held[i] = true;
         emit(ui, count() == 1 ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_POINTER_DOWN, i);
     }
@@ -90,12 +125,17 @@ final class Pedals {
         if (!held[i]) return;
         emit(ui, count() == 1 ? MotionEvent.ACTION_UP : MotionEvent.ACTION_POINTER_UP, i);
         held[i] = false;
+        if (i == PEDAL) throttle.set(SystemClock.elapsedRealtime(), false);
     }
 
     void set(UiAutomation ui, int code) throws IOException {
         int power = code < -500 ? -1 : (code > 500 ? 1 : 0);
         int steer = code - 1000 * power;
         if (Math.abs(steer) > 100) throw new IOException("ride_range");
+        if (power > 0 && throttle.blockGas()) {
+            suppressed++;
+            power = 0;
+        }
         if (power != pedal) {
             lift(ui, PEDAL);
             pedal = 0;
@@ -113,6 +153,7 @@ final class Pedals {
         }
         if (power != 0 && pedal == 0) {
             x[PEDAL] = power > 0 ? 1787 : 1582;
+            throttle.set(SystemClock.elapsedRealtime(), power > 0);
             press(ui, PEDAL);
             since = SystemClock.elapsedRealtime();
             pedal = power;
@@ -121,13 +162,18 @@ final class Pedals {
             throw new IOException("continuous_pedal");
     }
 
-    void release(UiAutomation ui) {
+    synchronized void release(UiAutomation ui) {
         try {
             lift(ui, PEDAL);
             lift(ui, STICK);
         } catch (Exception e) {
+            releaseError = true;
             try { if (count() > 0) emit(ui, MotionEvent.ACTION_CANCEL, -1); }
             catch (Exception ignored) { /* Session closed. */ }
-        } finally { held[0] = held[1] = false; pedal = 0; }
+        } finally {
+            throttle.set(SystemClock.elapsedRealtime(), false);
+            held[0] = held[1] = false;
+            pedal = 0;
+        }
     }
 }
