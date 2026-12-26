@@ -26,7 +26,7 @@ class Pace:
 class Envelope:
     """Metres along route -> speed ceiling in km/h and steering horizon."""
 
-    def __init__(self, course: Course, cruise: float = 33.0):
+    def __init__(self, course: Course, cruise: float = 33.0, *, highway=()):
         if not math.isfinite(cruise) or not 16 <= cruise <= 36:
             raise Uncertain("cruise_limit")
         self.course = course
@@ -51,9 +51,34 @@ class Envelope:
             cruise,
             np.interp(self.bend, [0, 3, 7, 12, 18, 26, 38, 70], [36, 36, 30, 25, 21, 18, 15, 12]),
         )
+        # High speed is opt-in and measured along the reviewed right lane.
+        # Return to normal pace before turnouts, barriers and the end of a run.
+        self.highway = tuple(highway)
+        previous = -1.0
+        for start, end in self.highway:
+            if not (
+                math.isfinite(start)
+                and math.isfinite(end)
+                and 0 <= start < end <= course.length
+                and end - start >= 75
+                and previous <= start
+                and cruise >= 33
+            ):
+                raise Uncertain("highway_range")
+            previous = end
+            inside = (self.s >= max(35, start + 6)) & (self.s <= min(end - 18, course.length - 68))
+            # Do not let two small chords hide a bend inside the sector.
+            bends = np.maximum.reduce(
+                [np.interp(self.s + delta, self.s, self.bend) for delta in np.arange(-3, 19, 1)]
+            )
+            lift = np.interp(bends, [0, 0.8, 2.4], [43, 43, cruise])
+            cap = np.where(inside & (bends < 2.4), np.maximum(cap, lift), cap)
         # A short settling zone for the final steering adjustment.
         cap = np.minimum(
-            cap, np.interp(course.length - self.s, [0, 1, 6, 14, 25, 45], [8, 9, 13, 16, 24, 36])
+            cap,
+            np.interp(
+                course.length - self.s, [0, 1, 6, 14, 25, 45, 68], [8, 9, 13, 16, 24, 36, 43]
+            ),
         )
         # Coast through declining speed targets. Preview 2.5 m of command lag.
         preview = np.minimum.reduce([np.interp(self.s + d, self.s, cap) for d in (0.0, 1.25, 2.5)])
@@ -63,6 +88,9 @@ class Envelope:
                 math.sqrt(preview[i + 1] ** 2 + 2.0 * 2.2 * 3.6**2 * (self.s[i + 1] - self.s[i])),
             )
         self.cap = preview
+
+    def motorway(self, along):
+        return any(start <= along <= end for start, end in self.highway)
 
     def pace(self, along: float, kmh: float) -> Pace:
         if not 0 <= along <= self.course.length or not 0 <= kmh <= 50:
@@ -87,9 +115,9 @@ def target(pace: Pace, turn: float, lateral: float, along: float) -> float:
     return float(
         min(
             pace.speed,
-            np.interp(abs(turn), [0, 6, 12, 25, 50], [36, 36, 27, 17, 12]),
-            np.interp(lateral, [0, 1.1, 1.9, 3.0], [36, 36, 24, 13]),
-            np.interp(along, [0, 13, 32], [17, 24, 36]),
+            np.interp(abs(turn), [0, 3, 6, 12, 25, 50], [43, 43, 36, 27, 17, 12]),
+            np.interp(lateral, [0, 0.5, 1.1, 1.9, 3.0], [43, 43, 36, 24, 13]),
+            np.interp(along, [0, 13, 32, 42], [17, 24, 36, 43]),
         )
     )
 
@@ -106,20 +134,25 @@ def steer(turn, heading, rows, remaining, *, tight=False):
     return max(-limit, min(value, limit)) if abs(value) > 6 else 0
 
 
-def pedal(ms, kmh, goal, left, rows, *, trusted=True):
+def pedal(ms, kmh, goal, left, rows, *, trusted=True, highway=False):
     """Emit one short brake pulse, then wait for a fresh gauge observation.
 
     The native speed display lags the contact by about 2-3 observations. Never
     send a second brake pulse while the first one can still be in flight.
     """
-    if kmh is None or not 0 <= kmh < 42 or not 0 <= goal <= 36 or not left >= 0:
+    if (
+        kmh is None
+        or not 0 <= kmh < (48 if highway else 42)
+        or not 0 <= goal <= (43 if highway else 36)
+        or not left >= 0
+    ):
         return 0
     if rows and (ms <= rows[-1]["ms"] or ms - rows[-1]["ms"] > 375):
         return 0
     recent = rows[-8:]
     if any(row["power"] == -1 and ms - row["ms"] < 485 for row in recent):
         return 0
-    if kmh >= 6 and (left < 0.55 + 0.079 * kmh or kmh > goal + 7.5):
+    if kmh >= 6 and (left < 0.55 + 0.079 * kmh or kmh > goal + 7.5 or (highway and kmh >= 45)):
         return -1
     if not trusted or left <= 2.4 or (left <= 3.3 and kmh >= 4):
         return 0

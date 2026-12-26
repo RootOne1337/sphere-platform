@@ -5,6 +5,46 @@ from scripts.pilot.black_russia_radar import Uncertain
 from scripts.pilot.black_russia_ride import Envelope, Pace, pedal, steer, target
 
 
+def straight(n=320):
+    return Course([(x, 0) for x in range(0, n + 1, 20)], vehicle=True)
+
+
+def test_reviewed_straight_releases_early_and_brakes():
+    env = Envelope(straight(), 36, highway=((50, 195),))
+    assert env.pace(25, 34).speed <= 36
+    assert target(env.pace(102, 40), 1, 0.2, 102) == 43
+    assert target(env.pace(102, 41), 7, 0.2, 102) < 36
+    assert target(env.pace(102, 37), 0.2, 1.3, 102) < 36
+    assert env.pace(181, 41).speed <= 36
+    assert env.pace(275, 34).speed <= 36
+    assert not env.motorway(196) and env.motorway(75)
+    assert pedal(0, 39, 43, 120, [], highway=True) == 1
+    assert pedal(0, 41, 43, 120, [], highway=True) == 0
+    assert pedal(0, 45, 43, 120, [], highway=True) == -1
+    assert pedal(0, 39, 43, 120, []) == 0
+    assert pedal(0, 40, 43, 120, [], trusted=False, highway=True) == 0
+
+
+@pytest.mark.parametrize(
+    "bounds",
+    [((-1, 241),), ((0, 350),), ((20, 90),), ((20, 210), (209, 310)), ((float("nan"), 200),)],
+)
+def test_bad_speed_window(bounds):
+    with pytest.raises(Uncertain):
+        Envelope(straight(), 36, highway=bounds)
+
+
+def test_highway_mark_does_not_override_an_actual_turn():
+    course = Course(
+        [(x, 0) for x in range(0, 121, 20)] + [(120, y) for y in range(20, 201, 20)], vehicle=True
+    )
+    env = Envelope(course, 36, highway=((0, 310),))
+    assert env.pace(66, 38).speed == 43
+    assert env.pace(101, 38).speed <= 36
+    assert env.pace(120, 30).speed < 16
+    assert env.pace(302, 22).speed <= 24
+
+
 def test_double_brake_regression_from_urban_capture():
     rows = []
     for ms, speed in [(0, 31), (145, 30), (279, 18), (424, 5)]:
