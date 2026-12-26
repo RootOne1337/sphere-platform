@@ -158,7 +158,33 @@ def pedal(ms, kmh, goal, left, rows, *, trusted=True, highway=False):
         return 0
     # Close to the desired speed, coast instead of feeding the next overshoot.
     if len(recent) >= 4 and all(r["power"] == 1 for r in recent[-4:]):
-        return 0
+        # A steep ascent can lose most of its momentum in a single neutral tick.
+        # Only extend a live low-speed burst on independently observed clear road.
+        # Retain two hard bounds below the Android contact watchdog (840 ms).
+        run = recent[-4:]
+        if len(recent) >= 5 and recent[-5]["power"] == 1:
+            run = recent[-6:] if len(recent) >= 6 and recent[-6]["power"] == 1 else recent[-5:]
+        if not (
+            len(run) in (4, 5)
+            and ms - run[0]["ms"] <= 635
+            and 0 <= kmh <= 20
+            and goal >= kmh + 8
+            and left > 12
+            and all(
+                r.get("source") == "fit"
+                and r.get("meter") == "ocr"
+                and r.get("road") == "watch"
+                and r["power"] == 1
+                and 0 <= r["v"] <= 20
+                and abs(r["off"]) < 1.15
+                and abs(r["turn"]) <= 15
+                for r in run
+            )
+            and run[-1]["s"] - run[0]["s"] > 0.15
+            and all(0 < b["ms"] - a["ms"] <= 165 for a, b in zip(run, run[1:]))
+            and ms - run[-1]["ms"] <= 165
+        ):
+            return 0
     if recent and recent[-1]["power"] == 1:
         if ms - recent[-1]["ms"] > 230:
             return 0

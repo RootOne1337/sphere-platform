@@ -79,6 +79,42 @@ def test_coasts_before_turn_and_does_not_accelerate_near_the_end():
         env.pace(-1, 20)
 
 
+def test_extra_low_speed_pulses_only_with_motion_on_clear_track():
+    rows = [
+        dict(
+            ms=i * 123,
+            s=i * 0.13,
+            power=1,
+            turn=8.0,
+            off=0.25,
+            v=6,
+            meter="ocr",
+            source="fit",
+            road="watch",
+        )
+        for i in range(6)
+    ]
+    assert [pedal(123 * n, 6, 25, 30, rows[:n]) for n in (4, 5, 6)] == [1, 1, 0]
+    assert not pedal(636, 6, 25, 30, rows[:5])
+    for change in (
+        dict(road="wait"),
+        dict(meter="contrast"),
+        dict(source="coast"),
+        dict(off=2.0),
+        dict(turn=28.0),
+        dict(v=25),
+        dict(ms=32),
+    ):
+        bad = rows[:4]
+        bad[1] = {**bad[1], **change}
+        assert not pedal(492, 6, 25, 30, bad)
+    assert not pedal(492, 6, 25, 30, [dict(r, s=0.01) for r in rows[:4]])
+    for kmh, goal, left in [(21, 31, 50), (15, 19, 30), (6, 25, 11)]:
+        assert not pedal(492, kmh, goal, left, rows[:4])
+    assert not pedal(492, 6, 25, 30, rows[:4], trusted=False)
+    assert pedal(492, 19, 8, 30, rows[:4]) == -1
+
+
 def test_power_and_steering_limits():
     assert not pedal(0, None, 20, 200, [])
     assert not pedal(0, 5, 20, 1, [])
