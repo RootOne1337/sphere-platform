@@ -46,7 +46,21 @@ class ObjectBox:
         )
 
     def risk(self, skew=0.0):
-        if self.own or self.score < 0.36 or self.label not in (0, 1, 2, 3, 5, 6, 7):
+        if self.own or self.label not in (0, 1, 2, 3, 5, 6, 7):
+            return False
+        # A quad seen from behind may score poorly as a truck even while
+        # covering the lane. Retain the temporal confirmation in Clearance.
+        if (
+            self.score >= 0.28
+            and self.label in (2, 5, 7)
+            and self.top <= 358
+            and self.bottom >= 676
+            and self.right - self.left >= 405
+            and self.left < 946
+            and self.right > 974
+        ):
+            return True
+        if self.score < 0.36:
             return False
         if self.bottom < (494 if self.label in (0, 1) else 487):
             return False

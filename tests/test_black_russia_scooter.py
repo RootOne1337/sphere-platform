@@ -48,6 +48,42 @@ def test_departure_crossing_is_rechecked_before_gas_and_persistent_side_is_logge
     assert len(d.rows[-1]["objects"]) == 2 and len(d.rows[-1]["departure"]["outside"]) == 2
 
 
+def test_broad_low_score_vehicle_masks_the_lane_but_edge_noise_does_not():
+    from scripts.pilot.black_russia_clearance import ObjectBox
+
+    series = [
+        (0.29, 531, 285, 1025, 708),
+        (0.37, 503, 283, 991, 722),
+        (0.32, 486, 271, 1018, 710),
+        (0.48, 461, 274, 1005, 740),
+        (0.35, 453, 271, 1014, 710),
+        (0.32, 451, 271, 1023, 705),
+        (0.37, 446, 271, 1016, 697),
+        (0.31, 442, 271, 1011, 692),
+    ]
+    d = sc.Scooter(
+        None, [[0, 0], [40, 0]], pose(0), execute=True, road_model=object(), wait_for_clear=True
+    )
+    for i in range(2):
+        sample(d, 130 * i)
+    for i, b in enumerate(series):
+        d.decide(
+            260 + i * 130,
+            pose(3),
+            None,
+            "fit",
+            Projection(3.0, 0.5),
+            [10, 10, 12, 12, 2, 0, 1, 2][i],
+            boxes=[ObjectBox(7, *b)],
+        )
+        if d.finished:
+            break
+        assert d.rows[-1]["power"] <= 0
+    assert any(q["power"] == -1 for q in d.rows)
+    assert not ObjectBox(7, 0.35, 416, 271, 855, 705).risk()
+    assert not ObjectBox(7, 0.34, 979, 336, 1112, 539).risk()
+
+
 def test_stationary_unreadable_digit_resets_departure_evidence_once():
     from scripts.pilot.black_russia_clearance import ObjectBox
 
