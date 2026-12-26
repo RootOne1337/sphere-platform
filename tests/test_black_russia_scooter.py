@@ -17,6 +17,26 @@ def sample(driver, ms, x=0, v=0, mode="fit"):
     return cmd[0] if isinstance(cmd, tuple) else cmd
 
 
+def test_faster_cruise_only_with_a_high_quality_history():
+    route = [(x, 0) for x in range(0, 320, 20)]
+    with pytest.raises(Uncertain):
+        sc.Scooter(None, route, pose(0), highway=((40, 240),))
+    for weak in [True, False]:
+        a = sc.Scooter(
+            None, route, pose(0), execute=True, road_model=object(), highway=((40, 240),)
+        )
+        for i in range(10):
+            sample(a, i * 123, max(0, i - 1), 0 if i < 2 else 31)
+        if weak:
+            a.rows[-2]["road"] = "coast"
+        sample(a, 1230, 70, 38)
+        assert a.rows[-1]["highway"] and a.rows[-1]["target"] == (35 if weak else 43)
+        assert a.rows[-1]["power"] == int(not weak)
+        sample(a, 1353, 71, 45)
+        assert a.rows[-1]["power"] == -1
+        assert sample(a, 1476, 73, 48) == sc.STOP and a.status == "overspeed"
+
+
 def test_surveyed_face_is_logged_and_preserves_a_second_hazard():
     from scripts.pilot.black_russia_bay import BayEdge
     from scripts.pilot.black_russia_clearance import ObjectBox

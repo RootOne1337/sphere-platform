@@ -78,6 +78,7 @@ class Scooter:
         road_model=None,
         wait_for_clear=False,
         bay_edge=None,
+        highway=(),
     ):
         self.road_model = road_model
         self.wait_for_clear = wait_for_clear is True and execute is True and road_model is not None
@@ -89,7 +90,13 @@ class Scooter:
         if math.dist(self.course.points[0], pose.xy) > 2.35:
             raise Uncertain("wrong_start")
         self.tracker = Tracker(raster, pose, guides)
-        self.envelope = Envelope(self.course, cruise)
+        if highway and road_model is None:
+            raise Uncertain("need_highway_detector")
+        self.envelope = (
+            Envelope(self.course, cruise, highway=highway)
+            if highway
+            else Envelope(self.course, cruise)
+        )
         if bay_edge is not None and road_model is None:
             raise Uncertain("need_bay_detector")
         self.bay = bay_edge.bind(self.course) if bay_edge is not None else None
@@ -251,13 +258,31 @@ class Scooter:
                 speed0 = prev["v"]
         if speed0 is None:
             return self.stop("speed_missing")
-        if not 0 <= speed0 < 42:
+        highway = self.envelope.motorway(pr.along)
+        if not 0 <= speed0 < (48 if highway else 42):
             return self.stop("overspeed")
         heading = bearing(p)
         left = self.course.length - pr.along
         pace = self.envelope.pace(pr.along, speed0)
         turn = aim(p.xy, self.course.at(pr.along + pace.look), heading)
         goal = target(pace, turn, pr.lateral, pr.along)
+        if highway and (
+            source != "fit"
+            or meter != "ocr"
+            or p.detail < 0.69
+            or p.luma < 0.71
+            or abs(wrap(p.yaw - heading)) > 7
+            or not self.rows
+            or any(
+                q["meter"] != "ocr"
+                or q["source"] != "fit"
+                or q.get("road") != "watch"
+                or abs(q["turn"]) > 7
+                or q["off"] > 1.1
+                for q in self.rows[-5:]
+            )
+        ):
+            goal = min(goal, 35.0)
         corroborated = getattr(p, "broad", False)
         if corroborated:
             goal = min(goal, 19.0)
@@ -361,10 +386,11 @@ class Scooter:
                     left,
                     self.rows,
                     trusted=source == "fit" and (not corroborated or p.luma >= 0.58),
+                    highway=highway,
                 )
             if alert and alert.coast:
                 power = (
-                    pedal(t, kmh, 0, 0, self.rows, trusted=False)
+                    pedal(t, kmh, 0, 0, self.rows, trusted=False, highway=highway)
                     if alert.braking
                     else min(0, power)
                 )
@@ -408,6 +434,8 @@ class Scooter:
                     if not v.own
                 ],
             )
+        if highway:
+            row["highway"] = True
         if landmark is not None:
             row["landmark"] = [landmark.label, landmark.left, landmark.right]
         if waiting in {"ready", "wait"}:
@@ -467,6 +495,7 @@ def trial(
     road_model=None,
     wait_for_clear=False,
     bay_edge=None,
+    highway=(),
 ):
     if list(session.game.adb) != adb_prefix(adb, serial):
         raise Uncertain("wrong_device")
@@ -487,6 +516,7 @@ def trial(
         road_model=road_model,
         wait_for_clear=wait_for_clear,
         bay_edge=bay_edge,
+        highway=highway,
     )
     try:
         stats = sample(
