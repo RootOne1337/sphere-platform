@@ -68,6 +68,29 @@ def test_disconnect_keeps_trace_and_never_qualifies_as_parked(monkeypatch):
         sc.trial(s, "adb", "wrong", [[0, 0], [10, 0]])
 
 
+def test_latched_gas_escalates_without_restart(monkeypatch):
+    from scripts.pilot.black_russia_session import BoundDevice
+
+    target = BoundDevice(2, "00000001-1234-1234-1234-123400000001")
+    s = SimpleNamespace(
+        game=SimpleNamespace(adb=["adb", "-t", "2"], guard=lambda: True),
+        atlas=SimpleNamespace(raster=None),
+    )
+    tripped = []
+
+    def drop(*args, **kwargs):
+        raise sc.ThrottleFault("gas_stuck")
+
+    monkeypatch.setattr(sc, "first_pose", lambda session: pose(0))
+    monkeypatch.setattr(sc, "sample", drop)
+    monkeypatch.setattr(
+        sc, "verify_release", lambda g, trip: tripped.append(trip) or "game_stopped"
+    )
+    result = sc.trial(s, "adb", target, [[0, 0], [10, 0]], execute=True)
+    assert result["status"] == "gas_stuck"
+    assert result["release_check"] == "game_stopped" and tripped == [True]
+
+
 def test_repeated_observation_loss_and_bad_order_end_run():
     a = driver(True)
     for i in range(5):

@@ -14,10 +14,11 @@ from .black_russia_course import Course
 from .black_russia_field import register
 from .black_russia_gauge import read_frame, speed
 from .black_russia_kerb import parked
+from .black_russia_pedals import verify_release
 from .black_russia_radar import Uncertain, tile, wrap
 from .black_russia_ride import Envelope, pedal, steer, target
 from .black_russia_session import adb_prefix
-from .black_russia_transport import PROBE, STOP, TrialError, ride_code, sample
+from .black_russia_transport import PROBE, STOP, ThrottleFault, TrialError, ride_code, sample
 from .black_russia_vehicle import Tracker, acquire, bearing
 from .black_russia_velocity import assist, coast_speed
 from .black_russia_walk import aim
@@ -372,10 +373,16 @@ def trial(
         )
     except (TrialError, OSError) as exc:
         # Keep the partial trace. A disconnect cannot be a successful stop.
-        driver.stop("interrupted")
-        return dict(
+        tripped = isinstance(exc, ThrottleFault)
+        driver.stop("gas_stuck" if tripped else "interrupted")
+        result = dict(
             driver.result(), reason=str(exc) if isinstance(exc, TrialError) else "transport"
         )
+        if execute:
+            result["release_check"] = verify_release(session.game, trip=tripped)
+            if result["release_check"] == "game_stopped":
+                result["status"] = "gas_stuck"
+        return result
     result = dict(driver.result(), test=stats)
     if driver.status == "stopped" and kerb is not None:
         try:

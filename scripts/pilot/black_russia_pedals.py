@@ -1,0 +1,76 @@
+"""Independent check of the game accelerator after a failed or uncertain release.
+
+Only the selected game on the same verified emulator boot may be stopped.
+No input injection, gas taps, retries, relaunches or background tasks.
+"""
+
+from __future__ import annotations
+
+import re
+import subprocess
+import time
+
+import numpy as np
+
+from .black_russia_flow import Halt
+from .black_russia_session import BOOT, BindingError, BoundDevice
+from .black_russia_xpath import PACKAGE
+
+# Same annulus as ThrottleGuard.java. Read only native RGB pixels, never video.
+Y, X = np.mgrid[-86:87, -86:87]
+RING = ((X**2 + Y**2) >= 81**2) & ((X**2 + Y**2) <= 85**2)
+QUADRANT = ((X >= 0) + 2 * (Y >= 0))[RING]
+
+
+def active(frame):
+    if frame.shape != (1080, 1920, 3) or frame.dtype != np.uint8:
+        raise ValueError("unverified_gas_size")
+    b, g, r = frame[865:1038, 1705:1878][RING].astype(np.int16).T
+    lit = (g > 95) & (g - b > 12) & (g - r > 15)
+    return bool(lit.sum() >= 520 and np.bincount(QUADRANT[lit], minlength=4).min() >= 75)
+
+
+def pedals(frame):
+    # Both white pedal glyphs must be present. No decision on a menu.
+    def count(x, y, w, h):
+        return np.all(frame[y : y + h, x : x + w] > 226, axis=2).sum()
+
+    return 2250 <= count(1764, 900, 54, 104) <= 4720 and 2880 <= count(1522, 907, 124, 94) <= 6300
+
+
+def verify_release(game, *, trip=False, pause=time.sleep):
+    """Two fresh samples. A latched device trip is already based on repeated readings."""
+    if not isinstance(getattr(game, "binding", None), BoundDevice):
+        return "unbound"
+    try:
+        # Never route a stop by a stale serial or to a different foreground app.
+        game.guard()
+        if not trip:
+            was = None
+            for _ in range(3):
+                frame = game.snapshot()
+                on = active(frame)
+                if not pedals(frame):
+                    return "unverified"
+                if was == on:
+                    if not on:
+                        return "off"
+                    break
+                was = on
+                pause(0.094)
+            else:
+                return "unverified"
+        game.guard()
+        game.binding.verify(game.shell(BOOT))
+        game.shell(f"am force-stop {PACKAGE}")
+        for _ in range(5):
+            pause(0.12)
+            game.binding.verify(game.shell(BOOT))
+            processes = game.shell(f"pidof {PACKAGE} || true")
+            if not processes.strip():
+                return "game_stopped"
+            if not re.fullmatch(r"[0-9 ]+", processes.strip()):
+                return "unverified"
+        return "stop_unconfirmed"
+    except (OSError, ValueError, RuntimeError, Halt, BindingError, subprocess.SubprocessError):
+        return "unverified"

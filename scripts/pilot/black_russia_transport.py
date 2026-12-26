@@ -10,7 +10,7 @@ import time
 
 import numpy as np
 
-from .black_russia_session import adb_prefix
+from .black_russia_session import BoundDevice, adb_prefix
 
 PROBE = 32766
 STOP = 32767
@@ -19,6 +19,10 @@ COMPONENT = "com.sphereplatform.pilot.stridetest/com.sphereplatform.pilot.brqa.S
 
 class TrialError(RuntimeError):
     pass
+
+
+class ThrottleFault(TrialError):
+    """Native gas indicator stayed on after a confirmed release attempt."""
 
 
 def recv_exact(sock, size):
@@ -98,6 +102,17 @@ def connect(port, label, proc, *, road=False):
     raise TrialError("no_instrument")
 
 
+def require_throttle_guard(prefix, serial):
+    if not isinstance(serial, BoundDevice):
+        raise TrialError("bound_ride_required")
+    pkg = COMPONENT.partition("/")[0]
+    reply = sp.check_output(
+        prefix + ["shell", "pm list packages --show-versioncode " + pkg], timeout=4, stderr=sp.PIPE
+    )
+    if reply.strip() != f"package:{pkg} versionCode:10302".encode():
+        raise TrialError("throttle_guard_required")
+
+
 def sample(
     adb, serial, guard, callback, *, walk=False, maxsec=100, vehicle=False, ride=False, road=False
 ):
@@ -121,6 +136,8 @@ def sample(
         raise TrialError("route_guard")
     label = secrets.token_hex(16)
     prefix = adb_prefix(adb, serial)
+    if ride:
+        require_throttle_guard(prefix, serial)
     port = (
         sp.check_output(
             prefix + ["forward", "tcp:0", "localabstract:sphere-path-" + label], timeout=4
@@ -218,7 +235,7 @@ def sample(
                     output = proc.communicate(timeout=6)[0].decode(errors="replace")
                     stats = dict(
                         re.findall(
-                            r"(?:INSTRUMENTATION_RESULT: )?(trial_state|frames|moves)=([a-z0-9_]+)",
+                            r"(?:INSTRUMENTATION_RESULT: )?(trial_state|frames|moves|gas_state|gas_inhibited)=([a-z0-9_]+)",
                             output,
                         )
                     )
@@ -228,6 +245,8 @@ def sample(
                     raise TrialError("cleanup")
             if th.ident is not None:
                 th.join(3.0)
+    if ride and stats.get("trial_state") == "gas_stuck" and stats.get("gas_state") == "stuck":
+        raise ThrottleFault("gas_stuck")
     if failure is not None:
         reason = stats.get("trial_state", "unavailable")
         raise TrialError(f"{failure} ({reason})") from failure
@@ -235,6 +254,7 @@ def sample(
         stats.get("trial_state") != "released"
         or stats.get("frames") != str(seq + 1)
         or stats.get("moves") != str(moves)
+        or (ride and stats.get("gas_state") not in {"off", "unused"})
     ):
         raise TrialError("bad_release")
     return stats
