@@ -206,8 +206,24 @@ class Patch:
         return float(cv2.matchTemplate(window, self.pixels, cv2.TM_CCOEFF_NORMED).max())
 
 
+    def lettering(self, gray):
+        """Suppress broad lighting changes behind a translucent notice."""
+        x, y, X, Y = self.area
+        def detail(a):
+            p=a.astype(np.float32)
+            return p-cv2.GaussianBlur(p,(0,0),3)
+        text=detail(self.pixels)[3:-3,3:-3]
+        region=detail(gray[y-6:Y+6,x-6:X+6])
+        if text.std()<3 or region.std()<3:
+            return 0.
+        return float(cv2.matchTemplate(region,text,cv2.TM_CCOEFF_NORMED).max())
+
+
 # A launcher update is a hard stop, never an action to install a package.
-UPDATE_PANELS = {
+PATCH_FRAMES = {
+    # The guest warning expands on the second level. Retain the play button,
+    # guest header and warning independently. Never match identity or chat.
+    "guest_lobby": ("609-slot2-end",(1458,916,1750,1008),(135,398,706,473),(131,329,264,369)),
     "content_patch_required": ("586-update32",(567,274,1344,356),(664,608,1235,690),(834,744,1090,817)),
     "launcher_update_required": ("586-dec26-return-end",(558,283,1360,383),(634,582,1281,692),(840,717,1085,803)),
 }
@@ -217,7 +233,7 @@ class Screens:
     def __init__(self, path: Path, base):
         self.base = base
         self.patches = {}
-        for name, (stem, *rectangles) in (TEMPLATES | PANELS | OFFERS | UPDATE_PANELS).items():
+        for name, (stem, *rectangles) in (TEMPLATES | PANELS | OFFERS | PATCH_FRAMES).items():
             if name not in TEMPLATES and not (path / f"{stem}.png").is_file():
                 continue
             src = frame(path / f"{stem}.png")
@@ -236,6 +252,13 @@ class Screens:
             for k, items in self.patches.items()
             if k not in OFFERS and all(t.strength(gray) >= (0.80 if k in NOTICES else 0.915 if k in PANELS else 0.865) for t in items)
         }
+        # The white station wall shows through the title. Require independent
+        # strong matches on both the X and the actual button before using text.
+        if "registration_notice" not in hits and "registration_notice" in self.patches:
+            close,button,caption=self.patches["registration_notice"]
+            if (close.strength(gray)>=.94 and button.strength(gray)>=.94
+                    and caption.lettering(gray)>=.865):
+                hits.add("registration_notice")
         return modal_hits(hits, gray, self.patches)
 
     def classify(self, gray):
@@ -247,6 +270,8 @@ class Screens:
         if raw == "disconnected_banner":
             return raw
         hits = self.matches(gray)
+        if "guest_lobby" in hits and raw not in ("unknown","guest_lobby"):
+            return "ambiguous_overlay"
         if "keyboard" in hits:
             return "keyboard"
         if "map_guide" in hits:

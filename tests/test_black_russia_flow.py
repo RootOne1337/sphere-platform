@@ -283,6 +283,24 @@ def test_overlay_priority_and_dim_transition(monkeypatch):
         s.classify(image[::2])
 
 
+def test_light_normalization_requires_both_close_and_button():
+    from scripts.pilot.black_russia_screens import Patch
+
+    src = np.zeros((1080, 1920), dtype=np.uint8)
+    rng = np.random.default_rng(42)
+    crops = []
+    for x in (100, 200, 300):
+        src[50:100, x : x + 75] = rng.integers(30, 140, (50, 75), dtype=np.uint8)
+        crops.append(Patch((x, 50, x + 75, 100), src[50:100, x : x + 75].copy()))
+    sc = Screens.__new__(Screens)
+    sc.patches = {"registration_notice": crops}
+    src[40:110, 300:375] += np.linspace(0, 115, 75, dtype=np.uint8)
+    assert crops[-1].strength(src) < 0.80 and crops[-1].lettering(src) > 0.865
+    assert sc.matches(src) == {"registration_notice"}
+    src[:, 200:275] = 0
+    assert not sc.matches(src)
+
+
 def test_templates_have_sampleable_crops():
     for name, (stem, *rects) in TEMPLATES.items():
         assert re.fullmatch(r"[a-z0-9_-]+", stem) and len(rects) >= 2, name
