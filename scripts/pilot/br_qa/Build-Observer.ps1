@@ -26,13 +26,14 @@ Copy-Item -LiteralPath $TemplateFile -Destination "$workPath/assets/samples.brv"
 if ($Stride) {
     $items = @('ScreenBank.java','stride/Stride.java','stride/Pedals.java')
     $manifest = "$PSScriptRoot/stride/AndroidManifest.xml"
-    $apk = Join-Path $workPath 'SphereStride-1.3.0-test.apk'
+    $apk = Join-Path $workPath 'SphereStride-1.3.1-test.apk'
 } else {
     Copy-Item -LiteralPath $MapFile -Destination "$workPath/assets/locations.brm"
     $items = @('ScreenBank.java','MapLocator.java','LandmarkFit.java','Observer.java')
     $manifest = "$PSScriptRoot/AndroidManifest.xml"
-    $apk = Join-Path $workPath 'SphereScreenQA-1.1.0-test.apk'
+    $apk = Join-Path $workPath 'SphereScreenQA-1.1.1-test.apk'
 }
+$items += 'GameBuild.java'
 $source = $items | ForEach-Object {Join-Path $PSScriptRoot $_}
 & "$Jdk/bin/javac.exe" -J-Xmx128m -encoding UTF-8 -source 8 -target 8 -Xlint:-options -d "$workPath/bin" -classpath $platform @source
 $classes = @(Get-ChildItem -LiteralPath "$workPath/bin" -Recurse -File -Filter '*.class' | ForEach-Object {$_.FullName})

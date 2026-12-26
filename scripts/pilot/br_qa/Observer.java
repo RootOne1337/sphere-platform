@@ -104,7 +104,7 @@ public final class Observer extends Instrumentation {
         String state = "unverified";
         try {
             PackageInfo info = getContext().getPackageManager().getPackageInfo(GAME, 0);
-            if (info.versionCode != 1641 || !"16.124.0".equals(info.versionName)) {
+            if (!GameBuild.accepts(info.versionCode, info.versionName)) {
                 state = "wrong_build";
             } else {
                 ScreenBank bank;

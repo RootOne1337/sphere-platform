@@ -2,6 +2,7 @@ package com.sphereplatform.pilot.brqa;
 
 import android.app.Instrumentation;
 import android.app.UiAutomation;
+import android.content.pm.PackageInfo;
 import android.graphics.Bitmap;
 import android.net.LocalServerSocket;
 import android.net.LocalSocket;
@@ -270,7 +271,8 @@ public final class Stride extends Instrumentation {
         String status = "stopped";
         try {
             if (label == null || !label.matches("[a-f0-9]{32}")) throw new IOException("trial_id");
-            if (getContext().getPackageManager().getPackageInfo(GAME, 0).versionCode != 1641)
+            PackageInfo info = getContext().getPackageManager().getPackageInfo(GAME, 0);
+            if (!GameBuild.accepts(info.versionCode, info.versionName))
                 throw new IOException("version");
             try (BufferedInputStream stream =
                     new BufferedInputStream(getContext().getAssets().open("samples.brv"))) {

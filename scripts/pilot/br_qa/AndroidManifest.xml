@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.sphereplatform.pilot.brqa"
-    android:versionCode="10100"
-    android:versionName="1.1.0">
+    android:versionCode="10101"
+    android:versionName="1.1.1">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
     <queries>
         <package android:name="com.br.top" />
