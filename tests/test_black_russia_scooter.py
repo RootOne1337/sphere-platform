@@ -469,7 +469,8 @@ def test_a_detector_failure_releases_before_motion(monkeypatch):
     assert a.status == "road_detector" and not a.rows
 
 
-def test_single_colour_dropout_is_neutral_and_keeps_real_timestamp(monkeypatch):
+@pytest.mark.parametrize("reason", ["too_little_map", "weak_registration"])
+def test_single_colour_dropout_is_neutral_and_keeps_real_timestamp(monkeypatch, reason):
     a = sc.Scooter(None, [[0, 0], [40, 0]], pose(0), execute=True, road_model=object())
     for i, v in enumerate([0, 0, 9, 13]):
         sample(a, 1000 + i * 130, x=i, v=v)
@@ -477,7 +478,7 @@ def test_single_colour_dropout_is_neutral_and_keeps_real_timestamp(monkeypatch):
     monkeypatch.setattr(sc, "speed", lambda _: 14)
 
     def gap(*args):
-        raise Uncertain("too_little_map")
+        raise Uncertain(reason)
 
     monkeypatch.setattr(a.tracker, "observe", gap)
     assert a(4, 1520, None, None, None, object()) == (0, 95)
@@ -491,7 +492,7 @@ def test_single_colour_dropout_is_neutral_and_keeps_real_timestamp(monkeypatch):
     assert a(5, 1630, None, None, None, object())[0] != sc.STOP
     monkeypatch.setattr(a.tracker, "observe", gap)
     assert a(6, 1750, None, None, None, object()) == sc.STOP
-    assert a.status == "too_little_map"
+    assert a.status == reason
 
 
 def test_a_dropout_can_never_override_road_risk_or_position_jump(monkeypatch):

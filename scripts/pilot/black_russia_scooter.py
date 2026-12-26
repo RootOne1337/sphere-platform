@@ -118,10 +118,11 @@ class Scooter:
         return STOP
 
     def pause_sample(self, i, t, kmh, why, view):
-        """One neutral interval on lost colour support. Never integrate a guessed pose."""
+        """Skip a single weak map observation without integrating a guessed pose."""
+        weak = why == "weak_registration"
         if (
             self.pause is not None
-            or why not in {"too_little_map", "little_detail"}
+            or why not in {"too_little_map", "little_detail", "weak_registration"}
             or self.road_model is None
             or view is None
             or not self.execute
@@ -132,6 +133,22 @@ class Scooter:
         ):
             return False
         p = self.rows[-1]
+        if weak and (
+            self.tracker.pose is None
+            or any(
+                row["source"] != "fit"
+                or row["meter"] != "ocr"
+                or row["road"] != "watch"
+                or row["off"] > 1.3
+                or row["score"] < 0.72
+                or row["fine"] < 0.65
+                or abs(row["turn"]) > 13
+                for row in self.rows[-3:]
+            )
+            or abs(wrap(p["yaw"] - p["dir"])) > 7
+            or abs(self.tracker.rate) > 22
+        ):
+            return False
         if (
             p["source"] != "fit"
             or p["meter"] != "ocr"
@@ -139,7 +156,7 @@ class Scooter:
             or p["score"] < 0.77
             or p["fine"] < 0.77
             or p["off"] > 0.82
-            or abs(p["turn"]) > 9
+            or abs(p["turn"]) > (11 if weak else 9)
             or not 0 < t - p["ms"] <= 175
             or abs(kmh - p["v"]) > 5
             or self.course.length - p["s"] <= 14
