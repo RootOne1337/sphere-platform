@@ -388,6 +388,145 @@ def after_leg_stop():
     return a
 
 
+def braking_wait():
+    a = after_leg_stop()
+    # Strong neutral observations at 5, 2 and 0, still inside the brake latch.
+    assert sample(a, 978, 3.91, 2) == sample(a, 1093, 3.94, 0) == 0
+    assert a.pause.rest is not None and a.pause.clear == [1093]
+    return a
+
+
+def idle_gap(a, ms=1208, x=3.95, boxes=()):
+    return a.decide(ms, pose(x), None, "fit", Projection(x, 0), None, meter="missing", boxes=boxes)
+
+
+def test_one_missing_digit_after_braking_only_buys_a_neutral_observation():
+    from scripts.pilot.black_russia_clearance import ObjectBox
+
+    a = braking_wait()
+    latch = a.clearance.since
+    pause = a.pause
+    original = pause.started, pause.last, pause.rest
+    car = ObjectBox(2, 0.9, 650, 435, 875, 608)
+    assert idle_gap(a, boxes=[car])[0] == 0
+    row = a.rows[-1]
+    assert row["idle_gap"] and row["meter"] == "missing" and row["v"] is None
+    assert row["power"] == row["steer"] == row["cmd"] == 0 and row["road"] == "wait"
+    assert row["objects"] and a.rest_dropout and not a.finished
+    assert pause is a.pause and not pause.clear and a.clearance.since == latch
+    assert (pause.started, pause.last, pause.rest) == original
+    assert a.decide(1323, pose(3.95), None, "fit", Projection(3.95, 0), 0, boxes=[car])[0] == 0
+    assert not pause.clear and a.rows[-1]["road"] == "wait" and a.clearance.since == latch
+    for t in (1443, 1563, 1683, 1803):
+        assert sample(a, t, 3.95, 0) == 0 and a.rows[-1]["road"] == "wait"
+    assert sample(a, 1923, 3.95, 0) == 0 and a.rows[-1]["road"] == "ready"
+    assert sample(a, 2043, 3.95, 0) == 1000
+
+
+@pytest.mark.parametrize(
+    "kind",
+    ["motion", "rebound", "weak", "secondary", "native", "steer", "broad", "no_brake", "late"],
+)
+def test_early_rest_gap_requires_verified_deceleration_and_stable_pose(kind):
+    a = braking_wait()
+    previous = a.rows[-2]
+    if kind == "rebound":
+        previous["v"] = 5
+    if kind == "weak":
+        previous["fine"] = 0.61
+    if kind == "secondary":
+        previous["meter"] = "contrast"
+    if kind == "native":
+        a.rows[-1]["glyphs"] = "native"
+    if kind == "steer":
+        previous["cmd"] = 7
+    if kind == "broad":
+        previous["broad"] = True
+    if kind == "no_brake":
+        for row in a.rows:
+            row["power"] = 0
+    idle_gap(a, ms=1270 if kind == "late" else 1208, x=4.07 if kind == "motion" else 3.95)
+    assert a.finished and a.status == "road_obstacle" and not a.rest_dropout
+
+
+@pytest.mark.parametrize(
+    "kind",
+    ["missing", "creep", "fast", "contrast", "gps", "broad", "weak", "shift", "turn", "late"],
+)
+def test_early_rest_gap_requires_immediate_new_primary_zero(kind):
+    a = braking_wait()
+    assert idle_gap(a)[0] == 0
+    x = 4.12 if kind == "shift" else 3.95
+    p = Pose(
+        (x, 0),
+        0,
+        0.68 if kind == "weak" else 0.93,
+        0.91,
+        -87.5 if kind == "turn" else -90,
+        broad=kind == "broad",
+    )
+    meter = kind if kind in {"contrast", "missing"} else "ocr"
+    v = {"creep": 1, "fast": 10, "contrast": 2, "missing": None}.get(kind, 0)
+    a.decide(
+        1390 if kind == "late" else 1323,
+        p,
+        None,
+        "gps" if kind == "gps" else "fit",
+        Projection(x, 0),
+        v,
+        meter=meter,
+    )
+    assert a.finished and a.status == "road_obstacle" and not a.pause.clear
+    assert a.rows[-1]["cmd"] == sc.STOP and a.rows[-1]["road"] == "stop"
+    assert a.rows[-1]["power"] == a.rows[-1]["steer"] == 0
+
+
+def test_early_rest_gap_consumes_the_only_dropout_for_this_pause():
+    a = braking_wait()
+    assert idle_gap(a)[0] == 0
+    for t in (1323, 1443, 1563):
+        assert sample(a, t, 3.95, 0) == 0
+    idle_gap(a, 1683)
+    assert a.finished and a.status == "road_obstacle"
+
+
+def test_early_rest_gap_does_not_skip_the_next_road_probe(monkeypatch):
+    a = after_leg_stop()
+    for t, x, v in ((976, 3.91, 2), (1090, 3.95, 1), (1205, 3.96, 0)):
+        assert sample(a, t, x, v) == 0
+    monkeypatch.setattr(a.tracker, "observe", lambda *_: (pose(3.96), None, "fit"))
+    monkeypatch.setattr(sc, "speed", lambda value: value)
+    monkeypatch.setattr(sc, "local_model", lambda *_: [])
+    assert a(len(a.rows), 1320, None, None, None, object())[0] == 0
+    assert a.rows[-1]["idle_gap"] and not a.pause.clear
+
+    def broken(*_):
+        raise ValueError("unavailable")
+
+    monkeypatch.setattr(sc, "local_model", broken)
+    assert a(len(a.rows), 1435, None, None, 0, object()) == sc.STOP
+    assert a.status == "road_detector" and not a.pause.clear
+
+
+@pytest.mark.parametrize("kind", ["deadline", "old_brake", "no_zero", "weak", "stale"])
+def test_idle_gap_cannot_extend_a_deadline_or_guess_a_stop(kind):
+    a = braking_wait()
+    t = 1208
+    if kind == "deadline":
+        a.pause.started = t - a.pause.window_ms
+    if kind == "old_brake":
+        a.clearance.since = t - 850
+    if kind == "no_zero":
+        a.rows[-1]["v"] = 1
+        a.pause.rest = None
+    p = pose(3.95) if kind != "weak" else Pose((3.95, 0), 0, 0.69, 0.80, -90)
+    if kind == "stale":
+        t += 300
+    a.decide(t, p, None, "fit", Projection(3.95, 0), None, meter="missing")
+    assert a.finished and not a.rest_dropout
+    assert a.status == ("stale_measurement" if kind == "stale" else "road_obstacle")
+
+
 def test_one_missing_digit_after_road_stop_resets_neutral_check():
     a = after_leg_stop()
     for t in (986, 1106, 1226):

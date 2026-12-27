@@ -70,6 +70,72 @@ def rolling_pause(rows, ms, pose, speed, pause):
     return False
 
 
+def _three_zeros(rows, ms, p, heading):
+    return len(rows) >= 3 and all(
+        r["source"] == "fit"
+        and r["meter"] == "ocr"
+        and r["v"] == 0
+        and r["road"] == "wait"
+        and r["cmd"] == 0
+        and 0 < ms - r["ms"] <= 525
+        and r["score"] >= 0.68
+        and r["fine"] >= 0.65
+        and math.dist((r["x"], r["y"]), p.xy) <= 0.35
+        and abs(wrap(r["dir"] - heading)) <= 3
+        for r in rows[-3:]
+    )
+
+
+def _steady_idle(p, zero):
+    return (
+        p.luma >= 0.72
+        and p.detail >= 0.68
+        and not getattr(p, "broad", False)
+        and math.dist(p.xy, (zero["x"], zero["y"])) <= 0.10
+        and abs(wrap(p.yaw - zero["yaw"])) <= 1
+        and abs(wrap(bearing(p) - zero["dir"])) <= 1
+    )
+
+
+def _braked_to_rest(rows, ms, p, since):
+    """Three neutral primary readings falling to zero after this obstacle's brake."""
+    if len(rows) < 4 or since is None or not 0 < ms - since < 850:
+        return False
+    a, b, zero = rows[-3:]
+    if not (
+        a["v"] is not None
+        and b["v"] is not None
+        and 5 >= a["v"] > b["v"] > 0
+        and zero["v"] == 0
+        and _steady_idle(p, zero)
+        and 0 < b["ms"] - a["ms"] <= 175
+        and 0 < zero["ms"] - b["ms"] <= 175
+    ):
+        return False
+    return all(
+        r["road"] == "wait"
+        and r["cmd"] == r["power"] == r["steer"] == 0
+        and r["source"] == "fit"
+        and r["meter"] == "ocr"
+        and not r.get("glyphs")
+        and not r.get("broad")
+        and r["score"] >= 0.72
+        and r["fine"] >= 0.68
+        and math.dist((r["x"], r["y"]), p.xy) <= 0.20
+        and abs(wrap(r["dir"] - bearing(p))) <= 1
+        and abs(wrap(r["yaw"] - p.yaw)) <= 1
+        for r in (a, b, zero)
+    ) and any(
+        since <= r["ms"] < a["ms"]
+        and r["road"] == "brake"
+        and r["power"] == -1
+        and r["meter"] == "ocr"
+        and r["source"] == "fit"
+        and not r.get("glyphs")
+        for r in rows[-10:-3]
+    )
+
+
 def abrupt_stop(ms, kmh, rows):
     """Stop the test on an uncommanded sharp drop. This does not classify collisions."""
     if kmh is None or not 0 <= kmh <= 6:
@@ -445,7 +511,31 @@ class Scooter:
             except Uncertain as exc:
                 return self.stop(str(exc))
         waiting = None
-        if alert and alert.stop:
+        idle_gap = False
+        if (
+            self.pause is not None
+            and self.rows[-1].get("idle_gap")
+            and not (
+                alert
+                and alert.stop
+                and primary == 0
+                and 0 < t - self.rows[-1]["ms"] <= 175
+                and _steady_idle(p, self.rows[-2])
+                and t - self.pause.started < self.pause.window_ms
+            )
+        ):
+            # A rebound can produce a new braking alert before the old latch
+            # expires. Do not send a pedal or turn while rest is unconfirmed.
+            waiting = "stop"
+            cmd = self.stop("road_obstacle")
+        elif alert and alert.stop:
+            idle_gap = (
+                self.has_driven
+                and self.pause is not None
+                and self.pause.last == self.rows[-1]["ms"]
+                and meter == "missing"
+                and _braked_to_rest(self.rows, t, p, self.clearance.since)
+            )
             # A vehicle crossing the lane often hides the dial for a frame.
             # A secondary reading after a commanded brake can sustain neutral
             # observation. It can never count as a stationary observation.
@@ -496,20 +586,7 @@ class Scooter:
                         and pr.lateral < 1.6
                         and self.pause.started is not None
                         and t - self.pause.started < self.pause.window_ms
-                        and len(self.rows) >= 3
-                        and all(
-                            r["source"] == "fit"
-                            and r["meter"] == "ocr"
-                            and r["v"] == 0
-                            and r["road"] == "wait"
-                            and r["cmd"] == 0
-                            and 0 < t - r["ms"] <= 525
-                            and r["score"] >= 0.68
-                            and r["fine"] >= 0.65
-                            and math.dist((r["x"], r["y"]), p.xy) <= 0.35
-                            and abs(wrap(r["dir"] - heading)) <= 3
-                            for r in self.rows[-3:]
-                        )
+                        and (idle_gap or _three_zeros(self.rows, t, p, heading))
                     )
                 )
                 and kmh is None
@@ -648,8 +725,10 @@ class Scooter:
             row["highway"] = True
         if landmark is not None:
             row["landmark"] = [landmark.label, landmark.left, landmark.right]
-        if waiting in {"ready", "wait"}:
+        if waiting in {"ready", "wait", "stop"}:
             row["road"] = waiting
+        if idle_gap and waiting == "wait":
+            row["idle_gap"] = True
         if corroborated:
             row["broad"] = True
             if getattr(p, "wide_score", None) is not None:
