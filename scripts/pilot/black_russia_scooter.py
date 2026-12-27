@@ -298,7 +298,11 @@ class Scooter:
         highway=(),
         speed_plan: RoadSpeeds | None = None,
         speed_start: float | None = None,
+        budget_ms: int = 123000,
     ):
+        if type(budget_ms) is not int or not 1 <= budget_ms <= 123000:
+            raise Uncertain("invalid_ride_budget")
+        self.budget_ms = budget_ms
         self.road_model = road_model
         self.wait_for_clear = wait_for_clear is True and execute is True and road_model is not None
         self.pause = None
@@ -576,8 +580,15 @@ class Scooter:
         if corroborated:
             goal = min(goal, 19.0)
         power = wheel = 0
-        if pr.lateral > 3.0 or age > 123000:
+        if pr.lateral > 3.0 or age > self.budget_ms:
             return self.stop("limit")
+        # A long leg can reach the trial deadline long before the destination.
+        # Let go of the accelerator and progressively slow down while radar,
+        # steering, hazard checks and the Android watchdog are still running.
+        remaining_ms = self.budget_ms - age
+        winding_down = self.execute and self.budget_ms >= 15000 and remaining_ms <= 5500
+        if winding_down:
+            goal = min(goal, max(0.0, (remaining_ms - 1800) * 0.010))
         alert = None
         landmark = None
         sight = None
@@ -767,6 +778,17 @@ class Scooter:
             cmd = self.stop("stopped")
         elif left > 3.5 and abs(turn) > 56:
             cmd = self.stop("heading")
+        elif (
+            winding_down
+            and source == "fit"
+            and meter == "ocr"
+            and kmh == 0
+            and self.rows[-1]["source"] == "fit"
+            and self.rows[-1]["meter"] == "ocr"
+            and self.rows[-1]["v"] == 0
+            and self.rows[-1].get("wind_down")
+        ):
+            cmd = self.stop("limit")
         elif source == "alignment":
             # Never accelerate, turn or treat this observation as clear road.
             if (
@@ -812,7 +834,10 @@ class Scooter:
                     if alert.braking
                     else min(0, power)
                 )
-            wheel = steer(turn, heading, self.rows, left, tight=pace.tight)
+            if winding_down:
+                power = min(0, power)
+            if not winding_down or (kmh is not None and kmh >= 4):
+                wheel = steer(turn, heading, self.rows, left, tight=pace.tight)
             cmd = ride_code(power, wheel)
             self.status = "driving"
         row = dict(
@@ -835,6 +860,8 @@ class Scooter:
             steer=wheel,
             cmd=cmd,
         )
+        if winding_down:
+            row["wind_down"] = remaining_ms
         if isinstance(p, FacadePose):
             row.update(facade=True, raw_gradient=round(float(p.raw_gradient), 4))
         if alert is not None:
@@ -944,6 +971,9 @@ def trial(
         raise Uncertain("explicit_mode")
     if kerb is not None and math.dist(kerb.endpoint, route[-1]) > 0.1:
         raise Uncertain("wrong_kerb")
+    if type(limit) not in (int, float) or not 0 < limit <= 130:
+        raise Uncertain("invalid_ride_budget")
+    budget_ms = max(1, min(123000, int(limit * 1000) - 1250))
     p = first_pose(session)
     driver = Scooter(
         session.atlas.raster,
@@ -960,6 +990,7 @@ def trial(
         highway=highway,
         speed_plan=speed_plan,
         speed_start=speed_start,
+        budget_ms=budget_ms,
     )
     try:
         stats = sample(

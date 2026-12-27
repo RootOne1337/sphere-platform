@@ -1119,3 +1119,56 @@ def test_colour_recovery_cannot_override_motion_or_time_veto(monkeypatch, failur
     assert (out[0] if isinstance(out, tuple) else out) == sc.STOP and d.finished
     if len(d.rows) > 5:
         assert d.rows[-1]["power"] == d.rows[-1]["steer"] == 0
+
+
+def _long_ride():
+    d = sc.Scooter(
+        None,
+        [(i * 40.0, 0.0) for i in range(6)],
+        pose(0.0),
+        execute=True,
+        budget_ms=16000,
+    )
+    for t in range(0, 10600, 125):
+        sample(d, t, max(0, t - 250) * 0.006, 0 if t <= 125 else 22)
+        assert not d.finished
+    return d
+
+
+def test_time_handoff_keeps_steering_until_two_zeros_without_reapplying_gas():
+    d = _long_ride()
+    assert d.rows[-1]["wind_down"] == 5500
+    assert "wind_down" not in d.rows[-2]
+    for i, v in enumerate([20, 18, 16, 15, 13, 11, 9, 7, 5, 4, 3, 2, 1, 0, 0]):
+        sample(d, 10625 + i * 125, 61.7 + i * 0.24, v)
+        assert d.rows[-1]["power"] <= 0
+        if not v:
+            assert d.rows[-1]["steer"] == 0
+        assert d.finished == (i == 14)
+    assert d.status == "limit"
+    assert d.rows[-1]["cmd"] == sc.STOP
+    assert d.rows[-1]["s"] < 100
+
+
+def test_deadline_is_hard_even_if_moving_and_coast_loses_the_dial():
+    d = _long_ride()
+    for i, t in enumerate(range(10625, 16001, 125)):
+        sample(d, t, 62 + 0.65 * i, None if i == 2 else 23)
+        assert d.rows[-1]["power"] <= 0
+    assert any(r["power"] < 0 for r in d.rows if "wind_down" in r)
+    assert d.rows[-1]["target"] == 0
+    assert sample(d, 16125, 92, 23) == sc.STOP
+    assert d.status == "limit"
+
+
+@pytest.mark.parametrize("bad", [False, -1, 0, 123001, 125.0, None])
+def test_bad_drive_budget_never_arms(bad):
+    with pytest.raises(Uncertain, match="invalid_ride_budget"):
+        sc.Scooter(None, [(0.0, 0.0), (12.0, 0.0)], pose(0.0), execute=True, budget_ms=bad)
+
+
+def test_wind_down_does_not_override_an_impact():
+    d = _long_ride()
+    sample(d, 10625, 62, 27)
+    assert sample(d, 10750, 62.2, 0) == sc.STOP
+    assert d.status == "abrupt_stop"
