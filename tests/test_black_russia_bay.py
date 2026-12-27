@@ -87,3 +87,71 @@ def test_person_nearby_or_ambiguous_detection():
         ObjectBox(7, 0.9, 715, 280, 1261, 710),
     ]:
         assert check((obj,)) is None
+
+
+def coast(rows=None, ms=400, speed=9, boxes=(box,), **override):
+    if rows is None:
+        rows = [prior(100), prior(270)]
+    kw = dict(rows=rows, ms=ms, lateral=0.12, along=0.2, speed=speed, age=ms)
+    kw.update(override)
+    return edge.bind(clear).coast_match(boxes, pose, **kw)
+
+
+def prior(ms, **fields):
+    p = dict(
+        landmark=[7, box.left, box.right],
+        ms=ms,
+        s=0.15,
+        x=0,
+        y=0,
+        yaw=-2.2,
+        v=11,
+        road="watch",
+        power=0,
+        source="fit",
+        meter="ocr",
+    )
+    p.update(fields)
+    return p
+
+
+def test_two_fresh_digit_observations_can_bridge_two_neutral_frames():
+    assert coast() is box
+    gap = prior(400, meter="contrast", bay_coast=True)
+    assert coast([prior(100), prior(270), gap], ms=530) is box
+    assert coast([prior(100), prior(270), gap, dict(gap, ms=530)], ms=665) is None
+    assert coast([prior(100), prior(270), dict(gap, power=1)], ms=530) is None
+    assert coast([prior(100), prior(270), gap], ms=630) is None
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        dict(ms=15),
+        dict(ms=401),
+        dict(landmark=None),
+        dict(landmark=[5, 600, 1261]),
+        dict(yaw=-9.0),
+        dict(power=-1),
+        dict(v=15),
+        dict(meter="radar"),
+        dict(road="coast"),
+        dict(source="guide"),
+        dict(s=1),
+        dict(x=1.5),
+    ],
+)
+def test_end_of_tracking(change):
+    row = prior(270)
+    row.update(change)
+    assert coast([prior(100), row]) is None
+
+
+def test_disambiguate_face_without_clearing_other_traffic():
+    other = ObjectBox(0, 0.94, 980, 492, 1234, 905)
+    assert coast(boxes=(box, other)) is box and other.risk()
+    assert coast(boxes=(box, box)) is None
+    assert coast(speed=None) is None
+    assert coast(speed=0) is None
+    assert coast(lateral=0.70) is None
+    assert coast(age=8500) is None

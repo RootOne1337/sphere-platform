@@ -108,3 +108,55 @@ class PassWindow:
             and abs(b.right - visible) <= 90
         ]
         return candidates[0] if len(candidates) == 1 else None
+
+    def coast_match(self, boxes, pose, *, rows, ms, lateral, along, speed, age):
+        """Keep a surveyed face for at most two neutral ticks during a digit dropout."""
+        if not (
+            len(rows) >= 2
+            and speed is not None
+            and 1 <= speed <= 14
+            and lateral <= 0.65
+            and pose.luma >= 0.69
+            and pose.detail >= 0.66
+        ):
+            return None
+        face = self.match(boxes, pose, lateral=lateral, along=along, speed=speed, age=age)
+        if face is None or face.score < 0.60:
+            return None
+        primary = 0
+        newer = (ms, along, pose.yaw, face.left, face.right, pose.xy)
+        for previous in reversed(rows[-3:]):
+            marker = previous.get("landmark")
+            if (
+                not marker
+                or marker[0] not in (5, 7)
+                or previous.get("source") != "fit"
+                or previous.get("road") != "watch"
+                or previous.get("power") not in (0, 1)
+                or previous.get("meter") not in ("ocr", "contrast")
+                or not 1 <= previous["v"] <= 15
+            ):
+                return None
+            delta = newer[0] - previous["ms"]
+            xy = (previous["x"], previous["y"])
+            if not (
+                0 < delta <= 245
+                and ms - previous["ms"] <= 590
+                and -0.04 <= newer[1] - previous["s"] <= delta * 0.005 + 0.14
+                and math.dist(newer[5], xy) <= delta * 0.005 + 0.20
+                and abs(math.remainder(newer[2] - previous["yaw"], 360)) <= 5.0
+                and abs(newer[3] - marker[1]) <= 50
+                and abs(newer[4] - marker[2]) <= 55
+            ):
+                return None
+            if previous["meter"] == "contrast":
+                if primary or previous.get("power") != 0 or not previous.get("bay_coast"):
+                    return None
+            else:
+                if not primary and (ms - previous["ms"] > 345 or abs(previous["v"] - speed) > 5):
+                    return None
+                primary += 1
+                if primary == 2:
+                    return face
+            newer = (previous["ms"], previous["s"], previous["yaw"], marker[1], marker[2], xy)
+        return None

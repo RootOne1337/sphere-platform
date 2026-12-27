@@ -608,6 +608,17 @@ class Scooter:
                 landmark = self.bay.match(
                     boxes, p, lateral=pr.lateral, along=pr.along, speed=primary, age=age
                 )
+                if meter == "contrast" and source == "fit" and not corroborated:
+                    landmark = self.bay.coast_match(
+                        boxes,
+                        p,
+                        rows=self.rows,
+                        ms=t,
+                        lateral=pr.lateral,
+                        along=pr.along,
+                        speed=kmh,
+                        age=age,
+                    )
             visible = boxes if landmark is None else [b for b in boxes if b is not landmark]
             if self.departure is not None and not self.departure.closed:
                 sight = self.departure.observe(t, visible, p, pr, heading, primary)
@@ -955,6 +966,8 @@ class Scooter:
             row["highway"] = True
         if landmark is not None:
             row["landmark"] = [landmark.label, landmark.left, landmark.right]
+            if meter == "contrast":
+                row["bay_coast"] = True
         if waiting in {"ready", "wait", "stop"}:
             row["road"] = waiting
         if idle_gap and waiting == "wait":
