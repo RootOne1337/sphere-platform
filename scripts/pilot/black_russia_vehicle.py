@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .black_russia_alignment import recover_alignment
 from .black_russia_field import Pose, night_signal, offset, register
 from .black_russia_gauge import line
 from .black_russia_localizer import ORIGIN, PXM, ref
@@ -145,6 +146,32 @@ class Tracker:
             if q is None:
                 raise
             source = "gps"
+        return self._accept(p, q, gps, source, ms, dt)
+
+    def verify_single(self, roi, ms, v, previous, reason):
+        """One neutral update following a failed fit and unavailable GPS bridge."""
+        if (
+            previous is None
+            or self.last_good is None
+            or previous.get("ms") != self.last_good
+            or previous.get("source") != "fit"
+            or v is None
+            or not 0 < ms - self.last_good <= 250
+        ):
+            raise Uncertain("alignment_history")
+        q = recover_alignment(
+            roi,
+            self.raster,
+            self.pose,
+            reason=reason,
+            ms=ms,
+            previous=previous,
+            speed=v,
+            rate=self.rate,
+        )
+        return self._accept(self.pose, q, None, "alignment", ms, (ms - self.last_good) * 0.001)
+
+    def _accept(self, p, q, gps, source, ms, dt):
         if math.dist(p.xy, q.xy) > 1.16 + dt * 17.0 or abs(wrap(q.arrow - p.arrow)) > 5 + dt * 135:
             raise Uncertain("jump")
         if dt:

@@ -61,3 +61,42 @@ def test_jump_cannot_reset_estimate(monkeypatch):
     assert a.pose == p and a.last_good is None
     with pytest.raises(Uncertain, match="stale"):
         a.observe(None, 1599, 10, dict(ms=1000, v=10))
+
+
+def test_checked_local_update_cannot_renew_its_own_primary_evidence(monkeypatch):
+    a = v.Tracker(None, p)
+    a.last_good = 1000
+    q = Pose((105, 30.9), 90, 0.77, 0.58, 0.0)
+    monkeypatch.setattr(v, "recover_alignment", lambda *args, **kw: q)
+    result = a.verify_single(None, 1130, 25, dict(ms=1000, source="fit"), "low_align")
+    assert result == (q, None, "alignment")
+    assert a.pose == q and a.last_good == 1000
+    for previous in (
+        None,
+        dict(ms=1130, source="fit"),
+        dict(ms=1000, source="gps"),
+        dict(ms=1130, source="alignment"),
+    ):
+        with pytest.raises(Uncertain, match="alignment_history"):
+            a.verify_single(None, 1210, 25, previous, "low_align")
+    assert a.last_good == 1000
+    monkeypatch.setattr(v, "relocate", lambda *args: p)
+    assert a.observe(None, 1250, 24, dict(ms=1130, v=25))[2] == "fit"
+    assert a.last_good == 1250
+
+
+def test_local_update_retains_jump_veto_and_clock(monkeypatch):
+    a = v.Tracker(None, p)
+    a.last_good = 350
+    bad = Pose((105, 40), 90, 0.99, 0.99, 0.0)
+    monkeypatch.setattr(v, "recover_alignment", lambda *args, **kwargs: bad)
+    previous = dict(ms=350, source="fit")
+    for ms, speed, why in (
+        (350, 20, "alignment_history"),
+        (490, None, "alignment_history"),
+        (610, 20, "alignment_history"),
+        (480, 20, "jump"),
+    ):
+        with pytest.raises(Uncertain, match=why):
+            a.verify_single(None, ms, speed, previous, "low_align")
+        assert a.pose == p and a.last_good == 350

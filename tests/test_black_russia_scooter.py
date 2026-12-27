@@ -660,3 +660,80 @@ def test_a_dropout_can_never_override_road_risk_or_position_jump(monkeypatch):
     assert not a.pause_sample(4, 1510, 14, "jump", object())
     assert not a.pause_sample(4, 1510, 14, "too_little_map", object())
     assert not a.gaps
+
+
+def alignment_driver(monkeypatch, reason="weak_registration"):
+    driver = sc.Scooter(
+        None, [[0, 0], [40, 0]], pose(0), execute=True, road_model=object(), wait_for_clear=True
+    )
+    for i, v in enumerate([0, 0, 9, 13, 16]):
+        sample(driver, 1000 + i * 120, x=i, v=v)
+
+    def gap(*args):
+        raise Uncertain(reason)
+
+    monkeypatch.setattr(sc, "local_model", lambda *_: [])
+    monkeypatch.setattr(sc, "speed", lambda _: 18)
+    monkeypatch.setattr(driver.tracker, "observe", gap)
+    monkeypatch.setattr(driver.tracker, "verify_single", lambda *_: (pose(4.7), None, "alignment"))
+    return driver
+
+
+@pytest.mark.parametrize("reason", ["weak_registration", "low_align"])
+def test_checked_update_coasts_once_then_requires_new_fit(monkeypatch, reason):
+    d = alignment_driver(monkeypatch, reason)
+    assert d(5, 1600, None, None, None, object()) == (0, 113)
+    row = d.rows[-1]
+    assert row["source"] == "alignment" and row["power"] == row["steer"] == 0 and not d.gaps
+    assert row["gps"] is None
+    monkeypatch.setattr(d.tracker, "observe", lambda *_: (pose(5.35), None, "fit"))
+    assert d(6, 1720, None, None, None, object())[0] != sc.STOP
+    assert d.rows[-1]["source"] == "fit"
+
+
+@pytest.mark.parametrize("failure", ["gps", "dropout", "broad", "weak", "speed"])
+def test_uncertain_frame_after_colour_recovery_is_terminal(monkeypatch, failure):
+    d = alignment_driver(monkeypatch)
+    assert d(5, 1600, None, None, None, object()) == (0, 113)
+    if failure == "speed":
+        monkeypatch.setattr(sc, "speed", lambda _: None)
+    if failure != "dropout":
+        p = Pose((5.5, 0), 0, 0.86, 0.58 if failure == "weak" else 0.85, -90, failure == "broad")
+        monkeypatch.setattr(
+            d.tracker, "observe", lambda *_: (p, None, "gps" if failure == "gps" else "fit")
+        )
+    assert d(6, 1720, None, None, None, object()) == sc.STOP
+    assert d.status == "lost_reacquisition" and not d.gaps
+
+
+@pytest.mark.parametrize(
+    "failure", ["age", "compute", "road", "detector", "clock", "second", "bad_speed", "untrusted"]
+)
+def test_colour_recovery_cannot_override_motion_or_time_veto(monkeypatch, failure):
+    d = alignment_driver(monkeypatch, "low_align")
+    if failure in ("age", "compute", "clock"):
+        ticks = {"age": [0, 0.19], "compute": [0, 0.11, 0.23], "clock": [0, 0.11, 0.16, 0.30]}[
+            failure
+        ]
+        it = iter(ticks)
+        monkeypatch.setattr(sc, "time", SimpleNamespace(monotonic=lambda: next(it)))
+    if failure == "road":
+        from scripts.pilot.black_russia_clearance import ObjectBox
+
+        monkeypatch.setattr(sc, "local_model", lambda *_: [ObjectBox(7, 0.85, 950, 403, 1430, 710)])
+    if failure == "detector":
+
+        def broken(*_):
+            raise RuntimeError("model")
+
+        monkeypatch.setattr(sc, "local_model", broken)
+    if failure == "second":
+        d.rows[-2]["source"] = "alignment"
+    if failure == "bad_speed":
+        monkeypatch.setattr(sc, "speed", lambda _: None)
+    if failure == "untrusted":
+        d.execute = False
+    out = d(5, 1600, None, None, None, object())
+    assert (out[0] if isinstance(out, tuple) else out) == sc.STOP and d.finished
+    if len(d.rows) > 5:
+        assert d.rows[-1]["power"] == d.rows[-1]["steer"] == 0

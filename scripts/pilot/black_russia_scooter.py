@@ -254,10 +254,49 @@ class Scooter:
         if i < 2 and kmh != 0:
             return self.stop("moving_start")
         prev = self.rows[-1] if self.rows else None
+        began = time.monotonic()
         try:
-            p, gps, source = self.tracker.observe(z, t, kmh, prev)
+            try:
+                p, gps, source = self.tracker.observe(z, t, kmh, prev)
+            except Uncertain as first:
+                if (
+                    str(first) not in {"low_align", "weak_registration"}
+                    or fallback is not None
+                    or kmh is None
+                    or not self.execute
+                    or self.road_model is None
+                    or view is None
+                    or self.pause is not None
+                    or len(self.rows) < 4
+                    or time.monotonic() - began > 0.17
+                    or any(r["source"] != "fit" or r["road"] != "watch" for r in self.rows[-3:])
+                    or self.gaps
+                    and i - self.gaps[-1]["seq"] <= 6
+                ):
+                    raise
+                try:
+                    p, gps, source = self.tracker.verify_single(z, t, kmh, prev, str(first))
+                except Uncertain:
+                    raise first from None
+                if time.monotonic() - began > 0.22:
+                    return self.stop("alignment_timeout")
+            if (
+                prev
+                and prev["source"] == "alignment"
+                and (
+                    source != "fit"
+                    or kmh is None
+                    or fallback is not None
+                    or p.broad
+                    or p.luma < 0.65
+                    or p.detail < 0.62
+                )
+            ):
+                return self.stop("lost_reacquisition")
             pr = self.course.project(p.xy, prev["s"] if prev else 0, 7.0)
         except Uncertain as exc:
+            if prev and prev["source"] == "alignment":
+                return self.stop("lost_reacquisition")
             if self.pause_sample(i, t, kmh, str(exc), view):
                 return 0, 95
             return self.stop(str(exc))
@@ -286,6 +325,8 @@ class Scooter:
                 boxes = local_model(self.road_model, view)
             except Exception:
                 return self.stop("road_detector")
+        if source == "alignment" and time.monotonic() - began > 0.295:
+            return self.stop("alignment_timeout")
         if fallback is not None and kmh is not None and meter == "ocr":
             if source != "fit" or pr.along >= self.course.length - 4.0:
                 return self.stop("unverified_gauge")
@@ -508,6 +549,26 @@ class Scooter:
             cmd = self.stop("stopped")
         elif left > 3.5 and abs(turn) > 56:
             cmd = self.stop("heading")
+        elif source == "alignment":
+            # Never accelerate, turn or treat this observation as clear road.
+            if (
+                alert is None
+                or alert.coast
+                or self.pause is not None
+                or not (
+                    self.rows
+                    and self.rows[-1]["source"] == "fit"
+                    and meter == "ocr"
+                    and kmh is not None
+                    and 5 <= kmh <= 35
+                    and pr.lateral <= 1.5
+                    and abs(turn) <= 10
+                    and left > 12
+                )
+            ):
+                cmd = self.stop("alignment_unconfirmed")
+            else:
+                cmd = ride_code(0, 0)
         else:
             recent = self.rows[-18:]
             if self.last_clear is not None and t - self.last_clear < 1600:
