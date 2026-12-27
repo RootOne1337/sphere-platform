@@ -21,6 +21,10 @@ final class Pedals {
     private final int[] order = {STICK, PEDAL};
     private final int[] ring = new int[ThrottleGuard.SIZE * ThrottleGuard.SIZE];
     private final ThrottleGuard throttle = new ThrottleGuard();
+    private final int[] wheelPixels = new int[StickOrigin.SIZE * StickOrigin.SIZE];
+    private int steeringFrames;
+    private int centredFrames;
+    private int newSticks;
     private boolean releaseError;
     private int suppressed;
     private final int[] x = {CX, 0};
@@ -53,6 +57,9 @@ final class Pedals {
     boolean usedGas() { return throttle.used(); }
     boolean releaseError() { return releaseError; }
     int suppressed() { return suppressed; }
+    int steeringFrames() { return steeringFrames; }
+    int centredFrames() { return centredFrames; }
+    int newSticks() { return newSticks; }
     int starts() { return throttle.starts(); }
     int dark() { return throttle.dark(); }
     long longestLit() { return throttle.longestLit(); }
@@ -65,6 +72,12 @@ final class Pedals {
                 || wheel < 630 || wheel > 2240) throw new IOException("pedal_layout");
         checkGas(b);
         if (fault()) throw new IOException(usedGas() ? "gas_stuck" : "gas_already_on");
+        if (held[STICK]) {
+            int n = StickOrigin.SIZE;
+            b.getPixels(wheelPixels, 0, n, CX - n/2, CY - n/2, n, n);
+            steeringFrames++;
+            if (StickOrigin.centred(wheelPixels)) centredFrames++;
+        }
         b.getPixels(argb, 0, 80, 920, 930, 80, 40);
         int n = 0;
         for (int i = 0; i < digits.length; i++) {
@@ -131,7 +144,7 @@ final class Pedals {
         if (i == PEDAL) throttle.set(SystemClock.elapsedRealtime(), false);
     }
 
-    void set(UiAutomation ui, int code) throws IOException {
+    void set(UiAutomation ui, int code, java.util.function.BooleanSupplier valid) throws IOException {
         int power = code < -500 ? -1 : (code > 500 ? 1 : 0);
         int steer = code - 1000 * power;
         if (Math.abs(steer) > 100) throw new IOException("ride_range");
@@ -161,7 +174,11 @@ final class Pedals {
             if (!held[STICK]) {
                 x[STICK] = CX;
                 press(ui, STICK);
-                SystemClock.sleep(12);
+                // The in-game joystick sets its origin at the first displayed
+                // position. Give DOWN its own sample before the initial MOVE.
+                newSticks++;
+                SystemClock.sleep(StickOrigin.DWELL_MS);
+                if (!valid.getAsBoolean()) throw new IOException("stale_stick");
             }
             x[STICK] = CX + Math.round(steer * 1.80f);
             emit(ui, MotionEvent.ACTION_MOVE, -1);

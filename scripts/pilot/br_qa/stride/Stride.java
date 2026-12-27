@@ -163,11 +163,15 @@ public final class Stride extends Instrumentation {
         }
     }
 
-    private synchronized void steer(int centidegrees) throws IOException {
+    private synchronized void steer(int centidegrees, long captured) throws IOException {
         if (abort || !enabled || Math.abs(centidegrees) > 3200 || !focused()
                 || SystemClock.elapsedRealtime() >= deadline) throw new IOException("steer");
         if (pedals != null) {
-            pedals.set(ui, centidegrees);
+            pedals.set(ui, centidegrees, () -> {
+                if (abort || !focused()) return false;
+                long now = SystemClock.elapsedRealtime();
+                return !abort && now < deadline && now - captured <= 375;
+            });
             updates++;
             return;
         }
@@ -248,13 +252,16 @@ public final class Stride extends Instrumentation {
                     if (abort || now - ts > (pedals == null ? 850 : 375)) throw new IOException("timeout");
                     if (cmd != 32766) {
                         if (id < 1) throw new IOException("need_pair");
-                        steer(cmd);
+                        steer(cmd, ts);
                         moving = true;
                     } else if (moving) {
                         throw new IOException("missing_feedback");
                     }
                     deadline = Math.min(now + (pedals == null ? WAIT_MS : 470), end);
-                    long nap = ts + interval - now;
+                    // Dwell consumes the current period. Leave rendering time
+                    // after the first MOVE without extending every control tick.
+                    long nap = pedals == null ? ts + interval - now
+                            : Math.max(32, ts + interval - SystemClock.elapsedRealtime());
                     if (nap > 0) SystemClock.sleep(nap);
                 }
                 throw new IOException("limit");
@@ -326,6 +333,9 @@ public final class Stride extends Instrumentation {
                 result.putInt("gas_starts", pedals.starts());
                 result.putInt("gas_dark", pedals.dark());
                 result.putLong("gas_tail_ms", pedals.longestLit());
+                result.putInt("stick_starts", pedals.newSticks());
+                result.putInt("stick_seen", pedals.steeringFrames());
+                result.putInt("stick_centre", pedals.centredFrames());
             }
             result.putString("trial_state", status);
             result.putInt("frames", reports);

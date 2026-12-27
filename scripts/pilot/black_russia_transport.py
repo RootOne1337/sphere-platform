@@ -113,7 +113,7 @@ def require_throttle_guard(prefix, serial):
     reply = sp.check_output(
         prefix + ["shell", "pm list packages --show-versioncode " + pkg], timeout=4, stderr=sp.PIPE
     )
-    if reply.strip() != f"package:{pkg} versionCode:10304".encode():
+    if reply.strip() != f"package:{pkg} versionCode:10305".encode():
         raise TrialError("throttle_guard_required")
 
 
@@ -240,7 +240,8 @@ def sample(
                     stats = dict(
                         re.findall(
                             r"(?:INSTRUMENTATION_RESULT: )?"
-                            r"(trial_state|frames|moves|gas_state|gas_inhibited|gas_starts|gas_dark|gas_tail_ms)"
+                            r"(trial_state|frames|moves|gas_state|gas_inhibited|gas_starts|gas_dark|gas_tail_ms"
+                            r"|stick_starts|stick_seen|stick_centre)"
                             r"=([a-z0-9_]+)",
                             output,
                         )

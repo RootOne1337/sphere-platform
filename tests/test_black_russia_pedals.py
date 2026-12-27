@@ -74,10 +74,10 @@ def test_legacy_or_unbound_ride_module_rejected(monkeypatch):
     with pytest.raises(transport.TrialError, match="bound_ride_required"):
         transport.require_throttle_guard(["adb"], "serial")
     dev = BoundDevice(37, ID)
-    for code in (10300, 10301, 10302, 10303, 10304):
+    for code in (10300, 10301, 10302, 10303, 10304, 10305):
         reply = f"package:com.sphereplatform.pilot.stridetest versionCode:{code}\r\n".encode()
         monkeypatch.setattr(transport.sp, "check_output", lambda *a, **kw: reply)
-        if code == 10304:
+        if code == 10305:
             transport.require_throttle_guard(["adb", "-t", "37"], dev)
         else:
             with pytest.raises(transport.TrialError, match="throttle_guard_required"):
