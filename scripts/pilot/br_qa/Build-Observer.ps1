@@ -27,7 +27,7 @@ Copy-Item -LiteralPath $TemplateFile -Destination "$workPath/assets/samples.brv"
 if ($Stride) {
     $items = @('ScreenBank.java','stride/Stride.java','stride/Pedals.java','stride/ThrottleGuard.java','stride/ContactOrder.java','stride/StickOrigin.java')
     $manifest = "$PSScriptRoot/stride/AndroidManifest.xml"
-    $apk = Join-Path $workPath 'SphereStride-1.3.5-test.apk'
+    $apk = Join-Path $workPath 'SphereStride-1.3.6-test.apk'
 } else {
     Copy-Item -LiteralPath $MapFile -Destination "$workPath/assets/locations.brm"
     $items = @('ScreenBank.java','MapLocator.java','LandmarkFit.java','Observer.java')

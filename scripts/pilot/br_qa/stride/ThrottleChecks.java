@@ -48,6 +48,41 @@ public final class ThrottleChecks {
         check(pre.fault() && !pre.used());
         check(pre.starts() == 0 && pre.dark() == 0 && pre.longestLit() == 0);
 
+        check("initial".equals(pre.faultType()));
+        check("tail".equals(stuck.faultType()));
+        check("none".equals(ok.faultType()));
+        check(stuck.relights() == 0 && pre.relights() == 0);
+        check(ok.relights() == 0 && ok.priorDark() == 0 && ok.relitAfterMs() == 0);
+
+        ThrottleGuard relit = new ThrottleGuard();
+        relit.set(150, true);
+        relit.observe(351, true);
+        relit.set(444, false);
+        for (int i = 1; i <= 7; i++) relit.observe(444 + 125*i, false);
+        relit.set(1330, false);
+        relit.observe(1408, true);
+        check(relit.relights() == 1 && relit.priorDark() == 7);
+        check(relit.relitAfterMs() == 964 && relit.blockGas() && !relit.fault());
+        relit.observe(1525, true);
+        check(relit.fault() && "relit".equals(relit.faultType()));
+        check(relit.starts() == 1 && relit.dark() == 1 && relit.longestLit() == 0);
+        relit.observe(1650, false);
+        check(relit.blockGas() && "relit".equals(relit.faultType()));
+
+        ThrottleGuard flicker = new ThrottleGuard();
+        flicker.set(5, true);
+        flicker.set(100, false);
+        flicker.observe(200, false);
+        flicker.observe(250, true);
+        flicker.observe(380, false);
+        check(!flicker.fault() && flicker.relights() == 1);
+        flicker.set(510, true);
+        flicker.observe(610, true);
+        flicker.set(660, false);
+        flicker.observe(720, true);
+        flicker.observe(920, true);
+        check(flicker.relights() == 1 && "tail".equals(flicker.faultType()));
+
         if (args.length == 0) return;
         DataInputStream in = new DataInputStream(System.in);
         int[] rgb = new int[ThrottleGuard.SIZE * ThrottleGuard.SIZE];

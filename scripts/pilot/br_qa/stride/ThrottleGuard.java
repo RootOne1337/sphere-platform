@@ -21,6 +21,14 @@ final class ThrottleGuard {
     private int dark;
     private long longestLit;
     private boolean awaitingDark;
+    // The first dark frame and any later uncommanded activation are
+    // different observations. Keep both even if a trip terminates the trace.
+    private int relights;
+    private long relitAt = -1;
+    private int darkRun;
+    private int priorDark;
+    private boolean relitEpisode;
+    private boolean faultRelit;
 
     static boolean active(int[] crop) {
         if (crop.length != SIZE * SIZE) throw new IllegalArgumentException("ring_size");
@@ -45,6 +53,8 @@ final class ThrottleGuard {
     void set(long now, boolean gas) {
         if (commanded == gas) return;
         commanded = gas;
+        darkRun = 0;
+        relitEpisode = false;
         if (gas) {
             used = true;
             starts++;
@@ -55,6 +65,18 @@ final class ThrottleGuard {
     }
 
     void observe(long now, boolean green) {
+        if (used && !commanded && offAt >= 0) {
+            if (!green) {
+                if (darkRun < Integer.MAX_VALUE) darkRun++;
+                relitEpisode = false;
+            } else if (!lit && darkRun > 0) {
+                relights++;
+                relitAt = Math.max(0, now - offAt);
+                priorDark = darkRun;
+                relitEpisode = true;
+                darkRun = 0;
+            }
+        }
         lit = green;
         if (awaitingDark) {
             if (green) longestLit = Math.max(longestLit, now - offAt);
@@ -65,7 +87,10 @@ final class ThrottleGuard {
             return;
         }
         if (offAt < 0) offAt = now;
-        if (++positive >= 2 && now - offAt >= GRACE_MS) stuck = true;
+        if (++positive >= 2 && now - offAt >= GRACE_MS) {
+            if (!stuck) faultRelit = relitEpisode;
+            stuck = true;
+        }
     }
 
     boolean blockGas() { return stuck || (lit && !commanded); }
@@ -74,4 +99,12 @@ final class ThrottleGuard {
     int starts() { return starts; }
     int dark() { return dark; }
     long longestLit() { return longestLit; }
+    int relights() { return relights; }
+    int priorDark() { return priorDark; }
+    long relitAfterMs() { return Math.max(0, relitAt); }
+    String faultType() {
+        if (!stuck) return "none";
+        if (!used) return "initial";
+        return faultRelit ? "relit" : "tail";
+    }
 }

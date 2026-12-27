@@ -333,6 +333,10 @@ public final class Stride extends Instrumentation {
                 result.putInt("gas_starts", pedals.starts());
                 result.putInt("gas_dark", pedals.dark());
                 result.putLong("gas_tail_ms", pedals.longestLit());
+                result.putInt("gas_relights", pedals.relights());
+                result.putInt("gas_before_relit", pedals.darkBeforeRelight());
+                result.putLong("gas_relit_ms", pedals.relitAfterMs());
+                result.putString("gas_fault", pedals.faultType());
                 result.putInt("stick_starts", pedals.newSticks());
                 result.putInt("stick_seen", pedals.steeringFrames());
                 result.putInt("stick_centre", pedals.centredFrames());

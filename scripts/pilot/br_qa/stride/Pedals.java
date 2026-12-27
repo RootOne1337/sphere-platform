@@ -63,6 +63,10 @@ final class Pedals {
     int starts() { return throttle.starts(); }
     int dark() { return throttle.dark(); }
     long longestLit() { return throttle.longestLit(); }
+    int relights() { return throttle.relights(); }
+    int darkBeforeRelight() { return throttle.priorDark(); }
+    long relitAfterMs() { return throttle.relitAfterMs(); }
+    String faultType() { return throttle.faultType(); }
 
     synchronized void observe(Bitmap b) throws IOException {
         int gas = light(b,1764,900,54,104);
