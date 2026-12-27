@@ -15,6 +15,7 @@ import numpy as np
 from .black_russia_arrow_pair import ArrowSample, parked_pair
 from .black_russia_clearance import Clearance, TrafficPause, local_model
 from .black_russia_course import Course
+from .black_russia_detection_gap import withhold_after_loss
 from .black_russia_facade import FacadePose
 from .black_russia_field import register
 from .black_russia_gauge import read_frame, speed
@@ -628,6 +629,7 @@ class Scooter:
                 )
             except Uncertain as exc:
                 return self.stop(str(exc))
+        detection_gap = False
         waiting = None
         idle_gap = False
         idle_arrow = wait_frame = None
@@ -836,6 +838,22 @@ class Scooter:
                 )
             if winding_down:
                 power = min(0, power)
+            if (
+                power > 0
+                and alert is not None
+                and not alert.coast
+                and source == "fit"
+                and not corroborated
+                and landmark is None
+                and not (sight and (sight.crossing or sight.outside))
+                and len(boxes) < 24
+            ):
+                observed = [
+                    [v.label, v.score, v.left, v.top, v.right, v.bottom] for v in boxes if not v.own
+                ]
+                if withhold_after_loss(self.rows, t, observed):
+                    power = 0
+                    detection_gap = True
             if not winding_down or (kmh is not None and kmh >= 4):
                 wheel = steer(turn, heading, self.rows, left, tight=pace.tight)
             cmd = ride_code(power, wheel)
@@ -860,6 +878,8 @@ class Scooter:
             steer=wheel,
             cmd=cmd,
         )
+        if detection_gap:
+            row["detection_gap"] = True
         if winding_down:
             row["wind_down"] = remaining_ms
         if isinstance(p, FacadePose):

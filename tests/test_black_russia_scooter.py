@@ -1172,3 +1172,26 @@ def test_wind_down_does_not_override_an_impact():
     sample(d, 10625, 62, 27)
     assert sample(d, 10750, 62.2, 0) == sc.STOP
     assert d.status == "abrupt_stop"
+
+
+def test_growth_gap_only_withholds_positive_pedal_and_keeps_steering():
+    from scripts.pilot.black_russia_clearance import ObjectBox
+
+    boxes = [
+        [ObjectBox(0, 0.44, 906, 429, 935, 477)],
+        [ObjectBox(0, 0.56, 907, 433, 936, 489)],
+        [],
+        [],
+        [],
+    ]
+    d = sc.Scooter(
+        None, [[0, 0], [32, 0]], pose(0), execute=True, road_model=object(), wait_for_clear=True
+    )
+    for i, b in enumerate(boxes):
+        d.decide(i * 120, pose(0), None, "fit", Projection(0, 0), 0, boxes=b)
+        assert not d.finished
+    assert [bool(x.get("detection_gap")) for x in d.rows] == [False, False, True, True, False]
+    assert [x["power"] for x in d.rows] == [0, 0, 0, 0, 1]
+    assert all(r["road"] == "watch" for r in d.rows)
+    assert all(r["cmd"] == sc.ride_code(0, r["steer"]) for r in d.rows[2:4])
+    assert d.pause is None
