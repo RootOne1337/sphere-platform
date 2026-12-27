@@ -557,7 +557,7 @@ class Clearance:
             for a, b in zip(past, now)
         )
 
-    def update(self, ms, boxes, speed, *, skew=0.0, turn=0.0, crossing=()):
+    def update(self, ms, boxes, speed, *, skew=0.0, turn=0.0, crossing=(), bend_hold=False):
         if not math.isfinite(skew) or abs(skew) > 180 or not math.isfinite(turn) or abs(turn) > 180:
             raise Uncertain("road_skew")
         if (
@@ -644,6 +644,19 @@ class Clearance:
                 )
             ):
                 self.last = (ms, flags)
+                return Alert(coast=True)
+            if (
+                bend_hold is True
+                and not crossing
+                and len(raw) == 1
+                and raw[0].label == 0
+                and speed is not None
+                and 3 <= speed <= 12
+                and self.last is not None
+                and 0 < ms - self.last[0] <= 230
+            ):
+                # Keep the last observation intact as brake evidence on the next tick.
+                self.last = (ms, raw)
                 return Alert(coast=True)
             self.since = ms
         if speed is None or not 6 <= speed < 42 or ms - self.since >= 850:

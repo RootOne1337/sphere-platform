@@ -12,6 +12,7 @@ import time
 
 import numpy as np
 
+from .black_russia_arc_view import outside_walker, receding_bend
 from .black_russia_arrow_pair import ArrowSample, parked_pair
 from .black_russia_bend_pause import BendPause
 from .black_russia_clearance import Clearance, TrafficPause, local_model
@@ -596,6 +597,8 @@ class Scooter:
         alert = None
         bend_state = None
         landmark = None
+        outside = None
+        bend_hold = False
         sight = None
         launching = not self.has_driven and pr.along < 0.55 and kmh == 0 and age <= 9500
         if self.clearance is not None:
@@ -660,12 +663,35 @@ class Scooter:
                     self.last_clear = t
                 elif bend_state == "stop":
                     return self.stop("road_obstacle")
+            if (
+                primary is not None
+                and self.clearance.since is None
+                and self.pause is None
+                and self.bend_pause is None
+                and not crossing
+                and not highway
+                and not winding_down
+                and not corroborated
+                and landmark is None
+                and not isinstance(p, FacadePose)
+                and not (sight and sight.outside)
+            ):
+                outside = outside_walker(
+                    self.course, self.rows, t, p, heading, turn, pr, primary, visible
+                )
+                if outside is not None:
+                    visible = [b for b in visible if b is not outside[0]]
+                elif self.rows and self.rows[-1]["road"] == "coast":
+                    bend_hold = receding_bend(
+                        self.course, self.rows, t, p, heading, turn, pr, primary, visible
+                    )
             try:
                 alert = self.clearance.update(
                     t,
                     visible,
                     primary,
                     crossing=crossing,
+                    bend_hold=bend_hold,
                     skew=wrap(p.yaw - heading),
                     turn=turn
                     if source == "fit"
@@ -888,7 +914,7 @@ class Scooter:
                     if alert.braking
                     else min(0, power)
                 )
-            if winding_down:
+            if winding_down or outside is not None or bend_hold:
                 power = min(0, power)
             if (
                 power > 0
@@ -946,7 +972,7 @@ class Scooter:
                     else "brake"
                     if alert.braking
                     else "coast"
-                    if alert.coast
+                    if alert.coast or outside is not None
                     else "watch"
                 ),
                 objects=[
@@ -962,6 +988,10 @@ class Scooter:
                 key: [[z.label, z.left, z.right] for z in getattr(sight, key)]
                 for key in ("crossing", "outside")
             }
+        if bend_hold:
+            row["arc_hold"] = True
+        if outside is not None:
+            row["arc_flank"] = [outside[0].left, outside[0].right, outside[1]]
         if highway:
             row["highway"] = True
         if landmark is not None:
