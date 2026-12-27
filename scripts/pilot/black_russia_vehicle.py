@@ -9,6 +9,7 @@ import numpy as np
 
 from .black_russia_alignment import recover_alignment
 from .black_russia_evening import evening_pair
+from .black_russia_facade import recover_facade
 from .black_russia_field import Pose, night_signal, offset, register
 from .black_russia_gauge import line
 from .black_russia_localizer import ORIGIN, PXM, ref
@@ -41,6 +42,19 @@ def acquire(session, frame):
 
 
 def relocate(roi, raster, prior, dt, speed, rate):
+    """Preserve the original failure if independent facade confirmation fails."""
+    try:
+        return _relocate(roi, raster, prior, dt, speed, rate)
+    except Uncertain as exc:
+        if str(exc) in ("weak_registration", "low_align"):
+            try:
+                return recover_facade(roi, raster, prior, dt=dt, speed=speed, rate=rate)
+            except Uncertain:
+                pass
+        raise
+
+
+def _relocate(roi, raster, prior, dt, speed, rate):
     projected = np.asarray(prior.xy) + direction(bearing(prior)) * min(4, dt * 0.35 * speed)
     yaw = float(prior.yaw + np.clip(rate * dt, -25, 25))
     try:

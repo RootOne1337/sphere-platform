@@ -112,3 +112,55 @@ def test_raw_alignment_vetoes_strong_blue_even_after_clean_projection(heading):
     assert p.luma > 0.98 and p.detail > 0.96
     with pytest.raises(Uncertain, match="facade_disagreement"):
         fa.facade_fit(r, a, xy, heading)
+
+
+@pytest.mark.parametrize("reason", ["weak_registration", "low_align"])
+def test_failed_local_fit_can_recover_from_raw_edges(view, monkeypatch, reason):
+    from scripts.pilot import black_russia_vehicle as v
+
+    def fail(*args):
+        raise Uncertain(reason)
+
+    r, a, xy = view
+    p = fa.facade_fit(r, a, xy, 17.0)
+    monkeypatch.setattr(v, "_relocate", fail)
+    q = v.relocate(r, a, p, 0.08, 0.0, 0.0)
+    assert isinstance(q, fa.FacadePose) and math.dist(q.xy, p.xy) < 0.16
+    with pytest.raises(Uncertain, match=f"^{reason}$"):
+        v.relocate(r, a, p, 0.5, 0.0, 0.0)
+
+
+@pytest.mark.parametrize(
+    "reason", ["motion_rejected", "unstable_fit", "little_detail", "unobservable_axis"]
+)
+def test_never_override_other_refusals(monkeypatch, reason):
+    from scripts.pilot import black_russia_vehicle as v
+
+    def fail(*args):
+        raise Uncertain(reason)
+
+    monkeypatch.setattr(v, "_relocate", fail)
+    monkeypatch.setattr(v, "recover_facade", lambda *a, **kw: pytest.fail("unexpected recovery"))
+    with pytest.raises(Uncertain, match=f"^{reason}$"):
+        v.relocate(None, None, None, 0, 0, 0)
+
+
+def test_stationary_measurement_requires_consensus(view, monkeypatch):
+    from scripts.pilot import black_russia_evening as e
+
+    r, a, xy = view
+
+    def fail(*args, **kwargs):
+        raise Uncertain("evening_support")
+
+    monkeypatch.setattr(e, "confirm_evening", fail)
+    p = fa.facade_fit(r, a, xy, 17.0)
+    monkeypatch.setattr(e.field, "register", lambda *a, **kw: replace(p, luma=0.60))
+    assert isinstance(e.stopped_fit(r, a, xy, 17.0), fa.FacadePose)
+    monkeypatch.setattr(
+        e.field, "register", lambda *a, **kw: replace(p, luma=0.60, xy=(xy[0] + 1, xy[1]))
+    )
+    with pytest.raises(Uncertain, match="evening_disagreement"):
+        e.stopped_fit(r, a, xy, 17.0)
+    with pytest.raises(Uncertain, match="evening_support"):
+        e.stopped_fit(r, a, xy + 10, 17.0)

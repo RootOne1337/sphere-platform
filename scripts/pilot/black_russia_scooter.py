@@ -12,6 +12,7 @@ import time
 
 from .black_russia_clearance import Clearance, TrafficPause, local_model
 from .black_russia_course import Course
+from .black_russia_facade import FacadePose
 from .black_russia_field import register
 from .black_russia_gauge import read_frame, speed
 from .black_russia_kerb import parked
@@ -617,6 +618,8 @@ class Scooter:
             steer=wheel,
             cmd=cmd,
         )
+        if isinstance(p, FacadePose):
+            row.update(facade=True, raw_gradient=round(float(p.raw_gradient), 4))
         if alert is not None:
             row.update(
                 road=(

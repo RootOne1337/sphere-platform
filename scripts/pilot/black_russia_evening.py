@@ -13,6 +13,7 @@ import numpy as np
 
 from . import black_russia_field as field
 from .black_russia_alignment import _finite, _require_unique, _verify_bands
+from .black_russia_facade import facade_fit
 from .black_russia_localizer import CLEAN, ORIGIN, require_two_axes
 from .black_russia_radar import Uncertain, wrap
 
@@ -166,7 +167,22 @@ def stopped_fit(roi, raster, xy, yaw):
             "little_detail",
         }:
             raise
-    alternate = confirm_evening(roi, raster, xy, yaw, acquire=True)
+    try:
+        alternate = confirm_evening(roi, raster, xy, yaw, acquire=True)
+    except Uncertain as exc:
+        if str(exc) not in {
+            "weak_registration",
+            "weak_acquisition",
+            "low_align",
+            "evening_support",
+        }:
+            raise
+        try:
+            alternate = facade_fit(roi, raster, xy, yaw)
+        except Uncertain:
+            alternate = None
+        if alternate is None:
+            raise
     if original is not None and (
         math.dist(original.xy, alternate.xy) > 0.55 or abs(wrap(original.yaw - alternate.yaw)) > 0.6
     ):
