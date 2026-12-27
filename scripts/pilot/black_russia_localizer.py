@@ -15,6 +15,8 @@ from dataclasses import dataclass
 import cv2
 import numpy as np
 
+from .black_russia_correlation import ScoreWindow
+from .black_russia_correlation import score_map as score_map
 from .black_russia_radar import CLEAN, Uncertain, mini_angle, tile, wrap
 
 TILE = 256
@@ -136,14 +138,6 @@ def normalized(c, b, threshold):
     return arr, np.float32(good)
 
 
-def score_map(source, squares, template, mask, minimum):
-    cross = cv2.matchTemplate(source, template, cv2.TM_CCORR)
-    mean = cv2.matchTemplate(source, mask, cv2.TM_CCORR)
-    energy = cv2.matchTemplate(squares, mask, cv2.TM_CCORR)
-    count = mask.sum()
-    return cross / np.sqrt(np.maximum(energy - mean * mean / count, count * minimum**2))
-
-
 def tile_scaled(a, z, width, skip, c=116):
     # output centre of cell index width//2 corresponds to c
     m = cv2.getRotationMatrix2D((c, c), z, 1 / skip)
@@ -216,13 +210,13 @@ def ref(h, grid, proposals, limit=5, *, signal=signal0):
         if x < r or y < r or x + r >= grid.shape[1] or y + r >= grid.shape[0]:
             continue
         src = np.float32(grid[y - r : y + r + 1, x - r : x + r + 1]) - 65
-        sq = src * src
+        window = ScoreWindow(src)
 
         def check(z):
             c = tile_scaled(wa, z - 90, w, RATIO)
             b = tile_scaled(wm, z - 90, w, RATIO)
             arr, weight = normalized(c, b, 0.78)
-            s = score_map(src, sq, arr, weight, 7.5)
+            s = window.score(arr, weight, 7.5)
             val, dx, dy = peak2(s)
             return val, z, x + dx - 9, y + dy - 9
 
