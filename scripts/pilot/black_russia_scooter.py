@@ -13,6 +13,7 @@ import time
 import numpy as np
 
 from .black_russia_arrow_pair import ArrowSample, parked_pair
+from .black_russia_bend_pause import BendPause
 from .black_russia_clearance import Clearance, TrafficPause, local_model
 from .black_russia_course import Course
 from .black_russia_detection_gap import withhold_after_loss
@@ -310,6 +311,7 @@ class Scooter:
         self.rest_dropout = False
         self._wait_frames = ()
         self.last_clear = None
+        self.bend_pause = None
         self.clearance = Clearance() if road_model is not None else None
         self.contrast = contrast
         self.course = Course(route, vehicle=True)
@@ -353,6 +355,7 @@ class Scooter:
         weak = why == "weak_registration"
         if (
             self.pause is not None
+            or self.bend_pause is not None
             or why not in {"too_little_map", "little_detail", "weak_registration"}
             or self.road_model is None
             or view is None
@@ -591,6 +594,7 @@ class Scooter:
         if winding_down:
             goal = min(goal, max(0.0, (remaining_ms - 1800) * 0.010))
         alert = None
+        bend_state = None
         landmark = None
         sight = None
         launching = not self.has_driven and pr.along < 0.55 and kmh == 0 and age <= 9500
@@ -611,6 +615,40 @@ class Scooter:
                 if sight.outside:
                     goal = min(14.0, goal)
             crossing = sight.crossing if sight else ()
+            bend_ok = (
+                self.wait_for_clear
+                and self.has_driven
+                and self.pause is None
+                and primary == 0
+                and not winding_down
+                and not isinstance(p, FacadePose)
+                and left > 12
+                and (self.last_clear is None or t - self.last_clear > 4800)
+            )
+            if self.bend_pause is None and bend_ok and self.clearance.since is not None:
+                self.bend_pause = BendPause.after_brake(
+                    self.rows, self.clearance.since, t, p, heading, turn
+                )
+            if self.bend_pause is not None:
+                if not bend_ok or self.clearance.since is None:
+                    return self.stop("road_obstacle")
+                bend_state = self.bend_pause.observe(
+                    t,
+                    p,
+                    heading,
+                    turn,
+                    pr.lateral,
+                    primary,
+                    self.course.at(pr.along + 3.0),
+                    boxes,
+                    crossing,
+                )
+                if bend_state == "release":
+                    self.bend_pause = None
+                    self.clearance = Clearance()
+                    self.last_clear = t
+                elif bend_state == "stop":
+                    return self.stop("road_obstacle")
             try:
                 alert = self.clearance.update(
                     t,
@@ -633,7 +671,10 @@ class Scooter:
         waiting = None
         idle_gap = False
         idle_arrow = wait_frame = None
-        if (
+        if bend_state in {"wait", "ready"}:
+            waiting = bend_state
+            cmd = ride_code(0, 0)
+        elif (
             self.pause is not None
             and (self.rows[-1].get("idle_gap") or self.rows[-1].get("idle_arrow"))
             and not (
@@ -878,6 +919,8 @@ class Scooter:
             steer=wheel,
             cmd=cmd,
         )
+        if bend_state is not None:
+            row["bend_pause"] = bend_state
         if detection_gap:
             row["detection_gap"] = True
         if winding_down:
