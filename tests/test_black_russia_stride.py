@@ -259,3 +259,125 @@ def test_never_retry_over_an_interruption_or_replace_a_mismatched_dialog(
     assert r["status"] == "wrong_screen_" + options.get("at_rest", "scooter_counter")
     assert "arrival_panel" not in r and events.count("finish") == 1
     assert [s for s in events if s in states] == states
+
+
+def running(monkeypatch, *, alert=0, rejected="weak_registration"):
+    d = controller()
+    first = iter([pose(0), pose(0), pose(0), pose(0.75), pose(1.5)])
+    monkeypatch.setattr(nav, "register", lambda *a, **k: next(first))
+    profile = np.zeros((3, 1280), dtype=np.uint8)
+    for i in range(5):
+        d(i, i * 195, None, profile)
+    assert d.status == "driving"
+
+    def fail(*a, **k):
+        raise Uncertain(rejected)
+
+    monkeypatch.setattr(nav, "register", fail)
+    monkeypatch.setattr(d.scene, "step", lambda *a: alert)
+    return d, profile
+
+
+def sky_pose(x=2.3, y=0.0, yaw=0.0):
+    return Pose((x, y), yaw, 0.94, 0.92, 0.0)
+
+
+def test_one_confirmed_sky_step_then_mandatory_ordinary_frame(monkeypatch):
+    d, prof = running(monkeypatch)
+    calls = []
+
+    def measured(*a):
+        calls.append(a)
+        return sky_pose()
+
+    monkeypatch.setattr(nav, "sky_fit", measured)
+    assert d(5, 975, None, prof) == (0, 180)
+    assert d.rows[-1]["source"] == "sky"
+    assert d.rows[-1]["s"] == 2.3
+    assert d(6, 1170, None, prof) == nav.STOP
+    assert d.status == "lost_radar" and d.gaps == [[6, 1170, "weak_registration"]]
+    assert len(calls) == 1
+
+
+def test_sky_measurement_selects_near_target_before_bend(monkeypatch):
+    d, prof = running(monkeypatch)
+    d.route = nav.Course([[0, 0], [4.4, 0], [9, 2.4], [14, 6]])
+    monkeypatch.setattr(nav, "sky_fit", lambda *a: sky_pose())
+    assert d(5, 975, None, prof) == (0, 180)
+    monkeypatch.setattr(nav, "register", lambda *a, **k: pose(3.1))
+    assert d(6, 1170, None, prof) == (360, 180)
+    assert "source" not in d.rows[-1]
+
+
+@pytest.mark.parametrize(
+    "kind",
+    [
+        "risk",
+        "late",
+        "weak",
+        "turn",
+        "near",
+        "history",
+        "acquisition",
+        "little",
+        "newer",
+        "unobserved",
+        "probe",
+    ],
+)
+def test_sky_rejection_preserves_stop_or_existing_gap(monkeypatch, kind):
+    d, prof = running(
+        monkeypatch,
+        alert=int(kind == "risk"),
+        rejected="little_detail" if kind == "little" else "weak_registration",
+    )
+    d.last = 613
+    if kind == "weak":
+        d.rows[-1]["fine"] = 0.57
+    if kind == "turn":
+        d.last = 1000
+    if kind == "near":
+        d.route = nav.Course([[0, 0], [5.75, 0]])
+    if kind == "history":
+        d.rows[-2]["source"] = "sky"
+    if kind == "acquisition":
+        d.last = None
+    if kind == "newer":
+        d.rows[-1]["seq"] -= 1
+    if kind == "unobserved":
+        d.events.append([4, 780, 1])
+    if kind == "probe":
+        d.probe = True
+    monkeypatch.setattr(nav, "sky_fit", lambda *a: pytest.fail("unexpected secondary fit"))
+    ans = d(5, 1100 if kind == "late" else 975, None, prof)
+    if kind == "little":
+        assert ans == (613, 170)
+    else:
+        assert ans == nav.STOP and d.status == "lost_radar"
+
+
+@pytest.mark.parametrize(
+    "wrong",
+    [
+        sky_pose(1.58),
+        sky_pose(1.2),
+        sky_pose(2.96),
+        sky_pose(2.25, 0.5),
+        sky_pose(2.21, 0.4),
+        sky_pose(2.2, 0.0, 4.0),
+        pose(2.34),
+        None,
+    ],
+)
+def test_bad_sky_pose_cannot_replace_the_original_error(monkeypatch, wrong):
+    d, prof = running(monkeypatch)
+    d.last = 516
+
+    def alternate(*a):
+        if wrong is None:
+            raise Uncertain("sky_quality")
+        return wrong
+
+    monkeypatch.setattr(nav, "sky_fit", alternate)
+    assert d(5, 975, None, prof) == nav.STOP and d.status == "lost_radar"
+    assert d.gaps[-1][-1] == "weak_registration" and len(d.rows) == 5

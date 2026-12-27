@@ -18,6 +18,7 @@ from .black_russia_pickup import ARRIVALS, confirm_arrival
 from .black_russia_posts import Warnings, edges
 from .black_russia_radar import Uncertain, tile, wrap
 from .black_russia_session import adb_prefix
+from .black_russia_sky_fit import sky_fit
 from .black_russia_transport import PROBE, STOP, sample
 from .black_russia_walk import aim
 
@@ -85,6 +86,51 @@ class Driver:
         self.status = reason
         return STOP
 
+    def _sky_step(self, seq, ms, roi):
+        """One short, observed step. Require a new ordinary fix immediately after."""
+        if self.risk or self.probe or self.last is None or len(self.rows) < 5:
+            return None
+        a, b = self.rows[-2:]
+        dt = ms - b["ms"]
+        if not (
+            a["seq"] == seq - 2
+            and b["seq"] == seq - 1
+            and all(
+                "source" not in q and q["fine"] >= 0.62 and q["score"] >= 0.47 and q["off"] <= 0.40
+                for q in (a, b)
+            )
+            and 100 <= b["ms"] - a["ms"] <= 370
+            and 110 <= dt <= 265
+            and abs(self.last) <= 850
+            and 0.25 <= b["s"] - a["s"] <= 1.65
+            and self.route.length - b["s"] >= 4.5
+            and not (self.events and self.events[-1][0] >= seq - 1)
+        ):
+            return None
+
+        try:
+            p = sky_fit(roi, self.map, self.pose.xy, self.pose.yaw)
+            proj = self.route.project(p.xy, b["s"], 2.0)
+        except Uncertain:
+            return None
+        # The field registration may accept another plausible town block.
+        # Check travel towards the next reviewed metre, not just distance.
+        advance = proj.along - b["s"]
+        if not (
+            not p.broad
+            and p.luma >= 0.89
+            and p.detail >= 0.87
+            and abs(wrap(p.yaw - self.pose.yaw)) <= 1.55
+            and proj.lateral <= 0.42
+            and 0.18 <= advance <= min(1.40, 0.22 + 0.0057 * dt)
+            and math.dist(p.xy, self.pose.xy) <= 1.40
+            and abs(aim(self.pose.xy, p.xy, self.pose.yaw)) <= 22
+            and abs(aim(p.xy, self.route.at(proj.along + 1.8), p.yaw)) <= 10
+            and abs(aim(p.xy, self.route.at(proj.along + 4.8), p.yaw)) <= 21
+        ):
+            return None
+        return p
+
     def __call__(self, seq, ms, roi, profile):
         if self.status not in ("watching", "driving"):
             return STOP
@@ -98,38 +144,52 @@ class Driver:
             self.events.append([seq, ms, self.risk])
         if self.risk >= 2:
             return self.stop("approaching_upright")
+        recovered = False
         try:
             p = register(roi, self.map, self.pose.xy, self.pose.yaw, acquire=self.last is None)
         except Uncertain as err:
-            self.gaps.append([seq, ms, str(err)])
-            # A single transient occlusion is allowed only on a stable straight.
-            if (
-                not self.risk
-                and self.last is not None
-                and (
-                    abs(self.last) < 400
-                    or (
-                        str(err) in ("too_little_map", "little_detail")
-                        and abs(self.last) <= 800
-                        and self.rows[-1]["fine"] >= 0.78
-                        and self.rows[-1]["score"] >= 0.74
-                        and self.rows[-1]["off"] <= 0.25
-                        and ms - self.rows[-1]["ms"] <= 245
+            if self.rows and self.rows[-1].get("source") == "sky":
+                self.gaps.append([seq, ms, str(err)])
+                return self.stop("lost_radar")
+            p = self._sky_step(seq, ms, roi) if str(err) == "weak_registration" else None
+            if p is None:
+                self.gaps.append([seq, ms, str(err)])
+                # A single transient occlusion is allowed only on a stable straight.
+                if (
+                    not self.risk
+                    and self.last is not None
+                    and (
+                        abs(self.last) < 400
+                        or (
+                            str(err) in ("too_little_map", "little_detail")
+                            and abs(self.last) <= 800
+                            and self.rows[-1]["fine"] >= 0.78
+                            and self.rows[-1]["score"] >= 0.74
+                            and self.rows[-1]["off"] <= 0.25
+                            and ms - self.rows[-1]["ms"] <= 245
+                        )
                     )
-                )
-                and self.rows[-1]["off"] < 0.55
-                and self.route.length - self.rows[-1]["s"] > 9.0
-                and self.rows[-1]["seq"] == seq - 1
-                and ms - self.rows[-1]["ms"] < 420
-            ):
-                return self.last, 170
-            return self.stop("lost_radar")
+                    and self.rows[-1]["off"] < 0.55
+                    and self.route.length - self.rows[-1]["s"] > 9.0
+                    and self.rows[-1]["seq"] == seq - 1
+                    and ms - self.rows[-1]["ms"] < 420
+                ):
+                    return self.last, 170
+                return self.stop("lost_radar")
+            recovered = True
         try:
-            return self.control(seq, ms, p)
+            command = self.control(seq, ms, p, sky_step=recovered)
+            if recovered and self.rows[-1]["seq"] == seq:
+                row = self.rows[-1]
+                row["source"] = "sky"
+                if command != STOP:
+                    row["period"] = 180
+                    command = self.last, 180
+            return command
         except Uncertain as err:
             return self.stop(str(err))
 
-    def control(self, seq, ms, p):
+    def control(self, seq, ms, p, *, sky_step=False):
         dt = ms - self.rows[-1]["ms"] if self.rows else 0
         moved = math.dist(self.pose.xy, p.xy)
         if not np.isfinite([*p.xy, p.yaw, p.detail, p.luma]).all():
@@ -173,7 +233,9 @@ class Driver:
         far = self.route.at(proj.along + 13)
         curve = abs(aim(pt, far, aim(pt, near, 0)))
         look = 4.8 if self.risk or curve > 1.3 or proj.lateral > 0.45 else 9.0
-        target = self.route.at(proj.along + look)
+        # Only one metre of travel is expected before the next observation.
+        # Avoid steering towards the other side of a bend on a secondary fit.
+        target = self.route.at(proj.along + (1.8 if sky_step else look))
         change = aim(p.xy, target, p.yaw)
         if abs(change) > 29:
             return self.stop("turn_too_sharp")
