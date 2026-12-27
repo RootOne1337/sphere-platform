@@ -388,6 +388,249 @@ def after_leg_stop():
     return a
 
 
+def idle_tile(i, changed=False, angle=93):
+    from tests.test_black_russia_arrow_pair import radar
+
+    image = radar(i, degrees=angle)
+    # One faint pixel near the tip crosses V > 156. The other HUD pixels
+    # are an independently rendered synthetic map and two-tone arrow.
+    if angle == 93:
+        image[104, 117] = (69, 137 + int(changed), 156 + int(changed))
+    return image
+
+
+def idle_pose(image, yaw=0.0, x=3.93, **extra):
+    heading = sc.wrap(sc.mini_angle(image) + yaw - 90)
+    return Pose((x, 0), yaw, 0.87, 0.91, sc.wrap(heading - 90), **extra)
+
+
+def idle_watch(driver, i, *, changed=False, boxes=()):
+    image = idle_tile(i, changed)
+    return driver.decide(
+        978 + i * 115,
+        idle_pose(image),
+        None,
+        "fit",
+        Projection(3.93, 0),
+        0,
+        radar=image,
+        boxes=boxes,
+    )
+
+
+def stopped_pair():
+    a = after_leg_stop()
+    assert idle_watch(a, 0)[0] == idle_watch(a, 1)[0] == 0
+    assert a.pause.clear == [978, 1093]
+    return a
+
+
+def test_idle_tip_jitter_only_resets_clearance_and_preserves_the_measured_pose(monkeypatch):
+    a = after_leg_stop()
+    pause = a.pause
+    since = a.clearance.since
+    start = pause.started
+    skew = []
+    original = pause.observe
+
+    def observe(*args, **kwargs):
+        skew.append(kwargs["skew"])
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(pause, "observe", observe)
+    monkeypatch.setattr(sc, "speed", lambda value: value)
+    monkeypatch.setattr(sc, "local_model", lambda *_: [])
+    monkeypatch.setattr(a.tracker, "observe", lambda roi, *_: (idle_pose(roi), None, "fit"))
+    buffer = idle_tile(0)
+    for i in range(3):
+        buffer[:] = idle_tile(i, changed=i == 2)
+        assert a(len(a.rows), 978 + 115 * i, buffer, None, 0, object()) == (0, 113)
+        if i == 0:
+            anchor = pause.rest
+    row = a.rows[-1]
+    assert 4 < abs(sc.wrap(row["dir"] - anchor[1])) <= 5
+    assert row["yaw"] == 0 and row["dir"] == round(sc.bearing(idle_pose(buffer)), 2)
+    assert row["turn"] == -row["dir"]
+    assert skew[-1] == pytest.approx(-sc.bearing(idle_pose(buffer)))
+    assert row["road"] == "wait" and row["cmd"] == row["power"] == row["steer"] == 0
+    assert abs(row["idle_arrow"]["delta"]) < 0.02 and row["idle_arrow"]["mask"] < 0.02
+    assert not a.finished and not a.rest_dropout and a.last_clear is None
+    assert a.pause is pause and a.clearance.since == since
+    assert pause.started == start and pause.last == 1208 and pause.rest == anchor
+    assert not pause.clear and not a._wait_frames
+
+
+def test_disputed_angle_never_qualifies_as_a_clear_road():
+    from scripts.pilot.black_russia_clearance import ObjectBox
+
+    a = stopped_pair()
+    obstacle = ObjectBox(7, 0.78, 908, 360, 1190, 567)
+    assert idle_watch(a, 2, changed=True, boxes=[obstacle])[0] == 0
+    assert a.rows[-1]["objects"] and not a.pause.clear
+    assert idle_watch(a, 3, boxes=[obstacle])[0] == 0
+    assert not a.pause.clear and a.last_clear is None
+    for i in range(4, 9):
+        assert idle_watch(a, i)[0] == 0
+        assert a.rows[-1]["road"] == "wait"
+    assert idle_watch(a, 9)[0] == 0
+    assert a.rows[-1]["road"] == "ready" and a.rows[-1]["power"] == 0
+
+
+@pytest.mark.parametrize(
+    "kind",
+    [
+        "first_absent",
+        "second_absent",
+        "current_absent",
+        "duplicate",
+        "changed_angle",
+        "wrong_crop",
+        "bad_tile",
+        "moving_map",
+        "motion",
+        "yaw",
+        "speed",
+        "stale",
+        "no_brake",
+        "no_approach",
+        "weak",
+        "quality",
+        "native",
+        "source",
+        "broad",
+        "steer",
+        "command",
+        "late",
+        "dropout",
+        "timestamp",
+        "no_drive",
+        "anchor",
+    ],
+)
+def test_idle_tip_rejects_missing_or_contradictory_evidence(kind):
+    import numpy as np
+
+    a = after_leg_stop()
+    for i in range(2):
+        image = idle_tile(0 if kind == "duplicate" else i)
+        absent = (kind == "first_absent" and i == 0) or (kind == "second_absent" and i == 1)
+        assert (
+            a.decide(
+                978 + i * 115,
+                idle_pose(image),
+                None,
+                "fit",
+                Projection(3.93, 0),
+                0,
+                radar=None if absent else image,
+            )[0]
+            == 0
+        )
+    raw = idle_tile(2, True)
+    p = idle_pose(raw)
+    t = 1208
+    if kind == "current_absent":
+        raw = None
+    elif kind == "bad_tile":
+        raw = raw[:-1]
+    elif kind == "wrong_crop":
+        raw = idle_tile(2)
+    elif kind == "changed_angle":
+        raw = idle_tile(2, angle=87)
+        p = idle_pose(raw)
+    elif kind == "moving_map":
+        shifted = np.roll(raw, 2, axis=1)
+        shifted[95:137, 95:137] = raw[95:137, 95:137]
+        raw = shifted
+    elif kind == "motion":
+        p = idle_pose(raw, x=4.05)
+    elif kind == "yaw":
+        p = idle_pose(raw, yaw=-0.2)
+    elif kind == "stale":
+        t = 1269
+    elif kind == "no_brake":
+        for row in a.rows:
+            if row["power"] == -1:
+                row["power"] = 0
+    elif kind == "no_approach":
+        a.rows[-3]["v"] = 0
+    elif kind == "weak":
+        a.rows[-1]["fine"] = 0.61
+    elif kind == "quality":
+        p = Pose(p.xy, p.yaw, 0.68, 0.91, p.arrow)
+    elif kind == "native":
+        a.rows[-2]["glyphs"] = "native"
+    elif kind == "source":
+        a.rows[-1]["source"] = "gps"
+    elif kind == "broad":
+        p = idle_pose(raw, broad=True)
+    elif kind == "steer":
+        a.rows[-2]["steer"] = -8
+    elif kind == "command":
+        a.rows[-1]["cmd"] = 5
+    elif kind == "late":
+        a.pause.started = t - a.pause.window_ms
+    elif kind == "dropout":
+        a.rest_dropout = True
+    elif kind == "timestamp":
+        a.rows[-2]["ms"] += 1
+    elif kind == "no_drive":
+        a.has_driven = False
+    elif kind == "anchor":
+        a.pause.rest = ((4.05, 0), a.pause.rest[1])
+    assert 4 < abs(sc.wrap(sc.bearing(p) - a.pause.rest[1])) <= 5
+    value = a.decide(t, p, None, "fit", Projection(p.xy[0], 0), int(kind == "speed"), radar=raw)
+    assert value[0] == sc.STOP and a.finished and a.status == "road_obstacle"
+    assert "idle_arrow" not in a.rows[-1] and a.rows[-1]["power"] == 0
+
+
+@pytest.mark.parametrize(
+    "kind", ["repeat", "missing", "creep", "drift", "late", "weak", "absent", "mismatch", "blank"]
+)
+def test_idle_tip_must_be_followed_by_a_fresh_unmodified_zero(kind):
+    a = stopped_pair()
+    assert idle_watch(a, 2, changed=True)[0] == 0
+    raw = idle_tile(3, changed=kind == "repeat")
+    p = idle_pose(raw, x=4.06 if kind == "drift" else 3.93)
+    if kind == "weak":
+        p = Pose(p.xy, p.yaw, 0.67, 0.82, p.arrow)
+    if kind == "mismatch":
+        raw = idle_tile(3, changed=True)
+    if kind == "blank":
+        raw[:] = 0
+    v = None if kind == "missing" else int(kind == "creep")
+    a.decide(
+        1384 if kind == "late" else 1323,
+        p,
+        None,
+        "fit",
+        Projection(p.xy[0], 0),
+        v,
+        meter="missing" if kind == "missing" else "ocr",
+        radar=None if kind == "absent" else raw,
+    )
+    assert a.finished and a.status == "road_obstacle" and not a.pause.clear
+    assert "idle_arrow" not in a.rows[-1] and a.last_clear is None
+
+
+def test_native_stroke_zero_cannot_support_angular_exception(monkeypatch):
+    a = stopped_pair()
+    a.contrast = SimpleNamespace(native=lambda _: 0)
+    monkeypatch.setattr(sc, "speed", lambda image, native: native(image))
+    monkeypatch.setattr(sc, "local_model", lambda *_: [])
+    monkeypatch.setattr(a.tracker, "observe", lambda roi, *_: (idle_pose(roi), None, "fit"))
+    assert a(len(a.rows), 1208, idle_tile(2, True), None, object(), object())[0] == sc.STOP
+    assert a.rows[-1]["glyphs"] == "native" and "idle_arrow" not in a.rows[-1]
+
+
+def test_contour_evidence_does_not_override_an_impact_veto(monkeypatch):
+    a = stopped_pair()
+    monkeypatch.setattr(sc, "abrupt_stop", lambda *_: True)
+    monkeypatch.setattr(sc, "parked_pair", lambda *_: pytest.fail("impact veto must come first"))
+    assert idle_watch(a, 2, changed=True)[0] == sc.STOP
+    assert a.finished and a.last_clear is None and "idle_arrow" not in a.rows[-1]
+
+
 def braking_wait():
     a = after_leg_stop()
     # Strong neutral observations at 5, 2 and 0, still inside the brake latch.

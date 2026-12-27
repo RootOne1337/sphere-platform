@@ -10,6 +10,9 @@ import math
 import subprocess
 import time
 
+import numpy as np
+
+from .black_russia_arrow_pair import ArrowSample, parked_pair
 from .black_russia_clearance import Clearance, TrafficPause, local_model
 from .black_russia_course import Course
 from .black_russia_facade import FacadePose
@@ -18,7 +21,7 @@ from .black_russia_gauge import read_frame, speed
 from .black_russia_kerb import parked
 from .black_russia_launch import LaunchSight
 from .black_russia_pedals import out_of_fuel, verify_release
-from .black_russia_radar import Uncertain, tile, wrap
+from .black_russia_radar import Uncertain, mini_angle, tile, wrap
 from .black_russia_ride import Envelope, pedal, steer, target
 from .black_russia_road_speeds import RoadSpeeds
 from .black_russia_session import adb_prefix
@@ -95,6 +98,109 @@ def _steady_idle(p, zero):
         and abs(wrap(p.yaw - zero["yaw"])) <= 1
         and abs(wrap(bearing(p) - zero["dir"])) <= 1
     )
+
+
+def _wait_frame(roi, t, p, previous, speed, meter, source):
+    """Keep the original tile only after an actual neutral wait command."""
+    if not (
+        isinstance(roi, np.ndarray)
+        and roi.shape == (234, 234, 3)
+        and roi.dtype == np.uint8
+        and not isinstance(p, FacadePose)
+        and previous.get("road") == "wait"
+        and previous["cmd"] == previous["steer"] == previous["power"] == 0
+    ):
+        return None
+    return ArrowSample(
+        roi.copy(),
+        t,
+        p.yaw,
+        speed,
+        p.xy,
+        meter,
+        source,
+        float(p.luma),
+        float(p.detail),
+        previous["power"],
+        previous["steer"],
+    )
+
+
+def _raw_direction_matches(roi, yaw, heading):
+    if not isinstance(roi, np.ndarray):
+        return False
+    try:
+        return abs(wrap(yaw + mini_angle(roi) - 90 - heading)) <= 0.02
+    except Uncertain:
+        return False
+
+
+def _idle_arrow(rows, pause, since, history, current, heading):
+    """Only the third direct zero after braking can dispute a contour jump."""
+    if (
+        len(history) != 2
+        or len(rows) < 4
+        or current is None
+        or since is None
+        or pause.rest is None
+        or pause.finished
+        or pause.started is None
+        or not 0 < current.ms - pause.started < pause.window_ms
+        or pause.last != history[-1].ms
+    ):
+        return None
+    location, direction = pause.rest
+    approach, first, second = rows[-3:]
+    if not (
+        4 < abs(wrap(heading - direction)) <= 5
+        and approach["v"] is not None
+        and 0 < approach["v"] <= 5
+        and 0 < first["ms"] - approach["ms"] <= 175
+        and first["v"] == second["v"] == 0
+        and all(
+            row["road"] == "wait"
+            and row["source"] == "fit"
+            and row["meter"] == "ocr"
+            and row["cmd"] == row["power"] == row["steer"] == 0
+            and not row.get("broad")
+            and not row.get("glyphs")
+            and not row.get("idle_gap")
+            and not row.get("idle_arrow")
+            and row["score"] >= 0.72
+            and row["fine"] >= 0.68
+            for row in (approach, first, second)
+        )
+        and any(
+            since <= row["ms"] < approach["ms"]
+            and 0 < current.ms - row["ms"] <= 850
+            and row["road"] == "brake"
+            and row["power"] == -1
+            and row["meter"] == "ocr"
+            and row["source"] == "fit"
+            and not row.get("glyphs")
+            for row in rows[-11:-3]
+        )
+        and all(
+            row["ms"] == frame.ms and abs(wrap(row["dir"] - direction)) <= 0.25
+            for row, frame in zip((first, second), history)
+        )
+        and math.dist(location, history[0].xy) <= 0.001
+        and abs(wrap(first["dir"] - direction)) <= 0.01
+        and math.dist(location, current.xy) <= 0.10
+    ):
+        return None
+    frames = (*history, current)
+    evidence = parked_pair(frames)
+    if evidence is None:
+        return None
+    # Verify that the exact crops explain the reported jump. A pose from
+    # another sensor or a mismatched cached tile cannot use this exception.
+    if not all(
+        _raw_direction_matches(frame.roi, frame.yaw, raw)
+        for frame, raw in zip(frames, (first["dir"], second["dir"], heading))
+    ):
+        return None
+    return evidence
 
 
 def _braked_to_rest(rows, ms, p, since):
@@ -197,6 +303,7 @@ class Scooter:
         self.wait_for_clear = wait_for_clear is True and execute is True and road_model is not None
         self.pause = None
         self.rest_dropout = False
+        self._wait_frames = ()
         self.last_clear = None
         self.clearance = Clearance() if road_model is not None else None
         self.contrast = contrast
@@ -401,9 +508,9 @@ class Scooter:
             if self.rows and self.rows[-1]["ms"] == t:
                 self.rows[-1]["glyphs"] = "native"
             return command
-        return self.decide(t, p, gps, source, pr, kmh, meter=meter, boxes=boxes)
+        return self.decide(t, p, gps, source, pr, kmh, meter=meter, boxes=boxes, radar=z)
 
-    def decide(self, t, p, gps, source, pr, kmh, *, meter="ocr", boxes=()):
+    def decide(self, t, p, gps, source, pr, kmh, *, meter="ocr", boxes=(), radar=None):
         if self.finished:
             return STOP
         i = len(self.rows)
@@ -512,13 +619,21 @@ class Scooter:
                 return self.stop(str(exc))
         waiting = None
         idle_gap = False
+        idle_arrow = wait_frame = None
         if (
             self.pause is not None
-            and self.rows[-1].get("idle_gap")
+            and (self.rows[-1].get("idle_gap") or self.rows[-1].get("idle_arrow"))
             and not (
                 alert
                 and alert.stop
                 and primary == 0
+                and (
+                    not self.rows[-1].get("idle_arrow")
+                    or (
+                        not isinstance(p, FacadePose)
+                        and _raw_direction_matches(radar, p.yaw, heading)
+                    )
+                )
                 and 0 < t - self.rows[-1]["ms"] <= 175
                 and _steady_idle(p, self.rows[-2])
                 and t - self.pause.started < self.pause.window_ms
@@ -562,16 +677,41 @@ class Scooter:
                 if self.pause is None:
                     self.pause = TrafficPause(launching=launching)
                     self.rest_dropout = False
+                if (
+                    self.has_driven
+                    and primary == 0
+                    and not self.rest_dropout
+                    and (self.pause.rest is None or self._wait_frames)
+                ):
+                    wait_frame = _wait_frame(radar, t, p, self.rows[-1], kmh, meter, source)
+                    idle_arrow = _idle_arrow(
+                        self.rows,
+                        self.pause,
+                        self.clearance.since,
+                        self._wait_frames,
+                        wait_frame,
+                        heading,
+                    )
+                rest_heading = heading
+                if idle_arrow is not None:
+                    # Check only the angular difference from rest. Keep the
+                    # real camera skew for road hazards and the raw trace.
+                    self.pause.clear.clear()
+                    rest_heading = wrap(self.pause.rest[1] + idle_arrow.heading_delta_deg)
                 waiting = self.pause.observe(
                     t,
                     visible,
                     crossing=crossing,
                     speed=primary,
                     xy=p.xy,
-                    heading=heading,
+                    heading=rest_heading,
                     skew=wrap(p.yaw - heading),
                     coasting=coast_only,
                 )
+                if idle_arrow is not None:
+                    self.pause.clear.clear()
+                    if waiting != "wait":
+                        waiting = "stop"
             elif (
                 self.wait_for_clear
                 and self.pause is not None
@@ -729,6 +869,16 @@ class Scooter:
             row["road"] = waiting
         if idle_gap and waiting == "wait":
             row["idle_gap"] = True
+        if idle_arrow is not None and waiting == "wait":
+            row["idle_arrow"] = dict(
+                delta=round(idle_arrow.heading_delta_deg, 4),
+                span=round(idle_arrow.heading_span_deg, 4),
+                mask=round(idle_arrow.max_mask_difference_px, 4),
+            )
+        if wait_frame is not None and waiting == "wait" and len(self._wait_frames) < 2:
+            self._wait_frames = (*self._wait_frames, wait_frame)
+        else:
+            self._wait_frames = ()
         if corroborated:
             row["broad"] = True
             if getattr(p, "wide_score", None) is not None:
