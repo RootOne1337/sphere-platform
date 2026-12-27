@@ -260,7 +260,7 @@ class Scooter:
                 p, gps, source = self.tracker.observe(z, t, kmh, prev)
             except Uncertain as first:
                 if (
-                    str(first) not in {"low_align", "weak_registration"}
+                    str(first) not in {"low_align", "little_detail", "weak_registration"}
                     or fallback is not None
                     or kmh is None
                     or not self.execute

@@ -8,6 +8,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .black_russia_alignment import recover_alignment
+from .black_russia_evening import evening_pair
 from .black_russia_field import Pose, night_signal, offset, register
 from .black_russia_gauge import line
 from .black_russia_localizer import ORIGIN, PXM, ref
@@ -102,6 +103,7 @@ class Tracker:
         self.pose = pose
         self.guides = tuple(guides)
         self.last_good = None
+        self.last_roi = None
         self.rate = 0.0
 
     def bridge(self, roi, gps, ms, dt, v, avg):
@@ -146,7 +148,16 @@ class Tracker:
             if q is None:
                 raise
             source = "gps"
-        return self._accept(p, q, gps, source, ms, dt)
+        result = self._accept(p, q, gps, source, ms, dt)
+        self.last_roi = (
+            roi.copy()
+            if source == "fit"
+            and isinstance(roi, np.ndarray)
+            and roi.shape == (234, 234, 3)
+            and roi.dtype == np.uint8
+            else None
+        )
+        return result
 
     def verify_single(self, roi, ms, v, previous, reason):
         """One neutral update following a failed fit and unavailable GPS bridge."""
@@ -159,6 +170,19 @@ class Tracker:
             or not 0 < ms - self.last_good <= 250
         ):
             raise Uncertain("alignment_history")
+        if reason == "little_detail":
+            q = evening_pair(
+                self.last_roi,
+                roi,
+                self.raster,
+                self.pose,
+                ms=ms,
+                previous=previous,
+                speed=v,
+                rate=self.rate,
+            )
+            self.last_roi = None
+            return self._accept(self.pose, q, None, "alignment", ms, (ms - self.last_good) * 0.001)
         q = recover_alignment(
             roi,
             self.raster,

@@ -105,12 +105,13 @@ def _verify_bands(roi, raster, xy, yaw, pose, signal):
         raise Uncertain("alignment_bands")
 
 
-def _require_unique(raster, pose, clean):
+def _require_unique(raster, pose, clean, *, pad=13):
     # A periodic patch can constrain both axes and still fit at several offsets.
     # This window only vetoes ambiguous results. It never relocates the seed.
     x, y = np.asarray(pose.xy) - field.offset(pose.yaw)
     u, v = ORIGIN + PXM * x, ORIGIN - PXM * y
-    pad = 13
+    if type(pad) is not int or not 13 <= pad <= 40:
+        raise Uncertain("alignment_window")
     side = 234 + 2 * pad
     mat = cv2.getRotationMatrix2D((float(u), float(v)), 90 - pose.yaw, 2.0)
     mat[:, 2] += [116 + pad - u, 116 + pad - v]
