@@ -176,3 +176,96 @@ def test_offer_digits_do_not_match_as_top_level_state(monkeypatch, tmp_path):
     (tmp_path / (OFFERS["scooter_offer_0"][0] + ".png")).touch()
     sc = Screens(tmp_path, None)
     assert not sc.matches(source)
+
+
+def edge_report():
+    return dict(
+        report(),
+        status="approaching_upright",
+        length=62.746,
+        scene=[[77, 8437663, 1], [78, 8437858, 2]],
+        trace=[
+            dict(seq=75, ms=8437279, s=58.689, off=0.703, score=0.816, fine=0.613),
+            dict(seq=76, ms=8437465, s=59.447, off=0.631, score=0.800, fine=0.566),
+            dict(seq=77, ms=8437663, s=60.321, off=0.514, score=0.794, fine=0.554),
+        ],
+    )
+
+
+def test_stable_rental_panel_following_last_column_warning():
+    r = edge_report()
+    events = []
+    out = confirm_arrival(
+        r, "scooter_counter", lambda: events.append(1) or "scooter_counter", pause=events.append
+    )
+    assert events == [1, 0.24, 1]
+    assert out["status"] == "at_rental"
+    assert out["motion_status"] == r["status"] == "approaching_upright"
+    assert out["trace"] == r["trace"] and out["scene"] == r["scene"]
+    for states in [
+        ["world_hud", "world_hud"],
+        ["scooter_counter", "unknown"],
+        ["kiosk_empty"],
+        ["scooter_counter", "scooter_offer_0"],
+    ]:
+        assert (
+            confirm_arrival(r, "scooter_counter", lambda: states.pop(0), pause=lambda _: None) is r
+        )
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        dict(score=0.62),
+        dict(fine=0.54),
+        dict(ms=8437664),
+        dict(seq=73),
+        dict(off=1.1),
+        dict(s=58.6),
+        dict(s=float("nan")),
+        dict(score=float("inf")),
+    ],
+)
+def test_counter_edge_rejects_bad_middle_measurement(changes):
+    r = edge_report()
+    r["trace"][1].update(changes)
+    assert confirm_arrival(r, "scooter_counter", lambda: pytest.fail("unverified path")) is r
+
+
+def test_counter_edge_requires_an_immediate_stop_at_requested_counter():
+    sample = edge_report()
+    for changes in [
+        dict(test={"trial_state": "interrupted"}),
+        dict(scene=[]),
+        dict(length=63.4),
+        dict(scene=[[77, 8437663, 1], [78, 8438100, 2]]),
+        dict(scene=[[76, 8437465, 1], [78, 8437858, 2]]),
+        dict(scene=[[77, 8437663, 1], [79, 8437858, 2]]),
+        dict(trace=sample["trace"][1:]),
+        dict(status="outside_corridor"),
+    ]:
+        r = dict(sample, **changes)
+        assert confirm_arrival(r, "scooter_counter", lambda: pytest.fail("unexpected capture")) is r
+    assert (
+        confirm_arrival(sample, "dealership", lambda: pytest.fail("not the rental counter"))
+        is sample
+    )
+
+
+def test_late_counter_edge_allows_one_settle_before_the_two_matches():
+    r = edge_report()
+    for states, expected in [
+        (["world_hud", "scooter_counter", "scooter_counter"], "at_rental"),
+        (["world_hud", "scooter_counter", "world_hud"], "approaching_upright"),
+        (["world_hud", "unknown"], "approaching_upright"),
+        (["unknown"], "approaching_upright"),
+        (["world_hud", "kiosk_empty"], "approaching_upright"),
+        (["scooter_offer_100"], "approaching_upright"),
+    ]:
+        pauses = []
+        out = confirm_arrival(r, "scooter_counter", lambda: states.pop(0), pause=pauses.append)
+        assert not states
+        assert out["status"] == expected
+        assert sum(pauses) <= 0.56
+        if expected == "at_rental":
+            assert pauses == [0.32, 0.24]
