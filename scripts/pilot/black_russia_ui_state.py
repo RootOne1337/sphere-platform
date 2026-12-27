@@ -122,6 +122,76 @@ def menu_selection(sample: np.ndarray) -> str:
     return "quest_selection_unclear"
 
 
+def _winter_events_score(reference: np.ndarray, sample: np.ndarray, title: float) -> float:
+    """Recognize only the observed winter page with a framed, blank close control.
+
+    The normal X check and the exported panel rectangles stay independent.
+    Correlation alone also matches a darkened page behind a modal, so require
+    absolute luminance, the artwork and the central text layout on this page.
+    """
+    if title < 0.93 or np.mean(sample[40:79, 42:265] >= 230) < 0.08:
+        return 0.0
+    center = sample[33:82, 1815:1865]
+    if center.min() < 22 or center.max() > 33:
+        return 0.0
+
+    # Compare the entire rounded outline at the calibrated location, excluding
+    # the icon on both sides. A blank rectangle or a missing border must fail.
+    def outline(image):
+        tile = image[18:97, 1801:1879].copy()
+        tile[15:64, 14:64] = 27
+        return tile
+
+    observed, expected = outline(sample), outline(reference)
+    if not (12 < observed.std() < 23 and 12 < expected.std() < 23):
+        return 0.0
+    rim = cv2.matchTemplate(observed, expected, cv2.TM_CCOEFF_NORMED)
+    if rim[0, 0] < 0.96:
+        return 0.0
+    tabs = min(
+        region_score(reference, sample, (48, 250, 222, 308)),
+        region_score(reference, sample, (48, 752, 213, 815)),
+    )
+    if tabs < 0.94:
+        return 0.0
+
+    # A descending diagonal of three highlights on the winter artwork,
+    # with a dark strip above them and a dark upper right corner.
+    lights = (sample[515:675, 680:830] >= 180).reshape(4, 40, 3, 50).mean(axis=(1, 3))
+    if lights[0].max() > 0.08 or lights[1:3, 2].max() > 0.05:
+        return 0.0
+    if not (lights[1, 0] > 0.40 and lights[2, 1] > 0.23 and lights[3, 2] > 0.40):
+        return 0.0
+
+    # A compact dialog can fit between the highlights and the paragraph.
+    # Check the transition from textured artwork to high-contrast lettering.
+    central = sample[425:665, 870:1070]
+    contrast = central.reshape(6, 40, 5, 40).std(axis=(1, 3))
+    if contrast.min() < 8 or contrast[2:, 3:].min() < 40:
+        return 0.0
+    if contrast[:3, :2].max() > 35 or not 54 < central[:120, :80].mean() < 76:
+        return 0.0
+    shade, glow = sample[545:585, 830:870], sample[545:585, 910:950]
+    if shade.std() > 6 or not 38 < shade.mean() < 55:
+        return 0.0
+    if not (37 < glow.std() < 60 and 65 < glow.mean() < 100):
+        return 0.0
+
+    # Require the wide heading and intact lines on both sides of the central
+    # panel. Occlusion, a solid replacement and a moved paragraph all fail.
+    heading = sample[148:191, 1180:1855] >= 180
+    if not all(0.15 < part.mean() < 0.30 for part in np.hsplit(heading, 3)):
+        return 0.0
+    for y in (468, 509, 562, 615, 669, 722):
+        right = 1140 if y == 468 else 1304
+        line = sample[y : y + 17, 976:right] >= 180
+        if not all(0.10 < half.mean() < 0.25 for half in np.hsplit(line, 2)):
+            return 0.0
+        if np.mean(sample[y + 18 : y + 25, 976:right] >= 180) > 0.02:
+            return 0.0
+    return min(title, float(rim[0, 0]), tabs)
+
+
 def inspect(
     tutorial: np.ndarray,
     disconnected: np.ndarray,
@@ -152,6 +222,11 @@ def inspect(
         scores[panel] = min(matches)
         if scores[panel] >= 0.80:
             matched.add(panel)
+        elif panel == "events":
+            alternate = _winter_events_score(reference, sample, matches[0])
+            if alternate:
+                scores["events_winter_frame"] = alternate
+                matched.add(panel)
 
     state = "unknown"
     if scores["disconnect_banner"] >= 0.78:
