@@ -109,7 +109,7 @@ def require_throttle_guard(prefix, serial):
     reply = sp.check_output(
         prefix + ["shell", "pm list packages --show-versioncode " + pkg], timeout=4, stderr=sp.PIPE
     )
-    if reply.strip() != f"package:{pkg} versionCode:10303".encode():
+    if reply.strip() != f"package:{pkg} versionCode:10304".encode():
         raise TrialError("throttle_guard_required")
 
 

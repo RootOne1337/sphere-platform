@@ -136,13 +136,23 @@ final class Pedals {
             suppressed++;
             power = 0;
         }
+        if (!ContactOrder.valid(held[STICK], held[PEDAL], order[0] == PEDAL))
+            throw new IOException("contact_order");
+        // Finish the old gesture before a change of power. The pedal always
+        // starts its own gesture and will receive a full ACTION_UP, including
+        // when steering continues through the transition.
+        if (ContactOrder.restartStick(held[STICK], pedal, power)) lift(ui, STICK);
         if (power != pedal) {
-            // Always release the last appended slot first. If the pedal is
-            // primary, restore the requested steering below as a new contact.
-            if (ContactOrder.releaseSecondaryFirst(held[STICK], held[PEDAL], order[0] == PEDAL))
-                lift(ui, STICK);
             lift(ui, PEDAL);
             pedal = 0;
+            if (power != 0) {
+                if (count() != 0) throw new IOException("contact_order");
+                x[PEDAL] = power > 0 ? 1787 : 1582;
+                throttle.set(SystemClock.elapsedRealtime(), power > 0);
+                press(ui, PEDAL);
+                since = SystemClock.elapsedRealtime();
+                pedal = power;
+            }
         }
         if (steer != 0) {
             if (!held[STICK]) {
@@ -152,20 +162,8 @@ final class Pedals {
             }
             x[STICK] = CX + Math.round(steer * 1.80f);
             emit(ui, MotionEvent.ACTION_MOVE, -1);
-        } else if (ContactOrder.centreStick(held[STICK], held[PEDAL], order[0] == PEDAL)) {
-            if (x[STICK] != CX) {
-                x[STICK] = CX;
-                emit(ui, MotionEvent.ACTION_MOVE, -1);
-            }
         } else {
             lift(ui, STICK);
-        }
-        if (power != 0 && pedal == 0) {
-            x[PEDAL] = power > 0 ? 1787 : 1582;
-            throttle.set(SystemClock.elapsedRealtime(), power > 0);
-            press(ui, PEDAL);
-            since = SystemClock.elapsedRealtime();
-            pedal = power;
         }
         if (pedal != 0 && SystemClock.elapsedRealtime()-since > (pedal > 0 ? 840 : 475))
             throw new IOException("continuous_pedal");

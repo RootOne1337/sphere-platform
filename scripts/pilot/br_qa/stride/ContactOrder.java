@@ -1,18 +1,18 @@
 package com.sphereplatform.pilot.brqa;
 
 /**
- * Maintain stable contact slots for a complete pedal pulse. A stable Android
- * pointer ID alone does not prevent an active contact changing its array index.
- * A centred stick is retained for at most the existing pedal watchdog interval.
+ * An accelerator or brake owns pointer zero until ACTION_UP. Steering may
+ * come and go on pointer one. Never promote a held steering contact into
+ * a two-finger gesture when adding a new pedal.
  */
 final class ContactOrder {
     private ContactOrder() {}
 
-    static boolean releaseSecondaryFirst(boolean stick, boolean pedal, boolean pedalFirst) {
-        return stick && pedal && pedalFirst;
+    static boolean restartStick(boolean stick, int before, int next) {
+        return stick && before != next;
     }
 
-    static boolean centreStick(boolean stick, boolean pedal, boolean pedalFirst) {
-        return stick && pedal && !pedalFirst;
+    static boolean valid(boolean stick, boolean pedal, boolean pedalFirst) {
+        return !stick || !pedal || pedalFirst;
     }
 }

@@ -1,71 +1,62 @@
 package com.sphereplatform.pilot.brqa;
 
-/** Run on a JVM without the Android SDK. No live input or device required. */
+/** Pure JVM checks. These are command histories, not device trials. */
 public final class ContactChecks {
     private static void check(boolean value) {
         if (!value) throw new AssertionError("incorrect contact order");
     }
 
     static final class State {
-        boolean stick, pedal, pedalFirst;
-        int power, turn;
-        int centres, changes;
-        int slot() {
-            return !pedal ? -1 : (pedalFirst ? 0 : 1);
-        }
-
+        boolean stick, pedal;
+        int power, starts, ups, stickStarts;
         void request(int next, int steering) {
-            int before = slot();
-            if (next != power) {
-                if (ContactOrder.releaseSecondaryFirst(stick, pedal, pedalFirst)) {
-                    check(!ContactOrder.centreStick(stick, pedal, pedalFirst));
-                    stick = false;
-                    changes++;
-                }
-                check(before == slot());
-                pedal = false;
+            if (ContactOrder.restartStick(stick, power, next)) stick = false;
+            if (power != next) {
+                check(!stick);
+                if (pedal) ups++;
+                pedal = next != 0;
+                if (pedal) starts++;
+                power = next;
             }
-            if (steering != 0) stick = true;
-            else if (ContactOrder.centreStick(stick, pedal, pedalFirst)) centres++;
-            else stick = false;
-            turn = steering;
-            if (pedal) check(before == slot());
-            if (next != 0 && !pedal) {
-                pedalFirst = !stick;
-                pedal = true;
-            }
-            power = next;
-            check(pedal == (next != 0));
-            check(stick || turn == 0);
-            check(!stick || steering != 0 || (pedal && !pedalFirst));
+            if (!stick && steering != 0) stickStarts++;
+            stick = steering != 0;
+            check(pedal == (power != 0));
+            check(starts - ups == (pedal ? 1 : 0));
         }
     }
 
     public static void main(String[] args) {
-        // Observed handover: gas while turning, then gas and a centred stick.
-        State s = new State();
-        s.request(0, 7);
-        s.request(1, 7);
-        s.request(1, 0);
-        s.request(1, 0);
-        check(s.slot() == 1 && s.centres == 2);
-        s.request(0, 0);
-        check(!s.stick && !s.pedal);
+        check(!ContactOrder.valid(true, true, false));
+        check(ContactOrder.valid(true, true, true));
+        check(ContactOrder.valid(true, false, false));
+        check(ContactOrder.valid(false, true, false));
+        State t = new State();
+        // Trial 1250: pedal kept on while the wheel returns to centre.
+        t.request(0, 7);
+        t.request(1, 7);
+        t.request(1, 0);
+        t.request(1, 0);
+        check(t.starts == 1 && t.ups == 0 && !t.stick);
+        t.request(0, 0);
+        check(!t.stick && !t.pedal && t.ups == 1);
 
-        s = new State();
-        s.request(1, 0);
-        s.request(1, 8);
-        s.request(0, 8);
-        check(!s.pedal && s.stick && s.changes == 1);
-        // All 9^6 short histories cover both contact orders, a brake change
-        // and a return to neutral. Clear the last pair on every exit.
+        // Trial 1800: the wheel remains deflected through an entire pulse.
+        t = new State();
+        t.request(0, -22);
+        t.request(1, -25);
+        t.request(1, -14);
+        t.request(0, -24);
+        t.request(0, -19);
+        t.request(0, -13);
+        check(t.stickStarts == 3 && t.starts == 1 && t.ups == 1 && t.stick && !t.pedal);
+
         for (int path = 0; path < 531441; path++) {
             State trial = new State();
             int rest = path;
             for (int i = 0; i < 6; i++, rest /= 9)
                 trial.request(rest % 3 - 1, (rest / 3 % 3 - 1) * 50);
             trial.request(0, 0);
-            check(!trial.pedal && !trial.stick);
+            check(!trial.pedal && !trial.stick && trial.starts == trial.ups);
         }
         System.out.println("contact traces=531441 ok");
     }
