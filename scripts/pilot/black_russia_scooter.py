@@ -1030,6 +1030,9 @@ def trial(
         result = dict(
             driver.result(), reason=str(exc) if isinstance(exc, TrialError) else "transport"
         )
+        if tripped and exc.stats:
+            # Keep diagnostics separate from a successful release attestation.
+            result["throttle_trip"] = exc.stats
         # A failed preflight must not claim or stop an operator's own input.
         # A native trip is valid even if the last telemetry packet was lost.
         if execute and (tripped or any(q["power"] == 1 for q in driver.rows)):

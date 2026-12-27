@@ -15,6 +15,12 @@ final class ThrottleGuard {
     private boolean commanded;
     private boolean used;
     private boolean stuck;
+    // Counts describe the QA commands and the first native dark sample after
+    // release. They never authorize a gesture or override the trip threshold.
+    private int starts;
+    private int dark;
+    private long longestLit;
+    private boolean awaitingDark;
 
     static boolean active(int[] crop) {
         if (crop.length != SIZE * SIZE) throw new IllegalArgumentException("ring_size");
@@ -39,13 +45,21 @@ final class ThrottleGuard {
     void set(long now, boolean gas) {
         if (commanded == gas) return;
         commanded = gas;
-        if (gas) used = true;
+        if (gas) {
+            used = true;
+            starts++;
+        }
+        awaitingDark = !gas;
         offAt = gas ? -1 : now;
         positive = 0;
     }
 
     void observe(long now, boolean green) {
         lit = green;
+        if (awaitingDark) {
+            if (green) longestLit = Math.max(longestLit, now - offAt);
+            else { dark++; awaitingDark = false; }
+        }
         if (commanded || !green) {
             positive = 0;
             return;
@@ -57,4 +71,7 @@ final class ThrottleGuard {
     boolean blockGas() { return stuck || (lit && !commanded); }
     boolean fault() { return stuck; }
     boolean used() { return used; }
+    int starts() { return starts; }
+    int dark() { return dark; }
+    long longestLit() { return longestLit; }
 }

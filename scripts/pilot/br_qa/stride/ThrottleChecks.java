@@ -21,6 +21,14 @@ public final class ThrottleChecks {
         check(ok.blockGas() && !ok.fault());
         ok.observe(470, false);
         check(!ok.blockGas() && !ok.fault() && ok.used());
+        ok.observe(580, false);
+        check(ok.starts() == 1 && ok.dark() == 1 && ok.longestLit() == 114);
+        ok.set(600, true);
+        ok.set(700, true);
+        ok.set(793, false);
+        ok.set(820, false);
+        ok.observe(922, false);
+        check(ok.starts() == 2 && ok.dark() == 2 && ok.longestLit() == 114);
 
         ThrottleGuard stuck = new ThrottleGuard();
         stuck.set(0, true);
@@ -30,6 +38,7 @@ public final class ThrottleChecks {
         check(stuck.blockGas() && !stuck.fault());
         stuck.observe(452, true);
         check(stuck.fault());
+        check(stuck.starts() == 1 && stuck.dark() == 0 && stuck.longestLit() == 324);
         stuck.observe(550, false);
         check(stuck.blockGas() && stuck.fault());
 
@@ -37,6 +46,7 @@ public final class ThrottleChecks {
         pre.observe(101, true);
         pre.observe(465, true);
         check(pre.fault() && !pre.used());
+        check(pre.starts() == 0 && pre.dark() == 0 && pre.longestLit() == 0);
 
         if (args.length == 0) return;
         DataInputStream in = new DataInputStream(System.in);

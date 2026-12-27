@@ -899,7 +899,7 @@ def test_latched_gas_escalates_without_restart(monkeypatch):
     tripped = []
 
     def drop(*args, **kwargs):
-        raise sc.ThrottleFault("gas_stuck")
+        raise sc.ThrottleFault("gas_stuck", stats={"gas_starts": "6", "gas_dark": "5"})
 
     monkeypatch.setattr(sc, "first_pose", lambda session: pose(0))
     monkeypatch.setattr(sc, "sample", drop)
@@ -909,6 +909,8 @@ def test_latched_gas_escalates_without_restart(monkeypatch):
     result = sc.trial(s, "adb", target, [[0, 0], [10, 0]], execute=True)
     assert result["status"] == "gas_stuck"
     assert result["release_check"] == "game_stopped" and tripped == [True]
+    assert result["throttle_trip"] == {"gas_starts": "6", "gas_dark": "5"}
+    assert "test" not in result
 
 
 def test_repeated_observation_loss_and_bad_order_end_run():

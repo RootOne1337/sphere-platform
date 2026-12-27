@@ -24,6 +24,10 @@ class TrialError(RuntimeError):
 class ThrottleFault(TrialError):
     """Native gas indicator stayed on after a confirmed release attempt."""
 
+    def __init__(self, message, *, stats=None):
+        super().__init__(message)
+        self.stats = dict(stats or {})
+
 
 def recv_exact(sock, size):
     buf = bytearray(size)
@@ -235,7 +239,9 @@ def sample(
                     output = proc.communicate(timeout=6)[0].decode(errors="replace")
                     stats = dict(
                         re.findall(
-                            r"(?:INSTRUMENTATION_RESULT: )?(trial_state|frames|moves|gas_state|gas_inhibited)=([a-z0-9_]+)",
+                            r"(?:INSTRUMENTATION_RESULT: )?"
+                            r"(trial_state|frames|moves|gas_state|gas_inhibited|gas_starts|gas_dark|gas_tail_ms)"
+                            r"=([a-z0-9_]+)",
                             output,
                         )
                     )
@@ -246,7 +252,7 @@ def sample(
             if th.ident is not None:
                 th.join(3.0)
     if ride and stats.get("trial_state") == "gas_stuck" and stats.get("gas_state") == "stuck":
-        raise ThrottleFault("gas_stuck")
+        raise ThrottleFault("gas_stuck", stats=stats)
     if failure is not None:
         reason = stats.get("trial_state", "unavailable")
         raise TrialError(f"{failure} ({reason})") from failure

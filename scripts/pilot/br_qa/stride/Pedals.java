@@ -53,6 +53,9 @@ final class Pedals {
     boolean usedGas() { return throttle.used(); }
     boolean releaseError() { return releaseError; }
     int suppressed() { return suppressed; }
+    int starts() { return throttle.starts(); }
+    int dark() { return throttle.dark(); }
+    long longestLit() { return throttle.longestLit(); }
 
     synchronized void observe(Bitmap b) throws IOException {
         int gas = light(b,1764,900,54,104);

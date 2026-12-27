@@ -323,6 +323,9 @@ public final class Stride extends Instrumentation {
                 else if ("unverified".equals(gas) && "released".equals(status)) status = "gas_unverified";
                 result.putString("gas_state", gas);
                 result.putInt("gas_inhibited", pedals.suppressed());
+                result.putInt("gas_starts", pedals.starts());
+                result.putInt("gas_dark", pedals.dark());
+                result.putLong("gas_tail_ms", pedals.longestLit());
             }
             result.putString("trial_state", status);
             result.putInt("frames", reports);
