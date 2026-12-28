@@ -177,6 +177,7 @@ MODALS = frozenset(
         "gps_stations",
         "gps_first_jobs",
         "gps_places",
+        "store_247",
     }
 )
 
@@ -234,6 +235,14 @@ PATCH_FRAMES = {
         (1390, 270, 1497, 342),
         (434, 279, 740, 355),
         (439, 695, 627, 795),
+    ),
+    # The list and the highlighted item are mutable, even after a purchase.
+    # Only the shop title and the two footer buttons are stable.
+    "store_247": (
+        "2809-shop-end",
+        (607, 27, 841, 79),
+        (700, 954, 949, 1047),
+        (974, 955, 1218, 1046),
     ),
     # The guest warning expands on the second level. Retain the play button,
     # guest header and warning independently. Never match identity or chat.
@@ -328,7 +337,9 @@ class Screens:
             # Other native dialogs can keep every HUD icon visible behind a panel.
             # Don't treat a partially matched modal as a ready player.
             for k in MODALS:
-                if self.patches[k][0].strength(gray) > 0.73:
+                # The optional winter shop reference may be absent from older
+                # capture sets. The title still blocks motion under a receipt.
+                if k in self.patches and self.patches[k][0].strength(gray) > 0.73:
                     return "ambiguous_overlay"
             if self.patches["registration_notice"][0].strength(gray) > 0.77:
                 return "ambiguous_overlay"

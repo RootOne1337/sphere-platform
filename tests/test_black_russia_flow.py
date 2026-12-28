@@ -375,3 +375,38 @@ def test_chat_cursor_does_not_legitimise_an_invalid_or_too_long_template():
     ref[613:638, 17:100] = 255
     ref[607:666, 241] = 255
     assert not exact_line(ref, ref)
+
+
+def test_247_dialog_and_receipt_never_authorize_movement(monkeypatch):
+    from scripts.pilot.black_russia_screens import MODALS, Patch
+
+    screen = Screens.__new__(Screens)
+    screen.base = SimpleNamespace(tutorial=None, disconnected=None, panels={})
+    monkeypatch.setattr(black_russia_screens, "inspect", lambda *a, **kw: {"state": "world_hud"})
+    rng = np.random.default_rng(772)
+    image = rng.integers(10, 248, (1080, 1920), dtype=np.uint8)
+    patches = []
+    for rect in PATCH_FRAMES["store_247"][1:]:
+        x, y, X, Y = rect
+        patches.append(Patch(rect, image[y:Y, x:X].copy()))
+    miss = SimpleNamespace(strength=lambda gray: 0.0, lettering=lambda gray: 0.0)
+    screen.patches = {k: [miss] for k in MODALS}
+    screen.patches["registration_notice"] = [miss] * 3
+    screen.patches["store_247"] = patches
+    # Every item label and the active row can change. They say nothing
+    # about whether it's OK to start moving.
+    image[85:940, 607:1310] = 100
+    assert screen.classify(image) == "store_247"
+    image[952:1051, 608:1308] = 90
+    assert screen.classify(image) == "ambiguous_overlay"
+    image[20:84, 605:860] = 128
+    assert screen.classify(image) == "world_hud"
+    del screen.patches["store_247"]
+    assert screen.classify(image) == "world_hud"
+
+
+def test_247_does_not_purchase_or_dismiss_on_reentry():
+    r = Replay((0, "store_247"))
+    result = r.run(guest=True, create=True)
+    assert result["outcome"] == "store_247"
+    assert not r.pressed

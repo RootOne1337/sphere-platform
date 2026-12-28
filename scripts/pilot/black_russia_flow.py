@@ -35,6 +35,7 @@ STOP = {
     "quest_selection_unclear",
     "content_patch_required",
     "launcher_update_required",
+    "store_247",
 }
 SCREEN_SIZE = (1080, 1920)
 Bounds = tuple[int, int, int, int]
