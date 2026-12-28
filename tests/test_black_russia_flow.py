@@ -327,3 +327,51 @@ def test_templates_have_sampleable_crops():
         assert re.fullmatch(r"[a-z0-9_-]+", stem) and len(rects) >= 2, name
         for x, y, X, Y in rects:
             assert 5 <= x < X <= 1915 and 5 <= y < Y <= 1075
+
+
+def test_chat_cursor_in_reference_can_blink_without_consuming_the_letter_budget():
+    ref = np.zeros((1080, 1920), dtype=np.uint8)
+    ref[618:640, 17:247] = 255
+    showing = ref.copy()
+    showing[606:665, 249] = 255
+    off = ref.copy()
+    off[618, 29:40] = 0
+    assert exact_line(showing, ref)
+    assert exact_line(off, showing)
+    assert exact_line(showing, showing)
+    assert exact_line(ref, showing)
+    wrong = off.copy()
+    wrong[617:641, 110:119] ^= 255
+    assert not exact_line(wrong, showing)
+    assert not exact_line(wrong, ref)
+
+
+@pytest.mark.parametrize(
+    "x,y,w,h",
+    [
+        (250, 635, 4, 4),
+        (248, 610, 2, 30),
+        (249, 606, 1, 25),
+        (251, 608, 3, 58),
+        (400, 628, 1, 1),
+        (1900, 638, 1, 1),
+    ],
+)
+def test_chat_cursor_band_rejects_extra_ink_and_trailing_text(x, y, w, h):
+    ref = np.zeros((1080, 1920), dtype=np.uint8)
+    ref[617:642, 16:247] = 255
+    wrong = ref.copy()
+    wrong[y : y + h, x : x + w] = 255
+    assert not exact_line(wrong, ref)
+    ref[606:665, 249] = 255
+    assert not exact_line(wrong, ref)
+
+
+def test_chat_cursor_does_not_legitimise_an_invalid_or_too_long_template():
+    ref = np.zeros((1080, 1920), dtype=np.uint8)
+    ref[615:625, 17:72] = 255
+    ref[607:666, 74] = 255
+    assert not exact_line(ref, ref)
+    ref[613:638, 17:100] = 255
+    ref[607:666, 241] = 255
+    assert not exact_line(ref, ref)

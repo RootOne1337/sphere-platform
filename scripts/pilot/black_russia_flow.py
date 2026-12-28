@@ -498,12 +498,35 @@ def exact_line(gray, reference):
     gold = reference[602:670, 12:1904] > 208
     if gold.sum() < 600 or not gold[:, :40].any():
         return False
-    # Ignore a single blinking insertion cursor at the far end. Nothing
-    # resembling a second word or a changed letter may be submitted.
+    # A captured reference can itself contain a 1px insertion cursor. Count
+    # only a detached, uninterrupted trailing vertical stroke as that cursor.
+    # Otherwise its disappearance consumes almost the entire ink budget.
     last = int(np.nonzero(gold)[1].max()) + 1
-    if last > 314 or ink[:, last + 10 :].any():
+    if last > 314:
         return False
-    return (ink[:, :last] != gold[:, :last]).sum() < 65 and ink[:, last : last + 10].sum() <= 70
+    stroke = np.flatnonzero(gold[:, last - 1])
+    if (
+        last >= 4
+        and len(stroke) >= 55
+        and int(stroke[-1] - stroke[0]) + 1 == len(stroke)
+        and not gold[:, last - 3 : last - 1].any()
+    ):
+        masked = gold.copy()
+        masked[:, last - 1] = False
+        end = int(np.nonzero(masked)[1].max()) + 1
+        if not (2 <= last - end <= 10 and masked.sum() >= 600 and masked[:, :40].any()):
+            return False
+        gold = masked
+        last = end
+    if ink[:, last + 10 :].any():
+        return False
+    # No extra punctuation or arbitrary sparse pixels in the cursor band.
+    tail = ink[:, last : last + 10]
+    if tail.any():
+        iy, ix = np.nonzero(tail)
+        if not (55 <= len(iy) <= 68 and np.ptp(ix) == 0 and np.ptp(iy) + 1 == len(iy)):
+            return False
+    return (ink[:, :last] != gold[:, :last]).sum() < 65
 
 
 def keyboard(device):
