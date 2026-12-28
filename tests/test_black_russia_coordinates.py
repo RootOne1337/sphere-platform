@@ -179,3 +179,60 @@ def test_high_threshold_confirms_unchanged_digit_only(monkeypatch, damage):
     else:
         with pytest.raises(Uncertain, match="unverified_response"):
             reader.decode(None)
+
+
+@pytest.mark.parametrize(
+    "marks", [[], [(1, 41, 226)], [(3, 27, 206), (3, 28, 205), (6, 17, 210), (7, 16, 210)]]
+)
+def test_tail_separated_specks(marks):
+    tail = np.zeros((19, 48), np.uint8)
+    for y, x, intensity in marks:
+        tail[y, x] = intensity
+    assert coords._empty_tail(tail)
+
+
+@pytest.mark.parametrize(
+    "marks",
+    [
+        [(1, 13, 205)],
+        [(1, 15, 230)],
+        [(3, 22, 206), (4, 21, 206), (5, 20, 206)],
+        [(y, 21, 205) for y in range(0, 10, 2)],
+        [(y, 24, 226) for y in range(1, 17)],
+    ],
+)
+def test_tail_rejects_nearby_ink_or_another_stroke(marks):
+    tail = np.zeros((19, 48), np.uint8)
+    for y, x, intensity in marks:
+        tail[y, x] = intensity
+    assert not coords._empty_tail(tail)
+
+
+def test_tail_demands_native_full_strip():
+    assert not coords._empty_tail(np.zeros((19, 47), np.uint8))
+    assert not coords._empty_tail(np.zeros((19, 48), np.float32))
+
+
+def test_footer_still_requires_a_complete_world_and_interior_zero():
+    row = np.zeros((19, 220), dtype=np.uint8)
+    bar = 12
+    zero = np.full((19, 12), 242, dtype=np.uint8)
+    zero[2:-2, 2:-2] = 0
+    for at in (52, 118):
+        row[:, bar + at : bar + at + 12] = zero
+    row[9, bar + 167 : bar + 169] = 206
+    reader = object.__new__(coords.Reader)
+    reader.footer = np.float32(row[:, bar : bar + 131] > 207)
+    reader.lookup = {
+        "0": [(coords.glyph(zero), 12)],
+        "8": [(coords.glyph(np.full_like(zero, 242)), 12)],
+    }
+    assert reader.outdoors(row, bar)
+    assert not reader.outdoors(row[:, : bar + 182], bar)
+    for at in (52, 118):
+        bad = row.copy()
+        bad[:, bar + at : bar + at + 12] = 242
+        assert not reader.outdoors(bad, bar)
+    bad = row.copy()
+    bad[:, bar + 138 : bar + 150] = zero
+    assert not reader.outdoors(bad, bar)

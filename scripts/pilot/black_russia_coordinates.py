@@ -152,6 +152,22 @@ def matches(x, y):
     return float(cv2.matchTemplate(np.float32(x), np.float32(y), cv2.TM_CCORR_NORMED).max())
 
 
+def _empty_tail(tail):
+    """Distinguish isolated background flecks from another footer character."""
+    if tail.shape != (19, 48) or tail.dtype != np.uint8:
+        return False
+    ink = tail > 204
+    count = np.count_nonzero(ink)
+    if count == 0:
+        return True
+    # Keep a full glyph of clean separation after the world number. Neither
+    # contiguous strokes nor bright text qualify as a sparse background.
+    if count > 4 or ink[:, :14].any() or np.max(tail) > 229:
+        return False
+    _, _, stats, _ = cv2.connectedComponentsWithStats(ink.astype(np.uint8), connectivity=8)
+    return bool(stats[1:, cv2.CC_STAT_AREA].max() <= 2)
+
+
 class Reader:
     def __init__(self, frame):
         row = white(frame)[238:257]
@@ -171,7 +187,7 @@ class Reader:
         # Check both zero glyphs. A matching prefix alone would also accept
         # interiors, a different world and clipped lines underneath the HUD.
         suffix = row[:, bar : bar + 183]
-        if suffix.shape[1] != 183 or (suffix[:, 135:] > 204).any():
+        if not _empty_tail(suffix[:, 135:]):
             return False
         if matches(row[:, bar - 3 : bar + 135] > 207, self.footer) < 0.79:
             return False
