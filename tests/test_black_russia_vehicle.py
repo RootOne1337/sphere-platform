@@ -100,3 +100,12 @@ def test_local_update_retains_jump_veto_and_clock(monkeypatch):
         with pytest.raises(Uncertain, match=why):
             a.verify_single(None, ms, speed, previous, "low_align")
         assert a.pose == p and a.last_good == 350
+
+
+def test_axis_bridge_is_opt_in_and_typed():
+    with pytest.raises(Uncertain, match="invalid_axis_mode"):
+        v.Tracker(None, p, axis_coast=1)
+    assert not v.Tracker(None, p).axis_coast
+    tr = v.Tracker(None, p, axis_coast=True)
+    with pytest.raises(Uncertain, match="alignment_history"):
+        tr.verify_single(None, 0, 21, None, "jump")

@@ -14,6 +14,7 @@ import numpy as np
 
 from .black_russia_arc_view import outside_walker, receding_bend
 from .black_russia_arrow_pair import ArrowSample, parked_pair
+from .black_russia_axis import AxisHold
 from .black_russia_bend_pause import BendPause
 from .black_russia_clearance import Clearance, TrafficPause, local_model
 from .black_russia_course import Course
@@ -303,6 +304,7 @@ class Scooter:
         speed_start: float | None = None,
         budget_ms: int = 123000,
         smooth_finish: bool = False,
+        axis_coast: bool = False,
     ):
         if type(budget_ms) is not int or not 1 <= budget_ms <= 123000:
             raise Uncertain("invalid_ride_budget")
@@ -319,7 +321,10 @@ class Scooter:
         self.course = Course(route, vehicle=True)
         if math.dist(self.course.points[0], pose.xy) > 2.35:
             raise Uncertain("wrong_start")
-        self.tracker = Tracker(raster, pose, guides)
+        if type(axis_coast) is not bool or (axis_coast and road_model is None):
+            raise Uncertain("invalid_axis_mode")
+        self.axis_coast = axis_coast
+        self.tracker = Tracker(raster, pose, guides, axis_coast=axis_coast)
         if highway and road_model is None:
             raise Uncertain("need_highway_detector")
         self.envelope = Envelope(self.course, cruise, highway=highway, smooth_finish=smooth_finish)
@@ -441,7 +446,10 @@ class Scooter:
                 p, gps, source = self.tracker.observe(z, t, kmh, prev)
             except Uncertain as first:
                 if (
-                    str(first) not in {"low_align", "little_detail", "weak_registration"}
+                    (
+                        str(first) not in {"low_align", "little_detail", "weak_registration"}
+                        and not (self.axis_coast and str(first) == "jump")
+                    )
                     or fallback is not None
                     or kmh is None
                     or not self.execute
@@ -703,6 +711,42 @@ class Scooter:
                 )
             except Uncertain as exc:
                 return self.stop(str(exc))
+        if isinstance(p, AxisHold) and not (
+            self.axis_coast
+            and source == "alignment"
+            and self.execute
+            and self.has_driven
+            and not winding_down
+            and self.pause is None
+            and meter == "ocr"
+            and alert is not None
+            and not alert.stop
+            and not alert.coast
+            and not boxes
+            and not sight
+            and not bend_hold
+            and bend_state is None
+            and not highway
+            and not pace.tight
+            and abs(turn) <= 6
+            and pr.lateral <= 1.10
+            and left >= 24
+            and pr.along >= 12
+            and len(self.rows) >= 4
+            and all(
+                r["source"] == "fit"
+                and r["meter"] == "ocr"
+                and r.get("road") == "watch"
+                and not r.get("objects")
+                and not r.get("broad")
+                and abs(r["turn"]) <= 6
+                and r["steer"] == 0
+                and 12 <= r["v"] <= 32
+                for r in self.rows[-3:]
+            )
+            and not self.rows[-2]["power"]
+        ):
+            return self.stop("axis_not_clear")
         detection_gap = False
         waiting = None
         idle_gap = False
@@ -974,6 +1018,8 @@ class Scooter:
             steer=wheel,
             cmd=cmd,
         )
+        if isinstance(p, AxisHold):
+            row["axis_hold"] = True
         if finish_tick:
             row["finish_tick"] = True
         if bend_state is not None:
@@ -1091,6 +1137,7 @@ def trial(
     speed_plan=None,
     speed_start=None,
     smooth_finish=False,
+    axis_coast=False,
 ):
     if list(session.game.adb) != adb_prefix(adb, serial):
         raise Uncertain("wrong_device")
@@ -1119,6 +1166,7 @@ def trial(
         speed_start=speed_start,
         budget_ms=budget_ms,
         smooth_finish=smooth_finish,
+        axis_coast=axis_coast,
     )
     try:
         stats = sample(

@@ -1281,3 +1281,9 @@ def test_verified_tail_command_is_latched_and_followed_by_zero(smooth, used, exp
     assert d._finish_tick_used is (used or bool(expected))
     assert sum(bool(r.get("finish_tick")) for r in d.rows) == expected
     assert all(r["road"] == "watch" for r in d.rows[-2:])
+
+
+@pytest.mark.parametrize("mode", [True, 1, "yes"])
+def test_axis_coast_requires_a_detector_and_boolean(mode):
+    with pytest.raises(Uncertain, match="invalid_axis_mode"):
+        sc.Scooter(None, [(0.0, 0.0), (30.0, 0.0)], pose(0), axis_coast=mode)

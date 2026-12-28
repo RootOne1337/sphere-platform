@@ -8,6 +8,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .black_russia_alignment import recover_alignment
+from .black_russia_axis import AxisHold, corroborate, estimate
 from .black_russia_evening import evening_pair
 from .black_russia_facade import recover_facade
 from .black_russia_field import Pose, night_signal, offset, register
@@ -112,7 +113,10 @@ class Guide:
 
 
 class Tracker:
-    def __init__(self, raster, pose, guides=()):
+    def __init__(self, raster, pose, guides=(), *, axis_coast=False):
+        if type(axis_coast) is not bool:
+            raise Uncertain("invalid_axis_mode")
+        self.axis_coast = axis_coast
         self.raster = raster
         self.pose = pose
         self.guides = tuple(guides)
@@ -162,6 +166,10 @@ class Tracker:
             if q is None:
                 raise
             source = "gps"
+        if isinstance(p, AxisHold):
+            if previous is None or source != "fit":
+                raise Uncertain("axis_reacquisition")
+            corroborate(p, q, seconds=dt, previous=previous, speed=v)
         result = self._accept(p, q, gps, source, ms, dt)
         self.last_roi = (
             roi.copy()
@@ -184,6 +192,23 @@ class Tracker:
             or not 0 < ms - self.last_good <= 250
         ):
             raise Uncertain("alignment_history")
+        if reason == "jump" and self.axis_coast:
+            if previous.get("v") is None or previous.get("meter") != "ocr":
+                raise Uncertain("axis_history")
+            dt = (ms - self.last_good) * 0.001
+            failed = relocate(roi, self.raster, self.pose, dt, (previous["v"] + v) * 0.5, self.rate)
+            q = estimate(
+                self.last_roi,
+                roi,
+                self.raster,
+                self.pose,
+                failed,
+                seconds=dt,
+                previous=previous,
+                speed=v,
+            )
+            self.last_roi = None
+            return self._accept(self.pose, q, None, "alignment", ms, dt)
         if reason == "little_detail":
             q = evening_pair(
                 self.last_roi,
