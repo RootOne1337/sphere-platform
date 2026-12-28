@@ -191,3 +191,61 @@ def test_integral_cannot_grant_an_unbounded_join_or_incomplete_stop():
     with pytest.raises(Uncertain, match="unstable_rest"):
         resume(end=B)
     assert resume(6, samples=[]).coast == pytest.approx(6)
+
+
+def short_start(side=1):
+    radius = 6.0
+    points = [(-3.0, 0.0), (0.0, 0.0)]
+    for i in range(1, 11):
+        a = 0.05 * i
+        points.append((radius * math.sin(a), side * radius * (1.0 - math.cos(a))))
+    x, y = points[-1]
+    points.append((x + 30 * math.cos(0.5), y + side * 30 * math.sin(0.5)))
+    lane = Course(points, vehicle=True)
+    ref = dict(LAST, x=0.0, y=-0.12 * side, s=3.0, dir=-11 * side, v=1, road="stop")
+    first = replace(A, xy=(0.0, -0.12 * side), heading=-11 * side, yaw=-9 * side)
+    second = replace(first, ms=first.ms + 200)
+    return lane, ref, first, second
+
+
+@pytest.mark.parametrize("side", [-1, 1])
+def test_slow_arc_keeps_the_tail_and_no_extra_motorway(side):
+    course, last, a, b = short_start(side)
+    with pytest.raises(Uncertain, match="rejoin_angle"):
+        rejoin(course, last, a, b)
+    r = rejoin(course, last, a, b, recover_curve=True)
+    assert r.join_m == 2.0
+    assert r.route[1] == pytest.approx(course.at(5))
+    assert r.route[-1] == pytest.approx(course.points[-1])
+    assert len(r.route) > 3 and not r.highway
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        dict(v=6),
+        dict(road="watch"),
+        dict(dir=0),
+        dict(meter="radar"),
+        dict(score=0.60),
+        dict(fine=0.65),
+        dict(x=-1.05),
+    ],
+)
+def test_no_curve_exception_without_measured_slow_brake(change):
+    course, last, a, b = short_start()
+    with pytest.raises(Uncertain):
+        rejoin(course, dict(last, **change), a, b, recover_curve=True)
+
+
+def test_short_arc_needs_agreement_and_cannot_turn_across_sharp_corner():
+    c, last, a, b = short_start()
+    with pytest.raises(Uncertain):
+        rejoin(c, last, replace(a, detail=0.65), b, recover_curve=True)
+    with pytest.raises(Uncertain):
+        rejoin(c, last, a, b, recover_curve=1)
+    kink = Course([(-3.0, 0.0), (1.0, 0.0), (11.0, 5.0), (50.0, 24.5)], vehicle=True)
+    with pytest.raises(Uncertain):
+        rejoin(kink, last, a, b, recover_curve=True)
+    with pytest.raises(Uncertain):
+        rejoin(c, last, replace(a, xy=(0.0, -0.38)), b, recover_curve=True)

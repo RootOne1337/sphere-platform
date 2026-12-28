@@ -35,6 +35,7 @@ class Rejoin:
     along: float
     lateral: float
     coast: float
+    join_m: float = 4.0
 
 
 def _stationary(first, second):
@@ -118,7 +119,52 @@ def coast_distance(speed, samples):
     return distance
 
 
-def rejoin(course, last, first, second, *, highway=(), coast_history=None):
+def _slow_curve(course, pr, last, first, second, drift):
+    """Allow a shorter connection only when almost stationary on a smooth arc."""
+    if not (
+        last.get("road") == "stop"
+        and last.get("meter") == "ocr"
+        and last["v"] <= 4
+        and last["score"] >= 0.72
+        and last["fine"] >= 0.68
+        and pr.lateral <= 0.35
+        and drift <= 0.75
+        and abs(wrap(second.heading - last["dir"])) <= 5
+    ):
+        return False
+    origin = course.at(pr.along)
+    mid = course.at(pr.along + 2.0)
+    far = course.at(pr.along + 4.0)
+    d = np.diff(np.stack([course.at(pr.along + i * 0.5) for i in range(13)]), axis=0)
+    if np.min(np.linalg.norm(d, axis=1)) < 0.49:
+        return False
+    h = np.degrees(np.unwrap(np.arctan2(d[:, 1], d[:, 0])))
+    change = np.diff(h)
+    # Reject reversals and kinks. The first tangent must still agree with
+    # the observed scooter and both observations must admit the same join.
+    if not (
+        9 <= abs(h[-1] - h[0]) <= 41
+        and np.max(np.abs(change)) <= 7.5
+        and np.min(np.sign(h[-1] - h[0]) * change) >= -0.75
+    ):
+        return False
+    for p in (first, second):
+        if not (
+            p.score >= 0.72
+            and p.detail >= 0.68
+            and abs(wrap(h[0] - p.heading)) <= 17
+            and math.dist(p.xy, origin) <= 0.40
+            and abs(aim(p.xy, mid, p.heading)) <= 25
+            and abs(aim(p.xy, far, p.heading)) <= 34
+        ):
+            return False
+        for t in (0.25, 0.5, 0.75):
+            if math.dist(course.at(pr.along + 2 * t), (1 - t) * np.asarray(p.xy) + t * mid) > 0.38:
+                return False
+    return True
+
+
+def rejoin(course, last, first, second, *, highway=(), coast_history=None, recover_curve=False):
     """Bound carry by speed and curvature and refuse lateral bumps.
 
     This is only a geometry decision. A fresh obstacle check and the independent
@@ -180,18 +226,22 @@ def rejoin(course, last, first, second, *, highway=(), coast_history=None):
             for i in np.linspace(start, pr.along, 7)
         ):
             raise Uncertain("curved_carry")
-    target = course.at(pr.along + 4)
+    span = 4.0
+    target = course.at(pr.along + span)
     if abs(aim(second.xy, target, second.heading)) > 25:
-        raise Uncertain("rejoin_angle")
+        if recover_curve is not True or not _slow_curve(course, pr, last, first, second, drift):
+            raise Uncertain("rejoin_angle")
+        span = 2.0
+        target = course.at(pr.along + span)
 
     # A short rejoin chord must not cut across an inspected corner.
     origin = course.at(pr.along)
     if any(
-        math.dist(course.at(pr.along + 4 * t), origin + t * (target - origin)) > 0.38
+        math.dist(course.at(pr.along + span * t), origin + t * (target - origin)) > 0.38
         for t in (0.25, 0.5, 0.75)
     ):
         raise Uncertain("corner_cut")
-    points = [second.xy, target, *course.points[course.s > pr.along + 4.0001]]
+    points = [second.xy, target, *course.points[course.s > pr.along + span + 0.0001]]
     resumed = Course(points, vehicle=True)
     return Rejoin(
         tuple(tuple(map(float, xy)) for xy in resumed.points),
@@ -199,4 +249,5 @@ def rejoin(course, last, first, second, *, highway=(), coast_history=None):
         float(pr.along),
         float(pr.lateral),
         drift,
+        span,
     )

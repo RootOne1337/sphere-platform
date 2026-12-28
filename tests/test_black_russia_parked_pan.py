@@ -100,3 +100,30 @@ def test_must_recheck_after_pan(kw):
 def test_never_reuse_old_frames():
     with pytest.raises(Uncertain):
         verify_pan(plan(), fix(70, yaw=114.0), fix(390, yaw=114.0))
+
+
+@pytest.mark.parametrize("side", [-1, 1])
+def test_surveyed_turn_preview_keeps_original_post_pan_checks(side):
+    from scripts.pilot.black_russia_course import Course
+
+    lane = Course(
+        [(0.0, 0.0), (2.0, 0.65 * side), (8.0, 4.7 * side), (24.0, 15.0 * side)], vehicle=True
+    )
+    a = fix(0, xy=(0.0, 0.0), heading=0.0, yaw=-28.0 * side)
+    b = replace(a, ms=424)
+    last = dict(
+        x=0.0, y=0.0, dir=0.0, yaw=-28.0 * side, v=1, meter="ocr", source="fit", s=0.0, road="stop"
+    )
+    cmd = plan(a, b, last=last, course=lane)
+    assert cmd.dx == -120 * side
+    assert plan(a, b, last=last).dx == -96 * side
+    assert plan(a, b, last=dict(last, road="watch"), course=lane).dx == -96 * side
+    assert plan(a, b, last=dict(last, v=8), course=lane).dx == -96 * side
+    c = replace(b, ms=1021, yaw=7.0 * side)
+    verify_pan(cmd, c, replace(c, ms=1388))
+    with pytest.raises(Uncertain, match="pan_failed"):
+        verify_pan(
+            cmd, replace(c, yaw=10.0 * side), replace(c, ms=1388, yaw=10.6 * side, heading=0.0)
+        )
+    with pytest.raises(Uncertain, match="pan_station"):
+        plan(a, b, last=dict(last, s=float("nan")), course=lane)

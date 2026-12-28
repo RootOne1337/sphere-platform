@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 from .black_russia_radar import Uncertain, wrap
 from .black_russia_rejoin import AtRest
+from .black_russia_walk import aim
 
 
 @dataclass(frozen=True)
@@ -40,7 +41,30 @@ def _pair(a, b):
         raise Uncertain("pan_unstable")
 
 
-def plan_pan(first, second, *, last, history, trial_state, gas_state):
+def _preview(course, last, second, skew):
+    """Aim slightly into a verified low-speed bend, never away from travel."""
+    if course is None or not (
+        last.get("road") == "stop"
+        and last["v"] <= 4
+        and 16 <= abs(skew) <= 50
+        and math.dist(second.xy, (last["x"], last["y"])) <= 0.75
+        and abs(wrap(second.heading - last["dir"])) <= 5
+        and second.score >= 0.72
+        and second.detail >= 0.68
+    ):
+        return 0.0
+    if not isinstance(last.get("s"), (float, int)) or not 0 <= last["s"] <= course.length:
+        raise Uncertain("pan_station")
+    pr = course.project(second.xy, last["s"], 7.0)
+    if abs(pr.along - last["s"]) > 0.80 or pr.lateral > 0.35 or course.length - pr.along < 11:
+        return 0.0
+    near, far = (aim(second.xy, course.at(pr.along + d), second.heading) for d in (2.0, 5.0))
+    if not (near * skew < 0 and near * far > 0 and 8 <= abs(near) <= 32 and 15 <= abs(far) <= 38):
+        return 0.0
+    return math.copysign(min(7.0, abs(near) * 0.48), near)
+
+
+def plan_pan(first, second, *, last, history, trial_state, gas_state, course=None):
     """Report None when the stopped pair already faces the lane."""
     if (
         trial_state != "released"
@@ -72,7 +96,8 @@ def plan_pan(first, second, *, last, history, trial_state, gas_state):
         return None
     if not 10 <= abs(skew) <= 72 or abs(wrap(first.yaw - first.heading - skew)) > 4.0:
         raise Uncertain("pan_angle")
-    return Pan(second, round(skew / 0.292))
+    lead = _preview(course, last, second, skew)
+    return Pan(second, round((skew - lead) / 0.292))
 
 
 def verify_pan(plan, first, second):
