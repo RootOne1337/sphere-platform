@@ -18,15 +18,15 @@ COMPONENT = "com.sphereplatform.pilot.stridetest/com.sphereplatform.pilot.brqa.S
 
 
 class TrialError(RuntimeError):
-    pass
-
-
-class ThrottleFault(TrialError):
-    """Native gas indicator stayed on after a confirmed release attempt."""
+    """The device may still have sent counters after a broken frame transfer."""
 
     def __init__(self, message, *, stats=None):
         super().__init__(message)
         self.stats = dict(stats or {})
+
+
+class ThrottleFault(TrialError):
+    """Native gas indicator stayed on after a confirmed release attempt."""
 
 
 def recv_exact(sock, size):
@@ -257,12 +257,12 @@ def sample(
         raise ThrottleFault("gas_stuck", stats=stats)
     if failure is not None:
         reason = stats.get("trial_state", "unavailable")
-        raise TrialError(f"{failure} ({reason})") from failure
+        raise TrialError(f"{failure} ({reason})", stats=stats) from failure
     if (
         stats.get("trial_state") != "released"
         or stats.get("frames") != str(seq + 1)
         or stats.get("moves") != str(moves)
         or (ride and stats.get("gas_state") not in {"off", "unused"})
     ):
-        raise TrialError("bad_release")
+        raise TrialError("bad_release", stats=stats)
     return stats

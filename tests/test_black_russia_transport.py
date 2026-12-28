@@ -123,8 +123,9 @@ def test_channel_down_ends_only_our_forward(monkeypatch):
         patch("subprocess.Popen", return_value=Process()),
         patch("subprocess.run") as cleanup,
     ):
-        with pytest.raises(TrialError, match="closed .*pedal_layout"):
+        with pytest.raises(TrialError, match="closed .*pedal_layout") as failure:
             sample("adb", "test", lambda: True, None)
+    assert failure.value.stats == {"trial_state": "pedal_layout"}
     assert cleanup.call_args.args[0] == ["adb", "-s", "test", "forward", "--remove", "tcp:14020"]
 
 

@@ -1197,3 +1197,34 @@ def test_growth_gap_only_withholds_positive_pedal_and_keeps_steering():
     assert all(r["road"] == "watch" for r in d.rows)
     assert all(r["cmd"] == sc.ride_code(0, r["steer"]) for r in d.rows[2:4])
     assert d.pause is None
+
+
+@pytest.mark.parametrize("final", ["closed", "no_gauge", "released"])
+def test_failed_packet_counters_never_authorize_another_leg(monkeypatch, final):
+    s = SimpleNamespace(
+        game=SimpleNamespace(adb=["adb", "-s", "dev"], guard=lambda: True),
+        atlas=SimpleNamespace(raster=None),
+    )
+    native = {"trial_state": final, "frames": "3", "gas_state": "off", "gas_starts": "1"}
+
+    def fail(adb, serial, guard, driver, **kwargs):
+        for i in range(3):
+            sample(driver, 1000 + i * 130)
+        assert driver.rows[-1]["power"] == 1
+        err = sc.TrialError("closed", stats=native)
+        native.clear()
+        raise err
+
+    checked = []
+    monkeypatch.setattr(sc, "first_pose", lambda session: pose(0))
+    monkeypatch.setattr(sc, "sample", fail)
+    monkeypatch.setattr(sc, "verify_release", lambda game, trip: checked.append(trip) or "off")
+    result = sc.trial(s, "adb", "dev", [[0, 0], [30, 0]], execute=True)
+    assert result["status"] == "interrupted" and checked == [False]
+    assert result["interrupted_trial"] == {
+        "trial_state": final,
+        "frames": "3",
+        "gas_state": "off",
+        "gas_starts": "1",
+    }
+    assert "test" not in result and "throttle_trip" not in result
