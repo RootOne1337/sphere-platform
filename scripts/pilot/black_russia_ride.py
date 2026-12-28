@@ -23,10 +23,23 @@ class Pace:
     tight: bool
 
 
+def _gentle_finish(course: Course) -> bool:
+    """A longer sight line is only appropriate on a surveyed, nearly straight tail."""
+    if course.length < 34.0:
+        return False
+    # Inspect the actual edges, including corners shorter than the envelope grid.
+    delta = course.delta[course.s[1:] > course.length - 25.0]
+    headings = np.unwrap(np.arctan2(delta[:, 1], delta[:, 0]))
+    return bool(len(headings) and np.ptp(headings) <= math.radians(12.0))
+
+
 class Envelope:
     """Metres along route -> speed ceiling in km/h and steering horizon."""
 
-    def __init__(self, course: Course, cruise: float = 33.0, *, highway=()):
+    def __init__(self, course: Course, cruise: float = 33.0, *, highway=(), smooth_finish=False):
+        if type(smooth_finish) is not bool:
+            raise Uncertain("invalid_finish_mode")
+        self.smooth_finish = smooth_finish and _gentle_finish(course)
         if not math.isfinite(cruise) or not 16 <= cruise <= 36:
             raise Uncertain("cruise_limit")
         self.course = course
@@ -107,6 +120,11 @@ class Envelope:
                 else min(9.0, max(6.0, kmh * 0.33))
             )
         )
+        left = self.course.length - along
+        if self.smooth_finish and left < 22.0 and kmh <= 22.0 and not tight:
+            # Blend over 5 m. Course.at clamps the aim to the real endpoint.
+            weight = min(1.0, (22.0 - left) / 5.0)
+            look += (11.0 - look) * weight
         return Pace(v, look, tight)
 
 
@@ -134,7 +152,49 @@ def steer(turn, heading, rows, remaining, *, tight=False):
     return max(-limit, min(value, limit)) if abs(value) > 6 else 0
 
 
-def pedal(ms, kmh, goal, left, rows, *, trusted=True, highway=False):
+def _gentle_tick(rows, ms):
+    """Require a falling primary gauge and three recent neutral observations."""
+    if len(rows) < 4:
+        return False
+    a, b, c = rows[-3:]
+    if not all(
+        isinstance(value, (int, float, np.integer, np.floating))
+        and not isinstance(value, bool)
+        and math.isfinite(value)
+        for r in (a, b, c)
+        for value in (r.get(key) for key in ("off", "turn", "fine", "score", "v", "s", "ms"))
+    ):
+        return False
+    if not all(
+        r.get("power") == 0
+        and r.get("source") == "fit"
+        and r.get("meter") == "ocr"
+        and r.get("road", "watch") == "watch"
+        and not r.get("objects")
+        and not r.get("broad")
+        and not r.get("glyphs")
+        and not r.get("detection_gap")
+        and 0.34 <= r["off"] <= 1.05
+        and abs(r["turn"]) <= 20.0
+        and not r.get("facade")
+        and not r.get("wind_down")
+        and not r.get("departure")
+        and 0.68 <= r["fine"] <= 1.0
+        and 0.70 <= r["score"] <= 1.0
+        for r in (a, b, c)
+    ):
+        return False
+    return (
+        10 >= a["v"] > b["v"] > c["v"] > 4
+        and c["v"] <= 7
+        and a["s"] < b["s"] < c["s"]
+        and all(
+            75 <= u - v <= 225 for u, v in ((ms, c["ms"]), (c["ms"], b["ms"]), (b["ms"], a["ms"]))
+        )
+    )
+
+
+def pedal(ms, kmh, goal, left, rows, *, trusted=True, highway=False, gentle_finish=False):
     """Emit one short brake pulse, then wait for a fresh gauge observation.
 
     The native speed display lags the contact by about 2-3 observations. Never
@@ -154,7 +214,19 @@ def pedal(ms, kmh, goal, left, rows, *, trusted=True, highway=False):
         return 0
     if kmh >= 6 and (left < 0.55 + 0.079 * kmh or kmh > goal + 7.5 or (highway and kmh >= 45)):
         return -1
-    if not trusted or left <= 2.4 or (left <= 3.3 and kmh >= 4):
+    if not trusted or left <= 2.4:
+        return 0
+    if (
+        left <= 3.3
+        and kmh >= 4
+        and not (
+            gentle_finish is True
+            and not highway
+            and kmh == 4
+            and 2.45 < left < 2.70
+            and _gentle_tick(rows, ms)
+        )
+    ):
         return 0
     # Close to the desired speed, coast instead of feeding the next overshoot.
     if len(recent) >= 4 and all(r["power"] == 1 for r in recent[-4:]):

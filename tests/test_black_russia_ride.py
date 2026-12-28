@@ -130,3 +130,120 @@ def test_power_and_steering_limits():
     assert steer(18, -179, [dict(dir=179)] * 2, 30) == -25
     assert target(Pace(32, 8, False), 5, 0, 120) == 32
     assert target(Pace(32, 8, False), -40, 0, 60) < 17
+
+
+def test_surveyed_finish_horizon_blends_without_increasing_cap_or_path():
+    path = straight(60)
+    standard = Envelope(path, 29)
+    tuned = Envelope(path, 29, smooth_finish=True)
+    assert tuned.smooth_finish
+    assert tuned.pace(38.0, 11.0) == standard.pace(38.0, 11.0)
+    assert tuned.pace(40.5, 11.0).look == pytest.approx((6.0 + 11.0) * 0.5)
+    assert tuned.pace(43.0, 11.0).look == pytest.approx(11.0)
+    assert tuned.pace(48.0, 23.0) == standard.pace(48.0, 23.0)
+    for s in range(61):
+        for v in (0, 10, 20, 22, 23, 46):
+            a, b = standard.pace(s, v), tuned.pace(s, v)
+            assert a.speed == b.speed and a.tight == b.tight
+    assert tuple(path.at(57.0 + tuned.pace(57.0, 4.0).look)) == (60.0, 0.0)
+    assert pedal(150, 0, 9.0, 2.35, []) == 0
+
+
+@pytest.mark.parametrize(
+    "route",
+    [
+        [(0.0, 0.0), (19.0, 0.0), (32.0, 0.0)],
+        [(0.0, 0.0), (34.0, 0.0), (34.0, 16.0)],
+        [(0.0, 0.0), (35.0, 0.0), (35.3, 0.14), (35.6, 0.0), (50.0, 0.0)],
+    ],
+)
+def test_finish_does_not_skip_unsurveyed_or_tight_corner(route):
+    path = Course(route, vehicle=True)
+    old = Envelope(path)
+    guarded = Envelope(path, smooth_finish=True)
+    assert not guarded.smooth_finish
+    for s in range(int(path.length) + 1):
+        assert old.pace(s, 10.0) == guarded.pace(s, 10.0)
+
+
+def test_finish_can_cross_angle_wrap_and_ignore_earlier_turn():
+    path = Course(
+        [(38.0, -27.0), (38.0, 0.0), (25.0, 0.6), (10.0, 0.0), (0.0, -0.25)], vehicle=True
+    )
+    assert Envelope(path, smooth_finish=True).smooth_finish
+    assert not Envelope(path).smooth_finish
+    with pytest.raises(Uncertain, match="invalid_finish_mode"):
+        Envelope(path, smooth_finish=1)
+
+
+def coast_rows():
+    return [
+        dict(
+            ms=t,
+            s=s,
+            v=speed,
+            source="fit",
+            meter="ocr",
+            power=0,
+            road="watch",
+            objects=[],
+            turn=-15.0,
+            off=0.61,
+            score=0.9,
+            fine=0.92,
+        )
+        for t, s, speed in [(110, 20, 10), (250, 20.44, 8), (382, 20.76, 6), (512, 21.0, 5)]
+    ]
+
+
+def test_surveyed_tail_single_rolling_command():
+    rows = coast_rows()
+    assert pedal(640, 4, 8.0, 2.55, rows) == 0
+    assert pedal(640, 4, 8.0, 2.55, rows, gentle_finish=True) == 1
+    assert pedal(640, 4, 8.0, 2.55, rows, gentle_finish=1) == 0
+    assert pedal(640, 4, 8.0, 2.55, rows, gentle_finish=True, trusted=False) == 0
+    assert pedal(640, 4, 8.0, 2.55, rows, gentle_finish=True, highway=True) == 0
+    for d in (0.0, 2.40, 2.45, 2.70, 2.98, 3.3):
+        assert pedal(640, 4, 8.0, d, rows, gentle_finish=True) == 0
+    for v in (None, 5, 7, 9):
+        assert pedal(640, v, 8.0, 2.55, rows, gentle_finish=True) == 0
+    assert pedal(640, 4, 8.0, 2.55, rows[-3:], gentle_finish=True) == 0
+    assert pedal(749, 4, 8.0, 2.55, rows, gentle_finish=True) == 0
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        dict(v=6),
+        dict(v=None),
+        dict(power=1),
+        dict(power=-1),
+        dict(meter="radar"),
+        dict(source="gps"),
+        dict(road="coast"),
+        dict(objects=["car"]),
+        dict(broad=True),
+        dict(glyphs=["car"]),
+        dict(detection_gap=True),
+        dict(off=1.2),
+        dict(turn=25.0),
+        dict(score=0.6),
+        dict(fine=0.6),
+        dict(s=19.0),
+        dict(ms=390),
+    ],
+)
+def test_terminal_tick_requires_complete_history(bad):
+    rows = coast_rows()
+    rows[-1].update(bad)
+    assert pedal(640, 4, 8.0, 2.55, rows, gentle_finish=True) == 0
+
+
+@pytest.mark.parametrize("key", ["turn", "off", "fine", "score", "s", "v"])
+@pytest.mark.parametrize("value", [None, "0.91", True, float("inf"), float("nan")])
+def test_finish_tick_refuses_bad_telemetry(key, value):
+    rows = coast_rows()
+    del rows[-1][key]
+    assert pedal(640, 4, 8.0, 2.55, rows, gentle_finish=True) == 0
+    rows[-1][key] = value
+    assert pedal(640, 4, 8.0, 2.55, rows, gentle_finish=True) == 0

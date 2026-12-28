@@ -1228,3 +1228,56 @@ def test_failed_packet_counters_never_authorize_another_leg(monkeypatch, final):
         "gas_starts": "1",
     }
     assert "test" not in result and "throttle_trip" not in result
+
+
+def test_surveyed_terminal_look_is_explicit_and_retains_route_and_speed():
+    path = [(0.0, 0.0), (25.0, 0.0), (49.0, 0.0)]
+    plain = sc.Scooter(None, path, pose(0))
+    soft = sc.Scooter(None, path, pose(0), smooth_finish=True)
+    assert not plain.envelope.smooth_finish
+    assert soft.envelope.smooth_finish
+    assert plain.course.length == soft.course.length == 49.0
+    assert plain.envelope.pace(35.0, 12.0).speed == soft.envelope.pace(35.0, 12.0).speed
+    assert soft.envelope.pace(35.0, 12.0).look == 11.0
+    with pytest.raises(Uncertain, match="invalid_finish_mode"):
+        sc.Scooter(None, path, pose(0), smooth_finish="no")
+
+
+@pytest.mark.parametrize(
+    "smooth,used,expected", [(True, False, 1), (True, True, 0), (False, False, 0)]
+)
+def test_verified_tail_command_is_latched_and_followed_by_zero(smooth, used, expected):
+    path = [(0.0, 0.0), (25.0, 0.0), (48.0, 0.0)]
+    d = sc.Scooter(None, path, pose(0), smooth_finish=smooth, execute=True, road_model=object())
+    d.has_driven = True
+    d._finish_tick_used = used
+    # Decelerating history immediately before the final two measured positions.
+    for t, x, v in [(910, 44.38, 9), (1040, 44.8, 8), (1170, 45.16, 6), (1300, 45.38, 5)]:
+        d.rows.append(
+            dict(
+                ms=t,
+                x=x,
+                y=0.61,
+                yaw=0,
+                dir=0,
+                s=x,
+                v=v,
+                off=0.61,
+                turn=-12.0,
+                steer=0,
+                power=0,
+                source="fit",
+                meter="ocr",
+                road="watch",
+                score=0.91,
+                fine=0.93,
+                objects=[],
+            )
+        )
+    for t, x in [(1430, 45.54), (1560, 45.69)]:
+        d.decide(t, Pose((x, 0.61), 0, 0.91, 0.93, -90), None, "fit", Projection(x, 0.61), 4)
+    assert not d.finished
+    assert [r["power"] for r in d.rows[-2:]] == [expected, 0]
+    assert d._finish_tick_used is (used or bool(expected))
+    assert sum(bool(r.get("finish_tick")) for r in d.rows) == expected
+    assert all(r["road"] == "watch" for r in d.rows[-2:])

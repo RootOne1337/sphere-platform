@@ -302,6 +302,7 @@ class Scooter:
         speed_plan: RoadSpeeds | None = None,
         speed_start: float | None = None,
         budget_ms: int = 123000,
+        smooth_finish: bool = False,
     ):
         if type(budget_ms) is not int or not 1 <= budget_ms <= 123000:
             raise Uncertain("invalid_ride_budget")
@@ -321,11 +322,7 @@ class Scooter:
         self.tracker = Tracker(raster, pose, guides)
         if highway and road_model is None:
             raise Uncertain("need_highway_detector")
-        self.envelope = (
-            Envelope(self.course, cruise, highway=highway)
-            if highway
-            else Envelope(self.course, cruise)
-        )
+        self.envelope = Envelope(self.course, cruise, highway=highway, smooth_finish=smooth_finish)
         if speed_plan is not None or speed_start is not None:
             if type(speed_plan) is not RoadSpeeds or speed_start is None:
                 raise Uncertain("incomplete_speed_plan")
@@ -342,6 +339,7 @@ class Scooter:
         self.execute = execute is True
         self.observer = report
         self.rows = []
+        self._finish_tick_used = False
         self.gaps = []
         self.status = "probe"
         self.finished = False
@@ -585,6 +583,7 @@ class Scooter:
         if corroborated:
             goal = min(goal, 19.0)
         power = wheel = 0
+        finish_tick = False
         if pr.lateral > 3.0 or age > self.budget_ms:
             return self.stop("limit")
         # A long leg can reach the trial deadline long before the destination.
@@ -907,6 +906,20 @@ class Scooter:
                     self.rows,
                     trusted=source == "fit" and (not corroborated or p.luma >= 0.58),
                     highway=highway,
+                    gentle_finish=(
+                        self.envelope.smooth_finish
+                        and not self._finish_tick_used
+                        and not winding_down
+                        and not isinstance(p, FacadePose)
+                        and not corroborated
+                        and p.luma >= 0.70
+                        and p.detail >= 0.68
+                        and not boxes
+                        and not sight
+                        and landmark is None
+                        and 0.34 <= pr.lateral <= 1.05
+                        and abs(turn) <= 20.0
+                    ),
                 )
             if alert and alert.coast:
                 power = (
@@ -934,6 +947,11 @@ class Scooter:
                     detection_gap = True
             if not winding_down or (kmh is not None and kmh >= 4):
                 wheel = steer(turn, heading, self.rows, left, tight=pace.tight)
+            finish_tick = bool(
+                self.envelope.smooth_finish and power > 0 and kmh == 4 and 2.45 < left < 2.70
+            )
+            if finish_tick:
+                self._finish_tick_used = True
             cmd = ride_code(power, wheel)
             self.status = "driving"
         row = dict(
@@ -956,6 +974,8 @@ class Scooter:
             steer=wheel,
             cmd=cmd,
         )
+        if finish_tick:
+            row["finish_tick"] = True
         if bend_state is not None:
             row["bend_pause"] = bend_state
         if detection_gap:
@@ -1070,6 +1090,7 @@ def trial(
     highway=(),
     speed_plan=None,
     speed_start=None,
+    smooth_finish=False,
 ):
     if list(session.game.adb) != adb_prefix(adb, serial):
         raise Uncertain("wrong_device")
@@ -1097,6 +1118,7 @@ def trial(
         speed_plan=speed_plan,
         speed_start=speed_start,
         budget_ms=budget_ms,
+        smooth_finish=smooth_finish,
     )
     try:
         stats = sample(
