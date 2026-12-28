@@ -191,18 +191,51 @@ class Reader:
                 return False
         return True
 
+    def _bright_retry(self, row, readings):
+        """One uncertain digit can have a bright neighbour in its border."""
+        if len(readings) != 3:
+            raise Uncertain("unverified_response")
+        tokens, bar = readings[0]
+        text = "".join(t[0] for t in tokens)
+        expected = parse(text)
+        weak = set()
+        for marks, pos in readings:
+            if pos != bar or "".join(t[0] for t in marks) != text:
+                raise Uncertain("unverified_response")
+            for j, (char, score, margin) in enumerate(marks):
+                if not (score >= 0.82 and margin >= 0.004):
+                    raise Uncertain("unverified_response")
+                if score < 0.872:
+                    if not char.isdigit() or margin < 0.035:
+                        raise Uncertain("unverified_response")
+                    weak.add(j)
+        if len(weak) != 1:
+            raise Uncertain("unverified_response")
+        for threshold in (220, 225):
+            fresh, pos = identify(row, self.lookup, threshold=threshold)
+            if pos != bar or choose(fresh) != expected or "".join(t[0] for t in fresh) != text:
+                raise Uncertain("unverified_response")
+        return expected
+
     def decode(self, row):
         votes = []
+        readings = []
         for t in (206, 209, 214):
             tokens, bar = identify(row, self.lookup, threshold=t)
             if not tokens or not self.outdoors(row, bar):
                 continue
+            readings.append((tokens, bar))
             try:
                 votes.append(choose(tokens))
             except Uncertain:
                 continue
-        if len(votes) < 2 or len(set(votes)) != 1:
+        if len(set(votes)) > 1:
             raise Uncertain("unverified_response")
+        if len(votes) < 2:
+            try:
+                return self._bright_retry(row, readings)
+            except Uncertain as exc:
+                raise Uncertain("unverified_response") from exc
         return votes[0]
 
     def rows(self, frame):

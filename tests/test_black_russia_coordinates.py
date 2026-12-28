@@ -120,3 +120,62 @@ def test_thin_comma_has_a_visible_descender_before_resize():
     assert coords.punctuation(p) == ","
     p[5, 0] = 215
     assert coords.punctuation(p) is None
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "none",
+        "two",
+        "low",
+        "ambiguous",
+        "punctuation",
+        "new_text",
+        "disagree",
+        "short",
+        "bar",
+        "footer",
+        "bright_margin",
+        "weak_again",
+    ],
+)
+def test_high_threshold_confirms_unchanged_digit_only(monkeypatch, damage):
+    reader = object.__new__(coords.Reader)
+    reader.lookup = {}
+    calls = []
+
+    def read(row, lookup, *, threshold):
+        calls.append(threshold)
+        values = [(c, 0.965, 0.07) for c in coords.REFERENCE]
+        if threshold < 220:
+            values[0] = ("2", 0.844, 0.066)
+            if damage == "two":
+                values[1] = ("7", 0.849, 0.07)
+            if damage == "low":
+                values[0] = ("2", 0.79, 0.066)
+            if damage == "ambiguous":
+                values[0] = ("2", 0.851, 0.011)
+            if damage == "punctuation":
+                values[0] = ("2", 0.931, 0.08)
+                values[4] = (".", 0.85, 0.057)
+            if damage == "disagree" and threshold == 206:
+                values[0] = ("1", 0.85, 0.066)
+            if damage == "short" and threshold == 206:
+                return [], 0
+        elif threshold == 225:
+            if damage == "new_text":
+                values[0] = ("1", 0.962, 0.07)
+            if damage == "bright_margin":
+                values[0] = ("2", 0.968, 0.003)
+            if damage == "weak_again":
+                values[0] = ("2", 0.854, 0.052)
+        return values, 1243 + int(damage == "bar" and threshold == 220)
+
+    monkeypatch.setattr(coords, "identify", read)
+    monkeypatch.setattr(reader, "outdoors", lambda row, col: damage != "footer")
+    if damage == "none":
+        assert reader.decode(None) == coords.parse(coords.REFERENCE)
+        assert calls == [206, 209, 214, 220, 225]
+    else:
+        with pytest.raises(Uncertain, match="unverified_response"):
+            reader.decode(None)
